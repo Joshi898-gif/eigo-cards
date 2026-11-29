@@ -65,6 +65,7 @@ select,input{font:inherit;padding:9px 12px;border:2px solid var(--line);border-r
 .pass{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 18px;font-size:21px;line-height:1.6;max-height:44vh;overflow:auto;margin-bottom:12px}
 .pass p{margin:0 0 .6em}
 .pt{font-weight:700;margin-bottom:6px}
+.pn{display:inline-block;min-width:1.6em;color:var(--main);font-size:.8em}
 .bl{background:#fff3c4;padding:0 4px;border-radius:6px}
 .bl.cur{background:var(--main);color:#fff}
 .q{font-size:22px;font-weight:700;margin:6px 0 10px}
@@ -98,6 +99,17 @@ const GR=[
  {g:'p1',name:'準1級',url:'grade_p1',time:'リーディング・ライティング 90分／リスニング 約30分',R:[['大問1 語句',18,4],['大問2 長文の空所',6,4],['大問3 長文',7,4]],L:[['Part 1',12,4],['Part 2',12,4],['Part 3',5,4]],W:['英文要約','英作文']}
 ];
 const OFFICIAL='https://www.eiken.or.jp/eiken/exam/';
+/* 大学入試の かこもん（問題・音声・解答は 大学の サイトや 市販の 過去問集の ものを つかう。ここには 入れない） */
+const UNI=[
+ {g:'icu',name:'ICU 英語',href:'https://www.icu.ac.jp/admissions/undergraduate/exam/general/',link:'ICU の 入試ページを ひらく（さいしんの 1年分の 問題・音声・解答）',
+  time:'リスニング 約25分 → リーディング 45分（マーク式、A〜D の 4択）',once:true,years:10,letters:true,cont:true,partial:true,order:['L','R'],
+  L:[['Part I 短い会話',10,4],['Part II 長い会話',5,4],['Part III 講義',10,4]],R:[['Part I 長文（2題）',20,4],['Part II 空所補充',10,4]],W:[],
+  note:'形式は 2026年度の 一般選抜（問題 55問）に 合わせて あります。公式サイトに あるのは さいしんの 1年分だけなので、前の 年は 市販の 過去問集で といて ここで まるつけ できます。年によって 問題数が ちがう ときは、ある 問題だけ 正しい こたえを 入れれば、その 分だけ まるつけ します。'}
+];
+const ALLG=GR.concat(UNI);
+const orderOf=G=>(G.order||['R','L']).map(c=>[c,G[c]]);
+function qnum(G,code,no){if(!G.cont)return (code==='L'?'No.':'')+no;let o=0;for(const [c,secs] of orderOf(G)){if(c===code)return String(o+no);o+=secs.reduce((a,x)=>a+x[1],0)}return String(no)}
+const lab=(G,c)=>G.letters?'ABCD'[c-1]:String(c);
 
 /* 保存（おやこ えいご 本体と同じ場所を使う） */
 const KEY='oyako-eigo-v1';
@@ -135,6 +147,9 @@ function home(){
   GR.forEach(g=>{const sets=EK.sets.filter(s=>s.g===g.g);
     if(sets.length)sets.forEach((s,i)=>h+='<button class="gr" data-p="'+EK.sets.indexOf(s)+'">'+esc(s.title)+'<small>'+s.qs.length+' もん</small></button>');
     else h+='<div class="gr" style="opacity:.45">'+g.name+'<small>じゅんびちゅう</small></div>'});
+  h+='</div><div class="h">③ 大学入試の かこもん</div><div class="small">問題と 音声は 大学の 公式サイトや 市販の 過去問集の ものを つかいます。ここでは こたえを 入れて、まるつけと きろくを します。</div><div class="grades" style="margin-top:10px">';
+  UNI.forEach(g=>{h+='<button class="gr" data-g="'+g.g+'">'+g.name+'<small>かこもん</small></button>';
+    EK.sets.filter(s=>s.g===g.g).forEach(s=>h+='<button class="gr" data-p="'+EK.sets.indexOf(s)+'">'+esc(s.title)+'<small>オリジナル '+s.qs.length+' もん</small></button>')});
   h+='</div>';
   app.innerHTML=h;bindUser(home);
   app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>kako(b.dataset.g));
@@ -145,57 +160,57 @@ function home(){
 let K={g:null,y:null,n:null,phase:'ans'};
 function sheetId(){return S.cur+'|'+K.g+'|'+K.y+'-'+K.n}
 function keyId(){return K.g+'|'+K.y+'-'+K.n}
-function eachQ(G,f){[['R',G.R],['L',G.L]].forEach(([code,secs])=>{let no=0;secs.forEach(sec=>{for(let i=0;i<sec[1];i++){no++;f(code,no,sec)}})})}
+function eachQ(G,f){orderOf(G).forEach(([code,secs])=>{let no=0;secs.forEach(sec=>{for(let i=0;i<sec[1];i++){no++;f(code,no,sec)}})})}
 function keyCount(G,key){let n=0,t=0;eachQ(G,(c,no)=>{t++;if(key[c+no])n++});return [n,t]}
 function holdBtn(el,fn){let tm=null;const down=()=>{el.classList.add('on');tm=setTimeout(()=>{tm=null;el.classList.remove('on');fn()},800)};
   const up=()=>{el.classList.remove('on');if(tm){clearTimeout(tm);tm=null}};
   el.addEventListener('pointerdown',down);['pointerup','pointerleave','pointercancel'].forEach(e=>el.addEventListener(e,up));el.addEventListener('contextmenu',e=>e.preventDefault())}
 function kako(g){
-  const G=GR.find(x=>x.g===g);K.g=g;
+  const G=ALLG.find(x=>x.g===g);K.g=g;if(G.once)K.n=1;
   const now=new Date();const fy=now.getMonth()>=3?now.getFullYear():now.getFullYear()-1;
   if(!K.y){K.y=fy;K.n=1}
   const rec=S.ek.ans[sheetId()]=S.ek.ans[sheetId()]||{a:{},w:{},done:0};
   const key=S.ek.key[keyId()]=S.ek.key[keyId()]||{};
   if(rec.done&&!rec.graded)rec.graded=rec.done;   // 前の しくみで きろくした 回は まるつけ ずみ として あつかう
-  const [kn,kt]=keyCount(G,key),full=kn===kt;
+  const [kn,kt]=keyCount(G,key),full=kn===kt,canGrade=G.partial?kn>0:full;
+  const rnd=G.once?K.y+'年度':K.y+'年度 第'+K.n+'回';
   if(K.phase!=='key')K.phase=rec.graded?'res':'ans';
   const ph=K.phase;
   let h=topBar(G.name+' かこもん')+
-   '<div class="box"><div class="row"><a class="btn" target="_blank" rel="noopener" href="'+OFFICIAL+G.url+'/">公式サイトの '+G.name+' かこもんを ひらく</a><span class="small">'+G.time+'</span></div>'+
-   '<div class="small" style="margin-top:8px">1. 公式サイトで 問題冊子と リスニング音源を ひらく　2. といて、下に こたえを 入れる　3.「まるつけ」を おす（正しい こたえは おうちの人が さきに 入れて おきます）</div></div>'+
-   '<div class="box row"><span>どの 回？</span><select id="yy">'+[fy+1,fy,fy-1,fy-2].map(y=>'<option'+(y===K.y?' selected':'')+'>'+y+'</option>').join('')+'</select><span>年度</span>'+
-   '<select id="nn">'+[1,2,3].map(n=>'<option value="'+n+'"'+(n===K.n?' selected':'')+'>第'+n+'回</option>').join('')+'</select>'+
+   '<div class="box"><div class="row"><a class="btn" target="_blank" rel="noopener" href="'+(G.href||OFFICIAL+G.url+'/')+'">'+(G.link||'公式サイトの '+G.name+' かこもんを ひらく')+'</a><span class="small">'+G.time+'</span></div>'+
+   '<div class="small" style="margin-top:8px">1. 公式サイトで 問題冊子と リスニング音源を ひらく　2. といて、下に こたえを 入れる　3.「まるつけ」を おす（正しい こたえは おうちの人が さきに 入れて おきます）</div>'+(G.note?'<div class="small" style="margin-top:6px">'+G.note+'</div>':'')+'</div>'+
+   '<div class="box row"><span>どの 回？</span><select id="yy">'+Array.from({length:G.years||4},(_,i)=>fy+1-i).map(y=>'<option'+(y===K.y?' selected':'')+'>'+y+'</option>').join('')+'</select><span>年度</span>'+
+   (G.once?'':'<select id="nn">'+[1,2,3].map(n=>'<option value="'+n+'"'+(n===K.n?' selected':'')+'>第'+n+'回</option>').join('')+'</select>')+
    '<span class="small" id="kst">'+(full?'✅ 正しい こたえ 入力ずみ':'正しい こたえ '+kn+' / '+kt)+'</span>'+
    (rec.done?'<span class="small">📒 '+rec.done+' に きろく ずみ</span>':'')+'<div class="sp"></div>'+
    (ph==='key'?'':'<button class="chip hold" id="par">おうちの人：正しい こたえを 入れる（ながおし）<i></i></button>')+'</div>';
-  if(ph==='key')h+='<div class="box" style="border:2px solid var(--main)"><div class="h" style="margin-top:0">おうちの人の ページ：正しい こたえを 入れる（'+G.name+' '+K.y+'年度 第'+K.n+'回）</div>'+
-   '<div class="small">公式サイトの「解答」PDF を 見て、番号を 入れて ください。大問ごとの 欄に 数字を つづけて 入れても（例: 2413…）、下の ボタンを おしても 入ります。'+
+  if(ph==='key')h+='<div class="box" style="border:2px solid var(--main)"><div class="h" style="margin-top:0">おうちの人の ページ：正しい こたえを 入れる（'+G.name+' '+rnd+'）</div>'+
+   '<div class="small">公式サイトの「解答」PDF を 見て、番号を 入れて ください。大問ごとの 欄に '+(G.letters?'記号を つづけて 入れても（例: BDAC… 数字の 1〜4 でも 可）':'数字を つづけて 入れても（例: 2413…）')+'、下の ボタンを おしても 入ります。'+
    'こたえは この 端末の 中だけに 保存されます。公開する アプリには 入りません。この 回を とく 子 全員に 使われます。</div></div>';
   let score={R:[0,0],L:[0,0]};
   const part=(code,label,secs)=>{let s='<div class="h">'+label+'</div>',no=0;
-    secs.forEach(sec=>{const st=no+1;let digits='',got=0;for(let i=0;i<sec[1];i++){const k=key[code+(st+i)];digits+=k?k:'0';if(k)got++}
+    secs.forEach(sec=>{const st=no+1;let digits='',got=0;for(let i=0;i<sec[1];i++){const k=key[code+(st+i)];digits+=k?lab(G,k):'0';if(k)got++}
       s+='<div class="box"><div class="row"><span class="small">'+sec[0]+'</span>'+
-        (ph==='key'?'<input class="kin" inputmode="numeric" autocomplete="off" data-code="'+code+'" data-st="'+st+'" data-n="'+sec[1]+'" data-max="'+sec[2]+'" value="'+(got===sec[1]?digits:'')+'" placeholder="'+sec[1]+' もんの 番号を つづけて" style="width:16em;letter-spacing:2px"><span class="small kc">'+got+' / '+sec[1]+'</span>':'')+
+        (ph==='key'?'<input class="kin" inputmode="numeric" autocomplete="off" data-code="'+code+'" data-st="'+st+'" data-n="'+sec[1]+'" data-max="'+sec[2]+'" value="'+(got===sec[1]?digits:'')+'" placeholder="'+sec[1]+' もんの '+(G.letters?'記号':'番号')+'を つづけて" style="width:16em;letter-spacing:2px"><span class="small kc">'+got+' / '+sec[1]+'</span>':'')+
         '</div><div class="sheet">';
       for(let i=0;i<sec[1];i++){no++;const id=code+no,a=rec.a[id],k=key[id];let res='';
         if(ph==='res'&&k){score[code][1]++;if(a===k){score[code][0]++;res='<span style="color:var(--ok)">○</span>'}else res='<span style="color:var(--ng)">×</span>'}
-        s+='<div class="mr"><span class="no">'+(code==='L'?'No.':'')+no+'</span>';
+        s+='<div class="mr"><span class="no">'+qnum(G,code,no)+'</span>';
         for(let c=1;c<=sec[2];c++){let cl='mk';
           if(ph==='key'){if(k===c)cl+=' on'}
           else{if(a===c)cl+=' on';if(ph==='res'&&k===c)cl+=' key';if(ph==='res'&&a===c&&k&&k!==c)cl+=' bad'}
-          s+='<button class="'+cl+'" data-id="'+id+'" data-c="'+c+'">'+c+'</button>'}
+          s+='<button class="'+cl+'" data-id="'+id+'" data-c="'+c+'">'+lab(G,c)+'</button>'}
         s+='<span class="res">'+res+'</span></div>'}
       s+='</div></div>'});return s};
-  h+=part('R','リーディング',G.R);
-  if(G.W.length&&ph!=='key')h+='<div class="h">ライティング</div><div class="box row">'+G.W.map((w,i)=>'<label><input type="checkbox" data-w="'+i+'"'+(rec.w[i]?' checked':'')+'> '+w+'を かいた</label>').join('')+'<span class="small">（採点は しません。おうちの人や 先生に 見て もらって ください）</span></div>';
-  h+=part('L','リスニング',G.L);
+  const WR=(G.W.length&&ph!=='key')?'<div class="h">ライティング</div><div class="box row">'+G.W.map((w,i)=>'<label><input type="checkbox" data-w="'+i+'"'+(rec.w[i]?' checked':'')+'> '+w+'を かいた</label>').join('')+'<span class="small">（採点は しません。おうちの人や 先生に 見て もらって ください）</span></div>':'';
+  orderOf(G).forEach(([code,secs])=>{h+=part(code,code==='L'?'リスニング':'リーディング',secs);if(code==='R')h+=WR});
   if(ph==='key'){
     h+='<div class="box"><div class="foot" style="justify-content:flex-start"><button class="btn" id="kdone">入れおわった（もどる）</button><button class="btn sub" id="kclr">この 回の 正しい こたえを ぜんぶ けす</button></div>'+
       '<div class="small" id="kall">いま '+kn+' / '+kt+' もん 入って います。ぜんぶ 入ると 子どもが「まるつけ」を おせます。</div></div>';
   }else if(ph==='ans'){
     const an=Object.values(rec.a).filter(Boolean).length;
-    h+='<div class="box"><div class="foot" style="justify-content:flex-start"><button class="btn" id="mt"'+(full?'':' disabled')+'>おわった！ まるつけ する</button><button class="btn sub" id="redo">この 回を やりなおす</button><button class="btn sub" id="bk">もどる</button></div>'+
-      '<div class="small">'+(full?'こたえを 入れたのは '+an+' / '+kt+' もん。まるつけを すると、こたえは かえられません。':'まだ 正しい こたえが 入って いません（'+kn+' / '+kt+'）。おうちの人に 入れて もらってね。')+'</div></div>';
+    h+='<div class="box"><div class="foot" style="justify-content:flex-start"><button class="btn" id="mt"'+(canGrade?'':' disabled')+'>おわった！ まるつけ する</button><button class="btn sub" id="redo">この 回を やりなおす</button><button class="btn sub" id="bk">もどる</button></div>'+
+      '<div class="small">'+(canGrade?'こたえを 入れたのは '+an+' / '+kt+' もん。'+(full?'':'（正しい こたえが ある '+kn+' もんだけ まるつけ します）')+'まるつけを すると、こたえは かえられません。':'まだ 正しい こたえが 入って いません（'+kn+' / '+kt+'）。おうちの人に 入れて もらってね。')+'</div></div>';
   }else{
     const tot=score.R[1]+score.L[1];
     h+='<div class="box"><div class="h" style="margin-top:0">けっか</div>リーディング '+score.R[0]+' / '+score.R[1]+'　リスニング '+score.L[0]+' / '+score.L[1]+'　ごうけい '+(score.R[0]+score.L[0])+' / '+tot+
@@ -205,7 +220,7 @@ function kako(g){
   }
   const y0=window.scrollY;app.innerHTML=h;window.scrollTo(0,y0);bindUser(()=>{if(K.phase!=='key')K.phase='ans';kako(g)});
   document.getElementById('yy').onchange=e=>{K.y=+e.target.value;if(K.phase!=='key')K.phase='ans';kako(g)};
-  document.getElementById('nn').onchange=e=>{K.n=+e.target.value;if(K.phase!=='key')K.phase='ans';kako(g)};
+  const nnSel=document.getElementById('nn');if(nnSel)nnSel.onchange=e=>{K.n=+e.target.value;if(K.phase!=='key')K.phase='ans';kako(g)};
   const pb=document.getElementById('par');if(pb)holdBtn(pb,()=>{K.phase='key';window.scrollTo(0,0);kako(g)});
   app.querySelectorAll('.mk').forEach(b=>b.onclick=()=>{const id=b.dataset.id,c=+b.dataset.c;
     if(K.phase==='key')key[id]=key[id]===c?0:c;
@@ -214,9 +229,9 @@ function kako(g){
     save();kako(g)});
   app.querySelectorAll('.kin').forEach(inp=>{const set=()=>{const code=inp.dataset.code,st=+inp.dataset.st,n=+inp.dataset.n,mx=+inp.dataset.max;
       const raw=inp.value.replace(/[\s,、.]/g,'');
-      const ds=raw.split('').filter(ch=>ch>='1'&&ch<=String(mx)).slice(0,n);
+      const ds=raw.split('').map(ch=>{const L='ABCD'.indexOf(ch.toUpperCase());return L>=0?String(L+1):ch}).filter(ch=>ch>='1'&&ch<=String(mx)).slice(0,n);
       for(let i=0;i<n;i++)key[code+(st+i)]=ds[i]?+ds[i]:0;save();
-      inp.nextElementSibling.textContent=ds.length+' / '+n+(raw.length>ds.length?'（1〜'+mx+' 以外は とばしました）':'');
+      inp.nextElementSibling.textContent=ds.length+' / '+n+(raw.length>ds.length?'（'+(G.letters?'A〜D・':'')+'1〜'+mx+' 以外は とばしました）':'');
       const [a2,t2]=keyCount(G,key);const ka=document.getElementById('kall');if(ka)ka.textContent='いま '+a2+' / '+t2+' もん 入って います。ぜんぶ 入ると 子どもが「まるつけ」を おせます。';
       document.getElementById('kst').textContent=a2===t2?'✅ 正しい こたえ 入力ずみ':'正しい こたえ '+a2+' / '+t2};
     inp.addEventListener('input',set);inp.addEventListener('change',()=>{set();kako(g)})});
@@ -227,9 +242,9 @@ function kako(g){
   on('kclr',()=>{if(confirm('この 回の 正しい こたえを ぜんぶ けしますか？')){S.ek.key[keyId()]={};save();kako(g)}});
   on('mt',()=>{if(confirm('まるつけを しますか？ このあと こたえは かえられません。')){const d=new Date();rec.graded=(d.getMonth()+1)+'/'+d.getDate();save();K.phase='res';window.scrollTo(0,0);kako(g)}});
   on('redo',()=>{if(confirm('この 回の こたえを けして、もういちど ときますか？（きろくずみの 行は のこります）')){delete S.ek.ans[sheetId()];save();K.phase='ans';kako(g)}});
-  on('rec',()=>{const t=Date.now();let i=0;const lid='英検'+G.name+' '+K.y+'年度 第'+K.n+'回';
+  on('rec',()=>{const t=Date.now();let i=0;const lid=(G.once?'':'英検')+G.name+' '+rnd;
     eachQ(G,(code,no,sec)=>{const id=code+no,a=rec.a[id],k=key[id];const sk=code==='L'?'リスニング':'リーディング';
-      if(k)addLog({l:lid,sk,q:sec[0]+' '+(code==='L'?'No.':'(')+no+(code==='L'?'':')'),a:a?String(a):'',c:String(k),ok:a===k?1:0,kd:a===k?'':'英検 '+sec[0]},t+(i++))});
+      if(k)addLog({l:lid,sk,q:G.cont?sec[0]+' Q'+qnum(G,code,no):sec[0]+' '+(code==='L'?'No.':'(')+no+(code==='L'?'':')'),a:a?lab(G,a):'',c:lab(G,k),ok:a===k?1:0,kd:a===k?'':(G.once?G.name+' ':'英検 ')+sec[0]},t+(i++))});
     G.W.forEach((w,j)=>{if(rec.w[j])addLog({l:lid,sk:'ライティング',q:w,a:'かいた',c:'',ok:1,kd:''},t+(i++))});
     const d=new Date();rec.done=(d.getMonth()+1)+'/'+d.getDate();save();kako(g)})}
 
@@ -239,17 +254,17 @@ const SECNAME={R1:'リーディング 大問1',R2:'リーディング 大問2',R
 const secName=q=>(P.set.secs&&P.set.secs[q.sec])||SECNAME[q.sec]||q.sec;
 const SKILL={R:'リーディング',W:'ライティング',L:'リスニング'};
 const one=ch=>ch.some(c=>(c.t||c).length>26)?' one':'';
-function practiceStart(si){const set=EK.sets[si];P={set,i:0,ok:{},n:{},lid:'英検'+set.title};pShow()}
+function practiceStart(si){const set=EK.sets[si];P={set,i:0,ok:{},n:{},lid:(set.g==='icu'?'':'英検')+set.title};pShow()}
 function pHead(q){return '<div class="top"><div class="h" style="margin:0">'+esc(secName(q))+'</div><div class="sp"></div><span class="small">'+(P.i+1)+' / '+P.set.qs.length+'</span><button class="chip" id="quit">✕</button></div><div class="bar"><i style="width:'+(100*P.i/P.set.qs.length)+'%"></i></div>'}
 function pResult(q,ok,ans,correct,label){P.n[q.sec]=(P.n[q.sec]||0)+1;if(ok)P.ok[q.sec]=(P.ok[q.sec]||0)+1;
-  addLog({l:P.lid,sk:SKILL[q.sec[0]]||'リーディング',q:label,a:ans,c:correct,ok:ok?1:0,kd:ok?'':'英検 '+secName(q)})}
+  addLog({l:P.lid,sk:SKILL[q.sec[0]]||'リーディング',q:label,a:ans,c:correct,ok:ok?1:0,kd:ok?'':(P.set.g==='icu'?'ICU ':'英検 ')+secName(q)})}
 function pNext(){P.i++;pShow()}
 function pFoot(ok,extra){const ft=document.getElementById('ft');ft.innerHTML=(extra||'')+'<button class="btn" id="nx">つぎへ</button>';document.getElementById('nx').onclick=pNext}
 function pShow(){
   playList([]);
   if(P.i>=P.set.qs.length)return pEnd();
   const q=P.set.qs[P.i];
-  ({mc:pMc,order:pOrder,pq:pPassage,cz:pPassage,w:pWrite,l1:pListen,l2:pListen,l3:pListen})[q.t](q);
+  ({mc:pMc,order:pOrder,pq:pPassage,cz:pPassage,w:pWrite,l1:pListen,l2:pListen,l3:pListen,lq:pTalk})[q.t](q);
   document.getElementById('quit').onclick=()=>{playList([]);home()};window.scrollTo(0,0)}
 function pMc(q){
   const ch=shuffle(q.ch.map((t,i)=>({t,ok:i===0})));
@@ -259,7 +274,7 @@ function choiceHtml(ch){return '<div class="grid'+one(ch)+'" id="g">'+ch.map((c,
 function bindChoices(q,ch,label){let done=false;app.querySelectorAll('#g .ch').forEach(b=>b.onclick=()=>{if(done)return;done=true;const i=+b.dataset.i,ci=ch.findIndex(c=>c.ok);
     app.querySelectorAll('#g .ch').forEach((x,j)=>{if(j===ci)x.classList.add('right');else if(j===i)x.classList.add('wrong')});
     pResult(q,i===ci,ch[i].t,q.ch[0],label);pFoot()})}
-function passHtml(p,n){return '<div class="pass en">'+(p.title?'<div class="pt">'+esc(p.title)+'</div>':'')+p.paras.map(x=>'<p>'+esc(x).replace(/\( (\d+) \)/g,(m,k)=>'<b class="bl'+(k===n?' cur':'')+'">( '+k+' )</b>')+'</p>').join('')+'</div>'}
+function passHtml(p,n){const pn=P&&P.set.g==='icu'&&p.paras.length>2;return '<div class="pass en">'+(p.title?'<div class="pt">'+esc(p.title)+'</div>':'')+p.paras.map((x,pi)=>'<p>'+(pn?'<b class="pn">'+(pi+1)+'</b> ':'')+esc(x).replace(/\( (\d+) \)/g,(m,k)=>'<b class="bl'+(k===n?' cur':'')+'">( '+k+' )</b>')+'</p>').join('')+'</div>'}
 function pPassage(q){
   const p=P.set.ps[q.pid],ch=shuffle(q.ch.map((t,i)=>({t,ok:i===0})));
   const qt=q.t==='cz'?'( '+q.n+' ) に 入る ものを えらぼう':q.q;
@@ -297,6 +312,22 @@ function pListen(q){
     document.getElementById('sc').innerHTML=(q.pr||[]).map(p=>esc(p.v==='M'?'★ ':'☆ ')+esc(p.t)).join('<br>')+(q.q?'<br><b>'+esc(q.q.t)+'</b>':'');
     const label=q.t==='l3'?q.pic+' '+q.ch[0].t:(q.pr.map(p=>p.t).join(' / ')+(q.q?' ｜ '+q.q.t:''));
     pResult(q,i===ci,ch[i].t,spoken?q.ch[0].t:q.ch[0],label);pFoot()})}
+function pTalk(q){
+  const tk=P.set.ts[q.tid],first=P.lastTid!==q.tid;P.lastTid=q.tid;
+  const ch=shuffle(q.ch.map((t,i)=>({t,ok:i===0})));
+  const qs=P.set.qs.filter(x=>x.t==='lq'&&x.tid===q.tid);
+  const kind=tk.lec?'講義':'会話';
+  let h=pHead(q)+'<div class="prompt c"><button class="spk" id="sp">🔊</button><div class="small" style="margin-top:6px">'+
+    (first?kind+'を 1 回 きいて、'+qs.length+' もん こたえます。もう いちど きくときは 🔊':'おなじ '+kind+'の つづき（'+(qs.indexOf(q)+1)+' / '+qs.length+'）。もう いちど きくときは 🔊')+'</div>'+
+    (first&&qs.length>1?'<div class="small en" style="text-align:left;margin-top:6px">'+qs.map((x,i)=>(i+1)+'. '+esc(x.q)).join('<br>')+'</div>':'')+
+    '<div class="q en">'+esc(q.q)+'</div><div class="script en" id="sc" style="text-align:left"></div></div>'+choiceHtml(ch)+'<div class="foot" id="ft"></div>';
+  app.innerHTML=h;
+  const list=()=>tk.pr.map(p=>({src:A(p.a)}));
+  document.getElementById('sp').onclick=()=>playList(list());if(first)playList(list());
+  let done=false;app.querySelectorAll('#g .ch').forEach(b=>b.onclick=()=>{if(done)return;done=true;playList([]);const i=+b.dataset.i,ci=ch.findIndex(c=>c.ok);
+    app.querySelectorAll('#g .ch').forEach((x,j)=>{if(j===ci)x.classList.add('right');else if(j===i)x.classList.add('wrong')});
+    if(q.last)document.getElementById('sc').innerHTML='<div class="small">スクリプト</div>'+tk.pr.map(p=>(tk.lec?'':esc(p.v)+': ')+esc(p.t)).join('<br>');
+    pResult(q,i===ci,ch[i].t,q.ch[0],tk.title+' ｜ '+q.q);pFoot()})}
 function pEnd(){
   let rows='',ok=0,n=0;Object.keys(P.set.secs||SECNAME).forEach(s=>{if(!P.n[s])return;ok+=P.ok[s]||0;n+=P.n[s];rows+='<tr><td>'+esc((P.set.secs||SECNAME)[s])+'</td><td>'+(P.ok[s]||0)+' / '+P.n[s]+'</td></tr>'});
   app.innerHTML='<div class="top"><div class="h">'+esc(P.set.title)+' おわり</div></div><div class="box"><div class="h" style="margin-top:0">'+ok+' / '+n+'</div><table>'+rows+'</table>'+
