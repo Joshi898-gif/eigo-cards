@@ -857,6 +857,39 @@
  "l'aile (f)": {
   "generated": true
  },
+ "le papillon de nuit (m)": {
+  "file": "Actias artemis - Flickr - odako1.jpg",
+  "page": "Wikimedia Commons",
+  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/55906966",
+  "artist": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/54573638@N05\">Koichi Oda</a>",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "credit": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/photos/54573638@N05/5946602746/\">Actias artemis</a>"
+ },
+ "le frelon (m)": {
+  "file": "20200512-P1100071 Vespa mandarinia japonica.jpg",
+  "page": "Wikimedia Commons",
+  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/90136276",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Tarabagani\" title=\"User:Tarabagani\">Yasunori Koide</a>",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "le veau (m)": {
+  "file": "HOLSTEIN FRIESIAN CALF.jpg",
+  "page": "Wikimedia Commons",
+  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/154074734",
+  "artist": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Ranjithkumar_Murugesan&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Ranjithkumar Murugesan (page does not exist)\">Ranjithkumar Murugesan</a>",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "le bec (m)": {
+  "generated": true
+ },
+ "la queue (f)": {
+  "generated": true
+ },
  "la pastèque (f)": {
   "file": "Fresh watermelon slices.jpg",
   "page": "Wikimedia Commons",
@@ -1366,6 +1399,18 @@
   "license": "CC BY 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
   "credit": "<p><a rel=\"nofollow\" class=\"external free\" href=\"https://wellcomeimages.org/indexplus/obf_images/79/11/2376584f0860aeb1230922199456.jpg\">https://wellcomeimages.org/indexplus/obf_images/79/11/2376584f0860aeb1230922199456.jpg</a>\n</p>\n<ul><li>Gallery: <a rel=\"nofollow\" class=\"external free\" href=\"https://wellcomeimages.org/indexplus/image/L0057095.html\">https://wellcomeimages.org/indexplus/image/L0057095.html</a></li>\n<li>Wellcome Collection gallery (2018-03-31): <a rel=\"nofollow\" class=\"external free\" href=\"https://wellcomecollection.org/works/qkbje9c3\">https://wellcomecollection.org/works/qkbje9c3</a> <a rel=\"nofollow\" class=\"external text\" href=\"https://creativecommons.org/licenses/by/4.0/\">CC-BY-4.0</a></li></ul>"
+ },
+ "le squelette (m)": {
+  "file": "Model of a skeleton, Europe, 1701-1800 Wellcome L0057348.jpg",
+  "page": "Wikimedia Commons",
+  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/36200432",
+  "artist": "",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "credit": "<p><a rel=\"nofollow\" class=\"external free\" href=\"https://wellcomeimages.org/indexplus/obf_images/9b/60/6a00e2ef09599d7980aa1ed12db3.jpg\">https://wellcomeimages.org/indexplus/obf_images/9b/60/6a00e2ef09599d7980aa1ed12db3.jpg</a>\n</p>\n<ul><li>Gallery: <a rel=\"nofollow\" class=\"external free\" href=\"https://wellcomeimages.org/indexplus/image/L0057348.html\">https://wellcomeimages.org/indexplus/image/L0057348.html</a></li>\n<li>Wellcome Collection gallery (2018-03-31): <a rel=\"nofollow\" class=\"external free\" href=\"https://wellcomecollection.org/works/tpse3gnu\">https://wellcomecollection.org/works/tpse3gnu</a> <a rel=\"nofollow\" class=\"external text\" href=\"https://creativecommons.org/licenses/by/4.0/\">CC-BY-4.0</a></li></ul>"
+ },
+ "la sueur (f)": {
+  "generated": true
  },
  "le pantalon (m)": {
   "file": "Trousers-colourisolated.jpg",
@@ -2114,6 +2159,54 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
  },
+ "l'ancre (f)": {
+  "file": "Ship Anchor NMGL.jpg",
+  "page": "Wikimedia Commons",
+  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/122229857",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Mbrickn\" title=\"User:Mbrickn\">Mbrickn</a>",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "l'armure (f)": {
+  "file": "Giappone, periodo edo, armatura yoroi da samurai, 1873 ca..JPG",
+  "page": "Wikimedia Commons",
+  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/33890434",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Sailko\" title=\"User:Sailko\">Sailko</a>",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "la lessive (f)": {
+  "file": "HK SKD TKO Po Yap Road 將軍澳廣場 Tseung Kwan O Plaza K-mart fresh food indoor market shop Kai Bo Food Supermarket Wayway Laundry Liquid plastic bottle July 2021 SS2 02.jpg",
+  "page": "Wikimedia Commons",
+  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/107539551",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Gai_H_WOO_Yasol_iM\" title=\"User:Gai H WOO Yasol iM\">Gai H WOO Yasol iM</a>",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "le lavabo (m)": {
+  "file": "Wash basins, Maximum Security Prison, Robben Island (01).jpg",
+  "page": "Wikimedia Commons",
+  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/71179399",
+  "artist": "<bdi><a href=\"https://www.wikidata.org/wiki/Q28709819\" class=\"extiw\" title=\"d:Q28709819\"><span title=\"Bangladeshi graphic artist and writer\">Moheen Reeyad</span></a></bdi>",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "la crème solaire (f)": {
+  "file": "Sunbum sunscreen spf 30.jpg",
+  "page": "Wikimedia Commons",
+  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/102185355",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Medicalfools\" title=\"User:Medicalfools\">David Chancey</a>",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "le pilier (m)": {
+  "generated": true
+ },
  "l'école (f)": {
   "file": "Ichinoseki city Muronenishi elementary school building 202404.jpg",
   "page": "Wikimedia Commons",
@@ -2405,6 +2498,18 @@
  "la pêche (f)": {
   "generated": true
  },
+ "le laboratoire (m)": {
+  "file": "Kawauchi Elementary School science classroom 3.jpg",
+  "page": "Wikimedia Commons",
+  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/17196980",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Douglaspperkins\" title=\"User:Douglaspperkins\">Douglas P Perkins</a>",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "la Bible (f)": {
+  "generated": true
+ },
  "le camion (m)": {
   "file": "6th generation ISUZU ELF front view.jpg",
   "page": "Wikimedia Commons",
@@ -2572,6 +2677,24 @@
   "license": "CC BY-SA 2.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
   "credit": "From <a rel=\"nofollow\" class=\"external text\" href=\"https://www.geograph.org.uk/photo/279001\">geograph.org.uk</a>"
+ },
+ "la luge (f)": {
+  "file": "Toboggan.jpg",
+  "page": "Wikimedia Commons",
+  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/10042869",
+  "artist": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Sweta2010&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Sweta2010 (page does not exist)\">Sweta2010</a>",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "la locomotive (f)": {
+  "file": "JNR D51-745.jpg",
+  "page": "Wikimedia Commons",
+  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/155800491",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:MaedaAkihiko\" title=\"User:MaedaAkihiko\">MaedaAkihiko</a>",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
  },
  "le soleil (m)": {
   "file": "青空の中の太陽.jpg",
@@ -3086,6 +3209,63 @@
  "le trou (m)": {
   "generated": true
  },
+ "la laminaire (f)": {
+  "file": "Kelp-forest-Monterey.jpg",
+  "page": "Wikimedia Commons",
+  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/3140862",
+  "artist": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/79257269@N00\">Stef Maruch</a>",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "credit": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/photos/79257269@N00/1228333269/\">kelp-forest.jpg</a>"
+ },
+ "le ginkgo (m)": {
+  "file": "DSG7056-1 Yellow Ginkgo biloba leaves - vivid translucent illumination by autumn sunlight.jpg",
+  "page": "Wikimedia Commons",
+  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/112151709",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Franz_van_Duns\" title=\"User:Franz van Duns\">Franz van Duns</a>",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "la prairie (f)": {
+  "file": "Common Hawthorn (Crataegus monogyna) bush in the saline steppe.jpg",
+  "page": "Wikimedia Commons",
+  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/51964793",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Jozefsu\" title=\"User:Jozefsu\">Jozefsu</a>",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "la forêt tropicale (f)": {
+  "file": "Tropical rainforest in Sangha Trinational.jpg",
+  "page": "Wikimedia Commons",
+  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/195240579",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:JosepMGracia\" title=\"User:JosepMGracia\">JosepMGracia</a>",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "la tempête de neige (f)": {
+  "generated": true
+ },
+ "la goutte d'eau (f)": {
+  "file": "Water Droplet on Bitter Orange Leaf.jpg",
+  "page": "Wikimedia Commons",
+  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/131952323",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:%D8%A8%D8%AF%D8%B1\" title=\"User:بدر\">بدر</a>",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "le rayon de miel (m)": {
+  "file": "Western honey bee on a honeycomb.jpg",
+  "page": "Wikimedia Commons",
+  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/105159506",
+  "artist": "<a rel=\"nofollow\" class=\"external text\" href=\"https://matthewtrader.com\">Matthew T Rader</a>",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "credit": "<a rel=\"nofollow\" class=\"external text\" href=\"https://matthewtrader.com/beekeeping-and-honey-production-photos-at-a-small-farm-in-east-texas\">Beekeeping And Honey Production Photos At A Small Farm In East Texas</a> <span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
  "le violet (m)": {
   "generated": true
  },
@@ -3114,6 +3294,12 @@
   "generated": true
  },
  "le croissant de lune (m)": {
+  "generated": true
+ },
+ "la flèche (f)": {
+  "generated": true
+ },
+ "la sphère (f)": {
   "generated": true
  },
  "la gare (f)": {
@@ -3512,6 +3698,33 @@
   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
   "credit": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/photos/dcoetzee/3544263463/\">CC0 waiver: To the extent possible under law, I waive all copyright and related or neighboring rights to this work.</a>"
  },
+ "l'autoroute (f)": {
+  "file": "Minami-Kyushu Expressway Matsumoto IC.JPG",
+  "page": "Wikimedia Commons",
+  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/42479416",
+  "artist": "<a href=\"https://ja.wikipedia.org/wiki/User:Sanjo\" class=\"extiw\" title=\"ja:User:Sanjo\">ja:User:Sanjo</a>",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "l'observatoire (m)": {
+  "file": "Astronomical Observatory University of Illinois at Urbana-Champaign from west.jpg",
+  "page": "Wikimedia Commons",
+  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/29333471",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Beyond_My_Ken\" class=\"mw-redirect\" title=\"User:Beyond My Ken\">Beyond My Ken</a>",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "le couloir (m)": {
+  "file": "Habu Elementary School 1st Building Corridor 2019 01.JPG",
+  "page": "Wikimedia Commons",
+  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/103035202",
+  "artist": "<a href=\"https://ja.wikipedia.org/wiki/User:Sanjo\" class=\"extiw\" title=\"ja:User:Sanjo\">ja:User:Sanjo</a>",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
  "le bébé (m)": {
   "file": "Smiling baby lying on towel.jpg",
   "page": "Wikimedia Commons",
@@ -3669,6 +3882,9 @@
   "generated": true
  },
  "le fantôme (m)": {
+  "generated": true
+ },
+ "la chorale (f)": {
   "generated": true
  }
 }
