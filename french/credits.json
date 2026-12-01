@@ -2160,13 +2160,7 @@
   "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
  },
  "l'ancre (f)": {
-  "file": "Ship Anchor NMGL.jpg",
-  "page": "Wikimedia Commons",
-  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/122229857",
-  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Mbrickn\" title=\"User:Mbrickn\">Mbrickn</a>",
-  "license": "CC BY 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+  "generated": true
  },
  "l'armure (f)": {
   "file": "Giappone, periodo edo, armatura yoroi da samurai, 1873 ca..JPG",
