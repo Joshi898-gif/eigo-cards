@@ -890,6 +890,9 @@
  "la queue (f)": {
   "generated": true
  },
+ "la coquille Saint-Jacques (f)": {
+  "generated": true
+ },
  "la pastèque (f)": {
   "file": "Fresh watermelon slices.jpg",
   "page": "Wikimedia Commons",
@@ -1392,13 +1395,7 @@
   "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
  },
  "le cerveau (m)": {
-  "file": "Model of a human brain, Europe, 1801-1850 Wellcome L0057095.jpg",
-  "page": "Wikimedia Commons",
-  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/36197959",
-  "artist": "",
-  "license": "CC BY 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-  "credit": "<p><a rel=\"nofollow\" class=\"external free\" href=\"https://wellcomeimages.org/indexplus/obf_images/79/11/2376584f0860aeb1230922199456.jpg\">https://wellcomeimages.org/indexplus/obf_images/79/11/2376584f0860aeb1230922199456.jpg</a>\n</p>\n<ul><li>Gallery: <a rel=\"nofollow\" class=\"external free\" href=\"https://wellcomeimages.org/indexplus/image/L0057095.html\">https://wellcomeimages.org/indexplus/image/L0057095.html</a></li>\n<li>Wellcome Collection gallery (2018-03-31): <a rel=\"nofollow\" class=\"external free\" href=\"https://wellcomecollection.org/works/qkbje9c3\">https://wellcomecollection.org/works/qkbje9c3</a> <a rel=\"nofollow\" class=\"external text\" href=\"https://creativecommons.org/licenses/by/4.0/\">CC-BY-4.0</a></li></ul>"
+  "generated": true
  },
  "le squelette (m)": {
   "file": "Model of a skeleton, Europe, 1701-1800 Wellcome L0057348.jpg",
@@ -1420,15 +1417,6 @@
   "license": "CC BY-SA 2.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
   "credit": "<ul><li><a href=\"//commons.wikimedia.org/wiki/File:Dressed_for_summer.jpg\" title=\"File:Dressed for summer.jpg\">Dressed_for_summer.jpg</a></li></ul>"
- },
- "la jupe (f)": {
-  "file": "Girls' ceremonial uniform of Beijing 101 Middle School (20260328104043).jpg",
-  "page": "Wikimedia Commons",
-  "desc": "https://commons.wikimedia.org/w/index.php?curid=187287863",
-  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:N509FZ\" title=\"User:N509FZ\">N509FZ</a>",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
  },
  "la veste (f)": {
   "file": "Jacket2-1.jpg",
@@ -1551,13 +1539,7 @@
   "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
  },
  "les moufles (f)": {
-  "file": "Southern_Sami_Mittens_Norway.JPG",
-  "page": "Mitten",
-  "desc": "https://commons.wikimedia.org/w/index.php?curid=8056042",
-  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Thorguds\" title=\"User:Thorguds\">Thorguds</a>",
-  "license": "CC BY-SA 3.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span> Photo by the owner of Saamiblog"
+  "generated": true
  },
  "le portefeuille (m)": {
   "file": "WalletMpegMan.jpg",
@@ -1622,14 +1604,11 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
  },
+ "la canne (f)": {
+  "generated": true
+ },
  "la fenêtre (f)": {
-  "file": "Basement window of Manor House, Kingsdown, Bristol - DSC 9217.jpg",
-  "page": "Wikimedia Commons",
-  "desc": "https://commons.wikimedia.org/w/index.php?curid=193246933",
-  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Plasmium\" title=\"User:Plasmium\">Tadeusz Hare</a>",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+  "generated": true
  },
  "le toit (m)": {
   "file": "Ceramic tile roof in Germany, 2012.JPG",
@@ -1716,13 +1695,7 @@
   "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://clevelandart.org/art/1953.631\">https://clevelandart.org/art/1953.631</a>"
  },
  "les baguettes (f)": {
-  "file": "Many-chopsticks.jpg",
-  "page": "Chopsticks",
-  "desc": "https://commons.wikimedia.org/w/index.php?curid=2672910",
-  "artist": "<a href=\"https://en.wikipedia.org/wiki/User:FiveRings\" class=\"extiw\" title=\"wikipedia:User:FiveRings\">FiveRings</a> at <a href=\"https://en.wikipedia.org/wiki/\" class=\"extiw\" title=\"wikipedia:\">English Wikipedia</a>",
-  "license": "CC BY-SA 3.0",
-  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
-  "credit": "<bdi lang=\"en\" dir=\"ltr\">Transferred from <span class=\"plainlinks\"><a class=\"external text\" data-mw-original-href=\"//en.wikipedia.org\" href=\"https://en.wikipedia.org\">en.wikipedia</a></span> to Commons.</bdi>"
+  "generated": true
  },
  "la serviette (f)": {
   "file": "Zusammengelegte_Handtücher.jpg",
@@ -1880,26 +1853,11 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
  },
- "le jouet (m)": {
-  "file": "Read' Spelled out in wooden learning blocks with stacked blocks in the background. - 51070730562.jpg",
-  "page": "Wikimedia Commons",
-  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/102701145",
-  "artist": "perpetual.fostering",
-  "license": "CC BY 2.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-  "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.flickr.com/photos/183036050@N03/51070730562/\">https://www.flickr.com/photos/183036050@N03/51070730562/</a>"
- },
  "le journal (m)": {
   "generated": true
  },
  "la lettre (f)": {
-  "file": "Handwritten Letter to D. H. Cook from Carolina Cook - DPLA - 56162c270f60b61e1a3ee47c3f7b5a3f (page 1).jpg",
-  "page": "Wikimedia Commons",
-  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/88336575",
-  "artist": "",
-  "license": "Public domain",
-  "licenseUrl": "",
-  "credit": "This file was contributed to Wikimedia Commons by <a href=\"https://www.wikidata.org/wiki/Q87995003\" class=\"extiw\" title=\"d:Q87995003\"><span title=\"public history museum in Stanly County, North Carolina, United States\">Stanly County Museum</span></a> as part of a cooperation project. The donation was facilitated by the <a href=\"https://en.wikipedia.org/wiki/Digital_Public_Library_of_America\" class=\"extiw\" title=\"w:Digital Public Library of America\">Digital Public Library of America</a>, via its partner <a href=\"https://www.wikidata.org/wiki/Q83878492\" class=\"extiw\" title=\"d:Q83878492\"><span title=\"regional digital library in the United States\">North Carolina Digital Heritage Center</span></a>.<span style=\"text-align:left\">\n<ul><li><a rel=\"nofollow\" class=\"external text\" href=\"https://lib.digitalnc.org/record/21670\">Record in source catalog</a></li>\n<li>DPLA identifier: <a rel=\"nofollow\" class=\"external text\" href=\"https://dp.la/item/56162c270f60b61e1a3ee47c3f7b5a3f\">56162c270f60b61e1a3ee47c3f7b5a3f</a></li></ul>\n</span>"
+  "generated": true
  },
  "le médicament (m)": {
   "file": "VariousPills.jpg",
@@ -1983,13 +1941,7 @@
   "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://pixabay.com/photos/tap-water-kitchen-mixer-running-tap-1728104/\">https://pixabay.com/photos/tap-water-kitchen-mixer-running-tap-1728104/</a>"
  },
  "le vase (m)": {
-  "file": "Ceramic vase (2024-02-06) 02.jpg",
-  "page": "Wikimedia Commons",
-  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/147143061",
-  "artist": "<bdi><a href=\"https://www.wikidata.org/wiki/Q105078393\" class=\"extiw\" title=\"d:Q105078393\"><span title=\"Russian Wikimedian, journalist and local historian from Kazan (Tatarstan)\">Vyacheslav Kirillin</span></a></bdi>",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+  "generated": true
  },
  "le panier (m)": {
   "file": "Eggs in basket 2020 G1.jpg",
@@ -2055,31 +2007,13 @@
   "generated": true
  },
  "le timbre (m)": {
-  "file": "Stamp Malaya Malacca postage due Japanese occ 1942.jpg",
-  "page": "Wikimedia Commons",
-  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/17200716",
-  "artist": "UK Government",
-  "license": "Public domain",
-  "licenseUrl": "",
-  "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"http://temp.swiftraft2000com.officelive.com/Documents/collct10.htm\">http://temp.swiftraft2000com.officelive.com/Documents/collct10.htm</a>"
+  "generated": true
  },
  "la carte postale (f)": {
-  "file": "Caisse postcard (back).jpg",
-  "page": "Wikimedia Commons",
-  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/196701175",
-  "artist": "Abel Caisse",
-  "license": "Public domain",
-  "licenseUrl": "",
-  "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.worthpoint.com/worthopedia/1909-1910-france-postcards-usa-4867825051\">https://www.worthpoint.com/worthopedia/1909-1910-france-postcards-usa-4867825051</a>"
+  "generated": true
  },
  "le magazine (m)": {
-  "file": "Komoro Station magazine rack ac.jpg",
-  "page": "Wikimedia Commons",
-  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/61397101",
-  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Asturio_Cantabrio\" title=\"User:Asturio Cantabrio\">Asturio Cantabrio</a>",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+  "generated": true
  },
  "le colis (m)": {
   "file": "Verpackung (34).jpg",
@@ -2124,22 +2058,10 @@
   "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
  },
  "les ordures (f)": {
-  "file": "Broadway Havemeyer St td (2019-08-15) 03.jpg",
-  "page": "Wikimedia Commons",
-  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/81480446",
-  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Tdorante10\" title=\"User:Tdorante10\">Tdorante10</a>",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+  "generated": true
  },
  "la brique (f)": {
-  "file": "Stacks of red bricks and concrete blocks at a construction site during the day in an urban environment.jpg",
-  "page": "Wikimedia Commons",
-  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/196191142",
-  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Shixart1985\" title=\"User:Shixart1985\">Shixart1985</a>",
-  "license": "CC BY 2.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+  "generated": true
  },
  "le tableau (m)": {
   "generated": true
@@ -2196,13 +2118,7 @@
   "generated": true
  },
  "l'école (f)": {
-  "file": "Ichinoseki city Muronenishi elementary school building 202404.jpg",
-  "page": "Wikimedia Commons",
-  "desc": "https://commons.wikimedia.org/w/index.php?curid=147963792",
-  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:%E3%81%A8%E3%82%89%E3%82%82%E3%82%93192\" title=\"User:とらもん192\">とらもん192</a>",
-  "license": "CC BY 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+  "generated": true
  },
  "la salle de classe (f)": {
   "file": "Hitane Elementary School classroom 1.jpg",
@@ -2487,13 +2403,7 @@
   "generated": true
  },
  "le laboratoire (m)": {
-  "file": "Kawauchi Elementary School science classroom 3.jpg",
-  "page": "Wikimedia Commons",
-  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/17196980",
-  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Douglaspperkins\" title=\"User:Douglaspperkins\">Douglas P Perkins</a>",
-  "license": "CC BY 3.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
-  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+  "generated": true
  },
  "la Bible (f)": {
   "generated": true
@@ -2733,13 +2643,7 @@
   "credit": "<a href=\"https://en.wikipedia.org/wiki/Image:Double-alaskan-rainbow.jpg\" class=\"extiw\" title=\"w:Image:Double-alaskan-rainbow.jpg\">English Wikipedia</a>"
  },
  "la montagne (f)": {
-  "file": "Everest_North_Face_toward_Base_Camp_Tibet_Luca_Galuzzi_2006.jpg",
-  "page": "Mountain",
-  "desc": "https://commons.wikimedia.org/w/index.php?curid=1810976",
-  "artist": "Luca Galuzzi (<a href=\"//commons.wikimedia.org/wiki/User:Lucag\" title=\"User:Lucag\">Lucag</a>)",
-  "license": "CC BY-SA 2.5",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
-  "credit": "Photo taken by <a href=\"//commons.wikimedia.org/wiki/User:Lucag\" title=\"User:Lucag\">Luca Galuzzi</a> (<span class=\"url\"><a rel=\"nofollow\" class=\"external text\" href=\"http://galuzzi.it\">galuzzi.it</a></span>)"
+  "generated": true
  },
  "la rivière (f)": {
   "file": "Pirogue_running_on_the_Mekong_at_golden_hour_between_Don_Det_and_Don_Khon_Laos.jpg",
@@ -2835,13 +2739,7 @@
   "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
  },
  "le lac (m)": {
-  "file": "Lake_Idro_Italy_2005-08-16.jpg",
-  "page": "Lake",
-  "desc": "https://commons.wikimedia.org/w/index.php?curid=276267",
-  "artist": "No machine-readable author provided. <a href=\"//commons.wikimedia.org/wiki/User:Marius~commonswiki\" title=\"User:Marius~commonswiki\">Marius~commonswiki</a> assumed (based on copyright claims).",
-  "license": "CC BY-SA 3.0",
-  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
-  "credit": "No machine-readable source provided. Own work assumed (based on copyright claims)."
+  "generated": true
  },
  "le volcan (m)": {
   "file": "Augustine_volcano_Jan_24_2006_-_Cyrus_Read.jpg",
@@ -2970,13 +2868,7 @@
   "generated": true
  },
  "l'iceberg (m)": {
-  "file": "Iceberg.jpg",
-  "page": "Wikimedia Commons",
-  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/209674",
-  "artist": "Created by <a href=\"//commons.wikimedia.org/wiki/User:Uwe_kils\" title=\"User:Uwe kils\">Uwe Kils</a> (iceberg) and <a href=\"//commons.wikimedia.org/wiki/User:Wiska_Bodo\" title=\"User:Wiska Bodo\">User:Wiska Bodo</a> (sky).",
-  "license": "CC BY-SA 3.0",
-  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
-  "credit": "(Work by <a href=\"https://en.wikipedia.org/wiki/User:Kils\" class=\"extiw\" title=\"en:User:Kils\">Uwe Kils</a>) <a rel=\"nofollow\" class=\"external free\" href=\"http://www.ecoscope.com/iceberg/\">http://www.ecoscope.com/iceberg/</a>"
+  "generated": true
  },
  "la planète Mars (f)": {
   "file": "Mars atmosphere by Hubble.jpg",
@@ -3000,13 +2892,7 @@
   "generated": true
  },
  "la tempête (f)": {
-  "file": "Waves crashing up through the boardwalk in Lysekil during Storm Ciara 3.jpg",
-  "page": "Wikimedia Commons",
-  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/86908125",
-  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:W.carter\" title=\"User:W.carter\">W.carter</a>",
-  "license": "CC0",
-  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+  "generated": true
  },
  "la Terre (f)": {
   "file": "The Earth seen from Apollo 17.jpg",
@@ -3648,13 +3534,7 @@
   "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.flickr.com/photos/rollercoasterphilosophy/5885706437/\">https://www.flickr.com/photos/rollercoasterphilosophy/5885706437/</a>"
  },
  "le feu d'artifice (m)": {
-  "file": "Fireworks in night sky, Rostov-on-Don, Russia.jpg",
-  "page": "Wikimedia Commons",
-  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/127777530",
-  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Argenberg\" title=\"User:Argenberg\">Vyacheslav Argenberg</a>",
-  "license": "CC BY 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+  "generated": true
  },
  "le mariage (m)": {
   "file": "Bride and groom at wedding party.jpg",
