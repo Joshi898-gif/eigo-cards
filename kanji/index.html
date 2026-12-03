@@ -285,7 +285,7 @@ function playSeq(list){stopPlay();const my=seqId;let i=0;
       player.onerror=()=>{if(btn)btn.classList.remove("playing");setTimeout(step,0)};
       const p=player.play();if(p&&p.catch)p.catch(()=>{if(btn)btn.classList.remove("playing")})}catch(e){}};
   step()}
-const AUDIO_V=3;
+const AUDIO_V=4;
 const aud=(c,k)=>"audio/"+c.a+"_"+k+".mp3?v="+AUDIO_V;
 
 /* ---------- ローマ字（英語で学ぶ人むけ） ---------- */
@@ -344,13 +344,14 @@ function frontHTML(it){
 }
 function showQ(){
   if(SES.i>=SES.q.length){refill(false);if(SES.i>=SES.q.length){showDone();return}}
-  const it=SES.q[SES.i];$("#qArea").innerHTML=frontHTML(it);updateTop();window.scrollTo(0,0);
+  const it=SES.q[SES.i];$("#qArea").innerHTML=frontHTML(it);updateTop();window.scrollTo(0,0);SES.lock=Date.now()+350;
   $("#knowBtn").onclick=()=>knowIt(it);
   $("#qSound").onclick=()=>play(aud(it.c,"s"),$("#qSound"));if(S().readQ)play(aud(it.c,"s"),$("#qSound"));else stopPlay();
-  if(it.mode==="flip"){$("#flipBtn").onclick=()=>reveal(it,null)}
+  if(it.mode==="flip"){$("#flipBtn").onclick=()=>{if(Date.now()>=SES.lock)reveal(it,null)}}
   else{$$(".opt").forEach(b=>b.onclick=()=>choose(it,+b.dataset.i,b));$("#idkBtn").onclick=()=>choose(it,-1,null)}
 }
 function choose(it,i,btn){
+  if(Date.now()<SES.lock)return;
   const c=it.c,right=it.mode==="choice"?c.r:c.w,ok=i>=0&&it.opts[i]===right;
   $$(".opt").forEach(b=>{b.disabled=true;if(it.opts[+b.dataset.i]===right)b.classList.add("right")});
   if(!ok&&btn)btn.classList.add("wrong");$("#idkBtn").hidden=true;
@@ -390,8 +391,8 @@ function scheduleRetry(it){if(it.retry||SES.retried.has(it.c.id))return;SES.retr
 function count(ok){SES.n++;if(ok)SES.ok++;updateTop();if(SES.n%10===0){$("#bar").style.width="100%";toast(`${SES.n}問できたね！ そのちょうし`)}}
 function next(){SES.i++;refill(false);showQ()}
 function knowIt(it,afterReveal){
-  const c=it.c;setEx(c.id,true);SES.q=SES.q.filter((x,j)=>j<=SES.i||x.c.id!==c.id);
-  toast(`「${c.w}」を除外しました`,"もとにもどす",()=>{setEx(c.id,false);const s=st(c.id);if(!s.seen){s.b=0;s.due=0;save()}toast("もどしました")});
+  const c=it.c,prev=P()[c.id]?{...P()[c.id]}:null;setEx(c.id,true);SES.q=SES.q.filter((x,j)=>j<=SES.i||x.c.id!==c.id);
+  toast(`「${c.w}」を除外しました`,"もとにもどす",()=>{if(prev)P()[c.id]=prev;else delete P()[c.id];save();if($("#s-home").classList.contains("on"))renderHome();toast("もどしました")});
   next();
 }
 function showDone(){
@@ -434,7 +435,7 @@ function addUser(n){n=(n||"").trim();if(!n)return;if(DB.users.find(u=>u.name===n
 $("#addUser").onclick=()=>{if(addUser($("#newUser").value)){$("#newUser").value="";renderSettings()}};
 function openSheet(first){$("#sheetTitle").textContent=first?"だれがつかう？":"つかう人をかえる";
   $("#uList").innerHTML=DB.users.map(u=>{const pr=Object.values(DB.prog[u.id]||{});const dn=pr.filter(x=>x.ex||x.b>=6).length,lr=pr.filter(x=>x.seen&&!x.ex&&x.b<6).length;
-    return`<button data-u="${u.id}" class="${u.id===DB.active?"on":""}">👤 ${esc(u.name)}<small>${(u.s.grades||[]).map(g=>GRADE_NAME[g]).join("・")}　おぼえた ${dn}まい・練習中 ${lr}まい</small></button>`}).join("");
+    return`<button data-u="${u.id}" class="${u.id===DB.active?"on":""}">👤 ${esc(u.name)}<small>${[...(u.s.grades||[])].sort((a,b)=>a-b).map(g=>GRADE_NAME[g]).join("・")}　おぼえた ${dn}まい・練習中 ${lr}まい</small></button>`}).join("");
   $$("#uList button").forEach(b=>b.onclick=()=>{DB.active=b.dataset.u;DB.picked=1;save();closeSheet();renderHome();toast(DB.users.find(u=>u.id===DB.active).name+" さんでつかいます")});
   $("#sheetNew").value="";$("#userSheet").hidden=false}
 function closeSheet(){$("#userSheet").hidden=true}
@@ -456,6 +457,7 @@ $("#resetBtn").onclick=()=>{const u=DB.users.find(u=>u.id===DB.active);if(!confi
   for(const c of CARDS)BYID[c.id]=c;
   const gs=[...new Set(CARDS.map(c=>c.g))].sort((a,b)=>a-b);$("#aboutCount").textContent=`${gs.map(g=>GRADE_NAME[g]).join("・")}の漢字${new Set(CARDS.map(c=>c.k)).size}字・${CARDS.length}枚。`;
   $("#loading").remove();go("home");if(!DB.picked)openSheet(true);
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
 })();
 </script>
 </body>
