@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>音の確認（おうちの人へ）</title>
+<style>
+  body { margin: 0; padding: 16px 20px 40px; font-family: "Yu Gothic UI", "Hiragino Sans", sans-serif; background: #fffaf2; color: #333; }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  p { margin: 4px 0 12px; color: #666; line-height: 1.6; }
+  table { border-collapse: collapse; background: #fff; }
+  th, td { border: 1px solid #eadfce; padding: 6px 10px; text-align: left; vertical-align: middle; }
+  th { background: #f8efe2; font-weight: normal; color: #776; font-size: 14px; }
+  .lab { font-family: "Comic Sans MS", sans-serif; font-size: 28px; color: #e0603a; }
+  .sub { font-size: 12px; color: #a08868; }
+  button { font-size: 15px; padding: 6px 12px; border-radius: 10px; border: 1px solid #e0c8a8; background: #fff; cursor: pointer; }
+  button.ok.on { background: #3aa860; color: #fff; border-color: #3aa860; }
+  button.ng.on { background: #e0603a; color: #fff; border-color: #e0603a; }
+  .note { font-size: 13px; color: #666; max-width: 340px; }
+  .flag { color: #c04020; font-size: 13px; }
+  a { color: #8a7050; }
+</style>
+</head>
+<body>
+<a href="index.html">← メニュー</a>
+<h1>音の確認</h1>
+<p>42 の音は、ネイティブの声で読んだ単語から自動で切り出しています。耳で聞いて、自然なら「よい」、おかしければ「なおす」を押してください。<br>
+「なおす」になった音は、一覧を書き出して Claude に渡すと作り直します。</p>
+<p><button id="export">「なおす」の一覧を書き出す</button> <span id="count"></span></p>
+<table id="t">
+  <tr><th>音</th><th>短い音</th><th>のばす / 3 回</th><th>元の単語</th><th>発音のコツ</th><th>判定</th></tr>
+</table>
+<script src="lessons.js"></script>
+<script>
+const KEY = "phonics_soundcheck";
+const marks = JSON.parse(localStorage.getItem(KEY) || "{}");
+let cur = null;
+function play(f) { if (cur) cur.pause(); cur = new Audio("audio/" + f + ".mp3"); cur.play(); }
+const t = document.getElementById("t");
+for (const l of DATA.lessons) {
+  const tr = document.createElement("tr");
+  const src = l.src;
+  tr.innerHTML = `<td><span class="lab">${l.label}</span> <span class="sub">${l.sub || ""}</span></td>
+    <td><button data-f="s_${l.id}">▶ 短い</button></td>
+    <td><button data-f="l_${l.id}">▶ ${l.hold ? "のばす" : "3 回"}</button></td>
+    <td><button data-f="w_${src}">▶ ${src}</button></td>
+    <td class="note">${l.note}</td>
+    <td><button class="ok" data-id="${l.id}" data-v="ok">よい</button> <button class="ng" data-id="${l.id}" data-v="ng">なおす</button></td>`;
+  t.appendChild(tr);
+}
+function paint() {
+  document.querySelectorAll("button.ok, button.ng").forEach(b => b.classList.toggle("on", marks[b.dataset.id] === b.dataset.v));
+  const ok = Object.values(marks).filter(v => v === "ok").length, ng = Object.values(marks).filter(v => v === "ng").length;
+  document.getElementById("count").textContent = `よい ${ok}・なおす ${ng}・まだ ${DATA.lessons.length - ok - ng}`;
+}
+t.onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.f) play(b.dataset.f);
+  if (b.dataset.v) { marks[b.dataset.id] = b.dataset.v; localStorage.setItem(KEY, JSON.stringify(marks)); paint(); }
+};
+document.getElementById("export").onclick = () => {
+  const ng = DATA.lessons.filter(l => marks[l.id] === "ng").map(l => l.label + (l.sub ? `（${l.sub}）` : ""));
+  const text = ng.length ? "作り直してほしい音: " + ng.join("、") : "「なおす」はありません";
+  navigator.clipboard && navigator.clipboard.writeText(text);
+  alert(text + "\n\n（コピーしました）");
+};
+paint();
+</script>
+</body>
+</html>

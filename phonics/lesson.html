@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>きょうの おと</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: "Yu Gothic UI", "Hiragino Sans", sans-serif; background: #fff7e8; color: #333; user-select: none; overflow: hidden; }
+  #bar { position: fixed; top: 0; left: 64px; right: 124px; height: 64px; display: flex; align-items: center; justify-content: center; gap: 4px; }
+  .step { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 5px; border-radius: 14px; cursor: pointer; }
+  .step:hover, .step:active { background: #f6e6cf; }
+  .step.fin { cursor: default; background: none; }
+  .dot { width: 18px; height: 18px; border-radius: 50%; background: #ead9c0; }
+  .name { font-size: 14px; color: #b8a58c; white-space: nowrap; }
+  .step.done .dot { background: #f2a23a; }
+  .step.now .dot { background: #e0603a; transform: scale(1.3); }
+  .step.now .name { color: #e0603a; font-weight: bold; font-size: 17px; }
+  #home { position: fixed; top: 10px; left: 12px; font-size: 22px; background: #fff; border: 1px solid #e6d6c0; border-radius: 12px; padding: 4px 12px; color: #8a7050; text-decoration: none; }
+  #parentBtn { position: fixed; top: 10px; right: 12px; font-size: 14px; color: #998; background: none; border: 1px solid #ddc; border-radius: 10px; padding: 6px 10px; }
+  .screen { position: absolute; top: 64px; left: 0; right: 0; bottom: 0; display: none; flex-direction: column; align-items: center; justify-content: safe center; gap: 20px; padding: 12px; overflow: auto; }
+  .screen.show { display: flex; }
+  .title { font-size: 28px; font-weight: bold; color: #6a4a2a; text-align: center; }
+  .lab { font-family: "Comic Sans MS", "Segoe Print", sans-serif; color: #e0603a; }
+  .big { font-family: "Comic Sans MS", "Segoe Print", sans-serif; color: #e0603a; font-size: min(42vh, 40vw); line-height: .95; cursor: pointer; white-space: nowrap; }
+  .bigsub { font-size: 22px; color: #a08868; margin-top: -12px; }
+  .next { font-size: 28px; font-weight: bold; color: #fff; background: #e0603a; border: none; border-radius: 40px; padding: 14px 52px; box-shadow: 0 5px 0 #b44628; }
+  .next:active { transform: translateY(4px); box-shadow: 0 1px 0 #b44628; }
+  .next[disabled] { background: #ddc8b4; box-shadow: 0 5px 0 #c4ad96; }
+  .soft { font-size: 22px; background: #fff; border: 3px solid #f2c08a; border-radius: 30px; padding: 10px 24px; color: #6a4a2a; }
+  .card { background: #fff; border-radius: 32px; box-shadow: 0 6px 0 #ecd6b8; padding: 18px 40px 16px; text-align: center; cursor: pointer; min-width: 300px; }
+  .card .pic { font-size: min(24vh, 36vw); line-height: 1.1; }
+  .pic.num { font-family: "Comic Sans MS", sans-serif; color: #4a7ac0; font-weight: bold; }
+  .card .word { font-family: "Comic Sans MS", sans-serif; font-size: 54px; }
+  .word b { color: #e0603a; }
+  .card .ipa { font-size: 22px; color: #666; font-family: "Segoe UI", "Lucida Sans Unicode", sans-serif; }
+  .card .mean { font-size: 20px; color: #888; }
+  .wiggle { animation: wig .35s ease-in-out 3; }
+  @keyframes wig { 0%,100% { transform: rotate(0) } 25% { transform: rotate(-6deg) } 75% { transform: rotate(6deg) } }
+  .pop { animation: pop .4s; }
+  @keyframes pop { 0% { transform: scale(.9) } 60% { transform: scale(1.06) } 100% { transform: scale(1) } }
+  .btnrow { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+  .ans { font-size: 66px; width: 150px; height: 120px; border-radius: 30px; border: none; background: #fff; box-shadow: 0 6px 0 #ecd6b8; }
+  .ans:active { transform: translateY(4px); box-shadow: 0 2px 0 #ecd6b8; }
+  .mark { font-size: 80px; height: 90px; }
+  .skip { position: fixed; right: 16px; bottom: 16px; font-size: 18px; color: #998; background: #fff; border: 2px solid #e6d6c0; border-radius: 20px; padding: 8px 18px; }
+  .writeRow { display: flex; gap: 24px; align-items: center; justify-content: center; flex-wrap: wrap; }
+  .writeWords { display: flex; flex-direction: column; gap: 4px; background: #fff; border-radius: 30px; box-shadow: 0 6px 0 #ecd6b8; padding: 12px 22px; max-height: 60vh; overflow: auto; }
+  .ww { display: flex; align-items: center; gap: 12px; cursor: pointer; border-radius: 14px; padding: 2px 8px; }
+  .ww:active { background: #ffe0d0; }
+  .ww .pic { font-size: 30px; width: 42px; text-align: center; }
+  .ww .word { font-family: "Comic Sans MS", sans-serif; font-size: 34px; }
+  .ww .ipa { font-size: 15px; color: #777; font-family: "Segoe UI", "Lucida Sans Unicode", sans-serif; }
+  .ww .mean { font-size: 14px; color: #999; }
+  #writeSvg { height: min(50vh, 70vw); background: #fff; border-radius: 30px; box-shadow: 0 6px 0 #ecd6b8; }
+  .stamp { font-size: 150px; animation: pop .6s; }
+  .tiles { display: flex; gap: 14px; }
+  .tile { font-family: "Comic Sans MS", sans-serif; font-size: 72px; color: #333; background: #fff; border-radius: 22px; box-shadow: 0 6px 0 #ecd6b8; min-width: 96px; padding: 4px 18px; text-align: center; cursor: pointer; }
+  .tile.on { background: #ffe0d0; }
+  #bAns { padding: 6px 30px; } #bAns .pic { display: none; } #bAns .word { font-size: 44px; }
+  .opt { font-size: min(15vh, 18vw); background: #fff; border-radius: 30px; box-shadow: 0 6px 0 #ecd6b8; padding: 6px 24px; cursor: pointer; line-height: 1.2; }
+  .opt.num { font-family: "Comic Sans MS", sans-serif; color: #4a7ac0; font-weight: bold; }
+  .tcard { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: .7em; height: .95em; background: #fff; border: .03em solid #444; border-radius: .08em; color: #222; font-family: Georgia, serif; line-height: 1; vertical-align: middle; }
+  .tcard b { font-size: .42em; } .tcard i { font-style: normal; font-size: .32em; } .tcard.red { color: #d22; }
+  .opt.ok { background: #e4f6d8; } .opt.ng { opacity: .4; }
+  #parent { position: fixed; inset: 0; background: #fff; display: none; overflow: auto; padding: 20px; z-index: 10; user-select: text; }
+  #parent table { border-collapse: collapse; font-size: 14px; }
+  #parent td, #parent th { border: 1px solid #ddd; padding: 4px 8px; }
+  #parent h2 { font-size: 20px; }
+  #parent .lines { background: #fff7e8; padding: 10px 16px; border-radius: 10px; line-height: 1.8; }
+  #saved { font-size: 15px; color: #8a7050; }
+</style>
+</head>
+<body>
+<a id="home" href="index.html">🏠</a>
+<div id="bar"></div>
+<button id="parentBtn">おうちの人へ</button>
+
+<!-- はじめ -->
+<section class="screen show" id="s0">
+  <div class="big lab" id="startLab" style="font-size:min(28vh,30vw)"></div>
+  <div class="bigsub" id="startSub"></div>
+  <button class="next" id="startBtn">▶ きょうの おと</button>
+</section>
+
+<!-- ふくしゅう（まえの おと） -->
+<section class="screen" id="sR">
+  <div class="title">まえの おと、いえるかな？</div>
+  <div class="tiles" id="revTiles" style="flex-wrap:wrap;justify-content:center;max-width:90vw"></div>
+  <button class="next" data-next>つぎへ ▶</button>
+</section>
+
+<!-- きょうの おと -->
+<section class="screen" id="s1">
+  <div class="big" id="bigS"></div>
+  <div class="bigsub" id="bigSub"></div>
+  <button class="next" data-next disabled>つぎへ ▶</button>
+</section>
+
+<!-- たんごを きく -->
+<section class="screen" id="s2">
+  <div class="card" id="wordCard"></div>
+  <div class="btnrow">
+    <button class="soft" id="demoBtn"></button>
+    <button class="soft" id="wordBtn"></button>
+  </div>
+  <button class="next" data-next disabled>つぎへ ▶</button>
+</section>
+
+<!-- つなぐ（耳で つなぐ → よむ） -->
+<section class="screen" id="sB">
+  <div class="title" id="bTitle"></div>
+  <div class="btnrow" id="bPics"></div>
+  <div class="tiles" id="bTiles"></div>
+  <div class="card" id="bAns" style="display:none"></div>
+  <div class="mark" id="bMark"></div>
+  <div class="btnrow">
+    <button class="soft" id="bAgain"></button>
+    <button class="next" id="bNext" disabled>つぎへ ▶</button>
+  </div>
+  <button class="skip" id="skipBlend">とばす ⏭</button>
+</section>
+
+<!-- ききわけ -->
+<section class="screen" id="s3">
+  <div class="title" id="quizQ"></div>
+  <div class="card" id="quizCard"></div>
+  <div class="mark" id="mark"></div>
+  <div class="btnrow" id="yesno">
+    <button class="ans" data-ans="yes">⭕</button>
+    <button class="ans" data-ans="no">❌</button>
+  </div>
+  <div class="tiles" id="choices"></div>
+  <button class="skip" id="skipQuiz">とばす ⏭</button>
+</section>
+
+<!-- かく -->
+<section class="screen" id="s4">
+  <div id="dict" style="display:none;text-align:center">
+    <div class="title">おとを きいて、かみに かこう</div>
+    <div class="big" id="dictAns" style="font-size:min(30vh,30vw);min-height:1em"></div>
+    <div class="btnrow">
+      <button class="soft" id="dictPlay">🔊 きく</button>
+      <button class="soft" id="dictShow">こたえ</button>
+      <button class="soft" id="dictNext">つぎの おと</button>
+    </div>
+    <div id="dictCount" style="color:#a08868"></div>
+  </div>
+  <div class="writeRow">
+    <svg id="writeSvg"></svg>
+    <div class="writeWords" id="writeWords"></div>
+  </div>
+  <div class="title">✏️ かみに えんぴつで かこう</div>
+  <div class="btnrow">
+    <button class="soft" id="replayWrite">もういちど みる</button>
+    <button class="next" data-next>かけた！ つぎへ ▶</button>
+  </div>
+</section>
+
+<!-- おわり -->
+<section class="screen" id="s5">
+  <div class="stamp">⭐</div>
+  <div class="title">よく できました！</div>
+  <div id="saved"></div>
+  <div class="btnrow">
+    <button class="soft" id="againBtn">はじめから</button>
+    <button class="next" id="nextLesson">つぎの おと ▶</button>
+  </div>
+</section>
+
+<div id="parent">
+  <button id="closeParent" style="float:right;font-size:18px">とじる</button>
+  <h2 id="pTitle"></h2>
+  <div class="lines" id="pLines"></div>
+  <h2>記録（1 問ごと・新しい順）</h2>
+  <p><button id="csvBtn">CSV に書き出す</button></p>
+  <table id="logTable"></table>
+</div>
+
+<script src="lessons.js"></script>
+<script src="letters.js"></script>
+<script src="common.js"></script>
+<script src="lesson.js"></script>
+</body>
+</html>

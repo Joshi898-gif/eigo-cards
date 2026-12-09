@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>フォニックス</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: "Yu Gothic UI", "Hiragino Sans", sans-serif; background: #fff7e8; color: #333; user-select: none; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; }
+  h1 { margin: 0; font-size: 26px; color: #6a4a2a; }
+  .who { display: flex; gap: 10px; align-items: center; font-size: 18px; color: #8a7050; }
+  .who button { font-size: 20px; padding: 8px 18px; border-radius: 20px; border: 2px solid #f2c08a; background: #fff; color: #6a4a2a; }
+  .who button.on { background: #e0603a; color: #fff; border-color: #e0603a; }
+  .groups { padding: 4px 18px 30px; }
+  .group { margin: 14px 0; }
+  .gname { font-size: 15px; color: #a08868; margin: 0 0 6px 4px; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; }
+  .snd { position: relative; width: 96px; height: 96px; border-radius: 24px; border: none; background: #fff; box-shadow: 0 5px 0 #ecd6b8;
+         font-family: "Comic Sans MS", "Segoe Print", sans-serif; font-size: 40px; color: #e0603a; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .snd:active { transform: translateY(3px); box-shadow: 0 2px 0 #ecd6b8; }
+  .snd .sub { font-family: "Yu Gothic UI", sans-serif; font-size: 12px; color: #a08868; }
+  .snd .star { position: absolute; top: -6px; right: -6px; font-size: 26px; }
+  .snd.next { outline: 4px solid #f2a23a; }
+  .links { padding: 0 18px 30px; display: flex; gap: 16px; flex-wrap: wrap; }
+  .links a, .links button { font-size: 15px; color: #8a7050; background: #fff; border: 1px solid #e6d6c0; border-radius: 12px; padding: 8px 14px; text-decoration: none; }
+  .snd.rev { font-family: "Yu Gothic UI", sans-serif; font-size: 20px; color: #6a8a3a; background: #f4fae8; }
+</style>
+</head>
+<body>
+<header>
+  <h1>フォニックス（42 の おと）</h1>
+  <div class="who" id="who">だれ？</div>
+</header>
+<div class="groups" id="groups"></div>
+<div class="links">
+  <a href="check.html">おうちの人へ：音の確認</a>
+  <button id="rename">なまえを かえる</button>
+  <button id="dl">おうちの人へ：きろくを Excel に</button>
+</div>
+<script src="lessons.js"></script>
+<script src="common.js"></script>
+<script>
+const who = document.getElementById("who");
+function drawWho() {
+  const names = getNames(), cur = getChild();
+  who.innerHTML = "だれ？ " + names.map((n, i) => `<button data-i="${i}" class="${i === cur ? "on" : ""}">${n}</button>`).join("");
+  who.querySelectorAll("button").forEach(b => b.onclick = () => { setChild(+b.dataset.i); drawWho(); drawGroups(); });
+}
+function drawGroups() {
+  const done = getDone();
+  const firstNotDone = allDays().find(d => !done[d.id]);
+  const box = document.getElementById("groups");
+  box.innerHTML = "";
+  for (let g = 1; g <= 7; g++) {
+    const ls = DATA.lessons.filter(l => l.g === g);
+    const div = document.createElement("div"); div.className = "group";
+    div.innerHTML = `<div class="gname">グループ ${g}</div><div class="row"></div>`;
+    const row = div.querySelector(".row");
+    for (const l of ls) {
+      const b = document.createElement("button");
+      b.className = "snd" + (firstNotDone && l.id === firstNotDone.id ? " next" : "");
+      b.innerHTML = `${l.label}${l.sub ? `<span class="sub">${l.sub}</span>` : ""}${done[l.id] ? '<span class="star">⭐</span>' : ""}`;
+      b.onclick = () => location.href = "lesson.html?id=" + encodeURIComponent(l.id);
+      row.appendChild(b);
+    }
+    const r = document.createElement("button");
+    r.className = "snd rev" + (firstNotDone && firstNotDone.id === "rev" + g ? " next" : "");
+    r.innerHTML = `ふくしゅう${done["rev" + g] ? '<span class="star">⭐</span>' : ""}`;
+    r.onclick = () => location.href = "lesson.html?review=" + g;
+    row.appendChild(r);
+    box.appendChild(div);
+  }
+}
+document.getElementById("rename").onclick = () => {
+  const names = getNames();
+  for (let i = 0; i < 3; i++) {
+    const v = prompt(`${i + 1} 人目の なまえ`, names[i]);
+    if (v !== null && v.trim()) names[i] = v.trim();
+  }
+  setNames(names); drawWho();
+};
+document.getElementById("dl").onclick = downloadHistory;
+drawWho(); drawGroups();
+</script>
+</body>
+</html>
