@@ -893,6 +893,15 @@
  "la coquille Saint-Jacques (f)": {
   "generated": true
  },
+ "la taupe (f)": {
+  "file": "Talpa_europaea_MHNT_Tete.jpg",
+  "page": "",
+  "desc": "https://commons.wikimedia.org/w/index.php?curid=23094494",
+  "artist": "<div class=\"fn value\">\n<a href=\"//commons.wikimedia.org/wiki/User:Archaeodontosaurus\" title=\"User:Archaeodontosaurus\">Didier Descouens</a></div>",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
  "la pastèque (f)": {
   "file": "Fresh watermelon slices.jpg",
   "page": "Wikimedia Commons",
@@ -1232,6 +1241,9 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
  },
+ "le pain de mie (m)": {
+  "generated": true
+ },
  "la tête (f)": {
   "generated": true
  },
@@ -1408,6 +1420,21 @@
  },
  "la sueur (f)": {
   "generated": true
+ },
+ "le microbe (m)": {
+  "generated": true
+ },
+ "les gencives (f)": {
+  "generated": true
+ },
+ "le bâillement (m)": {
+  "file": "Yawning_Infant,_August_2018.jpg",
+  "page": "",
+  "desc": "https://commons.wikimedia.org/w/index.php?curid=71393854",
+  "artist": "<bdi>Martin Falbisoner</bdi>",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
  },
  "le pantalon (m)": {
   "file": "Trousers-colourisolated.jpg",
@@ -2408,6 +2435,18 @@
  "la Bible (f)": {
   "generated": true
  },
+ "la gymnastique (f)": {
+  "file": "Swiss_gymnast_competing_in_the_Floor_Exercise_at_the_2026_Swiss_Artistic_Gymnastics_Championships_in_Winterthur_Switzerland_14.jpg",
+  "page": "",
+  "desc": "https://commons.wikimedia.org/w/index.php?curid=203101051",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Quejaytee\" title=\"User:Quejaytee\">Quejaytee</a>",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "le plinth (m)": {
+  "generated": true
+ },
  "le camion (m)": {
   "file": "6th generation ISUZU ELF front view.jpg",
   "page": "Wikimedia Commons",
@@ -3113,6 +3152,42 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "credit": "<a rel=\"nofollow\" class=\"external text\" href=\"https://matthewtrader.com/beekeeping-and-honey-production-photos-at-a-small-farm-in-east-texas\">Beekeeping And Honey Production Photos At A Small Farm In East Texas</a> <span class=\"int-own-work\" lang=\"en\">Own work</span>"
  },
+ "la grêle (f)": {
+  "file": "Hand_holding_hail_in_a_strawberry_patch.jpg",
+  "page": "",
+  "desc": "https://commons.wikimedia.org/w/index.php?curid=79919762",
+  "artist": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Rbreidbrown&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Rbreidbrown (page does not exist)\">Rbreidbrown</a>",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "la constellation (f)": {
+  "generated": true
+ },
+ "la plante carnivore (f)": {
+  "file": "Venus_flytrap_(Dionaea_muscipula)_Zagreb_Botanical_Garden_1060.jpg",
+  "page": "",
+  "desc": "https://commons.wikimedia.org/w/index.php?curid=158279706",
+  "artist": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:ImagePerson&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:ImagePerson (page does not exist)\">ImagePerson</a>",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "la pomme de pin (f)": {
+  "file": "Pinecone_grass.jpg",
+  "page": "",
+  "desc": "https://commons.wikimedia.org/w/index.php?curid=69776957",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Prosthetic_Head\" title=\"User:Prosthetic Head\">Prosthetic Head</a>",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "la rosée (f)": {
+  "generated": true
+ },
+ "la météorite (f)": {
+  "generated": true
+ },
  "le violet (m)": {
   "generated": true
  },
@@ -3667,5 +3742,14 @@
  },
  "la chorale (f)": {
   "generated": true
+ },
+ "le cercle d'équipe (m)": {
+  "file": "Netherland_women's_field_hockey_team_huddle_2016-08-19.jpg",
+  "page": "",
+  "desc": "https://commons.wikimedia.org/w/index.php?curid=96113672",
+  "artist": "<a rel=\"nofollow\" class=\"external text\" href=\"https://pixabay.com/users/matthias_lemm-5882917/\">Matthias Lemm</a> on Pixabay",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://pixabay.com/photos/field-hockey-2016-olympics-rio-3646017/published\">https://pixabay.com/photos/field-hockey-2016-olympics-rio-3646017/published</a>: 3 September 2018"
  }
 }

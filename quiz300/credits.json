@@ -893,6 +893,15 @@
  "scallop": {
   "generated": true
  },
+ "mole": {
+  "file": "Talpa_europaea_MHNT_Tete.jpg",
+  "page": "",
+  "desc": "https://commons.wikimedia.org/w/index.php?curid=23094494",
+  "artist": "<div class=\"fn value\">\n<a href=\"//commons.wikimedia.org/wiki/User:Archaeodontosaurus\" title=\"User:Archaeodontosaurus\">Didier Descouens</a></div>",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
  "watermelon": {
   "file": "Fresh watermelon slices.jpg",
   "page": "Wikimedia Commons",
@@ -1232,6 +1241,9 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
  },
+ "loaf": {
+  "generated": true
+ },
  "head": {
   "generated": true
  },
@@ -1408,6 +1420,21 @@
  },
  "sweat": {
   "generated": true
+ },
+ "germ": {
+  "generated": true
+ },
+ "gums": {
+  "generated": true
+ },
+ "yawn": {
+  "file": "Yawning_Infant,_August_2018.jpg",
+  "page": "",
+  "desc": "https://commons.wikimedia.org/w/index.php?curid=71393854",
+  "artist": "<bdi>Martin Falbisoner</bdi>",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
  },
  "pants": {
   "file": "Trousers-colourisolated.jpg",
@@ -2408,6 +2435,18 @@
  "Bible": {
   "generated": true
  },
+ "gymnastics": {
+  "file": "Swiss_gymnast_competing_in_the_Floor_Exercise_at_the_2026_Swiss_Artistic_Gymnastics_Championships_in_Winterthur_Switzerland_14.jpg",
+  "page": "",
+  "desc": "https://commons.wikimedia.org/w/index.php?curid=203101051",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Quejaytee\" title=\"User:Quejaytee\">Quejaytee</a>",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "vault": {
+  "generated": true
+ },
  "truck": {
   "file": "6th generation ISUZU ELF front view.jpg",
   "page": "Wikimedia Commons",
@@ -3113,6 +3152,42 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "credit": "<a rel=\"nofollow\" class=\"external text\" href=\"https://matthewtrader.com/beekeeping-and-honey-production-photos-at-a-small-farm-in-east-texas\">Beekeeping And Honey Production Photos At A Small Farm In East Texas</a> <span class=\"int-own-work\" lang=\"en\">Own work</span>"
  },
+ "hail": {
+  "file": "Hand_holding_hail_in_a_strawberry_patch.jpg",
+  "page": "",
+  "desc": "https://commons.wikimedia.org/w/index.php?curid=79919762",
+  "artist": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Rbreidbrown&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Rbreidbrown (page does not exist)\">Rbreidbrown</a>",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "constellation": {
+  "generated": true
+ },
+ "carnivorous plant": {
+  "file": "Venus_flytrap_(Dionaea_muscipula)_Zagreb_Botanical_Garden_1060.jpg",
+  "page": "",
+  "desc": "https://commons.wikimedia.org/w/index.php?curid=158279706",
+  "artist": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:ImagePerson&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:ImagePerson (page does not exist)\">ImagePerson</a>",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "pine cone": {
+  "file": "Pinecone_grass.jpg",
+  "page": "",
+  "desc": "https://commons.wikimedia.org/w/index.php?curid=69776957",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Prosthetic_Head\" title=\"User:Prosthetic Head\">Prosthetic Head</a>",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "dew": {
+  "generated": true
+ },
+ "meteorite": {
+  "generated": true
+ },
  "purple": {
   "generated": true
  },
@@ -3667,5 +3742,14 @@
  },
  "choir": {
   "generated": true
+ },
+ "huddle": {
+  "file": "Netherland_women's_field_hockey_team_huddle_2016-08-19.jpg",
+  "page": "",
+  "desc": "https://commons.wikimedia.org/w/index.php?curid=96113672",
+  "artist": "<a rel=\"nofollow\" class=\"external text\" href=\"https://pixabay.com/users/matthias_lemm-5882917/\">Matthias Lemm</a> on Pixabay",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://pixabay.com/photos/field-hockey-2016-olympics-rio-3646017/published\">https://pixabay.com/photos/field-hockey-2016-olympics-rio-3646017/published</a>: 3 September 2018"
  }
 }
