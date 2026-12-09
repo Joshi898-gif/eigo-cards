@@ -157,7 +157,6 @@ function speak(text,slow){try{const u=new SpeechSynthesisUtterance(text);u.lang=
 function nextAudio(){const q=queue.shift();player._cur=q;if(!q)return;player.src=q.src;const p=player.play();if(p&&p.catch)p.catch(()=>{})}
 function playList(list){try{speechSynthesis.cancel()}catch(e){}queue=list.slice();player.pause();nextAudio()}
 const aEn=(key,text,slow)=>({src:'audio/'+key+((slow||S.slow)?'_s':'')+'.mp3',text,slow:slow||S.slow});
-const aJa=name=>({src:'audio/ja_'+name+'.mp3'});
 function unlockAudio(){if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
   if(actx&&actx.state==='suspended')actx.resume();}
 function beep(ok){if(!actx)return;const t=actx.currentTime;(ok?[660,990]:[300,220]).forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();
@@ -294,7 +293,7 @@ function result(st,ok,ans,kd,sk){
   if(!st.nosrs&&ITEM[st.key]){R.srs=R.srs||{};const was=R.srs[st.key];
     if(!ok){srsUpdate(u,st.key,false);R.srs[st.key]='ng'}else if(!was){srsUpdate(u,st.key,true);R.srs[st.key]='ok'}}
   beep(ok);save()}
-function insAudio(st){const list=[];if(st.ins&&st.ins!==R.lastIns){list.push(aJa(st.ins));R.lastIns=st.ins}return list}
+function insAudio(st){if(st.ins)R.lastIns=st.ins;return []}  // 日本語の声（やり方）は鳴らさない（2026-12-09 保護者の指定）
 
 function showPick(st){
   const pic=st.ch[0].img!=null,q=st.mode==='q';
@@ -394,7 +393,7 @@ function finish(){
   const d=u.days[td]||{n:0,ms:0,ok:0,ng:0,ls:[]};d.n++;d.ms+=R.ms;d.ok+=R.ok;d.ng+=R.ng;d.ls.push(R.lid);u.days[td]=d;
   if(R.adv){u.pos[R.lv]=(u.pos[R.lv]||0)+1;
     if(u.pos[R.lv]>=LV[R.lv].lessons.length&&LV[R.lv+1]&&u.lv===R.lv){u.lv=R.lv+1}}
-  const r=R;u.sess=null;R=null;save();playList([aJa('owari')]);
+  const r=R;u.sess=null;R=null;save();playList([]);
   const stamps=['🌟','🏅','🎉','🌈','🦋','🚀','🌻'];
   app.innerHTML='<div class="end"><div class="stamp">'+stamps[rnd(stamps.length)]+'</div><div class="ins">おつかれさま！</div>'+
     '<div>'+esc(r.title)+'</div><div class="small">⭕ '+r.ok+'　✕ '+r.ng+'　'+Math.max(1,Math.round(r.ms/60000))+'ふん</div>'+
