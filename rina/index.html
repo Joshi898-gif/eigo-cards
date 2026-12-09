@@ -316,10 +316,7 @@ const AUD = { words: null, idx: null, parts: {} };
 const loadJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
 function warmAudio() {
   loadJSON('audio/windex.json').then(j => { AUD.widx = j; }).catch(() => {});
-  loadJSON('audio/index.json').then(j => {
-    AUD.idx = j;
-    setTimeout(() => { for (const p of new Set(Object.values(j))) partAudio(p); }, 2500);
-  }).catch(() => {});
+  loadJSON('audio/index.json').then(j => { AUD.idx = j; }).catch(() => {});
 }
 function partAudio(p) { if (!AUD.parts[p]) AUD.parts[p] = loadJSON(`audio/sents-${p}.json`).catch(() => { delete AUD.parts[p]; return null; }); return AUD.parts[p]; }
 function wpart(p) { AUD.wparts = AUD.wparts || {}; if (!AUD.wparts[p]) AUD.wparts[p] = loadJSON(`audio/words-${p}.json`).catch(() => { delete AUD.wparts[p]; return null; }); return AUD.wparts[p]; }
@@ -569,7 +566,8 @@ function nextQuestion() {
   const field = type === 'a' ? 'ja' : 'w';
   const opts = shuffle([c, ...distractors(c, field)]);
   s.cur = { c, type, opts, field }; s.answered = false;
-  const nx = cardById(s.queue[s.i + 1]); if (nx && AUD.widx && AUD.widx[nx.id]) wpart(AUD.widx[nx.id]);
+  if (AUD.idx && c.ex && AUD.idx[c.ex[0]]) partAudio(AUD.idx[c.ex[0]]);
+  const nx = cardById(s.queue[s.i + 1]); if (nx && AUD.widx && AUD.widx[nx.id]) wpart(AUD.widx[nx.id]); if (nx && AUD.idx && nx.ex && AUD.idx[nx.ex[0]]) partAudio(AUD.idx[nx.ex[0]]);
   renderQuiz();
 }
 function questionHTML(q) {
