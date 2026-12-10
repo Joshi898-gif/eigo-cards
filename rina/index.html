@@ -313,7 +313,8 @@ function nextLabel(r) {
 /* Recorded native audio (en-US neural voice) ships with the page; the
    browser's speech engine is only a fallback, and only with an English voice. */
 const AUD = { words: null, idx: null, parts: {} };
-const loadJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
+const VER = '20261210';   // change when seed.json or audio/ is rebuilt, so tablets do not keep old files
+const loadJSON = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
 function warmAudio() {
   loadJSON('audio/windex.json').then(j => { AUD.widx = j; }).catch(() => {});
   loadJSON('audio/index.json').then(j => { AUD.idx = j; }).catch(() => {});
@@ -475,11 +476,12 @@ function renderHome() {
       <div class="stat"><b>${k.newLeft}</b><span>新しい単語</span></div>
       <div class="stat ${k.weak ? 'warn' : ''}"><b>${k.weak}</b><span>苦手</span></div>
     </div>
-    <button class="btn primary block" id="go" ${todo ? '' : 'disabled'} style="min-height:60px;font-size:18px">${todo ? `クイズを始める（${todo}問）` : 'きょうの分は終わりました'}</button>
+    <button class="btn primary block" id="go" ${todo ? '' : 'disabled'} style="min-height:60px;font-size:18px">${todo ? `クイズを始める（${Math.min(todo, SIT)}問）` : 'きょうの分は終わりました'}</button>
+    ${todo > SIT ? `<div class="small muted" style="text-align:center">きょうの分は全部で${todo}問。${SIT}問ずつ出します。</div>` : ''}
     <button class="btn block" id="goWeak" ${k.weak ? '' : 'disabled'}>苦手な単語だけ出題する（${k.weak}語）</button>
     ${!todo && k.unseen ? `<button class="btn ghost block" id="more">新しい単語をあと10語やる</button>` : ''}
     <div class="card small muted">
-      全${k.total}語のうち ${k.learned}語を学習中。<br>わすれかけたころに、もう一度出ます（忘却曲線）。まちがえた単語は10分後と、同じ回の4問あとにもう一度。正解するたびに 1日→3日→約1週間→約3週間… と間があきます。3回続けて正解すると「苦手」から外れます。<br>知っている単語は「もう知ってる」を押すと、もう出ません。
+      全${k.total}語のうち ${k.learned}語を学習中。<br>わすれかけたころに、もう一度出ます（忘却曲線）。まちがえた単語は10分後と、同じ回の4問あとにもう一度。正解するたびに 1日→3日→約1週間→約3週間… と間があきます。3回続けて正解すると「苦手」から外れます。<br>知っている単語は「もう知ってる」を押すと、もう出ません。<br>答えのあとの例文で、わからない単語をタップすると、その単語の意味が見られます。
     </div>
   </div>`;
   $('#go')?.addEventListener('click', () => startQuiz('normal'));
@@ -488,6 +490,7 @@ function renderHome() {
 }
 
 /* ---------- quiz ---------- */
+const SIT = 30;   // questions in one sitting; the rest wait for the next press
 function startQuiz(mode) {
   const now = Date.now(), vis = visibleCards();
   let ids;
@@ -500,7 +503,7 @@ function startQuiz(mode) {
     const fresh = vis.filter(c => !S.srs[c.id] && lvOn(c))
       .map((c, k) => ({ c, k })).sort((a, b) => (added(a.c) - added(b.c)) || ((a.c.at || 0) - (b.c.at || 0)) || (lvRank(a.c) - lvRank(b.c)) || ((b.c.n || 0) - (a.c.n || 0)) || (a.k - b.k))
       .slice(0, n).map(x => x.c.id);
-    ids = [...due, ...fresh];
+    ids = [...due, ...fresh].slice(0, mode === 'extra' ? 1e9 : SIT);
   }
   if (!ids.length) { toast('出題できる単語がありません。'); return; }
   session = { mode, queue: ids, i: 0, total: ids.length, done: 0, right: 0, wrongIds: new Set(), retries: {}, answered: false };
@@ -521,7 +524,7 @@ function defGivesAway(c) {
 /* meanings shown as choices: drop a leading "（この英文では）" and keep them short,
    so an AI-made meaning does not stand out from the others */
 function choiceJa(s) {
-  s = String(s || '').replace(/^[（(][^）)]{0,20}[）)]\s*/, '').replace(/^この(?:英文|文脈|文)では[、,：:]?\s*/, '').trim();
+  s = String(s || '').replace(/[（(][^）)]*[A-Za-z][^）)]*[）)]/g, '').replace(/^[（(][^）)]*(?:英文|文脈|ここでは)[^）)]*[）)]\s*/, '').replace(/^この(?:英文|文脈|文)では[、,：:]?\s*/, '').trim();
   return s.length > 42 ? s.slice(0, 40) + '…' : s;
 }
 function pickType(c) {
@@ -548,13 +551,21 @@ function jaClose(a, b) {
 }
 function distractors(c, field) {
   const key = x => field === 'ja' ? choiceJa(x.ja) : x.w;
-  const pool = visibleCards().filter(x => x.id !== c.id && x[field] && key(x) !== key(c) && !(field === 'ja' && jaClose(x.ja, c.ja)));
+  const av = new Set(c.av || []), kc = key(c);
+  // checked only for the few cards actually drawn: testing all 4,900 meanings made every question slow on a tablet
+  const ok = x => x.id !== c.id && x[field] && key(x) && key(x) !== kc && !av.has(x.id) && !(x.av && x.av.includes(c.id)) && !(field === 'ja' && jaClose(x.ja, c.ja));
   const p0 = (c.pos || '').charAt(0);
-  const near = x => Math.abs(lvRank(x) - lvRank(c)) <= 1;
-  const same = [...shuffle(pool.filter(x => (x.pos || '').charAt(0) === p0 && near(x))), ...shuffle(pool.filter(x => (x.pos || '').charAt(0) === p0 && !near(x)))];
-  const other = shuffle(pool.filter(x => (x.pos || '').charAt(0) !== p0));
-  const out = []; const seen = new Set([key(c)]);
-  for (const x of [...same, ...other]) { if (!seen.has(key(x))) { seen.add(key(x)); out.push(x); } if (out.length === 3) break; }
+  const tiers = [[], [], []];   // same part of speech and a near level; same part of speech; the rest
+  for (const x of visibleCards()) tiers[(x.pos || '').charAt(0) === p0 ? (Math.abs(lvRank(x) - lvRank(c)) <= 1 ? 0 : 1) : 2].push(x);
+  const out = []; const seen = new Set([kc]);
+  for (const t of tiers) {
+    for (const x of shuffle(t)) {
+      if (out.length === 3) break;
+      if (seen.has(key(x)) || !ok(x)) continue;
+      seen.add(key(x)); out.push(x);
+    }
+    if (out.length === 3) break;
+  }
   return out;
 }
 function nextQuestion() {
@@ -687,7 +698,7 @@ function renderList() {
   const chip = (k, l) => `<button class="chip" data-f="${k}" aria-pressed="${f === k}">${l}</button>`;
   view.innerHTML = `<div class="stack">
     <input class="search" id="q" type="search" placeholder="単語・意味で検索" value="${esc(listQuery)}" aria-label="検索">
-    <div class="chips">${chip('all', 'すべて')}${presentLv().map(l => chip('lv:' + l, l)).join('')}${chip('added', '追加した単語')}${chip('weak', '苦手')}${chip('learning', '学習中')}${chip('new', '未学習')}${chip('excl', '知ってる')}</div>
+    <div class="chips">${chip('all', 'すべて')}${presentLv().map(l => chip('lv:' + l, l)).join('')}${allCards().some(c => c.src === 'app' || c.src === 'tap') ? chip('added', '追加した単語') : ''}${chip('weak', '苦手')}${chip('learning', '学習中')}${chip('new', '未学習')}${chip('excl', '知ってる')}</div>
     <div class="small muted">${cs.length}語</div>
     ${cs.length ? `<div class="list">${cs.slice(0, 400).map(c => {
       const r = S.srs[c.id]; const weak = isWeak(c.id);
@@ -1157,6 +1168,12 @@ function findExisting(text) {
   return cs.find(c => c.id === k || slug(c.w) === k) || cs.find(c => samePhrase(text, c.w)) || cs.find(c => c.form && samePhrase(text, c.form)) || null;
 }
 
+/* No AI on this screen (shared page): a tap on a word in an example shows that word's card. */
+function lookupWord(tw) {
+  const w = tw.dataset.w || tw.textContent, found = findExisting(w);
+  const sh = wordSheet();
+  paintSheet(sh, found ? detailHTML(found) : `<div class="w-en big">${esc(w)}</div><p class="muted" style="margin:0">この単語のカードはありません。</p>`);
+}
 function wordSheet() {
   const sh = document.createElement('div'); sh.className = 'sheet';
   sh.addEventListener('click', e => { if (e.target === sh) sh.remove(); });
@@ -1246,14 +1263,43 @@ function renderSettings() {
     <div class="card stack">
       <h2>1日に出す新しい単語の数</h2>
       <select id="npd" aria-label="1日の新しい単語の数">${[5, 10, 15, 20, 30, 50].map(n => `<option value="${n}" ${S.settings.newPerDay === n ? 'selected' : ''}>${n}語</option>`).join('')}</select>
-      <p class="small muted" style="margin:0">復習は数に関係なく、すべて出題します。</p>
+      <p class="small muted" style="margin:0">復習は、この数に関係なく出題します。クイズは1回${SIT}問までで、残りは次の回に出ます。</p>
     </div>
+    ${S.mode === 'db' ? '' : `<div class="card stack">
+      <h2>記録のバックアップ</h2>
+      <p class="small muted" style="margin:0">記録はこの端末のブラウザにだけあります。ときどき書き出しておくと、消えたときや別の端末に移すときに戻せます。</p>
+      <div class="actions"><button class="btn" id="bkOut">記録を書き出す</button><button class="btn" id="bkIn">記録を読みこむ</button></div>
+      <input type="file" id="bkFile" accept=".json,application/json" hidden>
+    </div>`}
     <div class="card small muted stack">
       <div>保存先：${S.mode === 'db' ? 'claude.ai（どの端末で開いても同じ記録）' : 'この端末のブラウザだけ（あなたの記録はほかの人には見えません）'}</div>
       <div>単語 ${k.total}語 ／ 学習中 ${k.learned}語 ／ 苦手 ${k.weak}語 ／ 知ってる ${Object.keys(S.excl).length}語</div>
       <div>${presentLv().map(l => `${l} ${S.seedCards.filter(c => c.lv === l).length}語`).join(' ／ ')}</div>
     </div>
   </div>`;
+  const bo = $('#bkOut');
+  if (bo) {
+    bo.onclick = () => {
+      const d = new Date(), z = n => String(n).padStart(2, '0');
+      const blob = new Blob([JSON.stringify({ app: LKEY, at: Date.now(), srs: S.srs, excl: S.excl, settings: S.settings })], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = `理奈のメモリーカード_記録_${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}.json`;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      toast('記録を書き出しました');
+    };
+    $('#bkIn').onclick = () => $('#bkFile').click();
+    $('#bkFile').onchange = async e => {
+      const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+      try {
+        const d = JSON.parse(await f.text());
+        if (d.app !== LKEY || typeof d.srs !== 'object' || !d.srs) throw 0;
+        const n = Object.keys(d.srs).length, now = Object.keys(S.srs).length;
+        if (!confirm(`書き出した記録（学習中 ${n}語）を読みこみます。今の記録（学習中 ${now}語）は消えて、入れかわります。よろしいですか？`)) return;
+        S.srs = d.srs; S.excl = d.excl || {}; if (d.settings) S.settings = { ...S.settings, ...d.settings };
+        saveLocal(); toast('記録を読みこみました'); renderSettings();
+      } catch (x) { toast('このファイルは読みこめません。'); }
+    };
+  }
   $('#npd').onchange = e => put('meta', 'settings', { ...S.settings, newPerDay: +e.target.value });
   view.querySelectorAll('input[data-lv]').forEach(b => b.onchange = () => {
     const levels = { ...(S.settings.levels || {}), [b.dataset.lv]: b.checked };
@@ -1265,7 +1311,7 @@ function renderSettings() {
 /* ---------- global events ---------- */
 document.addEventListener('click', e => {
   const tw = e.target.closest('.tw');
-  if (tw) { pickWord(tw); return; }
+  if (tw) { if (S.editor && sampleRef) pickWord(tw); else lookupWord(tw); return; }
   const say = e.target.closest('[data-say]'); if (say) { speak(say.dataset.say, { w: say.dataset.aw, s: say.dataset.as }); return; }
   const op = e.target.closest('[data-open]'); if (op) { openSheet(op.dataset.open); return; }
   const tb = e.target.closest('.tab'); if (tb) { if (tb.dataset.tab === 'home' && tab === 'home' && session) return; setTab(tb.dataset.tab); }
@@ -1280,7 +1326,7 @@ document.addEventListener('keydown', e => {
 /* ---------- boot ---------- */
 async function boot() {
   try {
-    const seed = await (await fetch('seed.json')).json();
+    const seed = await (await fetch('seed.json?v=' + VER)).json();
     S.seedCards = seed.cards || [];
     for (const s of seed.sets || []) S.seedSets[s.id] = s;
   } catch (e) { view.innerHTML = '<div class="card">カードのデータを読み込めませんでした。ページを開き直してください。</div>'; return; }
