@@ -41,13 +41,18 @@ const COLUMNS = ["日時", "名前", "レッスン", "かかった時間（分�
 function downloadHistory() {
   const h = JSON.parse(localStorage.getItem("phonics_history") || "[]");
   if (!h.length) { alert("まだ きろくが ありません。"); return; }
+  saveCsv(COLUMNS, h.map(r => COLUMNS.map(c => r[c])), "フォニックス学習記録");
+}
+function saveCsv(head, rows, base) {
   const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const csv = [COLUMNS, ...h.map(r => COLUMNS.map(c => r[c]))].map(r => r.map(esc).join(",")).join("\r\n");
+  const csv = [head, ...rows].map(r => r.map(esc).join(",")).join("\r\n");
+  const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" }));
-  a.download = "フォニックス学習記録_" + new Date().toISOString().slice(0, 10) + ".csv";
+  a.download = `${base}_${day}.csv`;
   document.body.appendChild(a); a.click(); a.remove();
 }
+const escHtml = v => String(v ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 // 49 日の並び：各グループの 6 音のあとに「ふくしゅうの日」（id は "rev1"〜"rev7"）
 function allDays() {

@@ -7,19 +7,21 @@
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; }
-  body { font-family: "Yu Gothic UI", "Hiragino Sans", sans-serif; background: #fff7e8; color: #333; user-select: none; overflow: hidden; }
-  #bar { position: fixed; top: 0; left: 64px; right: 124px; height: 64px; display: flex; align-items: center; justify-content: center; gap: 4px; }
-  .step { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 5px; border-radius: 14px; cursor: pointer; }
+  html { touch-action: manipulation; }
+  body { font-family: "Yu Gothic UI", "Hiragino Sans", sans-serif; background: #fff7e8; color: #333; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overflow: hidden; }
+  #bar { position: fixed; top: 0; left: 64px; right: 124px; height: 64px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .step { min-width: 56px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 5px; border-radius: 14px; cursor: pointer; }
   .step:hover, .step:active { background: #f6e6cf; }
   .step.fin { cursor: default; background: none; }
   .dot { width: 18px; height: 18px; border-radius: 50%; background: #ead9c0; }
-  .name { font-size: 14px; color: #b8a58c; white-space: nowrap; }
+  .name { font-size: 16px; color: #b8a58c; white-space: nowrap; }
   .step.done .dot { background: #f2a23a; }
   .step.now .dot { background: #e0603a; transform: scale(1.3); }
   .step.now .name { color: #e0603a; font-weight: bold; font-size: 17px; }
   #home { position: fixed; top: 10px; left: 12px; font-size: 22px; background: #fff; border: 1px solid #e6d6c0; border-radius: 12px; padding: 4px 12px; color: #8a7050; text-decoration: none; }
+  @media (max-width: 640px) { .step:not(.now) .name { display: none; } .step { min-width: 30px; } }
   #parentBtn { position: fixed; top: 10px; right: 12px; font-size: 14px; color: #998; background: none; border: 1px solid #ddc; border-radius: 10px; padding: 6px 10px; }
-  .screen { position: absolute; top: 64px; left: 0; right: 0; bottom: 0; display: none; flex-direction: column; align-items: center; justify-content: safe center; gap: 20px; padding: 12px; overflow: auto; }
+  .screen { position: absolute; top: 64px; left: 0; right: 0; bottom: 0; display: none; flex-direction: column; align-items: center; justify-content: center; justify-content: safe center; gap: 20px; padding: 12px; overflow: auto; }
   .screen.show { display: flex; }
   .title { font-size: 28px; font-weight: bold; color: #6a4a2a; text-align: center; }
   .lab { font-family: "Comic Sans MS", "Segoe Print", sans-serif; color: #e0603a; }
@@ -53,7 +55,7 @@
   .ww .word { font-family: "Comic Sans MS", sans-serif; font-size: 34px; }
   .ww .ipa { font-size: 15px; color: #777; font-family: "Segoe UI", "Lucida Sans Unicode", sans-serif; }
   .ww .mean { font-size: 14px; color: #999; }
-  #writeSvg { height: min(50vh, 70vw); background: #fff; border-radius: 30px; box-shadow: 0 6px 0 #ecd6b8; }
+  #writeSvg { height: min(50vh, 70vw); max-height: 42vh; background: #fff; border-radius: 30px; box-shadow: 0 6px 0 #ecd6b8; }
   .stamp { font-size: 150px; animation: pop .6s; }
   .tiles { display: flex; gap: 14px; }
   .tile { font-family: "Comic Sans MS", sans-serif; font-size: 72px; color: #333; background: #fff; border-radius: 22px; box-shadow: 0 6px 0 #ecd6b8; min-width: 96px; padding: 4px 18px; text-align: center; cursor: pointer; }

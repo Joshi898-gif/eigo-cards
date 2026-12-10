@@ -57,7 +57,7 @@ const DATA = {
   },
   "barbecue": {
    "pic": "🍖",
-   "ipa": "/ˈbɑrbɪkju/",
+   "ipa": "/ˈbɑrbɪˌkju/",
    "mean": "バーベキュー",
    "file": "barbecue"
   },
@@ -92,7 +92,7 @@ const DATA = {
    "file": "bike"
   },
   "boat": {
-   "pic": "⛵",
+   "pic": "🚣",
    "ipa": "/ˈboʊt/",
    "mean": "ボート",
    "file": "boat"
@@ -134,7 +134,7 @@ const DATA = {
    "file": "brother"
   },
   "bug": {
-   "pic": "🐞",
+   "pic": "🪲",
    "ipa": "/ˈbʌɡ/",
    "mean": "むし（てんとうむし）",
    "file": "bug"
@@ -211,17 +211,17 @@ const DATA = {
    "mean": "にわとり",
    "file": "chicken"
   },
-  "chips": {
-   "pic": "🍟",
-   "ipa": "/ˈtʃɪps/",
-   "mean": "ポテト",
-   "file": "chips"
-  },
   "chocolate": {
    "pic": "🍫",
    "ipa": "/ˈtʃɔklət/",
    "mean": "チョコレート",
    "file": "chocolate"
+  },
+  "chopsticks": {
+   "pic": "🥢",
+   "ipa": "/ˈtʃɑpˌstɪks/",
+   "mean": "おはし",
+   "file": "chopsticks"
   },
   "church": {
    "pic": "⛪",
@@ -289,6 +289,12 @@ const DATA = {
    "mean": "とうもろこし",
    "file": "corn"
   },
+  "couch": {
+   "pic": "🛋️",
+   "ipa": "/ˈkaʊtʃ/",
+   "mean": "ソファ",
+   "file": "couch"
+  },
   "cow": {
    "pic": "🐄",
    "ipa": "/ˈkaʊ/",
@@ -297,7 +303,7 @@ const DATA = {
   },
   "cucumber": {
    "pic": "🥒",
-   "ipa": "/ˈkjukʌmbər/",
+   "ipa": "/ˈkjuˌkʌmbər/",
    "mean": "きゅうり",
    "file": "cucumber"
   },
@@ -333,7 +339,7 @@ const DATA = {
   },
   "dinosaur": {
    "pic": "🦕",
-   "ipa": "/ˈdaɪnəsɔr/",
+   "ipa": "/ˈdaɪnəˌsɔr/",
    "mean": "きょうりゅう",
    "file": "dinosaur"
   },
@@ -355,6 +361,12 @@ const DATA = {
    "mean": "ドア",
    "file": "door"
   },
+  "doughnut": {
+   "pic": "🍩",
+   "ipa": "/ˈdoʊˌnʌt/",
+   "mean": "ドーナツ",
+   "file": "doughnut"
+  },
   "drum": {
    "pic": "🥁",
    "ipa": "/ˈdrʌm/",
@@ -373,22 +385,22 @@ const DATA = {
    "mean": "たまご",
    "file": "egg"
   },
-  "elbow": {
-   "pic": "💪",
-   "ipa": "/ˈɛlˌboʊ/",
-   "mean": "ひじ",
-   "file": "elbow"
-  },
   "elephant": {
    "pic": "🐘",
    "ipa": "/ˈɛləfənt/",
    "mean": "ぞう",
    "file": "elephant"
   },
+  "elevator": {
+   "pic": "🛗",
+   "ipa": "/ˈɛləˌveɪtər/",
+   "mean": "エレベーター",
+   "file": "elevator"
+  },
   "elf": {
    "pic": "🧝",
    "ipa": "/ˈɛlf/",
-   "mean": "ようせい",
+   "mean": "エルフ（こびと）",
    "file": "elf"
   },
   "fan": {
@@ -410,7 +422,7 @@ const DATA = {
    "file": "feather"
   },
   "feet": {
-   "pic": "🦶",
+   "pic": "👣",
    "ipa": "/ˈfit/",
    "mean": "あし（りょうあし）",
    "file": "feet"
@@ -453,7 +465,7 @@ const DATA = {
   },
   "football": {
    "pic": "🏈",
-   "ipa": "/ˈfʊtbɔl/",
+   "ipa": "/ˈfʊtˌbɔl/",
    "mean": "フットボール",
    "file": "football"
   },
@@ -475,9 +487,15 @@ const DATA = {
    "mean": "きつね",
    "file": "fox"
   },
+  "fries": {
+   "pic": "🍟",
+   "ipa": "/ˈfraɪz/",
+   "mean": "フライドポテト",
+   "file": "fries"
+  },
   "frog": {
    "pic": "🐸",
-   "ipa": "/ˈfrɑɡ/",
+   "ipa": "/ˈfrɔɡ/",
    "mean": "かえる",
    "file": "frog"
   },
@@ -519,7 +537,7 @@ const DATA = {
   },
   "grandmother": {
    "pic": "👵",
-   "ipa": "/ˈɡrænmʌðər/",
+   "ipa": "/ˈɡrænˌmʌðər/",
    "mean": "おばあさん",
    "file": "grandmother"
   },
@@ -537,7 +555,7 @@ const DATA = {
   },
   "hamburger": {
    "pic": "🍔",
-   "ipa": "/ˈhæmbɜrɡər/",
+   "ipa": "/ˈhæmˌbɜrɡər/",
    "mean": "ハンバーガー",
    "file": "hamburger"
   },
@@ -567,7 +585,7 @@ const DATA = {
   },
   "helicopter": {
    "pic": "🚁",
-   "ipa": "/ˈhɛlɪkɑptər/",
+   "ipa": "/ˈhɛlɪˌkɑptər/",
    "mean": "ヘリコプター",
    "file": "helicopter"
   },
@@ -601,11 +619,11 @@ const DATA = {
    "mean": "こおり",
    "file": "ice"
   },
-  "igloo": {
-   "pic": "🛖",
-   "ipa": "/ˈɪɡlu/",
-   "mean": "かまくら（こおりの いえ）",
-   "file": "igloo"
+  "iguana": {
+   "pic": "🦎",
+   "ipa": "/ɪˈɡwɑnə/",
+   "mean": "イグアナ",
+   "file": "iguana"
   },
   "ill": {
    "pic": "🤒",
@@ -621,7 +639,7 @@ const DATA = {
   },
   "insect": {
    "pic": "🐛",
-   "ipa": "/ˈɪnsɛkt/",
+   "ipa": "/ˈɪnˌsɛkt/",
    "mean": "むし",
    "file": "insect"
   },
@@ -643,15 +661,9 @@ const DATA = {
    "mean": "びん",
    "file": "jar"
   },
-  "jeans": {
-   "pic": "👖",
-   "ipa": "/ˈdʒinz/",
-   "mean": "ジーンズ",
-   "file": "jeans"
-  },
   "jellyfish": {
    "pic": "🪼",
-   "ipa": "/ˈdʒɛlifɪʃ/",
+   "ipa": "/ˈdʒɛliˌfɪʃ/",
    "mean": "くらげ",
    "file": "jellyfish"
   },
@@ -750,6 +762,12 @@ const DATA = {
    "ipa": "/ˈlɪps/",
    "mean": "くちびる",
    "file": "lips"
+  },
+  "lock": {
+   "pic": "🔒",
+   "ipa": "/ˈlɑk/",
+   "mean": "かぎ（じょう）",
+   "file": "lock"
   },
   "log": {
    "pic": "🪵",
@@ -879,7 +897,7 @@ const DATA = {
   },
   "notebook": {
    "pic": "📓",
-   "ipa": "/ˈnoʊtbʊk/",
+   "ipa": "/ˈnoʊtˌbʊk/",
    "mean": "ノート",
    "file": "notebook"
   },
@@ -987,7 +1005,7 @@ const DATA = {
   },
   "ping-pong": {
    "pic": "🏓",
-   "ipa": "/ˈpɪŋpɑŋ/",
+   "ipa": "/ˈpɪŋˌpɑŋ/",
    "mean": "たっきゅう",
    "file": "ping-pong"
   },
@@ -997,11 +1015,23 @@ const DATA = {
    "mean": "ピザ",
    "file": "pizza"
   },
+  "point": {
+   "pic": "👉",
+   "ipa": "/ˈpɔɪnt/",
+   "mean": "ゆびさす",
+   "file": "point"
+  },
   "popcorn": {
    "pic": "🍿",
-   "ipa": "/ˈpɑpkɔrn/",
+   "ipa": "/ˈpɑpˌkɔrn/",
    "mean": "ポップコーン",
    "file": "popcorn"
+  },
+  "pot": {
+   "pic": "🍲",
+   "ipa": "/ˈpɑt/",
+   "mean": "なべ",
+   "file": "pot"
   },
   "queen": {
    "pic": "card:Q♥",
@@ -1026,6 +1056,12 @@ const DATA = {
    "ipa": "/ˈreɪn/",
    "mean": "あめ",
    "file": "rain"
+  },
+  "rat": {
+   "pic": "🐀",
+   "ipa": "/ˈræt/",
+   "mean": "ねずみ",
+   "file": "rat"
   },
   "rescue": {
    "pic": "🛟",
@@ -1053,7 +1089,7 @@ const DATA = {
   },
   "robot": {
    "pic": "🤖",
-   "ipa": "/ˈroʊbɑt/",
+   "ipa": "/ˈroʊˌbɑt/",
    "mean": "ロボット",
    "file": "robot"
   },
@@ -1083,7 +1119,7 @@ const DATA = {
   },
   "saxophone": {
    "pic": "🎷",
-   "ipa": "/ˈsæksəfoʊn/",
+   "ipa": "/ˈsæksəˌfoʊn/",
    "mean": "サックス",
    "file": "saxophone"
   },
@@ -1279,12 +1315,6 @@ const DATA = {
    "mean": "テント",
    "file": "tent"
   },
-  "thermometer": {
-   "pic": "🌡️",
-   "ipa": "/θərˈmɑmɪtər/",
-   "mean": "おんどけい",
-   "file": "thermometer"
-  },
   "thread": {
    "pic": "🧵",
    "ipa": "/ˈθrɛd/",
@@ -1302,6 +1332,12 @@ const DATA = {
    "ipa": "/ˈθʌm/",
    "mean": "おやゆび",
    "file": "thumb"
+  },
+  "thunder": {
+   "pic": "🌩️",
+   "ipa": "/ˈθʌndər/",
+   "mean": "かみなり",
+   "file": "thunder"
   },
   "tie": {
    "pic": "👔",
@@ -1341,15 +1377,9 @@ const DATA = {
   },
   "toothbrush": {
    "pic": "🪥",
-   "ipa": "/ˈtuθbrʌʃ/",
+   "ipa": "/ˈtuθˌbrʌʃ/",
    "mean": "はブラシ",
    "file": "toothbrush"
-  },
-  "torch": {
-   "pic": "🔦",
-   "ipa": "/ˈtɔrtʃ/",
-   "mean": "かいちゅうでんとう",
-   "file": "torch"
   },
   "train": {
    "pic": "🚆",
@@ -1389,7 +1419,7 @@ const DATA = {
   },
   "unicorn": {
    "pic": "🦄",
-   "ipa": "/ˈjunɪkɔrn/",
+   "ipa": "/ˈjunɪˌkɔrn/",
    "mean": "ユニコーン",
    "file": "unicorn"
   },
@@ -1401,7 +1431,7 @@ const DATA = {
   },
   "vampire": {
    "pic": "🧛",
-   "ipa": "/ˈvæmpaɪər/",
+   "ipa": "/ˈvæmˌpaɪər/",
    "mean": "きゅうけつき",
    "file": "vampire"
   },
@@ -1414,7 +1444,7 @@ const DATA = {
   "vase": {
    "pic": "🏺",
    "ipa": "/ˈveɪs/",
-   "mean": "つぼ",
+   "mean": "かびん",
    "file": "vase"
   },
   "vegetables": {
@@ -1449,7 +1479,7 @@ const DATA = {
   },
   "watermelon": {
    "pic": "🍉",
-   "ipa": "/ˈwɔtərmɛlən/",
+   "ipa": "/ˈwɔtərˌmɛlən/",
    "mean": "すいか",
    "file": "watermelon"
   },
@@ -1486,7 +1516,7 @@ const DATA = {
   "wood": {
    "pic": "🪵",
    "ipa": "/ˈwʊd/",
-   "mean": "き",
+   "mean": "き（ざいもく）",
    "file": "wood"
   },
   "worm": {
@@ -1496,7 +1526,7 @@ const DATA = {
    "file": "worm"
   },
   "yacht": {
-   "pic": "🛥️",
+   "pic": "⛵",
    "ipa": "/ˈjɑt/",
    "mean": "ヨット",
    "file": "yacht"
@@ -1622,7 +1652,7 @@ const DATA = {
    "g": 1,
    "mode": "start",
    "hold": false,
-   "note": "舌先を上の歯の裏につけて、短く息だけ「t」。「ト」にしない。",
+   "note": "舌先を上の歯ぐき（歯のすぐ後ろ）につけて、短く息だけ「t」。「ト」にしない。",
    "intro": [
     "tiger",
     "tent",
@@ -1653,7 +1683,7 @@ const DATA = {
    "note": "「イ」より口をゆるめて短く「ɪ」。「イー」と伸ばさない。",
    "intro": [
     "insect",
-    "igloo",
+    "iguana",
     "ink",
     "pig",
     "six"
@@ -1666,7 +1696,7 @@ const DATA = {
    "no": [
     "apple",
     "sun",
-    "pen"
+    "bed"
    ],
    "src": "pig"
   },
@@ -1720,7 +1750,7 @@ const DATA = {
     "nurse"
    ],
    "no": [
-    "moon",
+    "map",
     "dog",
     "fish"
    ],
@@ -1734,7 +1764,7 @@ const DATA = {
    "g": 2,
    "mode": "start",
    "hold": false,
-   "note": "c と k は同じ音。のどの奥で、短く息だけ「k」。単語の終わりの ck（duck、sock）も同じ音です。",
+   "note": "c と k は同じ音。舌の奥を上あごにつけて、短く息だけ「k」。単語の終わりの ck（duck、sock）も同じ音です。",
    "intro": [
     "cat",
     "cup",
@@ -1767,7 +1797,7 @@ const DATA = {
    "intro": [
     "egg",
     "elephant",
-    "elbow",
+    "elevator",
     "bed",
     "ten"
    ],
@@ -1881,10 +1911,10 @@ const DATA = {
     "duck",
     "door",
     "dolphin",
-    "drum"
+    "dinosaur"
    ],
    "yes": [
-    "dinosaur",
+    "doughnut",
     "dice",
     "deer",
     "diamond"
@@ -1904,7 +1934,7 @@ const DATA = {
    "g": 3,
    "mode": "start",
    "hold": false,
-   "note": "のどの奥で短く「g」。「グ」にしない。",
+   "note": "舌の奥を上あごにつけて、短く「g」。「グ」にしない。",
    "intro": [
     "goat",
     "gorilla",
@@ -1919,7 +1949,7 @@ const DATA = {
    ],
    "no": [
     "cat",
-    "dog",
+    "duck",
     "king"
    ],
    "src": "goat"
@@ -1937,7 +1967,7 @@ const DATA = {
     "octopus",
     "ox",
     "otter",
-    "dog",
+    "sock",
     "box"
    ],
    "yes": [
@@ -1950,7 +1980,7 @@ const DATA = {
     "apple",
     "moon"
    ],
-   "src": "dog"
+   "src": "box"
   },
   {
    "id": "u",
@@ -1960,7 +1990,7 @@ const DATA = {
    "g": 3,
    "mode": "start",
    "hold": false,
-   "note": "口をあまり開けずに、短く「ʌ」。",
+   "note": "口をあまり開けずに、短く「ʌ」。「ア」に近い音です。",
    "intro": [
     "umbrella",
     "up",
@@ -2078,19 +2108,19 @@ const DATA = {
     "snail",
     "train",
     "nail",
-    "cake"
+    "paint"
    ],
    "yes": [
-    "paint",
     "chain",
-    "mail"
+    "mail",
+    "cake"
    ],
    "no": [
     "tree",
     "boat",
     "moon"
    ],
-   "src": "cake"
+   "src": "day"
   },
   {
    "id": "j",
@@ -2111,7 +2141,7 @@ const DATA = {
    "yes": [
     "jacket",
     "joker",
-    "jeans",
+    "jet",
     "jack"
    ],
    "no": [
@@ -2147,7 +2177,7 @@ const DATA = {
     "tree",
     "moon"
    ],
-   "src": "boat"
+   "src": "go"
   },
   {
    "id": "ie",
@@ -2161,14 +2191,15 @@ const DATA = {
    "intro": [
     "pie",
     "tie",
+    "fries",
     "kite",
-    "bike",
-    "five"
+    "bike"
    ],
    "yes": [
     "ice",
     "nine",
-    "slide"
+    "slide",
+    "five"
    ],
    "no": [
     "cat",
@@ -2213,12 +2244,12 @@ const DATA = {
    "g": 4,
    "mode": "has",
    "hold": false,
-   "note": "2 文字で 1 つの音「ɔr」（オァ）。",
+   "note": "2 文字で 1 つの音「ɔr」。「オー」と言いながら舌を奥に引きます。",
    "intro": [
     "fork",
     "corn",
     "horse",
-    "torch",
+    "popcorn",
     "orange"
    ],
    "yes": [
@@ -2231,7 +2262,7 @@ const DATA = {
     "bee",
     "cat"
    ],
-   "src": "fork"
+   "src": "four"
   },
   {
    "id": "z",
@@ -2257,7 +2288,7 @@ const DATA = {
     "bee",
     "cat"
    ],
-   "src": "zebra"
+   "src": "zoo"
   },
   {
    "id": "w",
@@ -2405,7 +2436,7 @@ const DATA = {
    "g": 6,
    "mode": "start",
    "hold": false,
-   "note": "「ヤ」の最初の音「j」。短く言います。",
+   "note": "「ヤ」の最初の音（発音記号では j。文字 j の音ではありません）。短く言います。",
    "intro": [
     "yo-yo",
     "yellow",
@@ -2465,7 +2496,7 @@ const DATA = {
     "chair",
     "cheese",
     "chick",
-    "chips",
+    "chopsticks",
     "cherry"
    ],
    "yes": [
@@ -2532,7 +2563,7 @@ const DATA = {
     "dog",
     "cat"
    ],
-   "src": "that"
+   "src": "other"
   },
   {
    "id": "th_u",
@@ -2547,7 +2578,7 @@ const DATA = {
     "thumb",
     "three",
     "bath",
-    "thermometer"
+    "thunder"
    ],
    "yes": [
     "tooth",
@@ -2559,7 +2590,7 @@ const DATA = {
     "sock",
     "fish"
    ],
-   "src": "thumb"
+   "src": "bath"
   },
   {
    "id": "qu",
@@ -2601,19 +2632,20 @@ const DATA = {
     "mouse",
     "cloud",
     "mouth",
-    "owl"
+    "couch"
    ],
    "yes": [
     "cow",
     "flower",
-    "clown"
+    "clown",
+    "owl"
    ],
    "no": [
     "boat",
     "moon",
     "car"
    ],
-   "src": "couch"
+   "src": "cow"
   },
   {
    "id": "oi",
@@ -2627,7 +2659,7 @@ const DATA = {
    "intro": [
     "coin",
     "oil",
-    "boy",
+    "point",
     "toilet"
    ],
    "yes": [
@@ -2640,7 +2672,7 @@ const DATA = {
     "bee",
     "cat"
    ],
-   "src": "coin"
+   "src": "boy"
   },
   {
    "id": "ue",
@@ -2723,7 +2755,7 @@ const DATA = {
     "bee",
     "cat"
    ],
-   "src": "card"
+   "src": "car"
   }
  ],
  "blend": [
@@ -3055,19 +3087,36 @@ const DATA = {
    ]
   },
   {
-   "w": "dog",
+   "w": "pot",
    "parts": [
     [
-     "d",
-     "d"
+     "p",
+     "p"
     ],
     [
      "o",
      "o"
     ],
     [
-     "g",
-     "g"
+     "t",
+     "t"
+    ]
+   ]
+  },
+  {
+   "w": "rock",
+   "parts": [
+    [
+     "r",
+     "r"
+    ],
+    [
+     "o",
+     "o"
+    ],
+    [
+     "ck",
+     "ck"
     ]
    ]
   },
@@ -3123,7 +3172,7 @@ const DATA = {
    ]
   },
   {
-   "w": "log",
+   "w": "lock",
    "parts": [
     [
      "l",
@@ -3134,8 +3183,8 @@ const DATA = {
      "o"
     ],
     [
-     "g",
-     "g"
+     "ck",
+     "ck"
     ]
    ]
   },
@@ -3419,23 +3468,19 @@ const DATA = {
    ]
   },
   {
-   "w": "frog",
+   "w": "rat",
    "parts": [
-    [
-     "f",
-     "f"
-    ],
     [
      "r",
      "r"
     ],
     [
-     "o",
-     "o"
+     "a",
+     "a"
     ],
     [
-     "g",
-     "g"
+     "t",
+     "t"
     ]
    ]
   },
@@ -3899,23 +3944,19 @@ const DATA = {
    ]
   },
   {
-   "w": "chips",
+   "w": "chain",
    "parts": [
     [
      "ch",
      "ch"
     ],
     [
-     "i",
-     "i"
+     "ai",
+     "ai"
     ],
     [
-     "p",
-     "p"
-    ],
-    [
-     "s",
-     "s"
+     "n",
+     "n"
     ]
    ]
   },
@@ -3997,6 +4038,31 @@ const DATA = {
     [
      "ar",
      "ar"
+    ]
+   ]
+  },
+  {
+   "w": "sister",
+   "parts": [
+    [
+     "s",
+     "s"
+    ],
+    [
+     "i",
+     "i"
+    ],
+    [
+     "s",
+     "s"
+    ],
+    [
+     "t",
+     "t"
+    ],
+    [
+     "er",
+     "er"
     ]
    ]
   },

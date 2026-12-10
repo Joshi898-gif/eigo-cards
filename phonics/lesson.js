@@ -3,6 +3,7 @@
 const A = "audio/";
 const params = new URLSearchParams(location.search);
 const REV = +(params.get("review") || 0);                       // ふくしゅうの日なら グループ番号
+if (params.has("review") && !(REV >= 1 && REV <= 7)) location.replace("index.html");
 const GL = REV ? DATA.lessons.filter(l => l.g === REV) : [];    // そのグループの 6 音
 const LESSON = REV
   ? { id: "rev" + REV, label: "ふくしゅう", sub: "グループ " + REV + "（" + GL.map(l => l.label).join("・") + "）",
@@ -18,18 +19,25 @@ const HAS_REV = REV || LI > 0;
 const NAMES = { sR: "ふくしゅう", s1: "きょうの おと", s2: "たんごを きく", sB: "つなぐ", s3: "ききわけ", s4: "かく", s5: "おわり" };
 const STEPS = REV ? ["sR", "sB", "s3", "s4", "s5"]
                   : (HAS_REV ? ["sR"] : []).concat(["s1", "s2", "sB", "s3", "s4", "s5"]);
-const startedAt = Date.now();
+let startedAt = Date.now();
 let quizState = "やっていない", quizWrong = [], quizRight = 0, quizCount = 0;
 let blendState = "やっていない", blendRight = 0, blendCount = 0;
 
 // ---- 音 ----
-let cur = null, seqId = 0;
+// Audio は 1 つだけ作って使い回す（iPad の Safari は、タップの外で新しく作った音を止めることがある）。
+// 前の音を止めたときも、その音を待っている所を必ず先へ進める（止めると ended が来ず、画面が固まるため）。
+const player = new Audio();
+let seqId = 0, curDone = null;
 function playOne(name) {
   return new Promise(res => {
-    if (cur) cur.pause();
-    cur = new Audio(A + name + ".mp3");
-    cur.onended = res; cur.onerror = res;
-    cur.play().catch(res);
+    if (curDone) curDone();
+    let timer;
+    const done = () => { clearTimeout(timer); if (curDone === done) curDone = null; res(); };
+    curDone = done;
+    timer = setTimeout(done, 8000);                 // 読みこめないときも 8 秒で先へ
+    player.onended = done; player.onerror = done;
+    player.src = A + name + ".mp3";
+    player.play().catch(done);
   });
 }
 async function play(...names) {
@@ -37,7 +45,8 @@ async function play(...names) {
   for (const n of names) { if (id !== seqId) return false; await playOne(n); }
   return id === seqId;
 }
-function stopAll() { seqId++; if (cur) cur.pause(); }
+function stopAll() { seqId++; player.pause(); if (curDone) curDone(); }
+addEventListener("pagehide", stopAll);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const SND_LONG = "l_" + LESSON.id;
 const wf = w => "w_" + WD[w].file;
@@ -61,10 +70,10 @@ function highlight(w) {
   }
   return w;
 }
-function wordHtml(w, withText = true) {
+function wordHtml(w, withText = true, hl = true) {
   const d = WD[w];
   return `<div class="pic${isNum(d.pic) ? " num" : ""}">${picHtml(d.pic)}</div>` + (withText ?
-    `<div class="word">${highlight(w)}</div><div class="ipa">${d.ipa}</div><div class="mean">${d.mean}</div>` : "");
+    `<div class="word">${hl ? highlight(w) : w}</div><div class="ipa">${d.ipa}</div><div class="mean">${d.mean}</div>` : "");
 }
 
 // ---- 画面の切りかえ ----
@@ -94,7 +103,11 @@ document.querySelectorAll("[data-next]").forEach(b => b.onclick = () => {
 document.getElementById("startLab").textContent = REV ? "ふくしゅう" : LESSON.label;
 if (REV) document.getElementById("startLab").style.fontSize = "min(14vh,14vw)";
 document.getElementById("startSub").textContent = LESSON.sub || "";
-document.getElementById("startBtn").onclick = () => show(STEPS[0]);
+const startBtn = document.getElementById("startBtn");
+startBtn.textContent = "▶ " + NAMES[STEPS[0]];
+startBtn.onclick = () => { startedAt = Date.now(); show(STEPS[0]); };
+{ const who = document.createElement("div"); who.className = "bigsub"; who.textContent = "👤 " + childName();
+  startBtn.before(who); }
 
 // ---- ふくしゅう：まえの音（ふくしゅうの日は そのグループの 6 音）をまぜて出す。さわると音が出る ----
 if (HAS_REV) {
@@ -183,7 +196,7 @@ function drawRound() {
           roundDone = true; blendCount++; if (bMark.textContent !== "🤔") blendRight++;
           o.classList.add("ok"); bMark.textContent = "💮";
           bAns.innerHTML = wordHtml(b.w); bAns.style.display = "";
-          await play(wf(b.w)); bNext.disabled = false;
+          bNext.disabled = false; play(wf(b.w));
         } else {
           o.classList.add("ng"); bMark.textContent = "🤔";
           play("b_" + WD[b.w].file);
@@ -206,7 +219,7 @@ function drawRound() {
       if (!roundDone) { roundDone = true; blendCount++; blendRight++; logAnswer(LABEL, "つなぐ（よむ）", b.w, "こたえを きいた", "こたえを きいた"); }
       bAns.innerHTML = wordHtml(b.w); bAns.style.display = "";
       bPics.innerHTML = `<div class="opt ok${isNum(WD[b.w].pic) ? " num" : ""}">${picHtml(WD[b.w].pic)}</div>`;
-      await play("b_" + WD[b.w].file, wf(b.w)); bNext.disabled = false;
+      bNext.disabled = false; play("b_" + WD[b.w].file, wf(b.w));
     };
   }
 }
@@ -221,11 +234,20 @@ document.getElementById("skipBlend").onclick = () => {
 };
 
 // ---- 3 ききわけ（音の日は ⭕❌、ふくしゅうの日は 3 つの音から えらぶ。右下の「とばす」で飛ばせる）----
-let order = [], qi = 0;
+let order = [], qi = 0, quizGen = 0;
 const quizCard = document.getElementById("quizCard"), mark = document.getElementById("mark");
 const choices = document.getElementById("choices");
 document.getElementById("yesno").style.display = REV ? "none" : "";
 const hasLetters = (w, l) => l.id === "ck" ? /[ck]/.test(w) : w.includes(l.letters);
+// 発音記号で、その音が単語に「聞こえる」かを見る（つづりに無くても聞こえる音を、まちがいの選択肢に出さないため）
+const SOUND_IPA = { s: "s", a: "æ", t: "t", i: "ɪ", p: "p", n: "n", ck: "k", e: "ɛ", h: "h", r: "r", m: "m", d: "d(?!ʒ)",
+  g: "ɡ|g", o: "ɑ(?!r)|ɔ(?![rɪ])", u: "ʌ", l: "l", f: "f", b: "b", ai: "eɪ", j: "dʒ", oa: "oʊ", ie: "aɪ", ee: "(?<![aeɔ])i",
+  or: "ɔr", z: "z", w: "w", ng: "ŋ", v: "v", oo_s: "(?<![oa])ʊ", oo_l: "(?<!j)u", y: "j", x: "ks", ch: "tʃ", sh: "(?<!t)ʃ",
+  th_v: "ð", th_u: "θ", qu: "kw", ou: "aʊ", oi: "ɔɪ", ue: "ju", er: "ər|ɜr", ar: "ɑr" };
+const heard = (w, l, atStart) => {
+  const ipa = WD[w].ipa.replace(/[\/ˈˌ]/g, "");
+  return new RegExp((atStart ? "^(?:" : "(?:") + SOUND_IPA[l.id] + ")").test(ipa);
+};
 if (REV) {
   document.getElementById("quizQ").textContent = GL.every(l => l.mode === "start") ? "どの おとで はじまる？" : "どの おとが きこえる？";
 } else {
@@ -240,7 +262,8 @@ function drawQuiz() {
   busy = false;
   if (REV) {
     choices.innerHTML = "";
-    const others = shuffle(GL.filter(l => l !== it.l && !hasLetters(it.w, l) && l.label !== it.l.label)).slice(0, 2);
+    const atStart = GL.every(l => l.mode === "start");
+    const others = shuffle(GL.filter(l => l !== it.l && !hasLetters(it.w, l) && !heard(it.w, l, atStart) && l.label !== it.l.label)).slice(0, 2);
     shuffle([it.l, ...others]).forEach(l => {
       const t = document.createElement("div");
       t.className = "tile"; t.textContent = l.label;
@@ -254,21 +277,21 @@ enter.s3 = () => {
   order = REV
     ? shuffle(GL.map(l => ({ w: shuffle(l.yes.slice())[0], l })))
     : shuffle([...new Set(LESSON.yes)].map(w => ({ w, yes: true })).concat(LESSON.no.map(w => ({ w, yes: false }))));
-  qi = 0; quizRight = 0; quizCount = 0; quizWrong = []; quizState = "とちゅう";
+  qi = 0; quizRight = 0; quizCount = 0; quizWrong = []; quizState = "とちゅう"; quizGen++;
   drawQuiz();
 };
-quizCard.onclick = () => { if (order[qi]) play(wf(order[qi].w)); };
+quizCard.onclick = () => { if (!busy && order[qi]) play(wf(order[qi].w)); };
 async function answer(ok, ansText, rightText) {
   if (busy || !order[qi]) return;
   busy = true;
-  const it = order[qi];
+  const it = order[qi], gen = quizGen;
   logAnswer(LABEL, "ききわけ", it.w, ansText, rightText);
   quizCount++; if (ok) quizRight++; else quizWrong.push(it.w);
   mark.textContent = ok ? "💮" : "🤔";
-  quizCard.innerHTML = wordHtml(it.w);
+  quizCard.innerHTML = wordHtml(it.w, true, it.yes !== false);   // その音が無い単語は赤くしない
   await play(wf(it.w));
   await wait(500);
-  if (document.querySelector(".screen.show").id !== "s3") return;
+  if (gen !== quizGen || document.querySelector(".screen.show").id !== "s3") return;
   qi++;
   if (qi < order.length) drawQuiz(); else { quizState = `${quizRight}/${quizCount}`; goNext("s3"); }
 }
@@ -419,9 +442,9 @@ enter.s5 = async () => {
     "かかった時間（分）": Math.max(1, Math.round((Date.now() - startedAt) / 60000)),
     "つなぐ": blendState, "ききわけ": quizState, "まちがえた単語": quizWrong.join(" "),
   });
-  saved.textContent = "📒 きろく しました";
+  saved.textContent = ok ? "📒 きろく しました" : "📒 きろく しました（パソコンへは あとで おくります）";
 };
-document.getElementById("againBtn").onclick = () => show(STEPS[0]);
+document.getElementById("againBtn").onclick = () => { startedAt = Date.now(); show(STEPS[0]); };
 const DAYS = allDays();
 const nextDay = DAYS[DAYS.findIndex(d => d.id === LESSON.id) + 1];
 const nextBtn = document.getElementById("nextLesson");
@@ -440,7 +463,7 @@ document.getElementById("pLines").innerHTML = REV
   : `${LESSON.note}<br>` +
     `音は、文字の名前（エー、ビー）ではなく、音（${LESSON.hold ? "のばして" : "短く"}）で言います。子どもと一緒に、まねして言ってください。<br>` +
     `「つなぐ」：区切った音（s・u・n）を聞いて、つないだ単語の絵を選びます。6 日目（n）からは、ならった文字だけの単語を、文字にさわって 1 音ずつ言い、つないで読みます。<br>` +
-    `「ききわけ」でまちがえた単語は、最初の音をゆっくり聞かせてください。やらない日は右下の「とばす」で飛ばせます。<br>` +
+    `「ききわけ」でまちがえた単語は、${LESSON.mode === "start" ? "最初の音" : "その音のところ"}をゆっくり聞かせてください。やらない日は右下の「とばす」で飛ばせます。<br>` +
     `「かく」では、紙（ノート）とえんぴつを用意してください。番号の順に、点から書きはじめます。<br>` +
     (HAS_REV ? `「ふくしゅう」では、文字を見せて、子どもに先に音を言わせてから、さわって答え合わせをします。<br>` : "") +
     `かけたら、まえの文字を 2〜3 個、音だけ言って書かせてみてください（聞いて書く練習）。`;
@@ -449,16 +472,13 @@ document.getElementById("parentBtn").onclick = () => {
   const rows = JSON.parse(localStorage.getItem("phonics_log") || "[]").slice().reverse();
   document.getElementById("logTable").innerHTML =
     "<tr><th>日時</th><th>名前</th><th>レッスン</th><th>部分</th><th>問題</th><th>子どもの答え</th><th>正しい答え</th><th>結果</th></tr>" +
-    rows.map(r => `<tr><td>${r.time}</td><td>${r.name || ""}</td><td>${r.lesson}</td><td>${r.part}</td><td>${r.question}</td><td>${r.answer}</td><td>${r.correct}</td><td>${r.result}</td></tr>`).join("");
+    rows.map(r => "<tr>" + [r.time, r.name, r.lesson, r.part, r.question, r.answer, r.correct, r.result].map(v => `<td>${escHtml(v)}</td>`).join("") + "</tr>").join("");
   parent.style.display = "block";
 };
 document.getElementById("closeParent").onclick = () => parent.style.display = "none";
 document.getElementById("csvBtn").onclick = () => {
   const rows = JSON.parse(localStorage.getItem("phonics_log") || "[]");
-  const csv = "日時,名前,レッスン,部分,問題,子どもの答え,正しい答え,結果\n" +
-    rows.map(r => [r.time, r.name || "", r.lesson, r.part, r.question, r.answer, r.correct, r.result].join(",")).join("\n");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv" }));
-  a.download = "フォニックス記録.csv"; a.click();
+  saveCsv(["日時", "名前", "レッスン", "部分", "問題", "子どもの答え", "正しい答え", "結果"],
+    rows.map(r => [r.time, r.name, r.lesson, r.part, r.question, r.answer, r.correct, r.result]), "フォニックス記録");
 };
 show("s0");

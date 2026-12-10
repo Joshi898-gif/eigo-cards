@@ -7,15 +7,16 @@
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin: 0; font-family: "Yu Gothic UI", "Hiragino Sans", sans-serif; background: #fff7e8; color: #333; user-select: none; }
-  header { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; }
+  header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 12px 18px; }
+  html { touch-action: manipulation; }
   h1 { margin: 0; font-size: 26px; color: #6a4a2a; }
   .who { display: flex; gap: 10px; align-items: center; font-size: 18px; color: #8a7050; }
-  .who button { font-size: 20px; padding: 8px 18px; border-radius: 20px; border: 2px solid #f2c08a; background: #fff; color: #6a4a2a; }
+  .who button { white-space: nowrap; font-size: 20px; padding: 8px 18px; border-radius: 20px; border: 2px solid #f2c08a; background: #fff; color: #6a4a2a; }
   .who button.on { background: #e0603a; color: #fff; border-color: #e0603a; }
   .groups { padding: 4px 18px 30px; }
   .group { margin: 14px 0; }
   .gname { font-size: 15px; color: #a08868; margin: 0 0 6px 4px; }
-  .row { display: flex; flex-wrap: wrap; gap: 12px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; }
   .snd { position: relative; width: 96px; height: 96px; border-radius: 24px; border: none; background: #fff; box-shadow: 0 5px 0 #ecd6b8;
          font-family: "Comic Sans MS", "Segoe Print", sans-serif; font-size: 40px; color: #e0603a; display: flex; flex-direction: column; align-items: center; justify-content: center; }
   .snd:active { transform: translateY(3px); box-shadow: 0 2px 0 #ecd6b8; }
@@ -44,7 +45,7 @@
 const who = document.getElementById("who");
 function drawWho() {
   const names = getNames(), cur = getChild();
-  who.innerHTML = "だれ？ " + names.map((n, i) => `<button data-i="${i}" class="${i === cur ? "on" : ""}">${n}</button>`).join("");
+  who.innerHTML = "だれ？ " + names.map((n, i) => `<button data-i="${i}" class="${i === cur ? "on" : ""}">${escHtml(n)}</button>`).join("");
   who.querySelectorAll("button").forEach(b => b.onclick = () => { setChild(+b.dataset.i); drawWho(); drawGroups(); });
 }
 function drawGroups() {
@@ -76,12 +77,14 @@ document.getElementById("rename").onclick = () => {
   const names = getNames();
   for (let i = 0; i < 3; i++) {
     const v = prompt(`${i + 1} 人目の なまえ`, names[i]);
-    if (v !== null && v.trim()) names[i] = v.trim();
+    if (v === null) break;
+    if (v.trim()) names[i] = v.trim();
   }
   setNames(names); drawWho();
 };
 document.getElementById("dl").onclick = downloadHistory;
 drawWho(); drawGroups();
+addEventListener("pageshow", e => { if (e.persisted) { drawWho(); drawGroups(); } });   // もどるボタンで もどったとき ⭐ を新しく
 </script>
 </body>
 </html>
