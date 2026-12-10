@@ -35,7 +35,7 @@
 </style>
 </head>
 <body>
-<header><button id="back" hidden>← もどる</button><span id="head">おやこ ディベート</span></header>
+<header><a id="totop" href="../" style="background:#fff;color:#e67e22;border-radius:10px;padding:6px 12px;font-size:16px;font-weight:bold;text-decoration:none">← トップ</a><button id="back" hidden>← もどる</button><span id="head">おやこ ディベート</span></header>
 <main id="main"></main>
 <script src="data.js"></script>
 <script>
@@ -58,7 +58,7 @@ function devil(d){
   <button class="show">言い返しの例を見る</button><div class="ex">${d.x.map(x=>say(x,true)).join('')}</div></div>`;
 }
 function home(){
-  $back.hidden=true; document.getElementById('head').textContent='おやこ ディベート';
+  $back.hidden=true; document.getElementById('totop').hidden=false; document.getElementById('head').textContent='おやこ ディベート';
   let h='<div class="intro">親が英語で問いかけ、子どもが「I think … because …」で答えます。😈 の役では親がわざとおかしなことを言うので、「I don&#39;t think so, because …」で言い返します。勝ち負けはありません。<br>自分の考えと理由、反対の考えを 1 つ言えたら大成功！</div>';
   let cat=null;
   h+='<div class="list">';
@@ -70,7 +70,7 @@ function home(){
 }
 function topic(n){
   const d=DIALOGS[n]; if(!d) return;
-  $back.hidden=false; document.getElementById('head').textContent='お題 '+n;
+  $back.hidden=false; document.getElementById('totop').hidden=true; document.getElementById('head').textContent='お題 '+n;
   let h=`<div class="title">${esc(d.ja)}</div><div class="title-en">${esc(d.en)}</div><div class="intro">${esc(d.intro)}</div>`;
   for(const r of d.rounds){
     h+=`<div class="round"><span class="no">${r.no} 往復目　${esc(r.label)}</span>${say(r.p,false)}
