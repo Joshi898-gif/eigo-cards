@@ -1265,7 +1265,7 @@ function renderSettings() {
       <select id="npd" aria-label="1日の新しい単語の数">${[5, 10, 15, 20, 30, 50].map(n => `<option value="${n}" ${S.settings.newPerDay === n ? 'selected' : ''}>${n}語</option>`).join('')}</select>
       <p class="small muted" style="margin:0">復習は、この数に関係なく出題します。クイズは1回${SIT}問までで、残りは次の回に出ます。</p>
     </div>
-    ${S.mode === 'db' ? '' : `<div class="card stack">
+    ${S.mode !== 'local' ? '' : `<div class="card stack">
       <h2>記録のバックアップ</h2>
       <p class="small muted" style="margin:0">記録はこの端末のブラウザにだけあります。ときどき書き出しておくと、消えたときや別の端末に移すときに戻せます。</p>
       <div class="actions"><button class="btn" id="bkOut">記録を書き出す</button><button class="btn" id="bkIn">記録を読みこむ</button></div>
