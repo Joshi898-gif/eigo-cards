@@ -224,8 +224,13 @@ async function put(coll, id, data) {
 }
 async function del(coll, id) {
   if (coll === 'cards') delete S.dbCards[id]; else if (coll === 'excluded') delete S.excl[id]; else if (coll === 'photos') delete S.dbPhotos[id];
+  else if (coll === 'srs') delete S.srs[id];
   if (S.mode !== 'db') { saveLocal(); return; }
-  try { await dbRef.collection(coll).doc(id).delete(); } catch (e) { toast('削除できませんでした。'); }
+  // same queue as put(): a delete never overtakes a save of the same doc that is still on its way
+  const key = coll + '/' + id;
+  const p = (pending[key] || Promise.resolve()).catch(() => {}).then(() => dbRef.collection(coll).doc(id).delete());
+  pending[key] = p;
+  try { await p; } catch (e) { toast('削除できませんでした。'); }
 }
 
 /* ---------- cards ---------- */
@@ -576,7 +581,7 @@ function nextQuestion() {
   const type = pickType(c);
   const field = type === 'a' ? 'ja' : 'w';
   const opts = shuffle([c, ...distractors(c, field)]);
-  s.cur = { c, type, opts, field }; s.answered = false;
+  s.cur = { c, type, opts, field }; s.answered = false; s.shownAt = Date.now();
   if (AUD.idx && c.ex && AUD.idx[c.ex[0]]) partAudio(AUD.idx[c.ex[0]]);
   const nx = cardById(s.queue[s.i + 1]); if (nx && AUD.widx && AUD.widx[nx.id]) wpart(AUD.widx[nx.id]); if (nx && AUD.idx && nx.ex && AUD.idx[nx.ex[0]]) partAudio(AUD.idx[nx.ex[0]]);
   renderQuiz();
@@ -622,15 +627,23 @@ function renderQuiz() {
 }
 function answer(i) {
   const s = session, q = s.cur; if (s.answered) return;
+  // a second tap meant for 「次へ」 lands on the new question: ignore taps for a moment after it appears
+  if (Date.now() - (s.shownAt || 0) < 400) return;
   s.answered = true;
-  const ok = i >= 0 && q.opts[i].id === q.c.id;
+  const id = q.c.id;
+  const ok = i >= 0 && q.opts[i].id === id;
   const weakMode = s.mode === 'weak';
-  grade(q.c.id, ok, weakMode);
+  // the record as it was before this answer, so 「まぐれだった」 and 「押しまちがえた」 can start from it
+  const before = S.srs[id] ? { ...S.srs[id] } : null;
+  const wasWrong = s.wrongIds.has(id);
+  let requeued = false;
+  const again = () => { s.queue.splice(Math.min(s.queue.length, s.i + 4), 0, id); };
+  grade(id, ok, weakMode);
   s.done++;
   if (ok) s.right++; else {
-    s.wrongIds.add(q.c.id);
-    const n = (s.retries[q.c.id] || 0);
-    if (n < 2) { s.retries[q.c.id] = n + 1; s.queue.splice(Math.min(s.queue.length, s.i + 4), 0, q.c.id); s.total++; }
+    s.wrongIds.add(id);
+    const n = (s.retries[id] || 0);
+    if (n < 2) { s.retries[id] = n + 1; again(); s.total++; requeued = true; }
   }
   view.querySelectorAll('.choice').forEach((b, k) => {
     b.disabled = true;
@@ -643,7 +656,7 @@ function answer(i) {
     <div class="card">${detailHTML(q.c, { noPhoto: q.type === 'a' })}</div>
     <div class="actions">
       <button class="btn primary wide" id="next" style="min-height:56px">次へ</button>
-      ${ok ? '<button class="btn" id="lucky">まぐれだった</button>' : '<span></span>'}
+      ${ok ? '<button class="btn" id="lucky">まぐれだった</button>' : '<button class="btn" id="undo">押しまちがえた</button>'}
       <button class="btn" id="drop">もう知ってる（出さない）</button>
     </div></div>`;
   if (!ok) speak(q.c.w, { w: q.c.id });
@@ -651,9 +664,20 @@ function answer(i) {
   $('#next').onclick = () => { s.i++; nextQuestion(); window.scrollTo(0, 0); };
   const lucky = $('#lucky');
   if (lucky) lucky.onclick = () => {
-    grade(q.c.id, false, weakMode); s.right--; s.wrongIds.add(q.c.id);
-    if ((s.retries[q.c.id] || 0) < 2) { s.retries[q.c.id] = (s.retries[q.c.id] || 0) + 1; s.queue.splice(Math.min(s.queue.length, s.i + 4), 0, q.c.id); s.total++; }
+    // take the "correct" back first, so the record counts one mistake and no correct answer
+    if (before) S.srs[id] = { ...before }; else delete S.srs[id];
+    grade(id, false, weakMode); s.right--; s.wrongIds.add(id);
+    if ((s.retries[id] || 0) < 2) { s.retries[id] = (s.retries[id] || 0) + 1; again(); s.total++; }
     lucky.disabled = true; lucky.textContent = 'まちがいとして記録しました';
+  };
+  const undo = $('#undo');
+  if (undo) undo.onclick = () => {
+    // a slip of the finger: put the record back as it was and ask the word again a little later
+    if (before) put('srs', id, { ...before }); else del('srs', id);
+    s.done--; if (!wasWrong) s.wrongIds.delete(id);
+    if (requeued) { s.retries[id]--; s.total--; } else again();
+    undo.disabled = true; undo.textContent = '記録を取り消しました';
+    const v = after.querySelector('.verdict'); if (v) v.textContent = 'まちがいの記録を取り消しました（少しあとでもう一度出ます）';
   };
   $('#drop').onclick = () => { excludeCard(q.c); s.queue = s.queue.filter((x, k) => k <= s.i || x !== q.c.id); s.i++; nextQuestion(); window.scrollTo(0, 0); };
 }
