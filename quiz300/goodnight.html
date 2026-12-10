@@ -78,6 +78,7 @@ a{color:inherit}
 .srow .sw b{display:block;font-family:var(--f-en);font-size:17px;line-height:1.2;overflow-wrap:anywhere}
 .srow .sw small{font-size:12px;color:var(--muted)}
 .srow .sn{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.srow .log{font-size:12px;color:var(--muted);line-height:1.5;margin-top:2px;overflow-wrap:anywhere}.srow .log b{font-size:13px}.srow .log .hi{color:var(--leaf)}.srow .log .lo{color:var(--berry)}
 .srow .sn b{font-size:16px;margin-right:6px}
 .srow .sn .hi{color:var(--leaf)}.srow .sn .lo{color:var(--berry)}
 .srow select{font:inherit;font-size:14px;font-weight:700;padding:8px 4px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);max-width:96px}
@@ -167,7 +168,7 @@ a{color:inherit}
   <p class="hist" id="stHist"></p>
   <div class="names" id="stTabs"></div>
   <div class="rank" id="stList"></div>
-  <p class="small left">「できた」言葉は、次からは出ません。「まちがえた」言葉は、できるまで出ます。まだの言葉が 30 より少なくなると、できた言葉を古い順にまた出します。行をタップすると発音が聞けます。記録は、この端末に保存されます。</p>
+  <p class="small left">「できた」言葉は、次からは出ません。「まちがえた」言葉は、できるまで出ます。まだの言葉が 30 より少なくなると、できた言葉を古い順にまた出します。言葉ごとに、答えた日と ⭕✕ を順に残し、「何回目でできたか」を出します。行をタップすると発音が聞けます。記録は、この端末に保存されます。</p>
   <button class="ghost" id="stCopy">📋 記録をコピー</button>
   <button class="linkbtn" id="stReset"></button>
 </section>
@@ -230,12 +231,14 @@ function makeOpts(w){
    DB.rec[kid][word] = [right, wrong, cleared, last]
      cleared: 0 while the word is still to be learned; otherwise the time it was last answered right
      last:    the time of the last answer
+     log:     every answer in order: [[time, 1 right / 0 wrong], ...]  (answers from before 2026-12-10 evening have no log, only the counts)
    DB.hist[kid] = [[day, right, asked], ...]  one line per game */
 function load(){
   let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   if(!d||typeof d!=="object")d={};
   d.rec??={};d.hist??={};d.shown??={};
-  for(const k of KIDS){d.rec[k]??={};d.hist[k]??=[]}
+  for(const k of KIDS){d.rec[k]??={};d.hist[k]??=[];
+    for(const id in d.rec[k]){const r=d.rec[k][id];if(!Array.isArray(r[4])){r[4]=[];if(r[0]+r[1]===1)r[4].push([r[3],r[0]?1:0])}}}
   if(!KIDS.includes(d.active))d.active=KIDS[0];
   return d;
 }
@@ -357,7 +360,7 @@ function finishRound(o,el){
   if(G.done)return;G.done=true;clearTimers();
   const r=G.rounds[G.i],rt=performance.now()-G.t0,ok=!!o&&o.id===r.w.id,now=Date.now();
   // record this word for this child (saved every question, so a game stopped half-way still counts)
-  const ws=(DB.rec[G.kid][r.w.id]??=[0,0,0,0]);if(ok){ws[0]++;ws[2]=now}else{ws[1]++;ws[2]=0}ws[3]=now;save();
+  const ws=(DB.rec[G.kid][r.w.id]??=[0,0,0,0,[]]);if(ok){ws[0]++;ws[2]=now}else{ws[1]++;ws[2]=0}ws[3]=now;(ws[4]??=[]).push([now,ok?1:0]);if(ws[4].length>60)ws[4].splice(0,ws[4].length-60);save();
   freeze();
   const right=G.cards.find(c=>c.o.id===r.w.id);
   for(const c of G.cards)if(c!==right)c.el.classList.add("fade");
@@ -397,6 +400,14 @@ function finishGame(){
 let stWho=KIDS[0],stTab="wrong";
 const ST_TABS=[["wrong","✕ まちがえた"],["done","⭕ できた"],["fresh","まだ"]];
 const dayOf=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()}`};
+const timeOf=t=>{const d=new Date(t);return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`};
+// what the log says about one word: answers not in the log (old ones), which answer was the first right one and when, how many wrong before it
+function story(r){const log=r[4]||[],old=r[0]+r[1]-log.length,i=log.findIndex(x=>x[1]);
+  return {log,old,first:i<0||old>0&&r[0]>log.filter(x=>x[1]).length?null:{n:old+i+1,t:log[i][0],exact:old===0}}}
+function storyLine(r){const s=story(r);let h=s.log.map(x=>`<span class="${x[1]?"hi":"lo"}">${x[1]?"⭕":"✕"}${dayOf(x[0])}</span>`).join(" → ");
+  if(s.old>0)h=`<span>（まえの ${s.old}かいは 日づけなし）</span>`+(h?" → "+h:"");
+  if(s.first)h+=`<br><b class="hi">${s.first.n}かいめで できた（${dayOf(s.first.t)}）</b>`;else if(!r[0])h+=`<br><b class="lo">まだ できていない（✕${r[1]}かい）</b>`;else h+=`<br><b class="hi">できた（何回目かは 記録なし）</b>`;
+  return h}
 function renderStats(){
   const g=groups(stWho),rec=g.rec;
   const chips=(el,items,cur,set)=>{el.innerHTML="";for(const [v,label] of items){const b=document.createElement("button");b.textContent=label;if(v===cur)b.className="on";b.onclick=()=>{set(v);renderStats()};el.appendChild(b)}};
@@ -412,7 +423,7 @@ function renderStats(){
   const empty={wrong:"まちがえた言葉は、ありません。",done:"できた言葉は、まだありません。",fresh:"まだの言葉は、ありません。"}[stTab];
   $("#stList").innerHTML=list.length?list.map(w=>{const r=rec[w.id];
     return `<div class="srow" data-id="${w.id}"><img src="${imgSrc(w)}" alt="" loading="lazy"><div class="sw"><b>${esc(w.en)}</b><small>${esc(w.ja)}</small>`
-      +(r?`<div class="sn">⭕${r[0]} ✕${r[1]}</div>`:"")+`</div><div class="when">${r?dayOf(r[3]):""}</div></div>`}).join(""):`<div class="empty">${empty}</div>`;
+      +(r?`<div class="sn">⭕${r[0]} ✕${r[1]}</div><div class="log">${storyLine(r)}</div>`:"")+`</div><div class="when">${r?dayOf(r[3]):""}</div></div>`}).join(""):`<div class="empty">${empty}</div>`;
   $$("#stList .srow").forEach(el=>el.onclick=()=>play(BYID[el.dataset.id]));
   $("#stReset").textContent=`「${stWho}」の きろくを ぜんぶ 消す`;
 }
@@ -421,7 +432,7 @@ $("#stBack").onclick=()=>go("start");
 $("#stCopy").onclick=()=>{
   const g=groups(stWho),rec=g.rec,label=w=>!rec[w.id]?"まだ":rec[w.id][2]?"できた":"まちがえた";
   const rows=W.filter(w=>rec[w.id]).sort((a,b)=>rec[b.id][1]-rec[a.id][1]);
-  const text=[["なまえ","英語","日本語","いま","できた回数","まちがえた回数","さいごの日"].join("\t"),...rows.map(w=>[stWho,w.en,w.ja,label(w),rec[w.id][0],rec[w.id][1],dayOf(rec[w.id][3])].join("\t"))].join("\n");
+  const text=[["なまえ","英語","日本語","いま","できた回数","まちがえた回数","何回目でできたか","はじめてできた日時","さいごの日","こたえた記録（古い順）"].join("\t"),...rows.map(w=>{const r=rec[w.id],s=story(r);return [stWho,w.en,w.ja,label(w),r[0],r[1],s.first?s.first.n:"",s.first?timeOf(s.first.t):"",dayOf(r[3]),(s.old>0?`（日時なし ${s.old}回） `:"")+s.log.map(x=>(x[1]?"○":"×")+timeOf(x[0])).join(" → ")].join("\t")})].join("\n");
   const done=()=>{$("#stCopy").textContent="✅ コピーしました";setTimeout(()=>{$("#stCopy").textContent="📋 記録をコピー"},1800)};
   const fallback=()=>{const t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();try{document.execCommand("copy");done()}catch(e){}t.remove()};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(fallback);else fallback();
