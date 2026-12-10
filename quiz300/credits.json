@@ -3925,5 +3925,227 @@
  },
  "get dressed": {
   "generated": true
+ },
+ "big": {
+  "generated": true
+ },
+ "small": {
+  "generated": true
+ },
+ "tall": {
+  "generated": true
+ },
+ "short": {
+  "generated": true
+ },
+ "long": {
+  "generated": true
+ },
+ "heavy": {
+  "generated": true
+ },
+ "light": {
+  "generated": true
+ },
+ "hot": {
+  "generated": true
+ },
+ "cold": {
+  "generated": true
+ },
+ "wet": {
+  "generated": true
+ },
+ "dry": {
+  "generated": true
+ },
+ "clean": {
+  "generated": true
+ },
+ "dirty": {
+  "generated": true
+ },
+ "full": {
+  "generated": true
+ },
+ "empty": {
+  "generated": true
+ },
+ "fast": {
+  "generated": true
+ },
+ "slow": {
+  "generated": true
+ },
+ "old": {
+  "generated": true
+ },
+ "new": {
+  "generated": true
+ },
+ "young": {
+  "generated": true
+ },
+ "hard": {
+  "generated": true
+ },
+ "soft": {
+  "generated": true
+ },
+ "bright": {
+  "generated": true
+ },
+ "dark": {
+  "generated": true
+ },
+ "loud": {
+  "generated": true
+ },
+ "quiet": {
+  "generated": true
+ },
+ "broken": {
+  "generated": true
+ },
+ "deep": {
+  "generated": true
+ },
+ "strong": {
+  "generated": true
+ },
+ "weak": {
+  "generated": true
+ },
+ "dangerous": {
+  "generated": true
+ },
+ "crowded": {
+  "generated": true
+ },
+ "happy": {
+  "generated": true
+ },
+ "sad": {
+  "generated": true
+ },
+ "angry": {
+  "generated": true
+ },
+ "sleepy": {
+  "generated": true
+ },
+ "scared": {
+  "generated": true
+ },
+ "surprised": {
+  "generated": true
+ },
+ "hungry": {
+  "generated": true
+ },
+ "thirsty": {
+  "generated": true
+ },
+ "sick": {
+  "generated": true
+ },
+ "tired": {
+  "generated": true
+ },
+ "shy": {
+  "generated": true
+ },
+ "excited": {
+  "generated": true
+ },
+ "sunny": {
+  "generated": true
+ },
+ "cloudy": {
+  "generated": true
+ },
+ "sweet": {
+  "generated": true
+ },
+ "sour": {
+  "generated": true
+ },
+ "spicy": {
+  "generated": true
+ },
+ "sticky": {
+  "generated": true
+ },
+ "frozen": {
+  "generated": true
+ },
+ "sharp": {
+  "generated": true
+ },
+ "thick": {
+  "generated": true
+ },
+ "thin": {
+  "generated": true
+ },
+ "wide": {
+  "generated": true
+ },
+ "narrow": {
+  "generated": true
+ },
+ "striped": {
+  "generated": true
+ },
+ "messy": {
+  "generated": true
+ },
+ "up": {
+  "generated": true
+ },
+ "down": {
+  "generated": true
+ },
+ "upstairs": {
+  "generated": true
+ },
+ "downstairs": {
+  "generated": true
+ },
+ "inside": {
+  "generated": true
+ },
+ "outside": {
+  "generated": true
+ },
+ "forward": {
+  "generated": true
+ },
+ "backward": {
+  "generated": true
+ },
+ "together": {
+  "generated": true
+ },
+ "apart": {
+  "generated": true
+ },
+ "far": {
+  "generated": true
+ },
+ "near": {
+  "generated": true
+ },
+ "left": {
+  "generated": true
+ },
+ "right": {
+  "generated": true
+ },
+ "underwater": {
+  "generated": true
+ },
+ "upside down": {
+  "generated": true
  }
 }
