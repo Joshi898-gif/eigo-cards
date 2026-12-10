@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>さんすう ゲーム</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Meiryo",sans-serif;background:#FFF8E7;color:#27304A;touch-action:manipulation}
+  main{max-width:560px;margin:0 auto;padding:14px 14px 28px}
+  .top{display:flex;align-items:center;justify-content:space-between;min-height:40px}
+  a.back,button.quit{font:inherit;font-size:15px;color:#6E7690;text-decoration:none;background:#fff;border:0;border-radius:14px;padding:8px 12px;box-shadow:0 2px 8px rgba(39,48,74,.08);cursor:pointer}
+  h1{font-size:26px;margin:14px 0 6px;text-align:center}
+  .mode{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0;padding:16px 18px;border:0;border-radius:20px;background:#fff;box-shadow:0 8px 22px rgba(39,48,74,.1);font:inherit;font-size:21px;font-weight:700;color:inherit;text-align:left;cursor:pointer}
+  .mode .ex{display:block;font-size:15px;font-weight:500;color:#6E7690;margin-top:2px}
+  .mode .best{margin-left:auto;font-size:14px;font-weight:500;color:#C77B00;text-align:right;white-space:nowrap}
+  .mode .ic{font-size:30px}
+  .bar{height:10px;background:#F0E6CC;border-radius:6px;overflow:hidden;margin:10px 0 0}
+  .bar i{display:block;height:100%;background:#FFB020;width:0;transition:width .2s}
+  .q{font-size:min(64px,12.5vw);font-weight:800;text-align:center;margin:26px 0 8px;letter-spacing:1px;white-space:nowrap}
+  .box{display:inline-block;min-width:1.7em;height:1.25em;line-height:1.2em;border:4px solid #27304A;border-radius:16px;background:#fff;vertical-align:middle;padding:0 .12em}
+  .box.ok{border-color:#2FA84F;background:#E3F7E8;color:#1E7A38}
+  .box.ng{border-color:#E5484D;background:#FDE8E8;color:#C22F35}
+  .msg{height:44px;text-align:center;font-size:26px;font-weight:700}
+  .msg.ok{color:#1E7A38}.msg.ng{color:#C22F35}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+  .pad button{font:inherit;font-size:34px;font-weight:700;height:74px;border:0;border-radius:18px;background:#fff;color:inherit;box-shadow:0 4px 0 #E3D9BF;cursor:pointer}
+  .pad button:active{transform:translateY(3px);box-shadow:0 1px 0 #E3D9BF}
+  .pad .del{font-size:20px;color:#6E7690}
+  .pad .go{background:#3B82F6;color:#fff;box-shadow:0 4px 0 #2563C4;font-size:26px}
+  .pad .go:disabled{opacity:.45}
+  .end{text-align:center;padding-top:30px}
+  .end .big{font-size:76px}
+  .end .sc{font-size:36px;font-weight:800;margin:6px 0}
+  .end .sub{font-size:19px;color:#6E7690;margin:4px 0}
+  .end .new{font-size:22px;font-weight:700;color:#C77B00;margin:10px 0}
+  .end button{font:inherit;font-size:22px;font-weight:700;border:0;border-radius:18px;padding:14px 26px;margin:14px 6px 0;cursor:pointer}
+  .end .again{background:#3B82F6;color:#fff}.end .home{background:#fff;color:inherit;box-shadow:0 2px 8px rgba(39,48,74,.12)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const N=10, KEY='sansu-v1';
+const MODES=[
+  {id:'add10', ic:'🍎', name:'たしざん', ex:'3 + 4（10 まで）'},
+  {id:'sub10', ic:'🍊', name:'ひきざん', ex:'9 − 4（10 まで）'},
+  {id:'addup', ic:'🚀', name:'くりあがりの たしざん', ex:'8 + 5'},
+  {id:'subdn', ic:'🌙', name:'くりさがりの ひきざん', ex:'13 − 6'},
+  {id:'mix',   ic:'🌈', name:'まぜこぜ', ex:'ぜんぶ まざって でるよ'}
+];
+// それぞれの種類の問題をぜんぶ作る（[a, '+' か '−', b, 答え]）
+function pool(id){
+  const p=[];
+  if(id==='add10'){for(let a=1;a<=9;a++)for(let b=1;a+b<=10;b++)p.push([a,'+',b,a+b])}
+  else if(id==='sub10'){for(let a=2;a<=10;a++)for(let b=1;b<a;b++)p.push([a,'−',b,a-b])}
+  else if(id==='addup'){for(let a=2;a<=9;a++)for(let b=2;b<=9;b++)if(a+b>=11)p.push([a,'+',b,a+b])}
+  else if(id==='subdn'){for(let a=11;a<=18;a++)for(let b=2;b<=9;b++)if(b>a%10&&a-b<=9)p.push([a,'−',b,a-b])}
+  else{['add10','sub10','addup','subdn'].forEach(m=>p.push(...pool(m)))}
+  return p;
+}
+const keyOf=q=>q[0]+q[1]+q[2];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+const DB=Object.assign({best:{},miss:{}},load());
+const app=document.getElementById('app');
+let G=null;
+const sec=ms=>Math.round(ms/1000);
+
+function home(){
+  G=null;
+  let h='<div class="top"><a class="back" href="../">← えいごカード</a></div><h1>🔢 さんすう ゲーム</h1>';
+  for(const m of MODES){
+    const b=DB.best[m.id];
+    h+=`<button class="mode" data-m="${m.id}"><span class="ic">${m.ic}</span><span>${m.name}<span class="ex">${m.ex}</span></span>`+
+       (b?`<span class="best">⭐ ${b.score} / ${N}<br>${sec(b.ms)} びょう</span>`:'')+'</button>';
+  }
+  app.innerHTML=h;
+}
+// 1 回ぶんの 10 問をえらぶ。前にまちがえた問題を 3 問まで先に入れる
+function pick(id){
+  const all=pool(id), by=new Map(all.map(q=>[keyOf(q),q]));
+  const miss=shuffle(Object.keys(DB.miss[id]||{}).filter(k=>by.has(k))).slice(0,3).map(k=>by.get(k));
+  const used=new Set(miss.map(keyOf));
+  const rest=shuffle(all.filter(q=>!used.has(keyOf(q))));
+  return shuffle(miss.concat(rest.slice(0,N-miss.length)));
+}
+function start(id){
+  G={id,qs:pick(id),i:0,ok:0,first:true,again:[],t0:Date.now(),inp:'',lock:false};
+  show();
+}
+function show(){
+  const q=G.qs[G.i];
+  app.innerHTML=`<div class="top"><button class="quit">✕ やめる</button><span>${Math.min(G.i+1,G.qs.length)} / ${G.qs.length}</span></div>
+  <div class="bar"><i style="width:${G.i/G.qs.length*100}%"></i></div>
+  <div class="q">${q[0]} ${q[1]} ${q[2]} = <span class="box" id="box"></span></div>
+  <div class="msg" id="msg"></div>
+  <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${n}</button>`).join('')}
+  <button class="del" data-del="1">けす</button><button data-n="0">0</button><button class="go" id="go" disabled>OK</button></div>`;
+  G.inp='';G.lock=false;
+}
+function paint(){document.getElementById('box').textContent=G.inp;document.getElementById('go').disabled=!G.inp}
+function press(n){if(!G||G.lock)return;if(G.inp.length>=2)return;if(G.inp==='0')G.inp='';G.inp+=n;paint()}
+function del(){if(!G||G.lock)return;G.inp=G.inp.slice(0,-1);paint()}
+function answer(){
+  if(!G||G.lock||!G.inp)return;
+  G.lock=true;
+  const q=G.qs[G.i], right=Number(G.inp)===q[3], box=document.getElementById('box'), msg=document.getElementById('msg');
+  const k=keyOf(q), retry=G.i>=N;           // 11 問目からは、まちがえた問題のやりなおし
+  DB.miss[G.id]=DB.miss[G.id]||{};
+  if(right){
+    box.className='box ok';msg.className='msg ok';msg.textContent='⭕ せいかい！';
+    if(!retry){G.ok++;delete DB.miss[G.id][k]}
+  }else{
+    box.className='box ng';msg.className='msg ng';msg.textContent='こたえは '+q[3];
+    DB.miss[G.id][k]=1;
+    if(!retry)G.qs.push(q);                 // さいごに もう 1 回だけ出す
+  }
+  save();
+  setTimeout(()=>{G.i++;if(G.i>=G.qs.length)finish();else show()},right?550:1700);
+}
+function finish(){
+  const ms=Date.now()-G.t0, id=G.id, score=G.ok, b=DB.best[id];
+  const isNew=!b||score>b.score||(score===b.score&&ms<b.ms);
+  if(isNew){DB.best[id]={score,ms};save()}
+  const face=score===N?'🏆':score>=8?'🌟':score>=5?'😊':'💪';
+  app.innerHTML=`<div class="end"><div class="big">${face}</div><div class="sc">${score} / ${N}</div>
+  <div class="sub">${sec(ms)} びょう</div>${isNew&&b?'<div class="new">🎉 しんきろく！</div>':''}
+  ${b&&!isNew?`<div class="sub">いままでの きろく：${b.score} / ${N}・${sec(b.ms)} びょう</div>`:''}
+  <div><button class="again" data-m="${id}">もういちど</button><button class="home">おわる</button></div></div>`;
+  G=null;
+}
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.m)start(b.dataset.m);
+  else if(b.dataset.n!==undefined)press(b.dataset.n);
+  else if(b.dataset.del)del();
+  else if(b.id==='go')answer();
+  else if(b.classList.contains('quit')||b.classList.contains('home'))home();
+});
+document.addEventListener('keydown',e=>{
+  if(!G)return;
+  if(/^[0-9]$/.test(e.key))press(e.key);
+  else if(e.key==='Backspace')del();
+  else if(e.key==='Enter'){e.preventDefault();answer()}
+});
+home();
+</script>
+</body>
+</html>
