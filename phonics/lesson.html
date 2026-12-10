@@ -24,8 +24,8 @@
   .screen { position: absolute; top: 64px; left: 0; right: 0; bottom: 0; display: none; flex-direction: column; align-items: center; justify-content: center; justify-content: safe center; gap: 20px; padding: 12px; overflow: auto; }
   .screen.show { display: flex; }
   .title { font-size: 28px; font-weight: bold; color: #6a4a2a; text-align: center; }
-  .lab { font-family: "Comic Sans MS", "Segoe Print", sans-serif; color: #e0603a; }
-  .big { font-family: "Comic Sans MS", "Segoe Print", sans-serif; color: #e0603a; font-size: min(42vh, 40vw); line-height: .95; cursor: pointer; white-space: nowrap; }
+  .lab { font-family: "Comic Sans MS", "Chalkboard SE", "Comic Neue", "Segoe Print", sans-serif; color: #e0603a; }
+  .big { font-family: "Comic Sans MS", "Chalkboard SE", "Comic Neue", "Segoe Print", sans-serif; color: #e0603a; font-size: min(42vh, 40vw); line-height: .95; cursor: pointer; white-space: nowrap; }
   .bigsub { font-size: 22px; color: #a08868; margin-top: -12px; }
   .next { font-size: 28px; font-weight: bold; color: #fff; background: #e0603a; border: none; border-radius: 40px; padding: 14px 52px; box-shadow: 0 5px 0 #b44628; }
   .next:active { transform: translateY(4px); box-shadow: 0 1px 0 #b44628; }
@@ -33,8 +33,8 @@
   .soft { font-size: 22px; background: #fff; border: 3px solid #f2c08a; border-radius: 30px; padding: 10px 24px; color: #6a4a2a; }
   .card { background: #fff; border-radius: 32px; box-shadow: 0 6px 0 #ecd6b8; padding: 18px 40px 16px; text-align: center; cursor: pointer; min-width: 300px; }
   .card .pic { font-size: min(24vh, 36vw); line-height: 1.1; }
-  .pic.num { font-family: "Comic Sans MS", sans-serif; color: #4a7ac0; font-weight: bold; }
-  .card .word { font-family: "Comic Sans MS", sans-serif; font-size: 54px; }
+  .pic.num { font-family: "Comic Sans MS", "Chalkboard SE", "Comic Neue", sans-serif; color: #4a7ac0; font-weight: bold; }
+  .card .word { font-family: "Comic Sans MS", "Chalkboard SE", "Comic Neue", sans-serif; font-size: 54px; }
   .word b { color: #e0603a; }
   .card .ipa { font-size: 22px; color: #666; font-family: "Segoe UI", "Lucida Sans Unicode", sans-serif; }
   .card .mean { font-size: 20px; color: #888; }
@@ -52,17 +52,17 @@
   .ww { display: flex; align-items: center; gap: 12px; cursor: pointer; border-radius: 14px; padding: 2px 8px; }
   .ww:active { background: #ffe0d0; }
   .ww .pic { font-size: 30px; width: 42px; text-align: center; }
-  .ww .word { font-family: "Comic Sans MS", sans-serif; font-size: 34px; }
+  .ww .word { font-family: "Comic Sans MS", "Chalkboard SE", "Comic Neue", sans-serif; font-size: 34px; }
   .ww .ipa { font-size: 15px; color: #777; font-family: "Segoe UI", "Lucida Sans Unicode", sans-serif; }
   .ww .mean { font-size: 14px; color: #999; }
   #writeSvg { height: min(50vh, 70vw); max-height: 42vh; background: #fff; border-radius: 30px; box-shadow: 0 6px 0 #ecd6b8; }
   .stamp { font-size: 150px; animation: pop .6s; }
   .tiles { display: flex; gap: 14px; }
-  .tile { font-family: "Comic Sans MS", sans-serif; font-size: 72px; color: #333; background: #fff; border-radius: 22px; box-shadow: 0 6px 0 #ecd6b8; min-width: 96px; padding: 4px 18px; text-align: center; cursor: pointer; }
+  .tile { font-family: "Comic Sans MS", "Chalkboard SE", "Comic Neue", sans-serif; font-size: 72px; color: #333; background: #fff; border-radius: 22px; box-shadow: 0 6px 0 #ecd6b8; min-width: 96px; padding: 4px 18px; text-align: center; cursor: pointer; }
   .tile.on { background: #ffe0d0; }
   #bAns { padding: 6px 30px; } #bAns .pic { display: none; } #bAns .word { font-size: 44px; }
   .opt { font-size: min(15vh, 18vw); background: #fff; border-radius: 30px; box-shadow: 0 6px 0 #ecd6b8; padding: 6px 24px; cursor: pointer; line-height: 1.2; }
-  .opt.num { font-family: "Comic Sans MS", sans-serif; color: #4a7ac0; font-weight: bold; }
+  .opt.num { font-family: "Comic Sans MS", "Chalkboard SE", "Comic Neue", sans-serif; color: #4a7ac0; font-weight: bold; }
   .tcard { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: .7em; height: .95em; background: #fff; border: .03em solid #444; border-radius: .08em; color: #222; font-family: Georgia, serif; line-height: 1; vertical-align: middle; }
   .tcard b { font-size: .42em; } .tcard i { font-style: normal; font-size: .32em; } .tcard.red { color: #d22; }
   .opt.ok { background: #e4f6d8; } .opt.ng { opacity: .4; }
@@ -178,6 +178,16 @@
   <button class="skip" id="skipDict">とばす ⏭</button>
 </section>
 
+<!-- ことば（ふくしゅうの日） -->
+<section class="screen" id="sT">
+  <div class="title" id="tTitle"></div>
+  <div class="card" id="tCard" style="max-width:92vw"></div>
+  <div class="btnrow">
+    <button class="soft" id="tPlay"></button>
+    <button class="next" id="tNext" disabled>つぎへ ▶</button>
+  </div>
+</section>
+
 <!-- おわり -->
 <section class="screen" id="s5">
   <div class="stamp">⭐</div>
@@ -198,9 +208,9 @@
   <table id="logTable"></table>
 </div>
 
-<script src="lessons.js?v=20261210c"></script>
-<script src="letters.js?v=20261210c"></script>
-<script src="common.js?v=20261210c"></script>
-<script src="lesson.js?v=20261210c"></script>
+<script src="lessons.js?v=202612101358"></script>
+<script src="letters.js?v=202612101358"></script>
+<script src="common.js?v=202612101358"></script>
+<script src="lesson.js?v=202612101358"></script>
 </body>
 </html>

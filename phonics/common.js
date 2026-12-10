@@ -63,3 +63,42 @@ function allDays() {
   }
   return days;
 }
+
+// オフライン対応：sw.js が音声と画面を端末に取っておく（2 回目からは通信なしで出る）。
+// 公開ページ（https）だけ。パソコンの中（localhost）では、音声を作り直したときに古い音が残らないよう、使わない。
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+// 教材で使う音声ファイルの名前ぜんぶ
+function allAudio() {
+  const f = w => DATA.words[w].file, out = new Set();
+  for (const l of DATA.lessons) {
+    out.add("s_" + l.id); out.add("l_" + l.id);
+    l.intro.forEach(w => { out.add("d_" + l.id + "_" + f(w)); out.add("w_" + f(w)); });
+    l.yes.concat(l.no).forEach(w => out.add("w_" + f(w)));
+  }
+  DATA.blend.forEach(b => { out.add("b_" + f(b.w)); out.add("w_" + f(b.w)); });
+  Object.values(DATA.tricky || {}).flat().concat(Object.values(DATA.phrases || {}).flat()).forEach(x => out.add(x.file));
+  return [...out];
+}
+// ぜんぶの音声と画面を先に取っておく（電波のない所で使う前に、おうちの人が 1 回 押す）
+async function downloadAll(onProgress) {
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  if (navigator.serviceWorker) await navigator.serviceWorker.ready;
+  const pages = ["index.html", "lesson.html", "check.html"];
+  const urls = new Set(pages.concat(["./"]));
+  for (const p of pages) {
+    try { (await (await fetch(p)).text()).replace(/<script src="([^"]+)"/g, (_, u) => urls.add(u)); } catch (e) {}
+  }
+  allAudio().forEach(n => urls.add("audio/" + n + ".mp3"));
+  const list = [...urls]; let done = 0, failed = 0;
+  const worker = async () => {
+    while (list.length) {
+      const u = list.pop();
+      try { const r = await fetch(u); if (!r.ok) failed++; else await r.blob(); } catch (e) { failed++; }
+      onProgress(++done, urls.size);
+    }
+  };
+  await Promise.all([1, 2, 3, 4, 5, 6].map(worker));
+  return failed;
+}

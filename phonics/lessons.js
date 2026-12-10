@@ -4167,5 +4167,177 @@ const DATA = {
     ]
    ]
   }
- ]
+ ],
+ "tricky": {
+  "1": [
+   {
+    "w": "I",
+    "mean": "わたし",
+    "file": "t_i"
+   },
+   {
+    "w": "the",
+    "mean": "その",
+    "file": "t_the"
+   }
+  ],
+  "2": [
+   {
+    "w": "he",
+    "mean": "かれ",
+    "file": "t_he"
+   },
+   {
+    "w": "she",
+    "mean": "かのじょ",
+    "file": "t_she"
+   }
+  ],
+  "3": [
+   {
+    "w": "me",
+    "mean": "わたしを・わたしに",
+    "file": "t_me"
+   },
+   {
+    "w": "we",
+    "mean": "わたしたち",
+    "file": "t_we"
+   }
+  ],
+  "4": [
+   {
+    "w": "to",
+    "mean": "〜へ",
+    "file": "t_to"
+   },
+   {
+    "w": "do",
+    "mean": "する",
+    "file": "t_do"
+   }
+  ],
+  "5": [
+   {
+    "w": "was",
+    "mean": "〜だった",
+    "file": "t_was"
+   },
+   {
+    "w": "are",
+    "mean": "〜です（あなた・みんな）",
+    "file": "t_are"
+   }
+  ],
+  "6": [
+   {
+    "w": "you",
+    "mean": "あなた",
+    "file": "t_you"
+   },
+   {
+    "w": "my",
+    "mean": "わたしの",
+    "file": "t_my"
+   }
+  ],
+  "7": [
+   {
+    "w": "all",
+    "mean": "ぜんぶ",
+    "file": "t_all"
+   },
+   {
+    "w": "said",
+    "mean": "いった",
+    "file": "t_said"
+   }
+  ]
+ },
+ "phrases": {
+  "1": [
+   {
+    "t": "I sit.",
+    "mean": "わたしは すわる。",
+    "file": "p_1_1"
+   },
+   {
+    "t": "an ant in a pan",
+    "mean": "フライパンの 中の あり",
+    "file": "p_1_2"
+   }
+  ],
+  "2": [
+   {
+    "t": "a red hen",
+    "mean": "あかい めんどり",
+    "file": "p_2_1"
+   },
+   {
+    "t": "a cat in a hat",
+    "mean": "ぼうしの 中の ねこ",
+    "file": "p_2_2"
+   }
+  ],
+  "3": [
+   {
+    "t": "a big bug",
+    "mean": "大きな むし",
+    "file": "p_3_1"
+   },
+   {
+    "t": "We run in the sun.",
+    "mean": "わたしたちは おひさまの 下で はしる。",
+    "file": "p_3_2"
+   }
+  ],
+  "4": [
+   {
+    "t": "a goat in a boat",
+    "mean": "ボートに のった やぎ",
+    "file": "p_4_1"
+   },
+   {
+    "t": "I see a bee in a tree.",
+    "mean": "木に はちが 見える。",
+    "file": "p_4_2"
+   }
+  ],
+  "5": [
+   {
+    "t": "a king on the moon",
+    "mean": "月の 上の おうさま",
+    "file": "p_5_1"
+   },
+   {
+    "t": "We look at a book.",
+    "mean": "わたしたちは 本を 見る。",
+    "file": "p_5_2"
+   }
+  ],
+  "6": [
+   {
+    "t": "fish and chips",
+    "mean": "フィッシュ アンド チップス（さかなと ポテトの りょうり）",
+    "file": "p_6_1"
+   },
+   {
+    "t": "a thin fox in a box",
+    "mean": "はこの 中の やせた きつね",
+    "file": "p_6_2"
+   }
+  ],
+  "7": [
+   {
+    "t": "a queen in a car",
+    "mean": "車に のった じょおう",
+    "file": "p_7_1"
+   },
+   {
+    "t": "a star in the dark",
+    "mean": "くらやみの ほし",
+    "file": "p_7_2"
+   }
+  ]
+ }
 };

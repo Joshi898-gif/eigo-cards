@@ -18,7 +18,7 @@
   .gname { font-size: 15px; color: #a08868; margin: 0 0 6px 4px; }
   .row { display: flex; flex-wrap: wrap; gap: 10px; }
   .snd { position: relative; width: 96px; height: 96px; border-radius: 24px; border: none; background: #fff; box-shadow: 0 5px 0 #ecd6b8;
-         font-family: "Comic Sans MS", "Segoe Print", sans-serif; font-size: 40px; color: #e0603a; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+         font-family: "Comic Sans MS", "Chalkboard SE", "Comic Neue", "Segoe Print", sans-serif; font-size: 40px; color: #e0603a; display: flex; flex-direction: column; align-items: center; justify-content: center; }
   .snd:active { transform: translateY(3px); box-shadow: 0 2px 0 #ecd6b8; }
   .snd .sub { font-family: "Yu Gothic UI", sans-serif; font-size: 12px; color: #a08868; }
   .snd .star { position: absolute; top: -6px; right: -6px; font-size: 26px; }
@@ -38,9 +38,10 @@
   <a href="check.html">おうちの人へ：音の確認</a>
   <button id="rename">なまえを かえる</button>
   <button id="dl">おうちの人へ：きろくを Excel に</button>
+  <button id="offline">おうちの人へ：電波が なくても 使えるように する</button>
 </div>
-<script src="lessons.js?v=20261210c"></script>
-<script src="common.js?v=20261210c"></script>
+<script src="lessons.js?v=202612101358"></script>
+<script src="common.js?v=202612101358"></script>
 <script>
 const who = document.getElementById("who");
 function drawWho() {
@@ -83,6 +84,14 @@ document.getElementById("rename").onclick = () => {
   setNames(names); drawWho();
 };
 document.getElementById("dl").onclick = downloadHistory;
+document.getElementById("offline").onclick = async e => {
+  const b = e.currentTarget;
+  if (!navigator.serviceWorker) { alert("この ブラウザでは 使えません。"); return; }
+  b.disabled = true;
+  const failed = await downloadAll((n, all) => b.textContent = `よみこみ中… ${n} / ${all}`);
+  b.disabled = false;
+  b.textContent = failed ? `よみこめなかった ものが ${failed} 個 あります。もう一度 押してください` : "✅ 電波が なくても 使えます";
+};
 drawWho(); drawGroups();
 addEventListener("pageshow", e => { if (e.persisted) { drawWho(); drawGroups(); } });   // もどるボタンで もどったとき ⭐ を新しく
 </script>

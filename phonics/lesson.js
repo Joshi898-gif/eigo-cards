@@ -16,9 +16,9 @@ const LABEL = REV ? `ふくしゅう（グループ ${REV}）` : LESSON.label + 
 document.title = LABEL;
 
 const HAS_REV = REV || LI > 0;
-const NAMES = { sR: "ふくしゅう", s1: "きょうの おと", s2: "たんごを きく", sB: "つなぐ", s3: "ききわけ", s4: "かく", sD: "きいて かく", s5: "おわり" };
+const NAMES = { sR: "ふくしゅう", s1: "きょうの おと", s2: "たんごを きく", sB: "つなぐ", s3: "ききわけ", s4: "かく", sD: "きいて かく", sT: "ことば", s5: "おわり" };
 const HAS_DICT = !REV && LI >= 5;   // 6 日目（n）から、ならった音だけの単語を 聞いて 紙に書く
-const STEPS = REV ? ["sR", "sB", "s3", "s4", "s5"]
+const STEPS = REV ? ["sR", "sB", "s3", "s4", "sT", "s5"]
                   : (HAS_REV ? ["sR"] : []).concat(["s1", "s2", "sB", "s3", "s4"], HAS_DICT ? ["sD"] : [], ["s5"]);
 let startedAt = Date.now();
 let quizState = "やっていない", quizWrong = [], quizRight = 0, quizCount = 0;
@@ -28,7 +28,16 @@ let dictState = HAS_DICT ? "やっていない" : "";
 // ---- 音 ----
 // Audio は 1 つだけ作って使い回す（iPad の Safari は、タップの外で新しく作った音を止めることがある）。
 // 前の音を止めたときも、その音を待っている所を必ず先へ進める（止めると ended が来ず、画面が固まるため）。
+// 先読み：使う音声を先に取っておき、あれば それを鳴らす（タップから音までが速くなり、電波が切れても鳴る）。
 const player = new Audio();
+const ready = new Map(), loading = new Set();
+function pre(...names) {
+  for (const n of names.flat(Infinity)) {
+    if (!n || ready.has(n) || loading.has(n)) continue;
+    loading.add(n);
+    fetch(A + n + ".mp3").then(r => r.ok ? r.blob() : Promise.reject()).then(b => ready.set(n, URL.createObjectURL(b))).catch(() => loading.delete(n));
+  }
+}
 let seqId = 0, curDone = null;
 function playOne(name) {
   return new Promise(res => {
@@ -38,7 +47,8 @@ function playOne(name) {
     curDone = done;
     timer = setTimeout(done, 8000);                 // 読みこめないときも 8 秒で先へ
     player.onended = done; player.onerror = done;
-    player.src = A + name + ".mp3";
+    player.src = ready.get(name) || A + name + ".mp3";
+    pre(name);
     player.play().catch(done);
   });
 }
@@ -150,7 +160,8 @@ const bigS = document.getElementById("bigS");
 bigS.textContent = LESSON.label;
 document.getElementById("bigSub").textContent = LESSON.sub || "";
 const next1 = document.querySelector("#s1 [data-next]");
-enter.s1 = async () => { next1.disabled = true; await play(SND_LONG); next1.disabled = false; };
+let s1Seen = false;   // 2 回目からは 音の終わりを 待たせない
+enter.s1 = async () => { next1.disabled = !s1Seen; await play(SND_LONG); next1.disabled = false; s1Seen = true; };
 bigS.onclick = async () => {
   bigS.classList.remove("wiggle"); void bigS.offsetWidth; bigS.classList.add("wiggle");
   await play(SND_LONG); next1.disabled = false;
@@ -161,7 +172,8 @@ let wi = 0;
 const wordCard = document.getElementById("wordCard");
 const nextWord = document.querySelector("#s2 [data-next]");
 const demoBtn = document.getElementById("demoBtn"), wordBtn = document.getElementById("wordBtn");
-const okNext = () => nextWord.disabled = false;
+const heardWords = new Set();
+const okNext = () => { heardWords.add(LESSON.intro[wi]); nextWord.disabled = false; };
 demoBtn.onclick = () => play(df(LESSON.intro[wi])).then(okNext);
 wordBtn.onclick = () => play(wf(LESSON.intro[wi])).then(okNext);
 wordCard.onclick = () => play(df(LESSON.intro[wi])).then(okNext);
@@ -171,8 +183,8 @@ function drawWord() {
   wordBtn.textContent = `🔊 ${w}`;
   wordCard.innerHTML = wordHtml(w);
   wordCard.classList.remove("pop"); void wordCard.offsetWidth; wordCard.classList.add("pop");
-  nextWord.disabled = true;
-  play(df(w)).then(okNext);
+  nextWord.disabled = !heardWords.has(w);
+  play(df(w)).then(ok => { if (ok) okNext(); });
 }
 enter.s2 = () => { wi = 0; drawWord(); };
 
@@ -195,6 +207,7 @@ enter.sB = () => {
   const ears = pick(BL.filter(b => !reads.includes(b)), 2);
   rounds = ears.map(b => ({ kind: "ear", b })).concat(reads.map(b => ({ kind: "read", b })));
   ri = 0; blendRight = 0; blendCount = 0; blendState = "とちゅう";
+  pre(rounds.map(r => ["b_" + WD[r.b.w].file, wf(r.b.w)]));
   drawRound();
 };
 function drawRound() {
@@ -217,7 +230,9 @@ function drawRound() {
           roundDone = true; blendCount++; if (bMark.textContent !== "🤔") blendRight++;
           o.classList.add("ok"); bMark.textContent = "💮";
           bAns.innerHTML = wordHtml(b.w); bAns.style.display = "";
-          bNext.disabled = false; play(wf(b.w));
+          bNext.disabled = false;
+          // 耳の問題は、正解したら 少しして 自動で つぎへ（ききわけ と同じ）
+          play(wf(b.w)).then(async ok => { if (!ok) return; await wait(900); if (rounds[ri] === r && roundDone && document.getElementById("sB").classList.contains("show")) bNext.onclick(); });
         } else {
           o.classList.add("ng"); bMark.textContent = "🤔";
           play("b_" + WD[b.w].file);
@@ -485,7 +500,7 @@ if (HAS_DICT) {
     dwPic.innerHTML = ""; dwTiles.innerHTML = ""; dwJudge.style.display = "none"; dwShow.style.display = "";
     play(wf(dw[dj].w));
   };
-  enter.sD = () => { dw = pick(readable, 2); dj = 0; dOk = 0; dictState = "とちゅう"; drawDw(); };
+  enter.sD = () => { dw = pick(readable, 2); dj = 0; dOk = 0; dictState = "とちゅう"; pre(dw.map(b => ["b_" + WD[b.w].file, wf(b.w)])); drawDw(); };
   document.getElementById("dwPlay").onclick = () => play(wf(dw[dj].w));
   document.getElementById("dwSlow").onclick = () => play("b_" + WD[dw[dj].w].file);
   dwShow.onclick = () => {
@@ -509,6 +524,37 @@ if (HAS_DICT) {
   document.getElementById("dwOk").onclick = () => judge(true);
   document.getElementById("dwNg").onclick = () => judge(false);
   document.getElementById("skipDict").onclick = () => { dictState = dj || dOk ? `とちゅうで とばした（${dOk}/${dw.length}）` : "とばした"; goNext("sD"); };
+}
+
+// ---- ことば（ふくしゅうの日）：そのまま おぼえる ことば 2 つ → ならった音だけで読める 短い句 2 つ ----
+if (REV) {
+  const items = (DATA.tricky[REV] || []).map(x => ({ kind: "tricky", ...x })).concat((DATA.phrases[REV] || []).map(x => ({ kind: "phrase", ...x })));
+  pre(items.map(x => x.file));
+  let ti = 0;
+  const tTitle = document.getElementById("tTitle"), tCard = document.getElementById("tCard"), tPlay = document.getElementById("tPlay"), tNext = document.getElementById("tNext");
+  const drawT = () => {
+    const it = items[ti];
+    tNext.disabled = true;
+    if (it.kind === "tricky") {
+      tTitle.textContent = "👀 そのまま おぼえる ことば";
+      tCard.innerHTML = `<div class="word" style="font-size:min(22vh,26vw)">${it.w}</div><div class="mean">${it.mean}</div>`;
+      tPlay.textContent = "🔊 きく";
+      play(it.file).then(() => tNext.disabled = false);
+    } else {
+      tTitle.textContent = "📖 よんで みよう";
+      tCard.innerHTML = `<div class="word" style="font-size:min(8vh,6.2vw)">${it.t}</div><div class="mean" id="tMean" style="visibility:hidden">${it.mean}</div>`;
+      tPlay.textContent = "🔊 こたえ";
+    }
+  };
+  const hear = () => {
+    const it = items[ti];
+    const m = document.getElementById("tMean"); if (m) m.style.visibility = "";
+    logAnswer(LABEL, it.kind === "tricky" ? "ことば（おぼえる）" : "ことば（よむ）", it.w || it.t, "きいた", "きいた");
+    play(it.file).then(() => tNext.disabled = false);
+  };
+  tPlay.onclick = hear; tCard.onclick = hear;
+  tNext.onclick = () => { if (ti < items.length - 1) { ti++; drawT(); } else goNext("sT"); };
+  enter.sT = () => { ti = 0; drawT(); };
 }
 
 // ---- 5 おわり：自動で記録（パソコンの 学習記録.csv へ。送れないときは端末にためる）----
@@ -540,6 +586,7 @@ document.getElementById("pLines").innerHTML = REV
     `「つなぐ」：区切った音（s・u・n）を聞いて絵を選びます。そのあと、ならった文字だけの単語を、文字にさわって 1 音ずつ言い、つないで読んで、絵を 3 つから選びます（「ヒント」を聞いたら正解に数えません）。<br>` +
     `「ききわけ」：単語を聞いて、どの音かを 3 つから選びます。<br>` +
     `「かく」：音だけを聞いて、紙に文字を書きます。「こたえ」で文字が出ます。<br>` +
+    `「ことば」：the や I のように、音どおりに読めない ことばを 2 つ、そのまま おぼえます。そのあと、ならった音だけで読める 短い句を 2 つ読みます。子どもが読んでから「こたえ」を押してください。<br>` +
     `目安：文字を見てすぐ音が言える・「つなぐ」で 7 問中 5 問以上できる・聞いた音の文字が書ける、なら次のグループへ。`
   : `${LESSON.note}<br>` +
     `音は、文字の名前（エー、ビー）ではなく、音（${LESSON.hold ? "のばして" : "短く"}）で言います。子どもと一緒に、まねして言ってください。<br>` +
@@ -563,4 +610,7 @@ document.getElementById("csvBtn").onclick = () => {
   saveCsv(["日時", "名前", "レッスン", "部分", "問題", "子どもの答え", "正しい答え", "結果"],
     rows.map(r => [r.time, r.name, r.lesson, r.part, r.question, r.answer, r.correct, r.result]), "フォニックス記録");
 };
+// その日に使う音声を、はじめに取っておく
+pre(REV ? "" : SND_LONG, LESSON.intro.map(w => [df(w), wf(w)]), [...(LESSON.yes || []), ...(LESSON.no || [])].map(wf),
+    DATA.lessons.slice(0, LI + 1).map(l => ["l_" + l.id, "s_" + l.id]), REV ? GL.flatMap(l => l.yes.map(wf)) : []);
 show("s0");
