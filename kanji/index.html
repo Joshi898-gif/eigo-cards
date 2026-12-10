@@ -285,7 +285,7 @@ function playSeq(list){stopPlay();const my=seqId;let i=0;
       player.onerror=()=>{if(btn)btn.classList.remove("playing");setTimeout(step,0)};
       const p=player.play();if(p&&p.catch)p.catch(()=>{if(btn)btn.classList.remove("playing")})}catch(e){}};
   step()}
-const AUDIO_V=4;
+const AUDIO_V=5;
 const aud=(c,k)=>"audio/"+c.a+"_"+k+".mp3?v="+AUDIO_V;
 
 /* ---------- ローマ字（英語で学ぶ人むけ） ---------- */
