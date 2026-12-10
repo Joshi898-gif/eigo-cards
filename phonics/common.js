@@ -18,11 +18,11 @@ function logAnswer(lesson, part, question, answer, correct) {
 // おわったときの 1 行。いつも端末の中（phonics_history）にためる → メニューの「きろくを Excel に」で取り出せる。
 // パソコンのサーバー（localhost）で開いているときは、学習記録.csv にも送る（送れなければ ためて次に送る）。
 const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname) && location.port === "8773";
-async function sendFinish(row) {
+async function sendFinish(row, replaceLast) {
   const h = JSON.parse(localStorage.getItem("phonics_history") || "[]");
-  h.push(row);
+  if (replaceLast && h.length) h[h.length - 1] = row; else h.push(row);
   localStorage.setItem("phonics_history", JSON.stringify(h));
-  if (!LOCAL) return true;
+  if (!LOCAL || replaceLast) return true;
   const q = JSON.parse(localStorage.getItem("phonics_unsent") || "[]");
   q.push(row);
   const left = [];

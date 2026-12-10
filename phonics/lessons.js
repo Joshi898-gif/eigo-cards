@@ -1315,6 +1315,12 @@ const DATA = {
    "mean": "テント",
    "file": "tent"
   },
+  "this": {
+   "pic": "👇",
+   "ipa": "/ˈðɪs/",
+   "mean": "これ",
+   "file": "this"
+  },
   "thread": {
    "pic": "🧵",
    "ipa": "/ˈθrɛd/",
@@ -1579,6 +1585,12 @@ const DATA = {
    "mean": "ゼロ",
    "file": "zero"
   },
+  "zip": {
+   "pic": "🤐",
+   "ipa": "/ˈzɪp/",
+   "mean": "チャック（ファスナー）",
+   "file": "zip"
+  },
   "zombie": {
    "pic": "🧟",
    "ipa": "/ˈzɑmbi/",
@@ -1808,7 +1820,7 @@ const DATA = {
    ],
    "no": [
     "ant",
-    "insect",
+    "ink",
     "dog"
    ],
    "src": "bed"
@@ -4063,6 +4075,65 @@ const DATA = {
     [
      "er",
      "er"
+    ]
+   ]
+  },
+  {
+   "w": "zip",
+   "parts": [
+    [
+     "z",
+     "z"
+    ],
+    [
+     "i",
+     "i"
+    ],
+    [
+     "p",
+     "p"
+    ]
+   ]
+  },
+  {
+   "w": "this",
+   "parts": [
+    [
+     "th",
+     "th_v"
+    ],
+    [
+     "i",
+     "i"
+    ],
+    [
+     "s",
+     "s"
+    ]
+   ]
+  },
+  {
+   "w": "rescue",
+   "parts": [
+    [
+     "r",
+     "r"
+    ],
+    [
+     "e",
+     "e"
+    ],
+    [
+     "s",
+     "s"
+    ],
+    [
+     "c",
+     "ck"
+    ],
+    [
+     "ue",
+     "ue"
     ]
    ]
   },

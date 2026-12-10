@@ -226,7 +226,7 @@ function drawRound() {
       bPics.appendChild(o);
     });
     bAgain.onclick = () => play("b_" + WD[b.w].file);
-    setTimeout(() => play("b_" + WD[b.w].file), 300);
+    setTimeout(() => { if (rounds[ri] === r && !roundDone && document.getElementById("sB").classList.contains("show")) play("b_" + WD[b.w].file); }, 300);
   } else {
     // 読んだら、絵を 3 つから えらんで 答え合わせ（ヒントを聞いたら 正解に 数えない）
     bTitle.textContent = "📖 よんで、えを えらぼう（もじを さわると おとが でるよ）";
@@ -512,6 +512,7 @@ if (HAS_DICT) {
 }
 
 // ---- 5 おわり：自動で記録（パソコンの 学習記録.csv へ。送れないときは端末にためる）----
+let finishCount = 0;   // 「はじめから」で もう一度おわったら、きろくは 足さずに 書きかえる
 enter.s5 = async () => {
   setDone(LESSON.id);
   logAnswer(LABEL, "おわり", "1 日分", "できた", "できた");
@@ -521,7 +522,7 @@ enter.s5 = async () => {
     "日時": new Date().toLocaleString("ja-JP"), "名前": childName(), "レッスン": LABEL,
     "かかった時間（分）": Math.max(1, Math.round((Date.now() - startedAt) / 60000)),
     "つなぐ": blendState, "ききわけ": quizState, "かきとり": dictState, "まちがえた単語": quizWrong.join(" "),
-  });
+  }, finishCount++ > 0);
   saved.textContent = ok ? "📒 きろく しました" : "📒 きろく しました（パソコンへは あとで おくります）";
 };
 document.getElementById("againBtn").onclick = () => { startedAt = Date.now(); show(STEPS[0]); };
@@ -536,10 +537,10 @@ document.getElementById("pTitle").textContent = `おうちの人へ（${LABEL}�
 document.getElementById("pLines").innerHTML = REV
   ? `グループ ${REV} の 6 音（${GL.map(l => l.label).join("・")}）をまとめて復習する日です。<br>` +
     `「ふくしゅう」：文字を見せて、子どもに先に音を言わせてから、さわって答え合わせをします。<br>` +
-    `「つなぐ」：区切った音（s・u・n）を聞いて絵を選びます。そのあと、ならった文字だけの単語を、文字にさわって 1 音ずつ言い、つないで読みます。<br>` +
+    `「つなぐ」：区切った音（s・u・n）を聞いて絵を選びます。そのあと、ならった文字だけの単語を、文字にさわって 1 音ずつ言い、つないで読んで、絵を 3 つから選びます（「ヒント」を聞いたら正解に数えません）。<br>` +
     `「ききわけ」：単語を聞いて、どの音かを 3 つから選びます。<br>` +
     `「かく」：音だけを聞いて、紙に文字を書きます。「こたえ」で文字が出ます。<br>` +
-    `目安：文字を見てすぐ音が言える・短い単語を 3 つ読める・聞いた音の文字が書ける、なら次のグループへ。`
+    `目安：文字を見てすぐ音が言える・「つなぐ」で 7 問中 5 問以上できる・聞いた音の文字が書ける、なら次のグループへ。`
   : `${LESSON.note}<br>` +
     `音は、文字の名前（エー、ビー）ではなく、音（${LESSON.hold ? "のばして" : "短く"}）で言います。子どもと一緒に、まねして言ってください。<br>` +
     `「つなぐ」：区切った音（s・u・n）を聞いて、つないだ単語の絵を選びます。6 日目（n）からは、ならった文字だけの単語を、文字にさわって 1 音ずつ言い、つないで読んで、絵を 3 つから選びます（「ヒント」を聞いたら正解に数えません）。<br>` +
