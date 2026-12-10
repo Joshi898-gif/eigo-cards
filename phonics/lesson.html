@@ -9,15 +9,15 @@
   html, body { margin: 0; height: 100%; }
   html { touch-action: manipulation; }
   body { font-family: "Yu Gothic UI", "Hiragino Sans", sans-serif; background: #fff7e8; color: #333; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overflow: hidden; }
-  #bar { position: fixed; top: 0; left: 64px; right: 124px; height: 64px; display: flex; align-items: center; justify-content: center; gap: 8px; }
-  .step { min-width: 56px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 5px; border-radius: 14px; cursor: pointer; }
+  #bar { position: fixed; top: 0; left: 64px; right: 124px; height: 64px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .step { min-width: 50px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 3px; border-radius: 14px; cursor: pointer; }
   .step:hover, .step:active { background: #f6e6cf; }
   .step.fin { cursor: default; background: none; }
   .dot { width: 18px; height: 18px; border-radius: 50%; background: #ead9c0; }
   .name { font-size: 16px; color: #b8a58c; white-space: nowrap; }
   .step.done .dot { background: #f2a23a; }
   .step.now .dot { background: #e0603a; transform: scale(1.3); }
-  .step.now .name { color: #e0603a; font-weight: bold; font-size: 17px; }
+  .step.now .name { color: #e0603a; font-weight: bold; font-size: 16px; }
   #home { position: fixed; top: 10px; left: 12px; font-size: 22px; background: #fff; border: 1px solid #e6d6c0; border-radius: 12px; padding: 4px 12px; color: #8a7050; text-decoration: none; }
   @media (max-width: 640px) { .step:not(.now) .name { display: none; } .step { min-width: 30px; } }
   #parentBtn { position: fixed; top: 10px; right: 12px; font-size: 14px; color: #998; background: none; border: 1px solid #ddc; border-radius: 10px; padding: 6px 10px; }
@@ -158,6 +158,24 @@
     <button class="soft" id="replayWrite">もういちど みる</button>
     <button class="next" data-next>かけた！ つぎへ ▶</button>
   </div>
+</section>
+
+<!-- きいて かく（単語） -->
+<section class="screen" id="sD">
+  <div class="title">✏️ たんごを きいて、かみに かこう</div>
+  <div id="dwCount" style="color:#a08868;font-size:20px"></div>
+  <div class="btnrow" id="dwPic"></div>
+  <div class="tiles" id="dwTiles"></div>
+  <div class="btnrow">
+    <button class="soft" id="dwPlay">🔊 きく</button>
+    <button class="soft" id="dwSlow">🐢 ゆっくり</button>
+    <button class="next" id="dwShow">こたえ</button>
+  </div>
+  <div class="btnrow" id="dwJudge" style="display:none">
+    <button class="next" id="dwOk">⭕ かけた</button>
+    <button class="soft" id="dwNg">🔺 まちがえた</button>
+  </div>
+  <button class="skip" id="skipDict">とばす ⏭</button>
 </section>
 
 <!-- おわり -->

@@ -37,7 +37,7 @@ async function sendFinish(row) {
 }
 
 // きろくを CSV（Excel で開ける）にして保存する
-const COLUMNS = ["日時", "名前", "レッスン", "かかった時間（分）", "つなぐ", "ききわけ", "まちがえた単語"];
+const COLUMNS = ["日時", "名前", "レッスン", "かかった時間（分）", "つなぐ", "ききわけ", "かきとり", "まちがえた単語"];
 function downloadHistory() {
   const h = JSON.parse(localStorage.getItem("phonics_history") || "[]");
   if (!h.length) { alert("まだ きろくが ありません。"); return; }

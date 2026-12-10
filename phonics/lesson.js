@@ -16,12 +16,14 @@ const LABEL = REV ? `ふくしゅう（グループ ${REV}）` : LESSON.label + 
 document.title = LABEL;
 
 const HAS_REV = REV || LI > 0;
-const NAMES = { sR: "ふくしゅう", s1: "きょうの おと", s2: "たんごを きく", sB: "つなぐ", s3: "ききわけ", s4: "かく", s5: "おわり" };
+const NAMES = { sR: "ふくしゅう", s1: "きょうの おと", s2: "たんごを きく", sB: "つなぐ", s3: "ききわけ", s4: "かく", sD: "きいて かく", s5: "おわり" };
+const HAS_DICT = !REV && LI >= 5;   // 6 日目（n）から、ならった音だけの単語を 聞いて 紙に書く
 const STEPS = REV ? ["sR", "sB", "s3", "s4", "s5"]
-                  : (HAS_REV ? ["sR"] : []).concat(["s1", "s2", "sB", "s3", "s4", "s5"]);
+                  : (HAS_REV ? ["sR"] : []).concat(["s1", "s2", "sB", "s3", "s4"], HAS_DICT ? ["sD"] : [], ["s5"]);
 let startedAt = Date.now();
 let quizState = "やっていない", quizWrong = [], quizRight = 0, quizCount = 0;
 let blendState = "やっていない", blendRight = 0, blendCount = 0;
+let dictState = HAS_DICT ? "やっていない" : "";
 
 // ---- 音 ----
 // Audio は 1 つだけ作って使い回す（iPad の Safari は、タップの外で新しく作った音を止めることがある）。
@@ -110,10 +112,29 @@ startBtn.onclick = () => { startedAt = Date.now(); show(STEPS[0]); };
   startBtn.before(who); }
 
 // ---- ふくしゅう：まえの音（ふくしゅうの日は そのグループの 6 音）をまぜて出す。さわると音が出る ----
+// 音の日は「直前の 3 音」＋「もっと前の音から 3 つ」（まちがいの多い音・長く出ていない音を先に）。
+const labelOf = l => l.label + (l.sub ? `（${l.sub}）` : "");
+function reviewSet() {
+  const before = DATA.lessons.slice(0, LI);
+  const recent = before.slice(-3), older = before.slice(0, -3);
+  if (older.length <= 3) return before.slice(-6);
+  const seen = JSON.parse(localStorage.getItem("phonics_seen_" + getChild()) || "{}");
+  const miss = {};
+  for (const r of JSON.parse(localStorage.getItem("phonics_log") || "[]")) {
+    if (r.name !== childName() || r.result !== "まちがい") continue;
+    const l = DATA.lessons.find(x => labelOf(x) === r.lesson) || DATA.lessons.find(x => x.label === r.correct);
+    if (l) miss[l.id] = (miss[l.id] || 0) + 1;
+  }
+  const rank = shuffle(older.slice()).sort((a, b) => (miss[b.id] || 0) - (miss[a.id] || 0) || (seen[a.id] || 0) - (seen[b.id] || 0));
+  return recent.concat(rank.slice(0, 3));
+}
 if (HAS_REV) {
-  const prev = REV ? GL : DATA.lessons.slice(Math.max(0, LI - 6), LI);
   const tiles = document.getElementById("revTiles");
   enter.sR = () => {
+    const prev = REV ? GL : reviewSet();
+    const seen = JSON.parse(localStorage.getItem("phonics_seen_" + getChild()) || "{}");
+    prev.forEach(l => seen[l.id] = Date.now());
+    localStorage.setItem("phonics_seen_" + getChild(), JSON.stringify(seen));
     tiles.innerHTML = "";
     shuffle(prev.slice()).forEach(l => {
       const t = document.createElement("div");
@@ -170,7 +191,7 @@ const bTitle = document.getElementById("bTitle"), bPics = document.getElementByI
 const bAns = document.getElementById("bAns"), bMark = document.getElementById("bMark");
 const bAgain = document.getElementById("bAgain"), bNext = document.getElementById("bNext");
 enter.sB = () => {
-  const reads = pick(readable, 3);
+  const reads = pick(readable, 5);
   const ears = pick(BL.filter(b => !reads.includes(b)), 2);
   rounds = ears.map(b => ({ kind: "ear", b })).concat(reads.map(b => ({ kind: "read", b })));
   ri = 0; blendRight = 0; blendCount = 0; blendState = "とちゅう";
@@ -207,21 +228,44 @@ function drawRound() {
     bAgain.onclick = () => play("b_" + WD[b.w].file);
     setTimeout(() => play("b_" + WD[b.w].file), 300);
   } else {
-    bTitle.textContent = "📖 よんで みよう（もじを さわると おとが でるよ）";
-    bAgain.textContent = "🔊 こたえ";
+    // 読んだら、絵を 3 つから えらんで 答え合わせ（ヒントを聞いたら 正解に 数えない）
+    bTitle.textContent = "📖 よんで、えを えらぼう（もじを さわると おとが でるよ）";
+    bAgain.textContent = "🔊 ヒント";
+    let hinted = false;
     b.parts.forEach(([g, id]) => {
       const t = document.createElement("div");
       t.className = "tile"; t.textContent = g;
       t.onclick = () => { t.classList.add("on"); play("s_" + id); };
       bTiles.appendChild(t);
     });
-    bAgain.onclick = async () => {
-      if (!roundDone) { roundDone = true; blendCount++; blendRight++; logAnswer(LABEL, "つなぐ（よむ）", b.w, "こたえを きいた", "こたえを きいた"); }
-      bAns.innerHTML = wordHtml(b.w); bAns.style.display = "";
-      bPics.innerHTML = `<div class="opt ok${isNum(WD[b.w].pic) ? " num" : ""}">${picHtml(WD[b.w].pic)}</div>`;
-      bNext.disabled = false; play("b_" + WD[b.w].file, wf(b.w));
-    };
+    readChoices(b).forEach(x => {
+      const o = document.createElement("div");
+      o.className = "opt" + (isNum(WD[x.w].pic) ? " num" : "");
+      o.innerHTML = picHtml(WD[x.w].pic);
+      o.onclick = () => {
+        if (roundDone) { play(wf(x.w)); return; }
+        logAnswer(LABEL, "つなぐ（よむ）", b.w, x.w, b.w);
+        if (x.w === b.w) {
+          roundDone = true; blendCount++; if (!hinted && bMark.textContent !== "🤔") blendRight++;
+          o.classList.add("ok"); bMark.textContent = "💮";
+          bAns.innerHTML = wordHtml(b.w); bAns.style.display = "";
+          bNext.disabled = false; play("b_" + WD[b.w].file, wf(b.w));
+        } else {
+          o.classList.add("ng"); bMark.textContent = "🤔"; play(wf(x.w));
+        }
+      };
+      bPics.appendChild(o);
+    });
+    bAgain.onclick = () => { hinted = true; play("b_" + WD[b.w].file); };
   }
+}
+// よむ の まちがいの絵：同じ音で はじまる語（pin・pan・pen）を先に。絵は 3 つとも ちがうものに
+function readChoices(b) {
+  const score = x => (x.ids[0] === b.ids[0] ? 2 : 0) + (x.ids[x.ids.length - 1] === b.ids[b.ids.length - 1] ? 1 : 0) + (x.ids.length === b.ids.length ? 1 : 0);
+  const pool = shuffle(BL.filter(x => x.w !== b.w)).sort((p, q) => score(q) - score(p));
+  const out = [b];
+  for (const x of pool) { if (out.length === 3) break; if (!out.some(y => WD[y.w].pic === WD[x.w].pic)) out.push(x); }
+  return shuffle(out);
 }
 bNext.onclick = () => {
   if (ri < rounds.length - 1) { ri++; drawRound(); return; }
@@ -431,6 +475,42 @@ function animateWrite() {
   }
 }
 
+// ---- きいて かく（6 日目から）：単語を聞いて紙に書き、こたえ（文字のタイル）で答え合わせ ----
+if (HAS_DICT) {
+  let dw = [], dj = 0, dOk = 0;
+  const dwCount = document.getElementById("dwCount"), dwPic = document.getElementById("dwPic"), dwTiles = document.getElementById("dwTiles");
+  const dwJudge = document.getElementById("dwJudge"), dwShow = document.getElementById("dwShow");
+  const drawDw = () => {
+    dwCount.textContent = `${dj + 1} / ${dw.length}`;
+    dwPic.innerHTML = ""; dwTiles.innerHTML = ""; dwJudge.style.display = "none"; dwShow.style.display = "";
+    play(wf(dw[dj].w));
+  };
+  enter.sD = () => { dw = pick(readable, 2); dj = 0; dOk = 0; dictState = "とちゅう"; drawDw(); };
+  document.getElementById("dwPlay").onclick = () => play(wf(dw[dj].w));
+  document.getElementById("dwSlow").onclick = () => play("b_" + WD[dw[dj].w].file);
+  dwShow.onclick = () => {
+    const b = dw[dj];
+    dwPic.innerHTML = `<div class="opt ok${isNum(WD[b.w].pic) ? " num" : ""}">${picHtml(WD[b.w].pic)}</div>`;
+    b.parts.forEach(([g, id]) => {
+      const t = document.createElement("div");
+      t.className = "tile"; t.textContent = g;
+      t.onclick = () => play("s_" + id);
+      dwTiles.appendChild(t);
+    });
+    dwShow.style.display = "none"; dwJudge.style.display = "";
+    play("b_" + WD[b.w].file, wf(b.w));
+  };
+  const judge = ok => {
+    const b = dw[dj];
+    logAnswer(LABEL, "きいて かく", b.w, ok ? "かけた" : "まちがえた", "かけた");
+    if (ok) dOk++;
+    if (dj < dw.length - 1) { dj++; drawDw(); } else { dictState = `${dOk}/${dw.length}`; goNext("sD"); }
+  };
+  document.getElementById("dwOk").onclick = () => judge(true);
+  document.getElementById("dwNg").onclick = () => judge(false);
+  document.getElementById("skipDict").onclick = () => { dictState = dj || dOk ? `とちゅうで とばした（${dOk}/${dw.length}）` : "とばした"; goNext("sD"); };
+}
+
 // ---- 5 おわり：自動で記録（パソコンの 学習記録.csv へ。送れないときは端末にためる）----
 enter.s5 = async () => {
   setDone(LESSON.id);
@@ -440,7 +520,7 @@ enter.s5 = async () => {
   const ok = await sendFinish({
     "日時": new Date().toLocaleString("ja-JP"), "名前": childName(), "レッスン": LABEL,
     "かかった時間（分）": Math.max(1, Math.round((Date.now() - startedAt) / 60000)),
-    "つなぐ": blendState, "ききわけ": quizState, "まちがえた単語": quizWrong.join(" "),
+    "つなぐ": blendState, "ききわけ": quizState, "かきとり": dictState, "まちがえた単語": quizWrong.join(" "),
   });
   saved.textContent = ok ? "📒 きろく しました" : "📒 きろく しました（パソコンへは あとで おくります）";
 };
@@ -462,10 +542,11 @@ document.getElementById("pLines").innerHTML = REV
     `目安：文字を見てすぐ音が言える・短い単語を 3 つ読める・聞いた音の文字が書ける、なら次のグループへ。`
   : `${LESSON.note}<br>` +
     `音は、文字の名前（エー、ビー）ではなく、音（${LESSON.hold ? "のばして" : "短く"}）で言います。子どもと一緒に、まねして言ってください。<br>` +
-    `「つなぐ」：区切った音（s・u・n）を聞いて、つないだ単語の絵を選びます。6 日目（n）からは、ならった文字だけの単語を、文字にさわって 1 音ずつ言い、つないで読みます。<br>` +
+    `「つなぐ」：区切った音（s・u・n）を聞いて、つないだ単語の絵を選びます。6 日目（n）からは、ならった文字だけの単語を、文字にさわって 1 音ずつ言い、つないで読んで、絵を 3 つから選びます（「ヒント」を聞いたら正解に数えません）。<br>` +
     `「ききわけ」でまちがえた単語は、${LESSON.mode === "start" ? "最初の音" : "その音のところ"}をゆっくり聞かせてください。やらない日は右下の「とばす」で飛ばせます。<br>` +
     `「かく」では、紙（ノート）とえんぴつを用意してください。番号の順に、点から書きはじめます。<br>` +
-    (HAS_REV ? `「ふくしゅう」では、文字を見せて、子どもに先に音を言わせてから、さわって答え合わせをします。<br>` : "") +
+    (HAS_REV ? `「ふくしゅう」では、文字を見せて、子どもに先に音を言わせてから、さわって答え合わせをします。前の 3 音と、もっと前の音（まちがいの多い音・しばらく出ていない音）から 3 つが出ます。<br>` : "") +
+    (HAS_DICT ? `「きいて かく」：単語を聞いて、1 音ずつ言いながら紙に書きます。「こたえ」で文字が出たら、書けたかどうかを押します。<br>` : "") +
     `かけたら、まえの文字を 2〜3 個、音だけ言って書かせてみてください（聞いて書く練習）。`;
 const parent = document.getElementById("parent");
 document.getElementById("parentBtn").onclick = () => {
