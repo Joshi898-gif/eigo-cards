@@ -141,6 +141,8 @@ a{color:inherit}
     <li><span>👆</span>にげる まえに、ただしい しゃしんを タッチ</li>
     <li><span>🏆</span>20もん。たくさん、はやく つかまえた ひとの かち</li>
   </ul>
+  <div class="h" id="grpH">どの ことばで やる？</div>
+  <div class="names" id="grps"></div>
   <div class="h">だれが やる？</div>
   <div class="names" id="names"></div>
   <button class="go" id="btnGo">▶ START</button>
@@ -198,7 +200,7 @@ a{color:inherit}
 </section>
 
 </div>
-<script src="words-fr.js?v=20261210"></script>
+<script src="words-fr.js?v=20261210b"></script>
 <script>
 /* ---------- data ---------- */
 const W=RAW.map(r=>({id:r[3],cat:r[0],en:r[1],ja:r[2]}));
@@ -219,7 +221,7 @@ function leastUsed(list,counts,k){return list.map(w=>[counts[w.id]||0,Math.rando
 function makeOpts(w){
   const av=AVOID[w.id]||new Set();const okOther=x=>x.id!==w.id&&x.ja!==w.ja&&!av.has(x.id);
   let pick=leastUsed(W.filter(x=>x.cat===w.cat&&okOther(x)),DB.shown,3);
-  if(pick.length<3)pick=pick.concat(leastUsed(W.filter(x=>x.cat!==w.cat&&okOther(x)),DB.shown,3-pick.length));
+  if(pick.length<3)pick=pick.concat(leastUsed(W.filter(x=>x.cat!==w.cat&&GRP(x.cat)===GRP(w.cat)&&okOther(x)),DB.shown,3-pick.length));
   for(const o of [w,...pick])DB.shown[o.id]=(DB.shown[o.id]||0)+1;
   return shuffle([w,...pick]);
 }
@@ -236,11 +238,14 @@ function load(){
   d.pmode??={};                            // pmode[name][word]: the same, for one child only (wins over mode)
   d.auto??={on:true,month:monthKey(),log:[],prev:null,unseen:false};   // monthly auto review; the first one runs when the month changes
   if(!d.names.includes(d.active))d.active=d.names[0]||"";
+  d.bestG??={};                            // bestG[group][name]: best record in the verb / adjective games (best is the nouns)
+  if(!GROUPS[d.grp]||!W.some(w=>GRP(w.cat)===d.grp))d.grp=0;   // grp: the word group being played
   return d;
 }
 const monthKey=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`};
 let DB=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+const bestMap=()=>DB.grp?(DB.bestG[DB.grp]??={}):DB.best;
 const better=(a,b)=>!b||a.c>b.c||(a.c===b.c&&a.c>0&&a.t<b.t);   // more catches wins; on a tie the faster average wins
 const fmtT=ms=>(ms/1000).toFixed(2);
 
@@ -272,6 +277,8 @@ const sfxOK=()=>tone([880,1320],"triangle",.14,.08), sfxNG=()=>tone([220,180],"s
 function go(id){$$(".screen").forEach(s=>s.classList.remove("on"));$("#s-"+id).classList.add("on");window.scrollTo(0,0);if(id==="start")renderStart()}
 function renderStart(){
   autoCheck();$("#autoNote").hidden=!DB.auto.unseen;
+  const gs=GROUPS.map((g,i)=>i).filter(i=>W.some(w=>GRP(w.cat)===i)),ge=$("#grps");ge.innerHTML="";$("#grpH").hidden=ge.hidden=gs.length<2;
+  for(const i of gs){const b=document.createElement("button");b.textContent=`${GROUPS[i][1]} ${GROUPS[i][0]}`;if(i===DB.grp)b.className="on";b.onclick=()=>{DB.grp=i;save();renderStart()};ge.appendChild(b)}
   const n=$("#names");n.innerHTML="";
   for(const name of DB.names){const b=document.createElement("button");b.textContent=name;if(name===DB.active)b.className="on";b.onclick=()=>{DB.active=name;save();renderStart()};n.appendChild(b)}
   const add=document.createElement("button");add.className="add";add.textContent="＋ なまえを たす";
@@ -281,11 +288,11 @@ function renderStart(){
   renderRank($("#rankStart"));
 }
 function renderRank(el){
-  const rows=DB.names.filter(n=>DB.best[n]).map(n=>({n,...DB.best[n]})).sort((a,b)=>better(a,b)?-1:better(b,a)?1:0);
+  const B=bestMap(),rows=DB.names.filter(n=>B[n]).map(n=>({n,...B[n]})).sort((a,b)=>better(a,b)?-1:better(b,a)?1:0);
   const medal=["🥇","🥈","🥉"];
   el.innerHTML=rows.length?rows.map((r,i)=>`<div class="row${r.n===DB.active?" me":""}"><div class="pos">${medal[i]||i+1}</div><div>${esc(r.n)}</div><div class="sc">${r.c} / ${ROUNDS}</div><div class="tm">${r.c?fmtT(r.t)+" びょう":"—"}</div></div>`).join(""):'<div class="empty">まだ きろくが ないよ。さいしょの チャンピオンに なろう！</div>';
 }
-$("#delName").onclick=()=>{if(DB.names.length<2||!confirm(`「${DB.active}」と その きろくを けしますか？`))return;delete DB.best[DB.active];delete DB.stat[DB.active];delete DB.pmode[DB.active];DB.names=DB.names.filter(n=>n!==DB.active);DB.active=DB.names[0];save();renderStart()};
+$("#delName").onclick=()=>{if(DB.names.length<2||!confirm(`「${DB.active}」と その きろくを けしますか？`))return;delete DB.best[DB.active];for(const g in DB.bestG)delete DB.bestG[g][DB.active];delete DB.stat[DB.active];delete DB.pmode[DB.active];DB.names=DB.names.filter(n=>n!==DB.active);DB.active=DB.names[0];save();renderStart()};
 
 /* ---------- game ---------- */
 let G=null,holdT=null,limitT=null,nextT=null;
@@ -298,7 +305,7 @@ const baseMode=id=>DB.mode[id]||(FOCUS.includes(id)?"f":"n");                   
 const modeOf=(id,name=DB.active)=>(name&&DB.pmode[name]&&DB.pmode[name][id])||baseMode(id);   // setting for one child
 // 20 questions: a few focus words (the ones asked least so far), the rest from the other words asked least so far, in random order
 function pickTargets(){
-  const on=W.filter(w=>modeOf(w.id)!=="x"),pool=on.length>=ROUNDS?on:W;      // if too many are switched off, use every word
+  const all=W.filter(w=>GRP(w.cat)===DB.grp),on=all.filter(w=>modeOf(w.id)!=="x"),pool=on.length>=ROUNDS?on:all;      // only the chosen word group; if too many are switched off, use every word of it
   const fw=pool.filter(w=>modeOf(w.id)==="f"),focus=leastUsed(fw,DB.asked,Math.min(FOCUS_PER_GAME,ROUNDS));
   let rest=pool.filter(w=>modeOf(w.id)!=="f");if(rest.length<ROUNDS-focus.length)rest=pool.filter(w=>!focus.includes(w));
   return shuffle([...focus,...leastUsed(rest,DB.asked,ROUNDS-focus.length)]);
@@ -382,7 +389,7 @@ $("#quit").onclick=()=>{clearTimers();G=null;stopWord();go("start")};
 /* ---------- result ---------- */
 function finishGame(){
   const c=G.correct,avg=c?G.times.reduce((a,b)=>a+b,0)/c:0,rec={c,t:Math.round(avg),d:Date.now()};
-  const isNew=better(rec,DB.best[DB.active]);if(isNew){DB.best[DB.active]=rec;save()}
+  const B=bestMap(),isNew=better(rec,B[DB.active]);if(isNew){B[DB.active]=rec;save()}
   go("result");
   $("#rEmoji").textContent=c>=18?"🏆":c>=12?"🎉":c>=6?"😊":"💪";
   $("#rTitle").textContent=`${DB.active}の きろく`;

@@ -289,7 +289,7 @@ textarea{width:100%;min-height:140px;border-radius:14px;border:2px solid var(--l
 <div class="toast" id="toast"></div>
 <div class="prin" id="prin" hidden><div class="pcard"><div class="psvg" id="prinSvg"></div><div class="ptxt" id="prinTxt"></div><div class="pname" id="prinName"></div></div></div>
 
-<script src="words.js?v=20261210"></script>
+<script src="words.js?v=20261210b"></script>
 <script>
 /* ---------- data ---------- */
 const OLD_SLUGS=["dog","cat","rabbit","hamster","mouse","cow","horse","pig","sheep","goat","deer","wild_boar","fox","raccoon_dog","bear","lion","tiger","elephant","giraffe","zebra","rhino","hippo","gorilla","chimpanzee","orangutan","monkey","panda","koala","kangaroo","camel","leopard","cheetah","wolf","squirrel","bat","whale","dolphin","orca","seal","sea_lion","sparrow","pigeon","crow","swallow","chicken","chick","duck","swan","penguin","owl","eagle","hawk","ostrich","flamingo","parrot","snake","lizard","turtle","crocodile","chameleon","frog","tadpole","newt","goldfish","medaka","carp","tuna","salmon","saury","horse_mackerel","sardine","shark","stingray","eel","seahorse","octopus","squid","crab","shrimp","jellyfish","starfish","sea_urchin","clam","sea_otter","sea_turtle","rhinoceros_beetle","stag_beetle","butterfly","dragonfly","cicada","grasshopper","praying_mantis","ladybug","firefly","ant","bee","mosquito","fly","spider","pill_bug","apple","banana","orange","grape","strawberry","peach","watermelon","melon","pear","cherry","lemon","pineapple","kiwi","persimmon","tomato","cucumber","carrot","potato","onion","corn","pumpkin","cabbage","mushroom","eggplant","rice","bread","egg","milk","cheese","butter","yogurt","juice","tea","water","coffee","soup","salad","pizza","hamburger","sandwich","spaghetti","curry","sushi","noodles","cake","cookie","chocolate","ice_cream","candy","donut","head","hair","face","eye","ear","nose","mouth","tooth","tongue","neck","shoulder","arm","elbow","hand","finger","leg","knee","foot","toe","cheek","shirt","t_shirt","pants","skirt","dress","jacket","coat","sweater","socks","shoes","boots","hat","cap","gloves","scarf","house","door","window","roof","kitchen","bathroom","toilet","bed","pillow","blanket","table","chair","sofa","desk","lamp","clock","television","telephone","computer","refrigerator","cup","glass","plate","bowl","spoon","fork","knife","chopsticks","towel","umbrella","school","classroom","teacher","student","book","notebook","pencil","eraser","pen","ruler","scissors","glue","crayon","paper","backpack","piano","ball","map","globe","flag","car","bus","truck","taxi","train","bullet_train","bicycle","motorcycle","airplane","helicopter","ship","rocket","fire_engine","ambulance","police_car","sun","moon","star","sky","cloud","rain","snow","wind","rainbow","mountain","river","sea","beach","forest","tree","flower","grass","leaf","rock","fire","red","blue","yellow","green","purple","pink","brown","black","white","gray","circle","triangle","square","heart","diamond","park","station","hospital","post_office","supermarket","restaurant","library","zoo","bridge","road","traffic_light","convenience_store","playground","castle","tower"];
@@ -326,7 +326,8 @@ function grade(w,ok,retry){const s=st(w.id),now=Date.now();s.seen++;s.a++;s.last
 // shown = ids already asked in this session, so known words are not repeated as filler.
 function buildRound(cat,skip=new Set(),shown=new Set()){
   const n=DB.settings.per,now=Date.now(),half=Math.ceil(n/2);
-  const ok=w=>!skip.has(w.id),inCat=w=>!cat||w.cat===cat,byDue=(a,b)=>st(a.id).due-st(b.id).due;
+  const grp=cat?GRP(cat):0;   // a quiz stays inside one word group (nouns / verbs / adjectives and adverbs); the start button is the nouns
+  const ok=w=>!skip.has(w.id)&&GRP(w.cat)===grp,inCat=w=>!cat||w.cat===cat,byDue=(a,b)=>st(a.id).due-st(b.id).due;
   const due=W.filter(w=>inCat(w)&&ok(w)&&isDue(st(w.id),now)).sort(byDue);
   let fresh=W.filter(w=>inCat(w)&&ok(w)&&!st(w.id).seen);if(!cat)fresh=shuffle(fresh);
   // half reviews, half new words, so a day after a long session is not all repeats; a short side is filled by the other
@@ -370,12 +371,14 @@ function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clea
 /* ---------- home ---------- */
 function renderHome(){
   $("#childName").textContent="👤 "+child().name;
-  const now=Date.now();const due=W.filter(w=>isDue(st(w.id),now)).length;
+  const now=Date.now();const due=W.filter(w=>GRP(w.cat)===0&&isDue(st(w.id),now)).length;
   $("#startSub").textContent=due?`ふくしゅう ${due}こ から はじまるよ`:"きいて えらぼう。やめるまで つづくよ";
   const td=DAYS()[dkey()]||{};$("#stToday").textContent=td.n||0;$("#stRate").textContent=td.n?Math.round(td.c/td.n*100)+"%":"—";
   $("#stGot").textContent=W.filter(w=>got(st(w.id))).length;
   const g=$("#catGrid");g.innerHTML="";
-  CATS.forEach((c,i)=>{const cat=i+1;const ws=W.filter(w=>w.cat===cat);const seen=ws.filter(w=>st(w.id).seen).length,gt=ws.filter(w=>got(st(w.id))).length;
+  CATS.forEach((c,i)=>{const cat=i+1;const ws=W.filter(w=>w.cat===cat);if(!ws.length)return;
+    if(i>0&&GRP(cat)!==GRP(cat-1)){const h=document.createElement("div");h.className="h";h.style.gridColumn="1/-1";h.textContent=`${GROUPS[GRP(cat)][1]} ${GROUPS[GRP(cat)][0]}の ことば（${GROUPS[GRP(cat)][2]}）`;g.appendChild(h)}
+    const seen=ws.filter(w=>st(w.id).seen).length,gt=ws.filter(w=>got(st(w.id))).length;
     const b=document.createElement("button");b.className="cat"+(gt===ws.length?" done":"");b.innerHTML=`<div class="ico">${c[1]}</div><div>${c[0]}</div><div class="bar"><i class="seen" style="width:${Math.round(seen/ws.length*100)}%"></i><i class="got" style="width:${Math.round(gt/ws.length*100)}%"></i></div><div class="n">${gt}/${ws.length} おぼえた</div>`;
     b.onclick=()=>startRound(cat);g.appendChild(b)});
 }
@@ -402,7 +405,7 @@ function showQ(){
   play(w,$("#qSpeak"));
   prepare(SES.q[SES.i+1]);prepare(SES.q[SES.i+2]);
 }
-function makeOpts(w){const av=AVOID[w.id]||new Set();const okOther=x=>x.id!==w.id&&x.ja!==w.ja&&!av.has(x.id);let others=W.filter(x=>x.cat===w.cat&&okOther(x));shuffle(others);if(others.length<3){const more=shuffle(W.filter(x=>x.cat!==w.cat&&okOther(x)));others=others.concat(more)}return shuffle([w,...others.slice(0,3)])}
+function makeOpts(w){const av=AVOID[w.id]||new Set();const okOther=x=>x.id!==w.id&&x.ja!==w.ja&&!av.has(x.id);let others=W.filter(x=>x.cat===w.cat&&okOther(x));shuffle(others);if(others.length<3){const more=shuffle(W.filter(x=>x.cat!==w.cat&&GRP(x.cat)===GRP(w.cat)&&okOther(x)));others=others.concat(more)}return shuffle([w,...others.slice(0,3)])}
 const IMGCACHE={};
 function prepare(it){if(!it)return;it.opts=it.opts||makeOpts(it.w);for(const o of it.opts){if(!IMGCACHE[o.id]){const im=new Image();im.decoding="async";im.src=imgSrc(o);IMGCACHE[o.id]=im}}preload(it.w)}
 $("#qSpeak").onclick=()=>play(SES.q[SES.i].w,$("#qSpeak"));

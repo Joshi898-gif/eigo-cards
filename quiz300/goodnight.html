@@ -153,6 +153,8 @@ a{color:inherit}
     <li><span>⭐</span>できた ことばは、つぎは でないよ</li>
     <li><span>🔁</span>まちがえた ことばは、また でるよ</li>
   </ul>
+  <div class="h" id="grpH">どの ことばで やる？</div>
+  <div class="names" id="grps"></div>
   <div class="h">だれが やる？</div>
   <div class="names" id="names"></div>
   <div class="kidbox" id="kidbox"></div>
@@ -164,6 +166,7 @@ a{color:inherit}
 <section class="screen" id="s-stats">
   <div class="shead"><button class="iconbtn" id="stBack" aria-label="もどる">←</button><div class="stitle">きろく</div></div>
   <div class="names" id="stNames"></div>
+  <div class="names tabs" id="stGrps"></div>
   <p class="small left" id="stSum"></p>
   <p class="hist" id="stHist"></p>
   <div class="names" id="stTabs"></div>
@@ -202,7 +205,7 @@ a{color:inherit}
 </section>
 
 </div>
-<script src="words.js?v=20261210"></script>
+<script src="words.js?v=20261210b"></script>
 <script>
 /* Goodnight Catch: 30 questions before bed, for みな and まな.
    A word answered right is not asked again. A word answered wrong (or that ran away) stays and comes back.
@@ -222,7 +225,7 @@ function leastUsed(list,counts,k){return list.map(w=>[counts[w.id]||0,Math.rando
 function makeOpts(w){
   const av=AVOID[w.id]||new Set();const okOther=x=>x.id!==w.id&&x.ja!==w.ja&&!av.has(x.id);
   let pick=leastUsed(W.filter(x=>x.cat===w.cat&&okOther(x)),DB.shown,3);
-  if(pick.length<3)pick=pick.concat(leastUsed(W.filter(x=>x.cat!==w.cat&&okOther(x)),DB.shown,3-pick.length));
+  if(pick.length<3)pick=pick.concat(leastUsed(W.filter(x=>x.cat!==w.cat&&GRP(x.cat)===GRP(w.cat)&&okOther(x)),DB.shown,3-pick.length));
   for(const o of [w,...pick])DB.shown[o.id]=(DB.shown[o.id]||0)+1;
   return shuffle([w,...pick]);
 }
@@ -231,6 +234,7 @@ function makeOpts(w){
    DB.rec[kid][word] = [right, wrong, cleared, last]
      cleared: 0 while the word is still to be learned; otherwise the time it was last answered right
      last:    the time of the last answer
+   Words are counted and picked inside the chosen group only; one line of hist carries its group as a fourth item.
      log:     every answer in order: [[time, 1 right / 0 wrong], ...]  (answers from before 2026-12-10 evening have no log, only the counts)
    DB.hist[kid] = [[day, right, asked], ...]  one line per game */
 function load(){
@@ -240,17 +244,19 @@ function load(){
   for(const k of KIDS){d.rec[k]??={};d.hist[k]??=[];
     for(const id in d.rec[k]){const r=d.rec[k][id];if(!Array.isArray(r[4])){r[4]=[];if(r[0]+r[1]===1)r[4].push([r[3],r[0]?1:0])}}}
   if(!KIDS.includes(d.active))d.active=KIDS[0];
+  if(!GROUPS[d.grp]||!W.some(w=>GRP(w.cat)===d.grp))d.grp=0;   // grp: the word group being played (nouns / verbs / adjectives and adverbs)
   return d;
 }
 let DB=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
 const fmtT=ms=>(ms/1000).toFixed(2);
-// where each word stands for one child
+// where each word of the chosen group stands for one child
+const GS=()=>GROUPS.map((g,i)=>i).filter(i=>W.some(w=>GRP(w.cat)===i));
 function groups(kid){
-  const rec=DB.rec[kid]||{},fresh=[],wrong=[],done=[];
-  for(const w of W){const r=rec[w.id];if(!r)fresh.push(w);else if(r[2])done.push(w);else wrong.push(w)}
-  return {rec,fresh,wrong,done,left:fresh.length+wrong.length};
+  const rec=DB.rec[kid]||{},fresh=[],wrong=[],done=[],all=W.filter(w=>GRP(w.cat)===DB.grp);
+  for(const w of all){const r=rec[w.id];if(!r)fresh.push(w);else if(r[2])done.push(w);else wrong.push(w)}
+  return {rec,fresh,wrong,done,left:fresh.length+wrong.length,total:all.length};
 }
 
 /* ---------- sound ---------- */
@@ -281,10 +287,12 @@ const sfxOK=()=>tone([880,1320],"triangle",.14,.08), sfxNG=()=>tone([220,180],"s
 /* ---------- start screen ---------- */
 function go(id){$$(".screen").forEach(s=>s.classList.remove("on"));$("#s-"+id).classList.add("on");window.scrollTo(0,0);if(id==="start")renderStart()}
 function renderStart(){
+  const gs=GS(),ge=$("#grps");ge.innerHTML="";$("#grpH").hidden=ge.hidden=gs.length<2;
+  for(const i of gs){const b=document.createElement("button");b.textContent=`${GROUPS[i][1]} ${GROUPS[i][0]}`;if(i===DB.grp)b.className="on";b.onclick=()=>{DB.grp=i;save();renderStart()};ge.appendChild(b)}
   const n=$("#names");n.innerHTML="";
   for(const name of KIDS){const b=document.createElement("button");b.textContent=name;if(name===DB.active)b.className="on";b.onclick=()=>{DB.active=name;save();renderStart()};n.appendChild(b)}
-  const g=groups(DB.active),h=DB.hist[DB.active],last=h[h.length-1];
-  $("#kidbox").innerHTML=`<div>${esc(DB.active)}の のこり： <b>${g.left}</b> こ（ぜんぶで ${W.length} こ）</div>`
+  const g=groups(DB.active),h=DB.hist[DB.active].filter(x=>(x[3]||0)===DB.grp),last=h[h.length-1];
+  $("#kidbox").innerHTML=`<div>${esc(DB.active)}の のこり： <b>${g.left}</b> こ（ぜんぶで ${g.total} こ）</div>`
     +`<div>⭕ できた <b>${g.done.length}</b> こ　✕ まちがえた <b>${g.wrong.length}</b> こ</div>`
     +(last?`<div class="when" style="color:var(--muted);font-size:14px">まえの きろく：${last[0].slice(5).replace("-","/")}　${last[1]} / ${last[2]}</div>`:"");
 }
@@ -378,13 +386,13 @@ function finishRound(o,el){
 }
 $("#again").onclick=()=>{if(G&&G.rounds[G.i])play(G.rounds[G.i].w)};
 // stopping half-way: the answers so far are already saved; the game is noted in the history if anything was answered
-function noteGame(){if(!G)return;const asked=G.correct+G.missed.length;if(asked>0){const h=DB.hist[G.kid];h.push([today(),G.correct,asked]);if(h.length>120)h.splice(0,h.length-120);save()}}
+function noteGame(){if(!G)return;const asked=G.correct+G.missed.length;if(asked>0){const h=DB.hist[G.kid];h.push([today(),G.correct,asked,DB.grp]);if(h.length>120)h.splice(0,h.length-120);save()}}
 $("#quit").onclick=()=>{clearTimers();noteGame();G=null;stopWord();go("start")};
 
 /* ---------- result ---------- */
 function finishGame(){
   const c=G.correct,n=G.rounds.length,kid=G.kid;
-  const h=DB.hist[kid];h.push([today(),c,n]);if(h.length>120)h.splice(0,h.length-120);save();
+  const h=DB.hist[kid];h.push([today(),c,n,DB.grp]);if(h.length>120)h.splice(0,h.length-120);save();
   go("result");
   $("#rEmoji").textContent=c>=n*0.9?"🌟":c>=n*0.6?"🌙":"😊";
   $("#rTitle").textContent=`${kid}、おつかれさま！`;
@@ -412,10 +420,11 @@ function renderStats(){
   const g=groups(stWho),rec=g.rec;
   const chips=(el,items,cur,set)=>{el.innerHTML="";for(const [v,label] of items){const b=document.createElement("button");b.textContent=label;if(v===cur)b.className="on";b.onclick=()=>{set(v);renderStats()};el.appendChild(b)}};
   chips($("#stNames"),KIDS.map(k=>[k,k]),stWho,v=>stWho=v);
+  const gs=GS();$("#stGrps").hidden=gs.length<2;chips($("#stGrps"),gs.map(i=>[i,`${GROUPS[i][1]} ${GROUPS[i][0]}`]),DB.grp,v=>{DB.grp=v;save()});
   $("#stTabs").className="names tabs";
   chips($("#stTabs"),ST_TABS.map(([v,t])=>[v,`${t} ${g[v].length}`]),stTab,v=>stTab=v);
-  $("#stSum").textContent=`${stWho}：のこり ${g.left} 語（まだ ${g.fresh.length}・まちがえた ${g.wrong.length}）／ できた ${g.done.length} 語 ／ 全 ${W.length} 語`;
-  const h=DB.hist[stWho];
+  $("#stSum").textContent=`${stWho}：のこり ${g.left} 語（まだ ${g.fresh.length}・まちがえた ${g.wrong.length}）／ できた ${g.done.length} 語 ／ 全 ${g.total} 語`;
+  const h=DB.hist[stWho].filter(x=>(x[3]||0)===DB.grp);
   $("#stHist").textContent=h.length?"さいきん： "+h.slice(-7).map(x=>`${x[0].slice(5).replace("-","/")} ${x[1]}/${x[2]}`).join("　"):"まだ やって いません。";
   let list=g[stTab].slice();
   if(stTab==="wrong")list.sort((a,b)=>rec[b.id][1]-rec[a.id][1]||rec[b.id][3]-rec[a.id][3]);
@@ -430,9 +439,9 @@ function renderStats(){
 $("#toStats").onclick=()=>{stWho=DB.active;stTab="wrong";go("stats");renderStats()};
 $("#stBack").onclick=()=>go("start");
 $("#stCopy").onclick=()=>{
-  const g=groups(stWho),rec=g.rec,label=w=>!rec[w.id]?"まだ":rec[w.id][2]?"できた":"まちがえた";
+  const rec=DB.rec[stWho]||{},label=w=>!rec[w.id]?"まだ":rec[w.id][2]?"できた":"まちがえた";
   const rows=W.filter(w=>rec[w.id]).sort((a,b)=>rec[b.id][1]-rec[a.id][1]);
-  const text=[["なまえ","英語","日本語","いま","できた回数","まちがえた回数","何回目でできたか","はじめてできた日時","さいごの日","こたえた記録（古い順）"].join("\t"),...rows.map(w=>{const r=rec[w.id],s=story(r);return [stWho,w.en,w.ja,label(w),r[0],r[1],s.first?s.first.n:"",s.first?timeOf(s.first.t):"",dayOf(r[3]),(s.old>0?`（日時なし ${s.old}回） `:"")+s.log.map(x=>(x[1]?"○":"×")+timeOf(x[0])).join(" → ")].join("\t")})].join("\n");
+  const text=[["なまえ","しゅるい","英語","日本語","いま","できた回数","まちがえた回数","何回目でできたか","はじめてできた日時","さいごの日","こたえた記録（古い順）"].join("\t"),...rows.map(w=>{const r=rec[w.id],s=story(r);return [stWho,GROUPS[GRP(w.cat)][0],w.en,w.ja,label(w),r[0],r[1],s.first?s.first.n:"",s.first?timeOf(s.first.t):"",dayOf(r[3]),(s.old>0?`（日時なし ${s.old}回） `:"")+s.log.map(x=>(x[1]?"○":"×")+timeOf(x[0])).join(" → ")].join("\t")})].join("\n");
   const done=()=>{$("#stCopy").textContent="✅ コピーしました";setTimeout(()=>{$("#stCopy").textContent="📋 記録をコピー"},1800)};
   const fallback=()=>{const t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();try{document.execCommand("copy");done()}catch(e){}t.remove()};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(fallback);else fallback();

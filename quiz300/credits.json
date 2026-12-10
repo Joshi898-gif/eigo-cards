@@ -3757,5 +3757,173 @@
  },
  "deep-sea fish": {
   "generated": true
+ },
+ "run": {
+  "generated": true
+ },
+ "walk": {
+  "generated": true
+ },
+ "jump": {
+  "generated": true
+ },
+ "swim": {
+  "generated": true
+ },
+ "sleep": {
+  "generated": true
+ },
+ "eat": {
+  "generated": true
+ },
+ "drink": {
+  "generated": true
+ },
+ "read": {
+  "generated": true
+ },
+ "write": {
+  "generated": true
+ },
+ "draw": {
+  "generated": true
+ },
+ "sing": {
+  "generated": true
+ },
+ "dance": {
+  "generated": true
+ },
+ "cry": {
+  "generated": true
+ },
+ "laugh": {
+  "generated": true
+ },
+ "wash": {
+  "generated": true
+ },
+ "brush": {
+  "generated": true
+ },
+ "cook": {
+  "generated": true
+ },
+ "cut": {
+  "generated": true
+ },
+ "throw": {
+  "generated": true
+ },
+ "catch": {
+  "generated": true
+ },
+ "kick": {
+  "generated": true
+ },
+ "climb": {
+  "generated": true
+ },
+ "push": {
+  "generated": true
+ },
+ "pull": {
+  "generated": true
+ },
+ "open": {
+  "generated": true
+ },
+ "close": {
+  "generated": true
+ },
+ "sit": {
+  "generated": true
+ },
+ "stand": {
+  "generated": true
+ },
+ "dig": {
+  "generated": true
+ },
+ "ride": {
+  "generated": true
+ },
+ "hug": {
+  "generated": true
+ },
+ "clap": {
+  "generated": true
+ },
+ "point": {
+  "generated": true
+ },
+ "carry": {
+  "generated": true
+ },
+ "pour": {
+  "generated": true
+ },
+ "sweep": {
+  "generated": true
+ },
+ "whisper": {
+  "generated": true
+ },
+ "shout": {
+  "generated": true
+ },
+ "sneeze": {
+  "generated": true
+ },
+ "cough": {
+  "generated": true
+ },
+ "crawl": {
+  "generated": true
+ },
+ "hide": {
+  "generated": true
+ },
+ "fold": {
+  "generated": true
+ },
+ "lift": {
+  "generated": true
+ },
+ "drop": {
+  "generated": true
+ },
+ "blow": {
+  "generated": true
+ },
+ "bite": {
+  "generated": true
+ },
+ "listen": {
+  "generated": true
+ },
+ "smell": {
+  "generated": true
+ },
+ "dive": {
+  "generated": true
+ },
+ "float": {
+  "generated": true
+ },
+ "fight": {
+  "generated": true
+ },
+ "bow": {
+  "generated": true
+ },
+ "pick": {
+  "generated": true
+ },
+ "shake hands": {
+  "generated": true
+ },
+ "get dressed": {
+  "generated": true
  }
 }
