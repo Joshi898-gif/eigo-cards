@@ -72,6 +72,9 @@ img{max-width:100%}
 .progress i{display:block;height:100%;width:0;background:var(--sky);border-radius:99px;transition:width .3s}
 .stage{display:flex;flex-direction:column;align-items:center;gap:12px}
 .picbox{width:min(100%,420px);aspect-ratio:4/3;border-radius:30px;background:#FFFFFF;box-shadow:var(--shadow);overflow:hidden;display:block;position:relative;max-width:100%}
+/* phones held upright: empty lines take no room and the picture is smaller, so つぎへ fits on the screen */
+.verdict:empty,.feedback:empty{display:none}
+@media (max-width:699px) and (max-height:820px){.stage.learn .picbox{width:min(100%,max(220px,calc((100vh - 480px)*4/3)))}}
 .picbox img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;display:block}
 .picbox .nopic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(34px,9vmin,60px);font-weight:800;color:#27304A}
 .picbox .kind{position:absolute;z-index:1;top:12px;left:12px;background:var(--card);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700;box-shadow:var(--shadow)}
@@ -444,7 +447,7 @@ function grade(w,kind,mode,ok,rt){
 function dueList(now=Date.now()){return W.filter(w=>isDue(st(w.id),now)).sort((a,b)=>st(a.id).due-st(b.id).due)}
 function introToday(){return (DAYS()[dkey()]||{}).intro||0}
 function newBudget(){return DB.settings.newPer}
-function newPool(cat){let pool=W.filter(w=>!st(w.id).intro);if(cat)return pool.filter(w=>w.cat===cat);for(let c=1;c<CATS.length;c++){const p=pool.filter(w=>w.cat===c);if(p.length)return p}return []}
+function newPool(cat){let pool=W.filter(w=>!st(w.id).intro);if(cat)return pool.filter(w=>w.cat===cat);const out=[];for(let c=1;c<CATS.length;c++)out.push(...pool.filter(w=>w.cat===c));return out}
 function buildQueue(cat){
   const reviews=dueList().slice(0,DB.settings.maxReview);
   const news=newPool(cat).slice(0,newBudget());
@@ -464,13 +467,15 @@ const player=new Audio();let unlocked=false,playingBtn=null;
 function unlock(){if(unlocked)return;unlocked=true;try{player.muted=true;player.src=`audio/${W[0].s}.mp3`;player.play().then(()=>{player.pause();player.muted=false}).catch(()=>{player.muted=false})}catch(e){}}
 document.addEventListener("pointerdown",unlock,{capture:true});
 function flash(btn){if(playingBtn)playingBtn.classList.remove("playing");playingBtn=btn;if(btn){btn.classList.add("playing");setTimeout(()=>btn.classList.remove("playing"),2500)}}
+let playN=0;
 function play(w,variant,btn){
   const text=variant==="_p"?phraseOf(w):w.en;
-  flash(btn);
+  flash(btn);const n=++playN,mine=()=>n===playN;
+  try{speechSynthesis.cancel()}catch(e){}
   try{player.pause();player.muted=false;player.src=`audio/${w.s}${variant||""}.mp3`;
     player.onended=()=>{if(playingBtn)playingBtn.classList.remove("playing")};
-    player.onerror=()=>tts(text,variant==="_slow"?0.6:0.85);
-    player.play().catch(()=>tts(text,variant==="_slow"?0.6:0.85));
+    player.onerror=()=>{if(mine())tts(text,variant==="_slow"?0.6:0.85)};
+    player.play().catch(e=>{if(!mine()||(e&&e.name==="AbortError"))return;tts(text,variant==="_slow"?0.6:0.85)});
   }catch(e){tts(text,0.85)}
 }
 function tts(text,rate){if(!("speechSynthesis" in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=rate;const v=speechSynthesis.getVoices().find(v=>/en[-_]US/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
@@ -544,7 +549,7 @@ function showItem(){
   $("#askZone").hidden=m!=="say"&&m!=="phrase";$("#choices").hidden=m!=="pick";$("#after").hidden=true;$("#feedback").textContent="";$("#feedback").className="feedback";
   $("#selfBtns").hidden=true;$("#nextWrap").hidden=false;$("#bPhrase").hidden=m!=="phrase"&&st(w.id).lvl<4;
   if(m==="pick")renderPick(w);
-  else if(m==="intro"){SES.checked=true;$("#after").hidden=false;const v=$("#verdict");v.className="verdict";v.textContent="きいて まねして いってみよう";play(w,"",$("#bNormal"));}
+  else if(m==="intro"){SES.checked=true;$("#after").hidden=false;const v=$("#verdict");v.className="verdict";v.textContent="";play(w,"",$("#bNormal"));}
 }
 function renderHints(w,show){const h=$("#hints");h.innerHTML="";if(!show||!DB.settings.hints)return;for(const k of soundsOf(w)){h.insertAdjacentHTML("beforeend",`<div class="hint">${MOUTH[k]}<div class="t"><b>${k}</b>${SOUNDS[k].hint}</div></div>`)}}
 
@@ -636,7 +641,7 @@ function renderDash(){
   const kp=[[learned,"出会った単語"],[got,"定着した単語"],[dueT,"今日の復習"],[dueTm,"明日の復習"],[dueW,"7日以内の復習"],[streak(),"連続日数"],[S().length,"学習回数"]];
   $("#kpis").innerHTML=kp.map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join("");
   const cnt=[0,0,0,0,0];rows.forEach(x=>cnt[strength(x.s)]++);
-  $("#strengthBar").innerHTML=cnt.map((n,i)=>n?`<i class="s${i}" style="width:${n}%" title="${SNAME[i]} ${n}"></i>`:"").join("");
+  $("#strengthBar").innerHTML=cnt.map((n,i)=>n?`<i class="s${i}" style="width:${n/rows.length*100}%" title="${SNAME[i]} ${n}"></i>`:"").join("");
   let h="";for(let c=1;c<CATS.length;c++){const cs=rows.filter(x=>x.w.cat===c);const m=cs.filter(x=>strength(x.s)>=3).length,l=cs.filter(x=>x.s.intro&&strength(x.s)<3).length;const at=cs.reduce((n,x)=>n+x.s.h.filter(a=>a.k==="review").length,0),cc=cs.reduce((n,x)=>n+x.s.h.filter(a=>a.k==="review"&&a.r).length,0);
     h+=`<div class="catrow"><div style="font-size:26px">${CATS[c].i}</div><div><div style="font-size:14px;font-weight:700">${CATS[c].n}</div><div class="bar"><i class="s1" style="width:${Math.round((m+l)/cs.length*100)}%"></i><i class="s4" style="width:${Math.round(m/cs.length*100)}%"></i></div></div><div class="pct">${at?Math.round(cc/at*100)+"%":"—"}<div style="font-size:11px;color:var(--muted);font-weight:500">${m}/${cs.length}語</div></div></div>`}
   $("#catProgress").innerHTML=h;

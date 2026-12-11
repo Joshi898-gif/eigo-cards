@@ -72,13 +72,13 @@
   "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
  },
  "sheep": {
-  "file": "Flock_of_sheep.jpg",
-  "page": "Sheep",
-  "desc": "https://commons.wikimedia.org/w/index.php?curid=16818",
-  "artist": "Keith Weller",
+  "file": "Sheep Corriedale from Rokkosan Pasture1 DSCN6656 20090504.JPG",
+  "page": "Wikimedia Commons",
+  "desc": "https://commons.wikimedia.org/w/index.php?curid=23174630",
+  "artist": "Ogiyoshisan",
   "license": "Public domain",
   "licenseUrl": "",
-  "credit": "<a rel=\"nofollow\" class=\"external free\" data-mw-original-href=\"http://www.ars.usda.gov/is/graphics/photos/apr12/k4166-5.htm\" href=\"https://www.ars.usda.gov/is/graphics/photos/apr12/k4166-5.htm\">http://www.ars.usda.gov/is/graphics/photos/apr12/k4166-5.htm</a> (Image Number K4166-5)"
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
  },
  "goat": {
   "file": "Hausziege_04.jpg",
@@ -528,25 +528,25 @@
   "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.flickr.com/photos/rod_waddington/53400541248/\">https://www.flickr.com/photos/rod_waddington/53400541248/</a>"
  },
  "frog": {
-  "file": "Tree_frog2.jpg",
-  "page": "Japanese tree frog",
-  "desc": "https://commons.wikimedia.org/w/index.php?curid=4593224",
-  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:%E6%B1%A0%E7%94%B0%E6%AD%A3%E6%A8%B9\" title=\"User:池田正樹\">池田正樹</a> (<a href=\"//commons.wikimedia.org/wiki/User_talk:%E6%B1%A0%E7%94%B0%E6%AD%A3%E6%A8%B9\" title=\"User talk:池田正樹\"><span class=\"signature-talk\">talk</span></a>)masaki ikeda",
-  "license": "Public domain",
-  "licenseUrl": "",
+  "file": "BennyTrapp Hyla intermedia Italien.jpg",
+  "page": "Wikimedia Commons",
+  "desc": "https://commons.wikimedia.org/w/index.php?curid=18800796",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Benny_Trapp\" title=\"User:Benny Trapp\">Benny Trapp</a>",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
  },
  "tadpole": {
   "generated": true
  },
  "newt": {
-  "file": "Cynops_pyrrhogaster_sasayamae_female.jpg",
-  "page": "Japanese fire-bellied newt",
-  "desc": "https://commons.wikimedia.org/w/index.php?curid=9990190",
-  "artist": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Wuchthans&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Wuchthans (page does not exist)\">Wuchthans</a>",
+  "file": "Chinese Fire Bellied Newts 2.JPG",
+  "page": "Wikimedia Commons",
+  "desc": "https://commons.wikimedia.org/w/index.php?curid=2538800",
+  "artist": "Original uploader was <a href=\"//commons.wikimedia.org/w/index.php?title=Commons:User:Dobromila&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"Commons:User:Dobromila (page does not exist)\">Dobromila</a> at <a class=\"external text\" data-mw-original-href=\"http://commons.wikipedia.org\" href=\"https://commons.wikipedia.org\">commons.wikipedia</a>",
   "license": "Public domain",
   "licenseUrl": "",
-  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+  "credit": "Originally from <a class=\"external text\" data-mw-original-href=\"http://commons.wikipedia.org\" href=\"https://commons.wikipedia.org\">commons.wikipedia</a>; description page is/was <a class=\"external text\" data-mw-original-href=\"http://commons.wikimedia.org/w/index.php?title=Image%3AChinese_Fire_Bellied_Newts.JPG\" href=\"https://commons.wikimedia.org/w/index.php?title=Image%3AChinese_Fire_Bellied_Newts.JPG\">here</a>."
  },
  "goldfish": {
   "file": "Gold_fish1.jpg",
@@ -720,13 +720,13 @@
   "credit": "<span class=\"int-own-work\" lang=\"\">own work by the original uploader</span> (<span lang=\"en\" dir=\"ltr\">Original text: <i><bdi lang=\"\"><a href=\"https://ja.wikipedia.org/wiki/%E5%88%A9%E7%94%A8%E8%80%85:Gombe\" class=\"extiw\" title=\"ja:利用者:Gombe\">Gombe</a>撮影</bdi></i></span>)<br>"
  },
  "stag beetle": {
-  "file": "Lucanus maculifemoratus taiwanus (27399831431).jpg",
+  "file": "Prosopocoilus Mudigere.jpg",
   "page": "Wikimedia Commons",
-  "desc": "https://commons.wikimedia.org/w/index.php?curid=75499736",
-  "artist": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/37180297@N08\">LiCheng Shih</a>",
-  "license": "CC BY 2.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-  "credit": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/photos/papilioshih/27399831431/\">_DSK6378 Lucanus maculifemoratus taiwanus</a>"
+  "desc": "https://commons.wikimedia.org/w/index.php?curid=20391767",
+  "artist": "L. Shyamal",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
  },
  "butterfly": {
   "file": "Fesoj_-_Papilio_machaon_(by).jpg",
