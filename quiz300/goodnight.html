@@ -129,6 +129,7 @@ a{color:inherit}
 .go{background:var(--lilac);box-shadow:0 8px 20px rgba(140,111,230,.35)}
 .kidbox{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:12px 16px;font-weight:700;font-size:16px;display:flex;flex-direction:column;gap:4px}
 .kidbox b{font-family:var(--f-en);font-size:22px;font-variant-numeric:tabular-nums}
+.kidbox .lap{color:var(--sky)}
 .names button{min-width:96px;font-size:20px}
 .chip.ok{border-color:var(--leaf)}
 .srow{grid-template-columns:64px minmax(0,1fr);align-items:start;padding:12px 0}
@@ -137,6 +138,7 @@ a{color:inherit}
 .srow .sw{text-align:left}
 .srow .rline{font-size:17px;font-weight:800;line-height:1.4;margin-top:4px}.srow .rline.hi{color:var(--leaf)}.srow .rline.lo{color:var(--berry)}
 .srow .rline small{display:block;font-size:14px;font-weight:600;color:var(--muted);margin:0}
+.srow .nx{font-size:14px;font-weight:700;color:var(--sky);margin-top:2px}
 .srow .pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .srow .pill{font-size:14px;font-weight:700;padding:3px 10px;border-radius:999px;border:2px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
 .srow .pill.hi{color:var(--leaf);border-color:var(--leaf)}.srow .pill.lo{color:var(--berry);border-color:var(--berry)}.srow .pill.old{color:var(--muted);border-style:dashed}
@@ -247,9 +249,10 @@ function makeOpts(w){
 function load(){
   let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   if(!d||typeof d!=="object")d={};
-  d.rec??={};d.hist??={};d.shown??={};
-  for(const k of KIDS){d.rec[k]??={};d.hist[k]??=[];
-    for(const id in d.rec[k]){const r=d.rec[k][id];if(!Array.isArray(r[4])){r[4]=[];if(r[0]+r[1]===1)r[4].push([r[3],r[0]?1:0])}}}
+  d.rec??={};d.hist??={};d.shown??={};d.cyc??={};
+  for(const k of KIDS){d.rec[k]??={};d.hist[k]??=[];d.cyc[k]??={};
+    for(const id in d.rec[k]){const r=d.rec[k][id];if(!Array.isArray(r[4])){r[4]=[];if(r[0]+r[1]===1)r[4].push([r[3],r[0]?1:0])}
+      if(!r[5]){r[5]=1;r[6]=r[1]>0?1:0;r[7]=0}}}   // records from before the laps: all in lap 1, "missed" if ever answered wrong
   if(!KIDS.includes(d.active))d.active=KIDS[0];
   if(!GROUPS[d.grp]||!W.some(w=>GRP(w.cat)===d.grp))d.grp=0;   // grp: the word group being played (nouns / verbs / adjectives and adverbs)
   return d;
@@ -258,12 +261,29 @@ let DB=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
 const fmtT=ms=>(ms/1000).toFixed(2);
-// where each word of the chosen group stands for one child
+// Laps. Lap 1 asks every word. A word caught on the first try of a lap is finished ("clean") and is not asked again.
+// A word that was missed in a lap is asked until it is caught, and then comes back in the next lap ("again").
+// So lap 2 is only the words missed in lap 1, lap 3 only the ones missed in lap 2, and so on.
+// rec[kid][word] = [right, wrong, time caught (0 = not caught in this lap), last time, log, lap of this word, missed in this lap, run]
+// "run": when every word is clean the whole thing starts over (cyc + 1) and all words count as new again.
 const GS=()=>GROUPS.map((g,i)=>i).filter(i=>W.some(w=>GRP(w.cat)===i));
+const cycOf=kid=>(DB.cyc[kid]&&DB.cyc[kid][DB.grp])||0;
+const stateOf=(r,c)=>!r||(r[7]||0)!==c?"fresh":!r[2]?"wrong":r[6]?"again":"clean";
 function groups(kid){
-  const rec=DB.rec[kid]||{},fresh=[],wrong=[],done=[],all=W.filter(w=>GRP(w.cat)===DB.grp);
-  for(const w of all){const r=rec[w.id];if(!r)fresh.push(w);else if(r[2])done.push(w);else wrong.push(w)}
-  return {rec,fresh,wrong,done,left:fresh.length+wrong.length,total:all.length};
+  const rec=DB.rec[kid]||{},c=cycOf(kid),g={rec,fresh:[],wrong:[],again:[],clean:[]},all=W.filter(w=>GRP(w.cat)===DB.grp);
+  for(const w of all)g[stateOf(rec[w.id],c)].push(w);
+  g.total=all.length;g.left=g.total-g.clean.length;
+  // the lap being played: 1 while unasked words remain, else the lowest lap still open
+  g.lap=g.fresh.length?1:g.left?Math.min(...g.wrong.map(w=>rec[w.id][5]),...g.again.map(w=>rec[w.id][5]+1)):0;
+  return g;
+}
+// one answer goes into the record
+function mark(kid,w,ok,now){
+  const c=cycOf(kid),ws=(DB.rec[kid][w.id]??=[0,0,0,0,[]]);
+  if(!ws[5]||(ws[7]||0)!==c){ws[5]=1;ws[6]=0;ws[7]=c;ws[2]=0}   // first answer of this run
+  else if(ws[2]){ws[5]++;ws[6]=0}                              // caught in the last lap and asked again: its next lap starts
+  if(ok){ws[0]++;ws[2]=now}else{ws[1]++;ws[2]=0;ws[6]=1}
+  ws[3]=now;(ws[4]??=[]).push([now,ok?1:0]);if(ws[4].length>60)ws[4].splice(0,ws[4].length-60);
 }
 
 /* ---------- sound ---------- */
@@ -311,8 +331,10 @@ function renderStart(){
   const n=$("#names");n.innerHTML="";
   for(const name of KIDS){const b=document.createElement("button");b.textContent=name;if(name===DB.active)b.className="on";b.onclick=()=>{DB.active=name;save();renderStart()};n.appendChild(b)}
   const g=groups(DB.active),h=DB.hist[DB.active].filter(x=>(x[3]||0)===DB.grp),last=h[h.length-1];
-  $("#kidbox").innerHTML=`<div>${esc(DB.active)}の のこり： <b>${g.left}</b> こ（ぜんぶで ${g.total} こ）</div>`
-    +`<div>⭕ できた <b>${g.done.length}</b> こ　✕ まちがえた <b>${g.wrong.length}</b> こ</div>`
+  $("#kidbox").innerHTML=(g.left?`<div>${esc(DB.active)}の のこり： <b>${g.left}</b> こ（ぜんぶで ${g.total} こ）</div>`
+      +(g.lap>1?`<div class="lap">いま <b>${g.lap}</b> しゅうめ（まちがえた ことば だけ）</div>`:"")
+      :`<div class="lap">🎉 ぜんぶ 1かいで できた！ START で さいしょから</div>`)
+    +`<div>⭕ 1かいで できた <b>${g.clean.length}</b> こ　🔁 もう1かい <b>${g.wrong.length+g.again.length}</b> こ</div>`
     +(last?`<div class="when" style="color:var(--muted);font-size:14px">まえの きろく：${last[0].slice(5).replace("-","/")}　${last[1]} / ${last[2]}</div>`:"");
 }
 
@@ -321,20 +343,22 @@ let G=null,holdT=null,limitT=null,nextT=null;
 const IMGCACHE={};
 function preloadRound(r){if(!r)return;for(const o of r.opts){if(!IMGCACHE[o.id]){const im=new Image();im.decoding="async";im.src=imgSrc(o);IMGCACHE[o.id]=im}}loadWord(r.w)}
 function clearTimers(){clearTimeout(holdT);clearTimeout(limitT);clearTimeout(nextT)}
-// 30 questions from the words still to be learned: first the ones missed before (latest first, at most WRONG_FIRST),
-// then words never asked, at random. If fewer than 30 are left, words answered right come back, the oldest first.
+// Up to 30 questions: first the words missed and not caught yet (latest first, at most WRONG_FIRST), then words not asked
+// yet, at random. When fewer than 30 of those are left, the words of the next lap fill up - only the ones that were missed
+// before being caught, the oldest first. Words caught on the first try never come back, so a game can be shorter than 30.
 function pickTargets(kid){
   const g=groups(kid),rec=g.rec;
   const wrong=g.wrong.slice().sort((a,b)=>rec[b.id][3]-rec[a.id][3]);
   let list=wrong.slice(0,WRONG_FIRST);
   list=list.concat(shuffle(g.fresh.slice()).slice(0,ROUNDS-list.length));
   if(list.length<ROUNDS)list=list.concat(wrong.slice(WRONG_FIRST,WRONG_FIRST+ROUNDS-list.length));
-  if(list.length<ROUNDS)list=list.concat(g.done.slice().sort((a,b)=>rec[a.id][2]-rec[b.id][2]).slice(0,ROUNDS-list.length));
+  if(list.length<ROUNDS)list=list.concat(g.again.slice().sort((a,b)=>rec[a.id][2]-rec[b.id][2]).slice(0,ROUNDS-list.length));
   return shuffle(list);
 }
 function startGame(){
   clearTimers();
-  const kid=DB.active,targets=pickTargets(kid);
+  const kid=DB.active;let targets=pickTargets(kid);
+  if(!targets.length){DB.cyc[kid][DB.grp]=cycOf(kid)+1;targets=pickTargets(kid)}   // every word is clean: start over with all of them
   const rounds=targets.map(w=>({w,opts:makeOpts(w)}));save();
   G={kid,rounds,i:0,correct:0,times:[],missed:[],done:true,cards:[]};
   // a new sound engine inside this tap, so the words can play later without a tap (iPhone) and a second game never starts on a dead engine
@@ -388,7 +412,7 @@ function finishRound(o,el){
   if(G.done)return;G.done=true;clearTimers();
   const r=G.rounds[G.i],rt=performance.now()-G.t0,ok=!!o&&o.id===r.w.id,now=Date.now();
   // record this word for this child (saved every question, so a game stopped half-way still counts)
-  const ws=(DB.rec[G.kid][r.w.id]??=[0,0,0,0,[]]);if(ok){ws[0]++;ws[2]=now}else{ws[1]++;ws[2]=0}ws[3]=now;(ws[4]??=[]).push([now,ok?1:0]);if(ws[4].length>60)ws[4].splice(0,ws[4].length-60);save();
+  mark(G.kid,r.w,ok,now);save();
   freeze();
   const right=G.cards.find(c=>c.o.id===r.w.id);
   for(const c of G.cards)if(c!==right)c.el.classList.add("fade");
@@ -426,19 +450,21 @@ function finishGame(){
 
 /* ---------- records ---------- */
 let stWho=KIDS[0],stTab="wrong";
-const ST_TABS=[["wrong","✕ まちがえた"],["done","⭕ できた"],["fresh","まだ"]];
+const ST_TABS=[["wrong","✕ まちがえた"],["again","🔁 もう1回"],["clean","⭕ できた"],["fresh","まだ"]];
+const ST_NOTE={wrong:"つぎの ゲームで また 出ます",again:"1回目で できなかったので、つぎの 周で もう1回 出ます",clean:"1回で できたので、もう 出ません",fresh:""};
 const dayOf=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()}`};
 const timeOf=t=>{const d=new Date(t);return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`};
 // what the log says about one word: answers not in the log (old ones), which answer was the first right one and when, how many wrong before it
 function story(r){const log=r[4]||[],old=r[0]+r[1]-log.length,i=log.findIndex(x=>x[1]);
   return {log,old,first:i<0||old>0&&r[0]>log.filter(x=>x[1]).length?null:{n:old+i+1,t:log[i][0],exact:old===0}}}
 // one word on the records screen: a plain sentence (which try was right, how many wrong), then every answer as "n回目 date ⭕/✕"
-function storyLine(r){const s=story(r),n=s.first&&s.first.n;let res;
+function storyLine(r,state){const s=story(r),n=s.first&&s.first.n;let res;
   if(r[2])res=n?`<div class="rline hi">⭕ ${n}回目で できた`+(n>1?`<small>その前に ${n-1}回 まちがえた</small>`:"")+`</div>`:`<div class="rline hi">⭕ できた<small>何回目かは 記録なし</small></div>`;
   else if(!r[0])res=`<div class="rline lo">✕ まだ できていない<small>${r[1]}回 まちがえた</small></div>`;
   else res=`<div class="rline lo">✕ いまは まちがえている<small>${n?n+"回目で":"前に"} 1度 できたが、そのあと まちがえた</small></div>`;
   const pills=(s.old>0?[`<span class="pill old">前の ${s.old}回は 日づけなし</span>`]:[]).concat(s.log.map((x,k)=>`<span class="pill ${x[1]?"hi":"lo"}">${s.old+k+1}回目 ${dayOf(x[0])} ${x[1]?"⭕ できた":"✕ まちがえた"}</span>`));
-  return res+`<div class="pills">${pills.join("")}</div>`}
+  const lap=state==="fresh"?"":`<div class="nx">${r[5]>1?`${r[5]}周目：`:""}${state==="clean"&&r[5]>1?"この 周は 1回で できたので、もう 出ません":ST_NOTE[state]}</div>`;
+  return res+lap+`<div class="pills">${pills.join("")}</div>`}
 function renderStats(){
   const g=groups(stWho),rec=g.rec;
   const chips=(el,items,cur,set)=>{el.innerHTML="";for(const [v,label] of items){const b=document.createElement("button");b.textContent=label;if(v===cur)b.className="on";b.onclick=()=>{set(v);renderStats()};el.appendChild(b)}};
@@ -446,31 +472,31 @@ function renderStats(){
   const gs=GS();$("#stGrps").hidden=gs.length<2;chips($("#stGrps"),gs.map(i=>[i,`${GROUPS[i][1]} ${GROUPS[i][0]}`]),DB.grp,v=>{DB.grp=v;save()});
   $("#stTabs").className="names tabs";
   chips($("#stTabs"),ST_TABS.map(([v,t])=>[v,`${t} ${g[v].length}`]),stTab,v=>stTab=v);
-  $("#stSum").textContent=`${stWho}：のこり ${g.left} 語（まだ ${g.fresh.length}・まちがえた ${g.wrong.length}）／ できた ${g.done.length} 語 ／ 全 ${g.total} 語`;
+  $("#stSum").textContent=`${stWho}：`+(g.lap>1?`いま ${g.lap}周目。`:"")+`のこり ${g.left} 語（まだ ${g.fresh.length}・まちがえた ${g.wrong.length}・もう1回 ${g.again.length}）／ 1回で できた ${g.clean.length} 語 ／ 全 ${g.total} 語`;
   const h=DB.hist[stWho].filter(x=>(x[3]||0)===DB.grp);
   $("#stHist").textContent=h.length?"さいきん： "+h.slice(-7).map(x=>`${x[0].slice(5).replace("-","/")} ${x[1]}/${x[2]}`).join("　"):"まだ やって いません。";
   let list=g[stTab].slice();
   if(stTab==="wrong")list.sort((a,b)=>rec[b.id][1]-rec[a.id][1]||rec[b.id][3]-rec[a.id][3]);
-  if(stTab==="done")list.sort((a,b)=>rec[b.id][2]-rec[a.id][2]);
-  const empty={wrong:"まちがえた言葉は、ありません。",done:"できた言葉は、まだありません。",fresh:"まだの言葉は、ありません。"}[stTab];
+  if(stTab==="again"||stTab==="clean")list.sort((a,b)=>rec[b.id][2]-rec[a.id][2]);
+  const empty={wrong:"まちがえたままの言葉は、ありません。",again:"つぎの周で もう1回 出る言葉は、ありません。",clean:"1回で できた言葉は、まだありません。",fresh:"まだの言葉は、ありません。"}[stTab];
   $("#stList").innerHTML=list.length?list.map(w=>{const r=rec[w.id];
     return `<div class="srow" data-id="${w.id}"><img src="${imgSrc(w)}" alt="" loading="lazy"><div class="sw"><b>${esc(w.en)}</b><small>${esc(w.ja)}</small>`
-      +(r?storyLine(r):"")+`</div></div>`}).join(""):`<div class="empty">${empty}</div>`;
+      +(r?storyLine(r,stTab):"")+`</div></div>`}).join(""):`<div class="empty">${empty}</div>`;
   $$("#stList .srow").forEach(el=>el.onclick=()=>play(BYID[el.dataset.id]));
   $("#stReset").textContent=`「${stWho}」の きろくを ぜんぶ 消す`;
 }
 $("#toStats").onclick=()=>{stWho=DB.active;stTab="wrong";go("stats");renderStats()};
 $("#stBack").onclick=()=>go("start");
 $("#stCopy").onclick=()=>{
-  const rec=DB.rec[stWho]||{},label=w=>!rec[w.id]?"まだ":rec[w.id][2]?"できた":"まちがえた";
+  const rec=DB.rec[stWho]||{},c=cycOf(stWho),label=w=>({fresh:"まだ",wrong:"まちがえた",again:"つぎの周でもう1回",clean:"できた（もう出ない）"})[stateOf(rec[w.id],c)];
   const rows=W.filter(w=>rec[w.id]).sort((a,b)=>rec[b.id][1]-rec[a.id][1]);
-  const text=[["なまえ","しゅるい","英語","日本語","いま","できた回数","まちがえた回数","何回目でできたか","はじめてできた日時","さいごの日","こたえた記録（古い順）"].join("\t"),...rows.map(w=>{const r=rec[w.id],s=story(r);return [stWho,GROUPS[GRP(w.cat)][0],w.en,w.ja,label(w),r[0],r[1],s.first?s.first.n:"",s.first?timeOf(s.first.t):"",dayOf(r[3]),(s.old>0?`（日時なし ${s.old}回） `:"")+s.log.map(x=>(x[1]?"○":"×")+timeOf(x[0])).join(" → ")].join("\t")})].join("\n");
+  const text=[["なまえ","しゅるい","英語","日本語","いま","何周目","できた回数","まちがえた回数","何回目でできたか","はじめてできた日時","さいごの日","こたえた記録（古い順）"].join("\t"),...rows.map(w=>{const r=rec[w.id],s=story(r);return [stWho,GROUPS[GRP(w.cat)][0],w.en,w.ja,label(w),r[5]||1,r[0],r[1],s.first?s.first.n:"",s.first?timeOf(s.first.t):"",dayOf(r[3]),(s.old>0?`（日時なし ${s.old}回） `:"")+s.log.map(x=>(x[1]?"○":"×")+timeOf(x[0])).join(" → ")].join("\t")})].join("\n");
   const done=()=>{$("#stCopy").textContent="✅ コピーしました";setTimeout(()=>{$("#stCopy").textContent="📋 記録をコピー"},1800)};
   const fallback=()=>{const t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();try{document.execCommand("copy");done()}catch(e){}t.remove()};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(fallback);else fallback();
 };
 // a small sum keeps children from wiping the record by accident
-$("#stReset").onclick=()=>{const a=3+Math.floor(Math.random()*6),b=4+Math.floor(Math.random()*6);if(String((prompt(`${$("#stReset").textContent}\nおうちのひと かくにん： ${a} + ${b} = ?`)||"").trim())!==String(a+b))return;DB.rec[stWho]={};DB.hist[stWho]=[];save();renderStats()};
+$("#stReset").onclick=()=>{const a=3+Math.floor(Math.random()*6),b=4+Math.floor(Math.random()*6);if(String((prompt(`${$("#stReset").textContent}\nおうちのひと かくにん： ${a} + ${b} = ?`)||"").trim())!==String(a+b))return;DB.rec[stWho]={};DB.hist[stWho]=[];DB.cyc[stWho]={};save();renderStats()};
 $("#btnGo").onclick=startGame;$("#btnAgain").onclick=startGame;$("#btnHome").onclick=()=>go("start");
 document.addEventListener("contextmenu",e=>{if(e.target.closest(".arena"))e.preventDefault()});
 renderStart();

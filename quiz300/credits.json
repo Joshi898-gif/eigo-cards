@@ -1029,13 +1029,7 @@
   "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
  },
  "green pepper": {
-  "file": "Green-Yellow-Red-Pepper-2009.jpg",
-  "page": "Bell pepper",
-  "desc": "https://commons.wikimedia.org/w/index.php?curid=6411532",
-  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Khamtran\" title=\"User:Khamtran\">Kham Tran</a> - <a rel=\"nofollow\" class=\"external text\" href=\"http://www.khamtran.com/\">www.khamtran.com</a>",
-  "license": "CC BY-SA 3.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+  "generated": true
  },
  "garlic": {
   "file": "Garlic bulbs and cloves.jpg",
