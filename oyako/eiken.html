@@ -79,7 +79,7 @@ td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left}
 </head>
 <body>
 <div id="app"></div>
-<script src="eiken_data.js"></script>
+<script src="eiken_data.js?v=20261212"></script>
 <script>
 "use strict";
 const app=document.getElementById('app');
@@ -168,7 +168,7 @@ function holdBtn(el,fn){let tm=null;const down=()=>{el.classList.add('on');tm=se
 function kako(g){
   const G=ALLG.find(x=>x.g===g);K.g=g;if(G.once)K.n=1;
   const now=new Date();const fy=now.getMonth()>=3?now.getFullYear():now.getFullYear()-1;
-  if(!K.y){K.y=fy;K.n=1}
+  if(!K.y||!Array.from({length:G.years||4},(_,i)=>fy+1-i).includes(K.y)){K.y=fy;K.n=1}
   const rec=S.ek.ans[sheetId()]=S.ek.ans[sheetId()]||{a:{},w:{},done:0};
   const key=S.ek.key[keyId()]=S.ek.key[keyId()]||{};
   if(rec.done&&!rec.graded)rec.graded=rec.done;   // 前の しくみで きろくした 回は まるつけ ずみ として あつかう
@@ -191,7 +191,7 @@ function kako(g){
   const part=(code,label,secs)=>{let s='<div class="h">'+label+'</div>',no=0;
     secs.forEach(sec=>{const st=no+1;let digits='',got=0;for(let i=0;i<sec[1];i++){const k=key[code+(st+i)];digits+=k?lab(G,k):'0';if(k)got++}
       s+='<div class="box"><div class="row"><span class="small">'+sec[0]+'</span>'+
-        (ph==='key'?'<input class="kin" inputmode="numeric" autocomplete="off" data-code="'+code+'" data-st="'+st+'" data-n="'+sec[1]+'" data-max="'+sec[2]+'" value="'+(got===sec[1]?digits:'')+'" placeholder="'+sec[1]+' もんの '+(G.letters?'記号':'番号')+'を つづけて" style="width:16em;letter-spacing:2px"><span class="small kc">'+got+' / '+sec[1]+'</span>':'')+
+        (ph==='key'?'<input class="kin" inputmode="numeric" autocomplete="off" data-code="'+code+'" data-st="'+st+'" data-n="'+sec[1]+'" data-max="'+sec[2]+'" value="'+(got?digits:'')+'" placeholder="'+sec[1]+' もんの '+(G.letters?'記号':'番号')+'を つづけて" style="width:16em;letter-spacing:2px"><span class="small kc">'+got+' / '+sec[1]+'</span>':'')+
         '</div><div class="sheet">';
       for(let i=0;i<sec[1];i++){no++;const id=code+no,a=rec.a[id],k=key[id];let res='';
         if(ph==='res'&&k){score[code][1]++;if(a===k){score[code][0]++;res='<span style="color:var(--ok)">○</span>'}else res='<span style="color:var(--ng)">×</span>'}
@@ -229,9 +229,9 @@ function kako(g){
     save();kako(g)});
   app.querySelectorAll('.kin').forEach(inp=>{const set=()=>{const code=inp.dataset.code,st=+inp.dataset.st,n=+inp.dataset.n,mx=+inp.dataset.max;
       const raw=inp.value.replace(/[\s,、.]/g,'');
-      const ds=raw.split('').map(ch=>{const L='ABCD'.indexOf(ch.toUpperCase());return L>=0?String(L+1):ch}).filter(ch=>ch>='1'&&ch<=String(mx)).slice(0,n);
-      for(let i=0;i<n;i++)key[code+(st+i)]=ds[i]?+ds[i]:0;save();
-      inp.nextElementSibling.textContent=ds.length+' / '+n+(raw.length>ds.length?'（'+(G.letters?'A〜D・':'')+'1〜'+mx+' 以外は とばしました）':'');
+      const ds=raw.split('').map(ch=>{const L='ABCD'.indexOf(ch.toUpperCase());return L>=0?String(L+1):ch}).filter(ch=>ch==='0'||(ch>='1'&&ch<=String(mx))).slice(0,n);
+      for(let i=0;i<n;i++)key[code+(st+i)]=ds[i]&&ds[i]!=='0'?+ds[i]:0;save();
+      inp.nextElementSibling.textContent=ds.filter(x=>x!=='0').length+' / '+n+(raw.length>ds.length?'（'+(G.letters?'A〜D・':'')+'1〜'+mx+' 以外は とばしました）':'');
       const [a2,t2]=keyCount(G,key);const ka=document.getElementById('kall');if(ka)ka.textContent='いま '+a2+' / '+t2+' もん 入って います。ぜんぶ 入ると 子どもが「まるつけ」を おせます。';
       document.getElementById('kst').textContent=a2===t2?'✅ 正しい こたえ 入力ずみ':'正しい こたえ '+a2+' / '+t2};
     inp.addEventListener('input',set);inp.addEventListener('change',()=>{set();kako(g)})});

@@ -95,6 +95,7 @@ a{color:inherit}
 .timebar{flex:1;height:14px;border-radius:99px;background:var(--line);overflow:hidden}
 .timebar i{display:block;height:100%;width:100%;background:var(--sun);border-radius:99px}
 .arena{position:relative;flex:1;overflow:hidden;touch-action:none}
+.resume{position:absolute;inset:0;margin:auto;width:min(70%,320px);height:96px;font-size:28px;font-weight:700;border-radius:24px;border:0;background:#2b7a4b;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:5}
 .runner{position:absolute;background:#FFFFFF;border-radius:18px;box-shadow:0 8px 22px rgba(39,48,74,.22);border:5px solid #FFFFFF;will-change:transform;touch-action:none;cursor:pointer}
 .runner img{display:block;width:100%;height:100%;object-fit:contain;border-radius:12px;pointer-events:none;-webkit-user-drag:none}
 .runner.right{border-color:var(--leaf);z-index:5}
@@ -180,7 +181,7 @@ a{color:inherit}
   <p class="hist" id="stHist"></p>
   <div class="names" id="stTabs"></div>
   <div class="rank" id="stList"></div>
-  <p class="small left">「できた」言葉は、次からは出ません。「まちがえた」言葉は、できるまで出ます。まだの言葉が 30 より少なくなると、できた言葉を古い順にまた出します。言葉ごとに、答えた日と ⭕✕ を順に残し、「何回目でできたか」を出します。行をタップすると発音が聞けます。記録は、この端末に保存されます。</p>
+  <p class="small left">1 回でできた言葉は、もう出ません。まちがえた言葉は、できるまで出て、できたら次の周でもう 1 回出ます。周の終わりは 30 問より少なくなります。全部 1 回でできたら、最初からやり直します。言葉ごとに、答えた日と ⭕✕ を順に残し、「何回目でできたか」を出します。行をタップすると発音が聞けます。記録は、この端末に保存されます。</p>
   <button class="ghost" id="stCopy">📋 記録をコピー</button>
   <button class="linkbtn" id="stReset"></button>
 </section>
@@ -218,7 +219,7 @@ a{color:inherit}
 <script>
 /* Goodnight Catch: 30 questions before bed, for みな and まな.
    A word answered right is not asked again. A word answered wrong (or that ran away) stays and comes back.
-   When fewer than 30 words are left, words answered right are added again, the oldest first.
+   A word missed comes back until it is caught, and once more in the next round. Near the end of a round a game has fewer than 30 questions.
    The play screen is the same as Catch Me If You Can (catch.html); the records are kept apart from it. */
 /* ---------- data ---------- */
 const W=RAW.map(r=>({id:r[3],cat:r[0],en:r[1],ja:r[2]}));
@@ -307,7 +308,16 @@ function ac(){if(!actx||actx.state==="closed")return newEngine();wakeUp();return
 function decoder(){if(dctx===null){const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;try{dctx=O?new O(1,1,44100):0}catch(e){dctx=0}}return dctx||ac()}
 // a finished touch or a click switches a paused engine back on (catching a photo is a pointerdown, which iPhone does not count as a tap)
 for(const ev of ["touchend","pointerup","click"])document.addEventListener(ev,wakeUp,true);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)wakeUp()});
+document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden){wakeUp();return}
+  if(G&&G.live&&!G.done){G.done=true;G.live=false;clearTimers();stopWord();G.paused=true}
+});
+// back from a locked screen: the tap on this button also switches the sound on again (iPhone needs a tap)
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden||!G||!G.paused||!$("#s-play").classList.contains("on"))return;
+  const a=$("#arena");a.innerHTML='<button class="resume" id="resumeBtn">▶ つづける</button>';
+  $("#resumeBtn").onclick=()=>{if(!G||!G.paused)return;G.paused=false;newEngine();startRound()};
+});
 function loadWord(w){
   if(!BUF[w.id])BUF[w.id]=fetch(audSrc(w)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})
     .then(ab=>new Promise((res,rej)=>decoder().decodeAudioData(ab,res,rej)))
@@ -399,7 +409,7 @@ async function startRound(){
   G.done=false;G.t0=performance.now();
   setBar(1,0);setBar(0,LIMIT);
   holdT=setTimeout(()=>{for(const c of G.cards){c.el.style.transition=`transform ${LIMIT-HOLD}ms cubic-bezier(.45,.05,.85,.6)`;c.el.style.transform=`translate(${c.dx}px,${c.dy}px) rotate(${c.rot}deg)`}},HOLD);
-  limitT=setTimeout(()=>finishRound(null,null),LIMIT);
+  limitT=setTimeout(()=>finishRound(null,null),LIMIT);G.live=true;
   preloadRound(G.rounds[G.i+1]);preloadRound(G.rounds[G.i+2]);
 }
 function freeze(){
@@ -409,7 +419,7 @@ function freeze(){
 function pick(o,el){if(!G||G.done)return;finishRound(o,el)}
 // o === null means time ran out
 function finishRound(o,el){
-  if(G.done)return;G.done=true;clearTimers();
+  if(G.done)return;G.done=true;G.live=false;clearTimers();
   const r=G.rounds[G.i],rt=performance.now()-G.t0,ok=!!o&&o.id===r.w.id,now=Date.now();
   // record this word for this child (saved every question, so a game stopped half-way still counts)
   mark(G.kid,r.w,ok,now);save();
@@ -483,7 +493,7 @@ function renderStats(){
   $("#stList").innerHTML=list.length?list.map(w=>{const r=rec[w.id];
     return `<div class="srow" data-id="${w.id}"><img src="${imgSrc(w)}" alt="" loading="lazy"><div class="sw"><b>${esc(w.en)}</b><small>${esc(w.ja)}</small>`
       +(r?storyLine(r,stTab):"")+`</div></div>`}).join(""):`<div class="empty">${empty}</div>`;
-  $$("#stList .srow").forEach(el=>el.onclick=()=>play(BYID[el.dataset.id]));
+  $$("#stList .srow").forEach(el=>el.onclick=()=>{ac();play(BYID[el.dataset.id])});
   $("#stReset").textContent=`「${stWho}」の きろくを ぜんぶ 消す`;
 }
 $("#toStats").onclick=()=>{stWho=DB.active;stTab="wrong";go("stats");renderStats()};

@@ -108,7 +108,7 @@ th{color:var(--sub);font-weight:400;white-space:nowrap}
 </head>
 <body>
 <div id="app"></div>
-<script src="data.js"></script>
+<script src="data.js?v=20261212"></script>
 <script>
 "use strict";
 /* ---------- 小さな道具 ---------- */
@@ -284,7 +284,8 @@ function show(){
   keepTime();save();app.className='';
   if(R.i>=R.steps.length)return finish();
   const st=R.steps[R.i];
-  ({pick:showPick,paper:showPaper,dict:showDict,tiles:showTiles,free:showFree})[st.ty](st)}
+  ({pick:showPick,paper:showPaper,dict:showDict,tiles:showTiles,free:showFree})[st.ty](st);
+  const ft=app.querySelector('.foot');if(ft){ft.style.pointerEvents='none';setTimeout(()=>{ft.style.pointerEvents=''},400)}}
 function advance(){R.i++;show()}
 function result(st,ok,ans,kd,sk){
   const u=U();if(ok)R.ok++;else R.ng++;
@@ -322,7 +323,7 @@ function showPick(st){
     const ft=document.getElementById('ft');
     if(!q){const rv=document.getElementById('rv');
       if(st.mode==='a'||!ok)rv.outerHTML='<div class="ja"><span class="en" style="font-weight:700;color:var(--ink)">'+esc(st.letter?st.en[0]+' '+st.en[1]:st.en)+'</span>'+(st.ja?'　'+esc(st.ja):'')+'</div>'}
-    if(ok){ft.innerHTML='';if(st.mode!=='a'&&!q)say(false);setTimeout(advance,st.mode==='a'?900:1500)}
+    if(ok){ft.innerHTML='';if(st.mode!=='a'&&!q)say(false);const r0=R,i0=R.i;setTimeout(()=>{if(R===r0&&R.i===i0&&document.getElementById('quit'))advance()},st.mode==='a'?900:1500)}
     else{if(!st.retry&&!q){const cp=JSON.parse(JSON.stringify(st));cp.retry=1;cp.ch=shuffle(cp.ch);
         let at=Math.min(R.i+4,R.steps.length);while(at<R.steps.length&&at>R.i+1&&R.steps[at-1].ph!==st.ph)at--;
         if(R.steps[at-1].ph===st.ph)R.steps.splice(at,0,cp)}

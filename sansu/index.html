@@ -28,6 +28,7 @@
   .pad button:active{transform:translateY(3px);box-shadow:0 1px 0 #E3D9BF}
   .pad .del{font-size:20px;color:#6E7690}
   .pad .go{background:#3B82F6;color:#fff;box-shadow:0 4px 0 #2563C4;font-size:26px}
+  @media (max-height:500px){.q{margin:6px 0 2px;font-size:min(44px,9vh)}.msg{height:30px;font-size:20px}.pad{gap:6px;margin-top:2px}.pad button{height:min(54px,13vh);font-size:26px}.bar{margin-top:4px}}
   .pad .go:disabled{opacity:.45}
   .end{text-align:center;padding-top:30px}
   .end .big{font-size:76px}
@@ -118,7 +119,7 @@ function answer(){
     if(!retry)G.qs.push(q);                 // さいごに もう 1 回だけ出す
   }
   save();
-  setTimeout(()=>{G.i++;if(G.i>=G.qs.length)finish();else show()},right?550:1700);
+  const g=G;setTimeout(()=>{if(G!==g)return;G.i++;if(G.i>=G.qs.length)finish();else show()},right?550:1700);
 }
 function finish(){
   const ms=Date.now()-G.t0, id=G.id, score=G.ok, b=DB.best[id];

@@ -365,8 +365,8 @@ function backHTML(it,ok){
   const syn=c.sy.length?`<div class="sec"><h3>にたことば・はんたいのことば　Related words</h3><div class="syn">${c.sy.map(y=>`<div><b>${esc(y.w)}</b>${hasKanji(y.w)?`（${esc(y.r)}）`:""}${y.opp?'<span class="opp">はんたい</span>':""}<br><span class="en">${esc(y.en)}</span>　<span class="ja">${parts(y.ja)}</span></div>`).join("")}</div></div>`:"";
   let btns;
   if(ok===false){btns=`<div class="grades" style="grid-template-columns:1fr"><button class="gb g-next" id="nextBtn">つぎへ<small>4問あとと10分後に、もう一度出ます</small></button></div>`}
-  else if(ok===true){btns=`<div class="grades"><button class="gb g-hard" data-k="hard">むずかしい<small>あしたもう一度</small></button><button class="gb g-ok" data-k="ok">できた<small>${nextLabel(c)}</small></button><button class="gb g-know" data-k="know">知ってる<small>もう出さない</small></button></div>`}
-  else{btns=`<div class="grades four"><button class="gb g-idk" data-k="idk">わからない<small>すぐ もう一度</small></button><button class="gb g-hard" data-k="hard">むずかしい<small>あした</small></button><button class="gb g-ok" data-k="ok">できた<small>${nextLabel(c)}</small></button><button class="gb g-know" data-k="know">知ってる<small>もう出さない</small></button></div>`}
+  else if(ok===true){btns=`<div class="grades"><button class="gb g-hard" data-k="hard">むずかしい<small>あしたもう一度</small></button><button class="gb g-ok" data-k="ok">できた<small>${it.retry?"あした":nextLabel(c)}</small></button><button class="gb g-know" data-k="know">知ってる<small>もう出さない</small></button></div>`}
+  else{btns=`<div class="grades four"><button class="gb g-idk" data-k="idk">わからない<small>すぐ もう一度</small></button><button class="gb g-hard" data-k="hard">むずかしい<small>あした</small></button><button class="gb g-ok" data-k="ok">できた<small>${it.retry?"あした":nextLabel(c)}</small></button><button class="gb g-know" data-k="know">知ってる<small>もう出さない</small></button></div>`}
   return `${res}<div class="back">
     <div class="head"><span class="word">${esc(c.w)}</span><span class="yomi">${esc(c.r)}</span><span class="roma">${esc(romaji(c.r))}</span></div>
     <div class="sound"><button class="sbtn" data-a="w">🔊 よみ</button><button class="sbtn" data-a="s">🔊 例文</button><button class="sbtn" data-a="e">🔊 いみ（English）</button><button class="sbtn" data-a="c">🔊 つかいかた（English）</button><button class="sbtn" data-a="t">🔊 おぼえかた（English）</button></div>
@@ -392,8 +392,8 @@ function scheduleRetry(it){if(it.retry||SES.retried.has(it.c.id))return;SES.retr
 function count(ok){SES.n++;if(ok)SES.ok++;updateTop();if(SES.n%10===0){$("#bar").style.width="100%";toast(`${SES.n}問できたね！ そのちょうし`)}}
 function next(){SES.i++;refill(false);showQ()}
 function knowIt(it,afterReveal){
-  const c=it.c,prev=P()[c.id]?{...P()[c.id]}:null;setEx(c.id,true);SES.q=SES.q.filter((x,j)=>j<=SES.i||x.c.id!==c.id);
-  toast(`「${c.w}」を除外しました`,"もとにもどす",()=>{if(prev)P()[c.id]=prev;else delete P()[c.id];save();if($("#s-home").classList.contains("on"))renderHome();toast("もどしました")});
+  const c=it.c,uid=DB.active,prev=P()[c.id]?{...P()[c.id]}:null;setEx(c.id,true);SES.q=SES.q.filter((x,j)=>j<=SES.i||x.c.id!==c.id);
+  toast(`「${c.w}」を除外しました`,"もとにもどす",()=>{const pg=(DB.prog[uid]??={});if(prev)pg[c.id]=prev;else delete pg[c.id];save();if($("#s-home").classList.contains("on"))renderHome();toast("もどしました")});
   next();
 }
 function showDone(){
