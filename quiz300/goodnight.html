@@ -459,7 +459,8 @@ function story(r){const log=r[4]||[],old=r[0]+r[1]-log.length,i=log.findIndex(x=
   return {log,old,first:i<0||old>0&&r[0]>log.filter(x=>x[1]).length?null:{n:old+i+1,t:log[i][0],exact:old===0}}}
 // one word on the records screen: a plain sentence (which try was right, how many wrong), then every answer as "n回目 date ⭕/✕"
 function storyLine(r,state){const s=story(r),n=s.first&&s.first.n;let res;
-  if(r[2])res=n?`<div class="rline hi">⭕ ${n}回目で できた`+(n>1?`<small>その前に ${n-1}回 まちがえた</small>`:"")+`</div>`:`<div class="rline hi">⭕ できた<small>何回目かは 記録なし</small></div>`;
+  if(state==="fresh")res=`<div class="rline">🔄 さいしょから やりなおし中<small>この 回では まだ 出ていない（下は 前の 記録）</small></div>`;   // all words were done once and everything started over
+  else if(r[2])res=n?`<div class="rline hi">⭕ ${n}回目で できた`+(n>1?`<small>その前に ${n-1}回 まちがえた</small>`:"")+`</div>`:`<div class="rline hi">⭕ できた<small>何回目かは 記録なし</small></div>`;
   else if(!r[0])res=`<div class="rline lo">✕ まだ できていない<small>${r[1]}回 まちがえた</small></div>`;
   else res=`<div class="rline lo">✕ いまは まちがえている<small>${n?n+"回目で":"前に"} 1度 できたが、そのあと まちがえた</small></div>`;
   const pills=(s.old>0?[`<span class="pill old">前の ${s.old}回は 日づけなし</span>`]:[]).concat(s.log.map((x,k)=>`<span class="pill ${x[1]?"hi":"lo"}">${s.old+k+1}回目 ${dayOf(x[0])} ${x[1]?"⭕ できた":"✕ まちがえた"}</span>`));
