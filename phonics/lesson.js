@@ -5,14 +5,27 @@ const params = new URLSearchParams(location.search);
 const REV = +(params.get("review") || 0);                       // ふくしゅうの日なら グループ番号
 if (params.has("review") && !(REV >= 1 && REV <= 7)) location.replace("index.html");
 const GL = REV ? DATA.lessons.filter(l => l.g === REV) : [];    // そのグループの 6 音
+const BASE = REV ? null : (DATA.lessons.find(l => l.id === params.get("id")) || DATA.lessons[0]);
+// パターン：同じ日を くりかえしても あきないように、出てくる単語と絵が ちがう組が 5 つある（lessons.js の sets）。
+// 何も えらばなければ、その子が 前に おわったパターンの つぎ。
+const SETS = REV ? [] : (BASE.sets || [{ intro: BASE.intro, yes: BASE.yes, no: BASE.no }]);
+const PAT_KEY = REV ? "" : `phonics_pat_${getChild()}_${BASE.id}`;
+const P = REV ? 0 : (() => {
+  const q = +params.get("p");
+  if (q >= 1 && q <= SETS.length) return q - 1;
+  const last = localStorage.getItem(PAT_KEY);
+  return last === null ? 0 : (+last + 1) % SETS.length;
+})();
 const LESSON = REV
   ? { id: "rev" + REV, label: "ふくしゅう", sub: "グループ " + REV + "（" + GL.map(l => l.label).join("・") + "）",
       letters: "", intro: [], mode: "start", note: "" }
-  : (DATA.lessons.find(l => l.id === params.get("id")) || DATA.lessons[0]);
-const LI = REV ? DATA.lessons.indexOf(GL[GL.length - 1]) : DATA.lessons.indexOf(LESSON);
+  : Object.assign({}, BASE, SETS[P]);
+const LI = REV ? DATA.lessons.indexOf(GL[GL.length - 1]) : DATA.lessons.indexOf(BASE);
+// ふくしゅうの日の ききわけは、5 つのパターンの ⭕ の単語 ぜんぶから 出す
+const yesAll = l => [...new Set((l.sets || [l]).flatMap(s => s.yes))];
 const LEARNED = new Set(DATA.lessons.slice(0, LI + 1).map(l => l.id));   // きょうまでに ならった音
 const WD = DATA.words;
-const LABEL = REV ? `ふくしゅう（グループ ${REV}）` : LESSON.label + (LESSON.sub ? `（${LESSON.sub}）` : "");
+const LABEL = REV ? `ふくしゅう（グループ ${REV}）` : LESSON.label + (LESSON.sub ? `（${LESSON.sub}）` : "") + (SETS.length > 1 ? ` パターン${P + 1}` : "");
 document.title = LABEL;
 
 const HAS_REV = REV || LI > 0;
@@ -120,6 +133,17 @@ startBtn.textContent = "▶ " + NAMES[STEPS[0]];
 startBtn.onclick = () => { startedAt = Date.now(); show(STEPS[0]); };
 { const who = document.createElement("div"); who.className = "bigsub"; who.textContent = "👤 " + childName();
   startBtn.before(who); }
+if (SETS.length > 1) {
+  // パターンの えらびなおし（おうちの人用。ふつうは 自動で つぎのパターン）
+  const row = document.createElement("div"); row.className = "patrow";
+  row.innerHTML = `<span>パターン</span>` + SETS.map((s, i) =>
+    `<button class="pat${i === P ? " on" : ""}" data-p="${i + 1}" aria-label="パターン ${i + 1}">${i + 1}</button>`).join("");
+  row.onclick = e => {
+    const b = e.target.closest("button[data-p]"); if (!b || +b.dataset.p === P + 1) return;
+    const u = new URL(location.href); u.searchParams.set("p", b.dataset.p); location.replace(u);
+  };
+  startBtn.after(row);
+}
 
 // ---- ふくしゅう：まえの音（ふくしゅうの日は そのグループの 6 音）をまぜて出す。さわると音が出る ----
 // 音の日は「直前の 3 音」＋「もっと前の音から 3 つ」（まちがいの多い音・長く出ていない音を先に）。
@@ -334,7 +358,7 @@ function drawQuiz() {
 }
 enter.s3 = () => {
   order = REV
-    ? shuffle(GL.map(l => ({ w: shuffle(l.yes.slice())[0], l })))
+    ? shuffle(GL.map(l => ({ w: shuffle(yesAll(l))[0], l })))
     : shuffle([...new Set(LESSON.yes)].map(w => ({ w, yes: true })).concat(LESSON.no.map(w => ({ w, yes: false }))));
   qi = 0; quizRight = 0; quizCount = 0; quizWrong = []; quizState = "とちゅう"; quizGen++;
   drawQuiz();
@@ -561,6 +585,7 @@ if (REV) {
 let finishCount = 0;   // 「はじめから」で もう一度おわったら、きろくは 足さずに 書きかえる
 enter.s5 = async () => {
   setDone(LESSON.id);
+  if (PAT_KEY) localStorage.setItem(PAT_KEY, P);
   logAnswer(LABEL, "おわり", "1 日分", "できた", "できた");
   const saved = document.getElementById("saved");
   saved.textContent = "きろく ちゅう…";
@@ -612,5 +637,5 @@ document.getElementById("csvBtn").onclick = () => {
 };
 // その日に使う音声を、はじめに取っておく
 pre(REV ? "" : SND_LONG, LESSON.intro.map(w => [df(w), wf(w)]), [...(LESSON.yes || []), ...(LESSON.no || [])].map(wf),
-    DATA.lessons.slice(0, LI + 1).map(l => ["l_" + l.id, "s_" + l.id]), REV ? GL.flatMap(l => l.yes.map(wf)) : []);
+    DATA.lessons.slice(0, LI + 1).map(l => ["l_" + l.id, "s_" + l.id]), REV ? GL.flatMap(l => yesAll(l).map(wf)) : []);
 show("s0");

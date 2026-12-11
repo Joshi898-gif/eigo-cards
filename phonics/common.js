@@ -74,8 +74,10 @@ function allAudio() {
   const f = w => DATA.words[w].file, out = new Set();
   for (const l of DATA.lessons) {
     out.add("s_" + l.id); out.add("l_" + l.id);
-    l.intro.forEach(w => { out.add("d_" + l.id + "_" + f(w)); out.add("w_" + f(w)); });
-    l.yes.concat(l.no).forEach(w => out.add("w_" + f(w)));
+    for (const s of (l.sets || [l])) {
+      s.intro.forEach(w => { out.add("d_" + l.id + "_" + f(w)); out.add("w_" + f(w)); });
+      s.yes.concat(s.no).forEach(w => out.add("w_" + f(w)));
+    }
   }
   DATA.blend.forEach(b => { out.add("b_" + f(b.w)); out.add("w_" + f(b.w)); });
   Object.values(DATA.tricky || {}).flat().concat(Object.values(DATA.phrases || {}).flat()).forEach(x => out.add(x.file));

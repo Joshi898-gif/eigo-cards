@@ -1,11 +1,95 @@
 // build.py が lessons_data.py から作る。直接 直さない。
 const DATA = {
  "words": {
+  "Christmas tree": {
+   "pic": "🎄",
+   "ipa": "/ˈkrɪsməs ˌtri/",
+   "mean": "クリスマスツリー",
+   "file": "Christmas_tree"
+  },
+  "Japan": {
+   "pic": "🗾",
+   "ipa": "/dʒəˈpæn/",
+   "mean": "にほん",
+   "file": "Japan"
+  },
+  "Santa": {
+   "pic": "🎅",
+   "ipa": "/ˈsæntə/",
+   "mean": "サンタさん",
+   "file": "Santa"
+  },
+  "abacus": {
+   "pic": "🧮",
+   "ipa": "/ˈæbəkəs/",
+   "mean": "そろばん",
+   "file": "abacus"
+  },
+  "acorn": {
+   "pic": "🌰",
+   "ipa": "/ˈeɪˌkɔrn/",
+   "mean": "どんぐり",
+   "file": "acorn"
+  },
+  "acrobat": {
+   "pic": "🤸",
+   "ipa": "/ˈækrəˌbæt/",
+   "mean": "アクロバット",
+   "file": "acrobat"
+  },
+  "add": {
+   "pic": "➕",
+   "ipa": "/ˈæd/",
+   "mean": "たす（たしざん）",
+   "file": "add"
+  },
+  "afraid": {
+   "pic": "😨",
+   "ipa": "/əˈfreɪd/",
+   "mean": "こわい",
+   "file": "afraid"
+  },
+  "alarm": {
+   "pic": "⏰",
+   "ipa": "/əˈlɑrm/",
+   "mean": "めざましどけい",
+   "file": "alarm"
+  },
   "alligator": {
    "pic": "🐊",
    "ipa": "/ˈæləˌɡeɪtər/",
    "mean": "わに",
    "file": "alligator"
+  },
+  "alphabet": {
+   "pic": "🔤",
+   "ipa": "/ˈælfəˌbɛt/",
+   "mean": "アルファベット",
+   "file": "alphabet"
+  },
+  "ambulance": {
+   "pic": "🚑",
+   "ipa": "/ˈæmbjələns/",
+   "mean": "きゅうきゅうしゃ",
+   "file": "ambulance"
+  },
+  "anchor": {
+   "pic": "⚓",
+   "ipa": "/ˈæŋkər/",
+   "mean": "いかり（ふねの）",
+   "file": "anchor"
+  },
+  "angry": {
+   "pic": "😠",
+   "ipa": "/ˈæŋɡri/",
+   "mean": "おこっている",
+   "file": "angry"
+  },
+  "annoyed": {
+   "pic": "😒",
+   "ipa": "/əˈnɔɪd/",
+   "mean": "いやそうなかお",
+   "file": "annoyed"
   },
   "ant": {
    "pic": "🐜",
@@ -19,6 +103,12 @@ const DATA = {
    "mean": "りんご",
    "file": "apple"
   },
+  "aquarium": {
+   "pic": "🐠",
+   "ipa": "/əˈkwɛriəm/",
+   "mean": "すいぞくかん",
+   "file": "aquarium"
+  },
   "arm": {
    "pic": "💪",
    "ipa": "/ˈɑrm/",
@@ -31,11 +121,35 @@ const DATA = {
    "mean": "うちゅうひこうし",
    "file": "astronaut"
   },
+  "avocado": {
+   "pic": "🥑",
+   "ipa": "/ˌævəˈkɑdoʊ/",
+   "mean": "アボカド",
+   "file": "avocado"
+  },
   "axe": {
    "pic": "🪓",
    "ipa": "/ˈæks/",
    "mean": "おの",
    "file": "axe"
+  },
+  "baby": {
+   "pic": "👶",
+   "ipa": "/ˈbeɪbi/",
+   "mean": "あかちゃん",
+   "file": "baby"
+  },
+  "backpack": {
+   "pic": "🎒",
+   "ipa": "/ˈbækˌpæk/",
+   "mean": "リュック",
+   "file": "backpack"
+  },
+  "bacon": {
+   "pic": "🥓",
+   "ipa": "/ˈbeɪkən/",
+   "mean": "ベーコン",
+   "file": "bacon"
   },
   "bag": {
    "pic": "👜",
@@ -49,11 +163,41 @@ const DATA = {
    "mean": "ボール",
    "file": "ball"
   },
+  "balloon": {
+   "pic": "🎈",
+   "ipa": "/bəˈlun/",
+   "mean": "ふうせん",
+   "file": "balloon"
+  },
+  "bamboo": {
+   "pic": "🎋",
+   "ipa": "/bæmˈbu/",
+   "mean": "たけ",
+   "file": "bamboo"
+  },
   "banana": {
    "pic": "🍌",
    "ipa": "/bəˈnænə/",
    "mean": "バナナ",
    "file": "banana"
+  },
+  "bandage": {
+   "pic": "🩹",
+   "ipa": "/ˈbændɪdʒ/",
+   "mean": "ばんそうこう",
+   "file": "bandage"
+  },
+  "bang": {
+   "pic": "💥",
+   "ipa": "/ˈbæŋ/",
+   "mean": "バン！",
+   "file": "bang"
+  },
+  "bank": {
+   "pic": "🏦",
+   "ipa": "/ˈbæŋk/",
+   "mean": "ぎんこう",
+   "file": "bank"
   },
   "barbecue": {
    "pic": "🍖",
@@ -61,17 +205,59 @@ const DATA = {
    "mean": "バーベキュー",
    "file": "barbecue"
   },
+  "barber": {
+   "pic": "💈",
+   "ipa": "/ˈbɑrbər/",
+   "mean": "とこや",
+   "file": "barber"
+  },
+  "baseball": {
+   "pic": "⚾",
+   "ipa": "/ˈbeɪsˌbɔl/",
+   "mean": "やきゅう",
+   "file": "baseball"
+  },
+  "basket": {
+   "pic": "🧺",
+   "ipa": "/ˈbæskɪt/",
+   "mean": "かご",
+   "file": "basket"
+  },
+  "basketball": {
+   "pic": "🏀",
+   "ipa": "/ˈbæskɪtˌbɔl/",
+   "mean": "バスケットボール",
+   "file": "basketball"
+  },
+  "bat": {
+   "pic": "🦇",
+   "ipa": "/ˈbæt/",
+   "mean": "こうもり",
+   "file": "bat"
+  },
   "bath": {
    "pic": "🛁",
    "ipa": "/ˈbæθ/",
    "mean": "おふろ",
    "file": "bath"
   },
+  "bean": {
+   "pic": "🫘",
+   "ipa": "/ˈbin/",
+   "mean": "まめ",
+   "file": "bean"
+  },
   "bear": {
    "pic": "🐻",
    "ipa": "/ˈbɛr/",
    "mean": "くま",
    "file": "bear"
+  },
+  "beaver": {
+   "pic": "🦫",
+   "ipa": "/ˈbivər/",
+   "mean": "ビーバー",
+   "file": "beaver"
   },
   "bed": {
    "pic": "🛏️",
@@ -85,11 +271,47 @@ const DATA = {
    "mean": "はち",
    "file": "bee"
   },
+  "beef": {
+   "pic": "🥩",
+   "ipa": "/ˈbif/",
+   "mean": "ぎゅうにく",
+   "file": "beef"
+  },
+  "bell": {
+   "pic": "🔔",
+   "ipa": "/ˈbɛl/",
+   "mean": "ベル（すず）",
+   "file": "bell"
+  },
   "bike": {
    "pic": "🚲",
    "ipa": "/ˈbaɪk/",
    "mean": "じてんしゃ",
    "file": "bike"
+  },
+  "bird": {
+   "pic": "🐦",
+   "ipa": "/ˈbɜrd/",
+   "mean": "とり",
+   "file": "bird"
+  },
+  "birthday": {
+   "pic": "🎂",
+   "ipa": "/ˈbɜrθˌdeɪ/",
+   "mean": "たんじょうび",
+   "file": "birthday"
+  },
+  "blue": {
+   "pic": "🟦",
+   "ipa": "/ˈblu/",
+   "mean": "あお",
+   "file": "blue"
+  },
+  "boar": {
+   "pic": "🐗",
+   "ipa": "/ˈbɔr/",
+   "mean": "いのしし",
+   "file": "boar"
   },
   "boat": {
    "pic": "🚣",
@@ -97,17 +319,47 @@ const DATA = {
    "mean": "ボート",
    "file": "boat"
   },
+  "bone": {
+   "pic": "🦴",
+   "ipa": "/ˈboʊn/",
+   "mean": "ほね",
+   "file": "bone"
+  },
   "book": {
    "pic": "📖",
    "ipa": "/ˈbʊk/",
    "mean": "ほん",
    "file": "book"
   },
+  "bookmark": {
+   "pic": "🔖",
+   "ipa": "/ˈbʊkˌmɑrk/",
+   "mean": "しおり",
+   "file": "bookmark"
+  },
+  "boomerang": {
+   "pic": "🪃",
+   "ipa": "/ˈbuməˌræŋ/",
+   "mean": "ブーメラン",
+   "file": "boomerang"
+  },
   "boot": {
    "pic": "👢",
    "ipa": "/ˈbut/",
    "mean": "ブーツ",
    "file": "boot"
+  },
+  "bottle": {
+   "pic": "🍼",
+   "ipa": "/ˈbɑtəl/",
+   "mean": "ほにゅうびん",
+   "file": "bottle"
+  },
+  "bowling": {
+   "pic": "🎳",
+   "ipa": "/ˈboʊlɪŋ/",
+   "mean": "ボウリング",
+   "file": "bowling"
   },
   "box": {
    "pic": "📦",
@@ -121,6 +373,24 @@ const DATA = {
    "mean": "おとこのこ",
    "file": "boy"
   },
+  "brain": {
+   "pic": "🧠",
+   "ipa": "/ˈbreɪn/",
+   "mean": "のう",
+   "file": "brain"
+  },
+  "bricks": {
+   "pic": "🧱",
+   "ipa": "/ˈbrɪks/",
+   "mean": "れんが",
+   "file": "bricks"
+  },
+  "bridge": {
+   "pic": "🌉",
+   "ipa": "/ˈbrɪdʒ/",
+   "mean": "はし（かわに かける）",
+   "file": "bridge"
+  },
   "broom": {
    "pic": "🧹",
    "ipa": "/ˈbrum/",
@@ -133,11 +403,41 @@ const DATA = {
    "mean": "おにいさん・おとうと",
    "file": "brother"
   },
+  "brown": {
+   "pic": "🟫",
+   "ipa": "/ˈbraʊn/",
+   "mean": "ちゃいろ",
+   "file": "brown"
+  },
+  "bubble": {
+   "pic": "🫧",
+   "ipa": "/ˈbʌbəl/",
+   "mean": "あわ",
+   "file": "bubble"
+  },
   "bug": {
    "pic": "🪲",
    "ipa": "/ˈbʌɡ/",
    "mean": "むし（てんとうむし）",
    "file": "bug"
+  },
+  "bugle": {
+   "pic": "📯",
+   "ipa": "/ˈbjuɡəl/",
+   "mean": "らっぱ",
+   "file": "bugle"
+  },
+  "building": {
+   "pic": "🏢",
+   "ipa": "/ˈbɪldɪŋ/",
+   "mean": "ビル",
+   "file": "building"
+  },
+  "bull": {
+   "pic": "🐂",
+   "ipa": "/ˈbʊl/",
+   "mean": "おうし",
+   "file": "bull"
   },
   "bus": {
    "pic": "🚌",
@@ -151,11 +451,71 @@ const DATA = {
    "mean": "バター",
    "file": "butter"
   },
+  "butterfly": {
+   "pic": "🦋",
+   "ipa": "/ˈbʌtərˌflaɪ/",
+   "mean": "ちょうちょ",
+   "file": "butterfly"
+  },
+  "cabbage": {
+   "pic": "🥬",
+   "ipa": "/ˈkæbɪdʒ/",
+   "mean": "キャベツ",
+   "file": "cabbage"
+  },
+  "cactus": {
+   "pic": "🌵",
+   "ipa": "/ˈkæktəs/",
+   "mean": "サボテン",
+   "file": "cactus"
+  },
   "cake": {
    "pic": "🍰",
    "ipa": "/ˈkeɪk/",
    "mean": "ケーキ",
    "file": "cake"
+  },
+  "camel": {
+   "pic": "🐫",
+   "ipa": "/ˈkæməl/",
+   "mean": "らくだ",
+   "file": "camel"
+  },
+  "camera": {
+   "pic": "📷",
+   "ipa": "/ˈkæmərə/",
+   "mean": "カメラ",
+   "file": "camera"
+  },
+  "can": {
+   "pic": "🥫",
+   "ipa": "/ˈkæn/",
+   "mean": "かんづめ",
+   "file": "can"
+  },
+  "candle": {
+   "pic": "🕯️",
+   "ipa": "/ˈkændəl/",
+   "mean": "ろうそく",
+   "file": "candle"
+  },
+  "candy": {
+   "pic": "🍬",
+   "ipa": "/ˈkændi/",
+   "mean": "キャンディ",
+   "file": "candy"
+  },
+  "canoe": {
+   "pic": "🛶",
+   "ipa": "/kəˈnu/",
+   "mean": "カヌー",
+   "file": "canoe"
+  },
+  "cap": {
+   "pic": "🧢",
+   "ipa": "/ˈkæp/",
+   "mean": "キャップ（ぼうし）",
+   "file": "cap"
   },
   "car": {
    "pic": "🚗",
@@ -163,17 +523,41 @@ const DATA = {
    "mean": "くるま",
    "file": "car"
   },
+  "card": {
+   "pic": "💳",
+   "ipa": "/ˈkɑrd/",
+   "mean": "カード",
+   "file": "card"
+  },
+  "carrot": {
+   "pic": "🥕",
+   "ipa": "/ˈkɛrət/",
+   "mean": "にんじん",
+   "file": "carrot"
+  },
   "cart": {
    "pic": "🛒",
    "ipa": "/ˈkɑrt/",
    "mean": "カート",
    "file": "cart"
   },
+  "castle": {
+   "pic": "🏰",
+   "ipa": "/ˈkæsəl/",
+   "mean": "おしろ",
+   "file": "castle"
+  },
   "cat": {
    "pic": "🐱",
    "ipa": "/ˈkæt/",
    "mean": "ねこ",
    "file": "cat"
+  },
+  "cereal": {
+   "pic": "🥣",
+   "ipa": "/ˈsɪriəl/",
+   "mean": "シリアル",
+   "file": "cereal"
   },
   "chain": {
    "pic": "⛓️",
@@ -187,17 +571,41 @@ const DATA = {
    "mean": "いす",
    "file": "chair"
   },
+  "chat": {
+   "pic": "💬",
+   "ipa": "/ˈtʃæt/",
+   "mean": "おしゃべり",
+   "file": "chat"
+  },
+  "cheer": {
+   "pic": "📣",
+   "ipa": "/ˈtʃɪr/",
+   "mean": "おうえん",
+   "file": "cheer"
+  },
   "cheese": {
    "pic": "🧀",
    "ipa": "/ˈtʃiz/",
    "mean": "チーズ",
    "file": "cheese"
   },
+  "cheetah": {
+   "pic": "🐆",
+   "ipa": "/ˈtʃitə/",
+   "mean": "チーター",
+   "file": "cheetah"
+  },
   "cherry": {
    "pic": "🍒",
    "ipa": "/ˈtʃɛri/",
    "mean": "さくらんぼ",
    "file": "cherry"
+  },
+  "chess": {
+   "pic": "♟️",
+   "ipa": "/ˈtʃɛs/",
+   "mean": "チェス",
+   "file": "chess"
   },
   "chick": {
    "pic": "🐤",
@@ -211,11 +619,29 @@ const DATA = {
    "mean": "にわとり",
    "file": "chicken"
   },
+  "chili": {
+   "pic": "🌶️",
+   "ipa": "/ˈtʃɪli/",
+   "mean": "とうがらし",
+   "file": "chili"
+  },
+  "chips": {
+   "pic": "🍟",
+   "ipa": "/ˈtʃɪps/",
+   "mean": "ポテト",
+   "file": "chips"
+  },
   "chocolate": {
    "pic": "🍫",
    "ipa": "/ˈtʃɔklət/",
    "mean": "チョコレート",
    "file": "chocolate"
+  },
+  "choo-choo": {
+   "pic": "🚂",
+   "ipa": "/ˈtʃuˌtʃu/",
+   "mean": "きしゃ（シュッシュッ）",
+   "file": "choo-choo"
   },
   "chopsticks": {
    "pic": "🥢",
@@ -229,17 +655,41 @@ const DATA = {
    "mean": "きょうかい",
    "file": "church"
   },
+  "circus": {
+   "pic": "🎪",
+   "ipa": "/ˈsɜrkəs/",
+   "mean": "サーカス",
+   "file": "circus"
+  },
+  "city": {
+   "pic": "🏙️",
+   "ipa": "/ˈsɪti/",
+   "mean": "まち",
+   "file": "city"
+  },
   "clock": {
    "pic": "🕰️",
    "ipa": "/ˈklɑk/",
    "mean": "とけい",
    "file": "clock"
   },
+  "clothes": {
+   "pic": "👚",
+   "ipa": "/ˈkloʊðz/",
+   "mean": "ふく",
+   "file": "clothes"
+  },
   "cloud": {
    "pic": "☁️",
    "ipa": "/ˈklaʊd/",
    "mean": "くも",
    "file": "cloud"
+  },
+  "cloudy": {
+   "pic": "⛅",
+   "ipa": "/ˈklaʊdi/",
+   "mean": "くもり",
+   "file": "cloudy"
   },
   "clown": {
    "pic": "🤡",
@@ -258,6 +708,18 @@ const DATA = {
    "ipa": "/ˈkoʊt/",
    "mean": "コート",
    "file": "coat"
+  },
+  "cocoa": {
+   "pic": "☕",
+   "ipa": "/ˈkoʊˌkoʊ/",
+   "mean": "ココア",
+   "file": "cocoa"
+  },
+  "coconut": {
+   "pic": "🥥",
+   "ipa": "/ˈkoʊkəˌnʌt/",
+   "mean": "ココナッツ",
+   "file": "coconut"
   },
   "coin": {
    "pic": "🪙",
@@ -283,6 +745,12 @@ const DATA = {
    "mean": "クッキー",
    "file": "cookie"
   },
+  "cool": {
+   "pic": "😎",
+   "ipa": "/ˈkul/",
+   "mean": "かっこいい",
+   "file": "cool"
+  },
   "corn": {
    "pic": "🌽",
    "ipa": "/ˈkɔrn/",
@@ -301,6 +769,30 @@ const DATA = {
    "mean": "うし",
    "file": "cow"
   },
+  "cowboy": {
+   "pic": "🤠",
+   "ipa": "/ˈkaʊˌbɔɪ/",
+   "mean": "カウボーイ",
+   "file": "cowboy"
+  },
+  "crab": {
+   "pic": "🦀",
+   "ipa": "/ˈkræb/",
+   "mean": "かに",
+   "file": "crab"
+  },
+  "crayon": {
+   "pic": "🖍️",
+   "ipa": "/ˈkreɪɑn/",
+   "mean": "クレヨン",
+   "file": "crayon"
+  },
+  "crown": {
+   "pic": "👑",
+   "ipa": "/ˈkraʊn/",
+   "mean": "かんむり",
+   "file": "crown"
+  },
   "cucumber": {
    "pic": "🥒",
    "ipa": "/ˈkjuˌkʌmbər/",
@@ -313,17 +805,65 @@ const DATA = {
    "mean": "コップ",
    "file": "cup"
   },
+  "cupcake": {
+   "pic": "🧁",
+   "ipa": "/ˈkʌpˌkeɪk/",
+   "mean": "カップケーキ",
+   "file": "cupcake"
+  },
+  "cupid": {
+   "pic": "💘",
+   "ipa": "/ˈkjupɪd/",
+   "mean": "キューピッド",
+   "file": "cupid"
+  },
+  "curry": {
+   "pic": "🍛",
+   "ipa": "/ˈkɜri/",
+   "mean": "カレー",
+   "file": "curry"
+  },
   "cute": {
    "pic": "🥰",
    "ipa": "/ˈkjut/",
    "mean": "かわいい",
    "file": "cute"
   },
+  "daisy": {
+   "pic": "🌼",
+   "ipa": "/ˈdeɪzi/",
+   "mean": "デイジー（はな）",
+   "file": "daisy"
+  },
+  "dance": {
+   "pic": "💃",
+   "ipa": "/ˈdæns/",
+   "mean": "おどる",
+   "file": "dance"
+  },
+  "dart": {
+   "pic": "🎯",
+   "ipa": "/ˈdɑrt/",
+   "mean": "ダーツ",
+   "file": "dart"
+  },
   "deer": {
    "pic": "🦌",
    "ipa": "/ˈdɪr/",
    "mean": "しか",
    "file": "deer"
+  },
+  "dessert": {
+   "pic": "🍨",
+   "ipa": "/dɪˈzɜrt/",
+   "mean": "デザート",
+   "file": "dessert"
+  },
+  "detective": {
+   "pic": "🕵️",
+   "ipa": "/dɪˈtɛktɪv/",
+   "mean": "たんてい",
+   "file": "detective"
   },
   "diamond": {
    "pic": "♦️",
@@ -343,11 +883,41 @@ const DATA = {
    "mean": "きょうりゅう",
    "file": "dinosaur"
   },
+  "dish": {
+   "pic": "🍽️",
+   "ipa": "/ˈdɪʃ/",
+   "mean": "おさら",
+   "file": "dish"
+  },
+  "diving": {
+   "pic": "🤿",
+   "ipa": "/ˈdaɪvɪŋ/",
+   "mean": "ダイビング（もぐる）",
+   "file": "diving"
+  },
+  "doctor": {
+   "pic": "🩺",
+   "ipa": "/ˈdɑktər/",
+   "mean": "おいしゃさん",
+   "file": "doctor"
+  },
   "dog": {
    "pic": "🐶",
    "ipa": "/ˈdɔɡ/",
    "mean": "いぬ",
    "file": "dog"
+  },
+  "doll": {
+   "pic": "🎎",
+   "ipa": "/ˈdɑl/",
+   "mean": "にんぎょう",
+   "file": "doll"
+  },
+  "dollar": {
+   "pic": "💵",
+   "ipa": "/ˈdɑlər/",
+   "mean": "ドル（おかね）",
+   "file": "dollar"
   },
   "dolphin": {
    "pic": "🐬",
@@ -367,6 +937,24 @@ const DATA = {
    "mean": "ドーナツ",
    "file": "doughnut"
   },
+  "dove": {
+   "pic": "🕊️",
+   "ipa": "/ˈdʌv/",
+   "mean": "はと",
+   "file": "dove"
+  },
+  "down": {
+   "pic": "⬇️",
+   "ipa": "/ˈdaʊn/",
+   "mean": "した",
+   "file": "down"
+  },
+  "dress": {
+   "pic": "👗",
+   "ipa": "/ˈdrɛs/",
+   "mean": "ドレス",
+   "file": "dress"
+  },
   "drum": {
    "pic": "🥁",
    "ipa": "/ˈdrʌm/",
@@ -379,11 +967,41 @@ const DATA = {
    "mean": "あひる",
    "file": "duck"
   },
+  "dumpling": {
+   "pic": "🥟",
+   "ipa": "/ˈdʌmplɪŋ/",
+   "mean": "ぎょうざ",
+   "file": "dumpling"
+  },
+  "eagle": {
+   "pic": "🦅",
+   "ipa": "/ˈiɡəl/",
+   "mean": "わし",
+   "file": "eagle"
+  },
   "egg": {
    "pic": "🥚",
    "ipa": "/ˈɛɡ/",
    "mean": "たまご",
    "file": "egg"
+  },
+  "eggplant": {
+   "pic": "🍆",
+   "ipa": "/ˈɛɡˌplænt/",
+   "mean": "なす",
+   "file": "eggplant"
+  },
+  "eight": {
+   "pic": "8",
+   "ipa": "/ˈeɪt/",
+   "mean": "はち",
+   "file": "eight"
+  },
+  "elbow": {
+   "pic": "💪",
+   "ipa": "/ˈɛlˌboʊ/",
+   "mean": "ひじ",
+   "file": "elbow"
   },
   "elephant": {
    "pic": "🐘",
@@ -403,11 +1021,65 @@ const DATA = {
    "mean": "エルフ（こびと）",
    "file": "elf"
   },
+  "email": {
+   "pic": "📧",
+   "ipa": "/ˈiˌmeɪl/",
+   "mean": "メール",
+   "file": "email"
+  },
+  "envelope": {
+   "pic": "✉️",
+   "ipa": "/ˈɛnvəˌloʊp/",
+   "mean": "ふうとう",
+   "file": "envelope"
+  },
+  "equal": {
+   "pic": "🟰",
+   "ipa": "/ˈikwəl/",
+   "mean": "イコール（おなじ）",
+   "file": "equal"
+  },
+  "excited": {
+   "pic": "🤩",
+   "ipa": "/ɪkˈsaɪtɪd/",
+   "mean": "わくわく",
+   "file": "excited"
+  },
+  "exercise": {
+   "pic": "🏋️",
+   "ipa": "/ˈɛksərˌsaɪz/",
+   "mean": "うんどう",
+   "file": "exercise"
+  },
+  "eye": {
+   "pic": "👁️",
+   "ipa": "/ˈaɪ/",
+   "mean": "め",
+   "file": "eye"
+  },
+  "fairy": {
+   "pic": "🧚",
+   "ipa": "/ˈfɛri/",
+   "mean": "ようせい",
+   "file": "fairy"
+  },
+  "family": {
+   "pic": "👪",
+   "ipa": "/ˈfæməli/",
+   "mean": "かぞく",
+   "file": "family"
+  },
   "fan": {
    "pic": "🪭",
    "ipa": "/ˈfæn/",
    "mean": "せんす",
    "file": "fan"
+  },
+  "farmer": {
+   "pic": "🧑‍🌾",
+   "ipa": "/ˈfɑrmər/",
+   "mean": "のうか",
+   "file": "farmer"
   },
   "father": {
    "pic": "👨",
@@ -427,11 +1099,35 @@ const DATA = {
    "mean": "あし（りょうあし）",
    "file": "feet"
   },
+  "ferris wheel": {
+   "pic": "🎡",
+   "ipa": "/ˈfɛrɪs ˌwil/",
+   "mean": "かんらんしゃ",
+   "file": "ferris_wheel"
+  },
   "fire": {
    "pic": "🔥",
    "ipa": "/ˈfaɪər/",
    "mean": "ひ",
    "file": "fire"
+  },
+  "fire truck": {
+   "pic": "🚒",
+   "ipa": "/ˈfaɪər ˌtrʌk/",
+   "mean": "しょうぼうしゃ",
+   "file": "fire_truck"
+  },
+  "firefighter": {
+   "pic": "🧑‍🚒",
+   "ipa": "/ˈfaɪərˌfaɪtər/",
+   "mean": "しょうぼうし",
+   "file": "firefighter"
+  },
+  "fireworks": {
+   "pic": "🎆",
+   "ipa": "/ˈfaɪərˌwɜrks/",
+   "mean": "はなび",
+   "file": "fireworks"
   },
   "fish": {
    "pic": "🐟",
@@ -439,17 +1135,47 @@ const DATA = {
    "mean": "さかな",
    "file": "fish"
   },
+  "fishing": {
+   "pic": "🎣",
+   "ipa": "/ˈfɪʃɪŋ/",
+   "mean": "つり",
+   "file": "fishing"
+  },
   "five": {
    "pic": "5",
    "ipa": "/ˈfaɪv/",
    "mean": "ご",
    "file": "five"
   },
+  "flag": {
+   "pic": "🚩",
+   "ipa": "/ˈflæɡ/",
+   "mean": "はた",
+   "file": "flag"
+  },
+  "flamingo": {
+   "pic": "🦩",
+   "ipa": "/fləˈmɪŋɡoʊ/",
+   "mean": "フラミンゴ",
+   "file": "flamingo"
+  },
+  "flies": {
+   "pic": "🪰",
+   "ipa": "/ˈflaɪz/",
+   "mean": "ハエ",
+   "file": "flies"
+  },
   "flower": {
    "pic": "🌸",
    "ipa": "/ˈflaʊər/",
    "mean": "はな",
    "file": "flower"
+  },
+  "fog": {
+   "pic": "🌫️",
+   "ipa": "/ˈfɑɡ/",
+   "mean": "きり",
+   "file": "fog"
   },
   "food": {
    "pic": "🍱",
@@ -469,11 +1195,29 @@ const DATA = {
    "mean": "フットボール",
    "file": "football"
   },
+  "forest": {
+   "pic": "🌲",
+   "ipa": "/ˈfɔrəst/",
+   "mean": "もり",
+   "file": "forest"
+  },
   "fork": {
    "pic": "🍴",
    "ipa": "/ˈfɔrk/",
    "mean": "フォーク",
    "file": "fork"
+  },
+  "forty": {
+   "pic": "40",
+   "ipa": "/ˈfɔrti/",
+   "mean": "よんじゅう",
+   "file": "forty"
+  },
+  "fountain": {
+   "pic": "⛲",
+   "ipa": "/ˈfaʊntən/",
+   "mean": "ふんすい",
+   "file": "fountain"
   },
   "four": {
    "pic": "4",
@@ -481,11 +1225,29 @@ const DATA = {
    "mean": "よん",
    "file": "four"
   },
+  "fourteen": {
+   "pic": "14",
+   "ipa": "/ˌfɔrˈtin/",
+   "mean": "じゅうよん",
+   "file": "fourteen"
+  },
   "fox": {
    "pic": "🦊",
    "ipa": "/ˈfɑks/",
    "mean": "きつね",
    "file": "fox"
+  },
+  "fried chicken": {
+   "pic": "🍗",
+   "ipa": "/ˌfraɪd ˈtʃɪkən/",
+   "mean": "フライドチキン",
+   "file": "fried_chicken"
+  },
+  "fried shrimp": {
+   "pic": "🍤",
+   "ipa": "/ˌfraɪd ˈʃrɪmp/",
+   "mean": "えびフライ",
+   "file": "fried_shrimp"
   },
   "fries": {
    "pic": "🍟",
@@ -499,11 +1261,59 @@ const DATA = {
    "mean": "かえる",
    "file": "frog"
   },
+  "frown": {
+   "pic": "☹️",
+   "ipa": "/ˈfraʊn/",
+   "mean": "むっとしたかお",
+   "file": "frown"
+  },
+  "galaxy": {
+   "pic": "🌌",
+   "ipa": "/ˈɡæləksi/",
+   "mean": "ぎんが",
+   "file": "galaxy"
+  },
   "game": {
    "pic": "🎮",
    "ipa": "/ˈɡeɪm/",
    "mean": "ゲーム",
    "file": "game"
+  },
+  "garbage": {
+   "pic": "🗑️",
+   "ipa": "/ˈɡɑrbɪdʒ/",
+   "mean": "ごみ",
+   "file": "garbage"
+  },
+  "garlic": {
+   "pic": "🧄",
+   "ipa": "/ˈɡɑrlɪk/",
+   "mean": "にんにく",
+   "file": "garlic"
+  },
+  "gas": {
+   "pic": "⛽",
+   "ipa": "/ˈɡæs/",
+   "mean": "ガソリン",
+   "file": "gas"
+  },
+  "gear": {
+   "pic": "⚙️",
+   "ipa": "/ˈɡɪr/",
+   "mean": "はぐるま",
+   "file": "gear"
+  },
+  "genie": {
+   "pic": "🧞",
+   "ipa": "/ˈdʒini/",
+   "mean": "ランプのせい",
+   "file": "genie"
+  },
+  "germ": {
+   "pic": "🦠",
+   "ipa": "/ˈdʒɜrm/",
+   "mean": "ばいきん",
+   "file": "germ"
   },
   "ghost": {
    "pic": "👻",
@@ -517,17 +1327,53 @@ const DATA = {
    "mean": "プレゼント",
    "file": "gift"
   },
+  "giraffe": {
+   "pic": "🦒",
+   "ipa": "/dʒəˈræf/",
+   "mean": "キリン",
+   "file": "giraffe"
+  },
   "glasses": {
    "pic": "👓",
    "ipa": "/ˈɡlæsɪz/",
    "mean": "めがね",
    "file": "glasses"
   },
+  "globe": {
+   "pic": "🌍",
+   "ipa": "/ˈɡloʊb/",
+   "mean": "ちきゅう",
+   "file": "globe"
+  },
   "goat": {
    "pic": "🐐",
    "ipa": "/ˈɡoʊt/",
    "mean": "やぎ",
    "file": "goat"
+  },
+  "goggles": {
+   "pic": "🥽",
+   "ipa": "/ˈɡɑɡəlz/",
+   "mean": "ゴーグル",
+   "file": "goggles"
+  },
+  "gold": {
+   "pic": "🥇",
+   "ipa": "/ˈɡoʊld/",
+   "mean": "きんメダル",
+   "file": "gold"
+  },
+  "golf": {
+   "pic": "⛳",
+   "ipa": "/ˈɡɑlf/",
+   "mean": "ゴルフ",
+   "file": "golf"
+  },
+  "gondola": {
+   "pic": "🚡",
+   "ipa": "/ˈɡɑndələ/",
+   "mean": "ゴンドラ",
+   "file": "gondola"
   },
   "gorilla": {
    "pic": "🦍",
@@ -541,17 +1387,59 @@ const DATA = {
    "mean": "おばあさん",
    "file": "grandmother"
   },
+  "grandpa": {
+   "pic": "👴",
+   "ipa": "/ˈɡrænˌpɑ/",
+   "mean": "おじいちゃん",
+   "file": "grandpa"
+  },
   "grapes": {
    "pic": "🍇",
    "ipa": "/ˈɡreɪps/",
    "mean": "ぶどう",
    "file": "grapes"
   },
+  "graph": {
+   "pic": "📊",
+   "ipa": "/ˈɡræf/",
+   "mean": "グラフ",
+   "file": "graph"
+  },
+  "grasshopper": {
+   "pic": "🦗",
+   "ipa": "/ˈɡræsˌhɑpər/",
+   "mean": "バッタ",
+   "file": "grasshopper"
+  },
+  "green": {
+   "pic": "🟩",
+   "ipa": "/ˈɡrin/",
+   "mean": "みどり",
+   "file": "green"
+  },
+  "grin": {
+   "pic": "😁",
+   "ipa": "/ˈɡrɪn/",
+   "mean": "にっこり",
+   "file": "grin"
+  },
+  "guard": {
+   "pic": "💂",
+   "ipa": "/ˈɡɑrd/",
+   "mean": "えいへい",
+   "file": "guard"
+  },
   "guitar": {
    "pic": "🎸",
    "ipa": "/ɡɪˈtɑr/",
    "mean": "ギター",
    "file": "guitar"
+  },
+  "hair": {
+   "pic": "💇",
+   "ipa": "/ˈhɛr/",
+   "mean": "かみのけ",
+   "file": "hair"
   },
   "hamburger": {
    "pic": "🍔",
@@ -565,11 +1453,23 @@ const DATA = {
    "mean": "かなづち",
    "file": "hammer"
   },
+  "hamster": {
+   "pic": "🐹",
+   "ipa": "/ˈhæmstər/",
+   "mean": "ハムスター",
+   "file": "hamster"
+  },
   "hand": {
    "pic": "✋",
    "ipa": "/ˈhænd/",
    "mean": "て",
    "file": "hand"
+  },
+  "happy": {
+   "pic": "😀",
+   "ipa": "/ˈhæpi/",
+   "mean": "うれしい",
+   "file": "happy"
   },
   "hat": {
    "pic": "🎩",
@@ -583,17 +1483,65 @@ const DATA = {
    "mean": "ハート",
    "file": "heart"
   },
+  "hedgehog": {
+   "pic": "🦔",
+   "ipa": "/ˈhɛdʒˌhɔɡ/",
+   "mean": "はりねずみ",
+   "file": "hedgehog"
+  },
   "helicopter": {
    "pic": "🚁",
    "ipa": "/ˈhɛlɪˌkɑptər/",
    "mean": "ヘリコプター",
    "file": "helicopter"
   },
+  "helmet": {
+   "pic": "⛑️",
+   "ipa": "/ˈhɛlmɪt/",
+   "mean": "ヘルメット",
+   "file": "helmet"
+  },
   "hen": {
    "pic": "🐔",
    "ipa": "/ˈhɛn/",
    "mean": "めんどり",
    "file": "hen"
+  },
+  "herb": {
+   "pic": "🌿",
+   "ipa": "/ˈɜrb/",
+   "mean": "ハーブ",
+   "file": "herb"
+  },
+  "hi": {
+   "pic": "👋",
+   "ipa": "/ˈhaɪ/",
+   "mean": "やあ（こんにちは）",
+   "file": "hi"
+  },
+  "hippo": {
+   "pic": "🦛",
+   "ipa": "/ˈhɪpoʊ/",
+   "mean": "かば",
+   "file": "hippo"
+  },
+  "hockey": {
+   "pic": "🏒",
+   "ipa": "/ˈhɑki/",
+   "mean": "ホッケー",
+   "file": "hockey"
+  },
+  "hole": {
+   "pic": "🕳️",
+   "ipa": "/ˈhoʊl/",
+   "mean": "あな",
+   "file": "hole"
+  },
+  "honey": {
+   "pic": "🍯",
+   "ipa": "/ˈhʌni/",
+   "mean": "はちみつ",
+   "file": "honey"
   },
   "hook": {
    "pic": "🪝",
@@ -607,17 +1555,71 @@ const DATA = {
    "mean": "うま",
    "file": "horse"
   },
+  "hospital": {
+   "pic": "🏥",
+   "ipa": "/ˈhɑspɪtəl/",
+   "mean": "びょういん",
+   "file": "hospital"
+  },
+  "hot": {
+   "pic": "🥵",
+   "ipa": "/ˈhɑt/",
+   "mean": "あつい",
+   "file": "hot"
+  },
+  "hot dog": {
+   "pic": "🌭",
+   "ipa": "/ˈhɑt ˌdɔɡ/",
+   "mean": "ホットドッグ",
+   "file": "hot_dog"
+  },
+  "hotel": {
+   "pic": "🏨",
+   "ipa": "/hoʊˈtɛl/",
+   "mean": "ホテル",
+   "file": "hotel"
+  },
+  "hourglass": {
+   "pic": "⏳",
+   "ipa": "/ˈaʊərˌɡlæs/",
+   "mean": "すなどけい",
+   "file": "hourglass"
+  },
   "house": {
    "pic": "🏠",
    "ipa": "/ˈhaʊs/",
    "mean": "いえ",
    "file": "house"
   },
+  "hug": {
+   "pic": "🫂",
+   "ipa": "/ˈhʌɡ/",
+   "mean": "ぎゅっと だきしめる（ハグ）",
+   "file": "hug"
+  },
+  "human": {
+   "pic": "🧍",
+   "ipa": "/ˈhjumən/",
+   "mean": "にんげん",
+   "file": "human"
+  },
+  "hundred": {
+   "pic": "💯",
+   "ipa": "/ˈhʌndrəd/",
+   "mean": "ひゃく",
+   "file": "hundred"
+  },
   "ice": {
    "pic": "🧊",
    "ipa": "/ˈaɪs/",
    "mean": "こおり",
    "file": "ice"
+  },
+  "igloo": {
+   "pic": "🛖",
+   "ipa": "/ˈɪɡlu/",
+   "mean": "かまくら（こおりの いえ）",
+   "file": "igloo"
   },
   "iguana": {
    "pic": "🦎",
@@ -631,6 +1633,18 @@ const DATA = {
    "mean": "びょうき",
    "file": "ill"
   },
+  "inch": {
+   "pic": "📏",
+   "ipa": "/ˈɪntʃ/",
+   "mean": "インチ（ながさ）",
+   "file": "inch"
+  },
+  "index finger": {
+   "pic": "☝️",
+   "ipa": "/ˈɪnˌdɛks ˈfɪŋɡər/",
+   "mean": "ひとさしゆび",
+   "file": "index_finger"
+  },
   "ink": {
    "pic": "🖋️",
    "ipa": "/ˈɪŋk/",
@@ -642,6 +1656,12 @@ const DATA = {
    "ipa": "/ˈɪnˌsɛkt/",
    "mean": "むし",
    "file": "insect"
+  },
+  "island": {
+   "pic": "🏝️",
+   "ipa": "/ˈaɪlənd/",
+   "mean": "しま",
+   "file": "island"
   },
   "jack": {
    "pic": "card:J♠",
@@ -661,6 +1681,12 @@ const DATA = {
    "mean": "びん",
    "file": "jar"
   },
+  "jeans": {
+   "pic": "👖",
+   "ipa": "/ˈdʒinz/",
+   "mean": "ジーンズ",
+   "file": "jeans"
+  },
   "jellyfish": {
    "pic": "🪼",
    "ipa": "/ˈdʒɛliˌfɪʃ/",
@@ -673,11 +1699,41 @@ const DATA = {
    "mean": "ジェットき",
    "file": "jet"
   },
+  "jewel": {
+   "pic": "💎",
+   "ipa": "/ˈdʒuəl/",
+   "mean": "ほうせき",
+   "file": "jewel"
+  },
+  "jigsaw": {
+   "pic": "🧩",
+   "ipa": "/ˈdʒɪɡˌsɔ/",
+   "mean": "ジグソーパズル",
+   "file": "jigsaw"
+  },
   "joker": {
    "pic": "🃏",
    "ipa": "/ˈdʒoʊkər/",
    "mean": "ジョーカー",
    "file": "joker"
+  },
+  "joystick": {
+   "pic": "🕹️",
+   "ipa": "/ˈdʒɔɪstɪk/",
+   "mean": "ジョイスティック",
+   "file": "joystick"
+  },
+  "judo": {
+   "pic": "🥋",
+   "ipa": "/ˈdʒudoʊ/",
+   "mean": "じゅうどう",
+   "file": "judo"
+  },
+  "juggle": {
+   "pic": "🤹",
+   "ipa": "/ˈdʒʌɡəl/",
+   "mean": "ジャグリング",
+   "file": "juggle"
   },
   "juice": {
    "pic": "🧃",
@@ -697,11 +1753,23 @@ const DATA = {
    "mean": "かぎ",
    "file": "key"
   },
+  "keyboard": {
+   "pic": "⌨️",
+   "ipa": "/ˈkiˌbɔrd/",
+   "mean": "キーボード",
+   "file": "keyboard"
+  },
   "kid": {
    "pic": "🧒",
    "ipa": "/ˈkɪd/",
    "mean": "こども",
    "file": "kid"
+  },
+  "kimono": {
+   "pic": "👘",
+   "ipa": "/kəˈmoʊnoʊ/",
+   "mean": "きもの",
+   "file": "kimono"
   },
   "king": {
    "pic": "card:K♦",
@@ -715,6 +1783,30 @@ const DATA = {
    "mean": "たこ（あげる たこ）",
    "file": "kite"
   },
+  "kitten": {
+   "pic": "🐈",
+   "ipa": "/ˈkɪtən/",
+   "mean": "こねこ",
+   "file": "kitten"
+  },
+  "kiwi": {
+   "pic": "🥝",
+   "ipa": "/ˈkiwi/",
+   "mean": "キウイ",
+   "file": "kiwi"
+  },
+  "koala": {
+   "pic": "🐨",
+   "ipa": "/koʊˈɑlə/",
+   "mean": "コアラ",
+   "file": "koala"
+  },
+  "label": {
+   "pic": "🏷️",
+   "ipa": "/ˈleɪbəl/",
+   "mean": "ラベル",
+   "file": "label"
+  },
   "ladder": {
    "pic": "🪜",
    "ipa": "/ˈlædər/",
@@ -726,6 +1818,18 @@ const DATA = {
    "ipa": "/ˈleɪdiˌbʌɡ/",
    "mean": "てんとうむし",
    "file": "ladybug"
+  },
+  "lantern": {
+   "pic": "🏮",
+   "ipa": "/ˈlæntərn/",
+   "mean": "ちょうちん",
+   "file": "lantern"
+  },
+  "laugh": {
+   "pic": "😂",
+   "ipa": "/ˈlæf/",
+   "mean": "わらう",
+   "file": "laugh"
   },
   "leaf": {
    "pic": "🍃",
@@ -751,6 +1855,18 @@ const DATA = {
    "mean": "てがみ",
    "file": "letter"
   },
+  "light": {
+   "pic": "💡",
+   "ipa": "/ˈlaɪt/",
+   "mean": "でんき",
+   "file": "light"
+  },
+  "lightning": {
+   "pic": "⚡",
+   "ipa": "/ˈlaɪtnɪŋ/",
+   "mean": "いなずま",
+   "file": "lightning"
+  },
   "lion": {
    "pic": "🦁",
    "ipa": "/ˈlaɪən/",
@@ -762,6 +1878,24 @@ const DATA = {
    "ipa": "/ˈlɪps/",
    "mean": "くちびる",
    "file": "lips"
+  },
+  "lipstick": {
+   "pic": "💄",
+   "ipa": "/ˈlɪpˌstɪk/",
+   "mean": "くちべに",
+   "file": "lipstick"
+  },
+  "llama": {
+   "pic": "🦙",
+   "ipa": "/ˈlɑmə/",
+   "mean": "ラマ",
+   "file": "llama"
+  },
+  "lobster": {
+   "pic": "🦞",
+   "ipa": "/ˈlɑbstər/",
+   "mean": "ロブスター",
+   "file": "lobster"
   },
   "lock": {
    "pic": "🔒",
@@ -781,11 +1915,65 @@ const DATA = {
    "mean": "ぺろぺろキャンディ",
    "file": "lollipop"
   },
+  "look": {
+   "pic": "👀",
+   "ipa": "/ˈlʊk/",
+   "mean": "みる",
+   "file": "look"
+  },
+  "loop": {
+   "pic": "➰",
+   "ipa": "/ˈlup/",
+   "mean": "わ（ループ）",
+   "file": "loop"
+  },
+  "lotus": {
+   "pic": "🪷",
+   "ipa": "/ˈloʊtəs/",
+   "mean": "はす",
+   "file": "lotus"
+  },
+  "loud": {
+   "pic": "🔊",
+   "ipa": "/ˈlaʊd/",
+   "mean": "おとがおおきい",
+   "file": "loud"
+  },
+  "lung": {
+   "pic": "🫁",
+   "ipa": "/ˈlʌŋ/",
+   "mean": "はい（からだ）",
+   "file": "lung"
+  },
+  "magic": {
+   "pic": "🪄",
+   "ipa": "/ˈmædʒɪk/",
+   "mean": "まほう",
+   "file": "magic"
+  },
+  "magnet": {
+   "pic": "🧲",
+   "ipa": "/ˈmæɡnɪt/",
+   "mean": "じしゃく",
+   "file": "magnet"
+  },
   "mail": {
    "pic": "📬",
    "ipa": "/ˈmeɪl/",
    "mean": "ゆうびん",
    "file": "mail"
+  },
+  "mailbox": {
+   "pic": "📮",
+   "ipa": "/ˈmeɪlˌbɑks/",
+   "mean": "ポスト",
+   "file": "mailbox"
+  },
+  "mammoth": {
+   "pic": "🦣",
+   "ipa": "/ˈmæməθ/",
+   "mean": "マンモス",
+   "file": "mammoth"
   },
   "mango": {
    "pic": "🥭",
@@ -799,11 +1987,47 @@ const DATA = {
    "mean": "ちず",
    "file": "map"
   },
+  "maple": {
+   "pic": "🍁",
+   "ipa": "/ˈmeɪpəl/",
+   "mean": "もみじ",
+   "file": "maple"
+  },
   "mask": {
    "pic": "😷",
    "ipa": "/ˈmæsk/",
    "mean": "マスク",
    "file": "mask"
+  },
+  "medal": {
+   "pic": "🏅",
+   "ipa": "/ˈmɛdəl/",
+   "mean": "メダル",
+   "file": "medal"
+  },
+  "medicine": {
+   "pic": "💊",
+   "ipa": "/ˈmɛdəsən/",
+   "mean": "くすり",
+   "file": "medicine"
+  },
+  "melon": {
+   "pic": "🍈",
+   "ipa": "/ˈmɛlən/",
+   "mean": "メロン",
+   "file": "melon"
+  },
+  "mermaid": {
+   "pic": "🧜",
+   "ipa": "/ˈmɜrˌmeɪd/",
+   "mean": "にんぎょ",
+   "file": "mermaid"
+  },
+  "microscope": {
+   "pic": "🔬",
+   "ipa": "/ˈmaɪkrəˌskoʊp/",
+   "mean": "けんびきょう",
+   "file": "microscope"
   },
   "milk": {
    "pic": "🥛",
@@ -811,11 +2035,35 @@ const DATA = {
    "mean": "ぎゅうにゅう",
    "file": "milk"
   },
+  "mirror": {
+   "pic": "🪞",
+   "ipa": "/ˈmɪrər/",
+   "mean": "かがみ",
+   "file": "mirror"
+  },
+  "mitten": {
+   "pic": "🧤",
+   "ipa": "/ˈmɪtən/",
+   "mean": "てぶくろ（ミトン）",
+   "file": "mitten"
+  },
+  "money": {
+   "pic": "💰",
+   "ipa": "/ˈmʌni/",
+   "mean": "おかね",
+   "file": "money"
+  },
   "monkey": {
    "pic": "🐵",
    "ipa": "/ˈmʌŋki/",
    "mean": "さる",
    "file": "monkey"
+  },
+  "moo": {
+   "pic": "🐮",
+   "ipa": "/ˈmu/",
+   "mean": "もー（うしのなきごえ）",
+   "file": "moo"
   },
   "moon": {
    "pic": "🌙",
@@ -823,11 +2071,41 @@ const DATA = {
    "mean": "つき",
    "file": "moon"
   },
+  "morning": {
+   "pic": "🌅",
+   "ipa": "/ˈmɔrnɪŋ/",
+   "mean": "あさ",
+   "file": "morning"
+  },
+  "mosquito": {
+   "pic": "🦟",
+   "ipa": "/məˈskitoʊ/",
+   "mean": "か（むし）",
+   "file": "mosquito"
+  },
   "mother": {
    "pic": "👩",
    "ipa": "/ˈmʌðər/",
    "mean": "おかあさん",
    "file": "mother"
+  },
+  "motorboat": {
+   "pic": "🛥️",
+   "ipa": "/ˈmoʊtərˌboʊt/",
+   "mean": "モーターボート",
+   "file": "motorboat"
+  },
+  "motorcycle": {
+   "pic": "🏍️",
+   "ipa": "/ˈmoʊtərˌsaɪkəl/",
+   "mean": "オートバイ",
+   "file": "motorcycle"
+  },
+  "mountain": {
+   "pic": "⛰️",
+   "ipa": "/ˈmaʊntən/",
+   "mean": "やま",
+   "file": "mountain"
   },
   "mouse": {
    "pic": "🐭",
@@ -835,11 +2113,23 @@ const DATA = {
    "mean": "ねずみ",
    "file": "mouse"
   },
+  "mousetrap": {
+   "pic": "🪤",
+   "ipa": "/ˈmaʊsˌtræp/",
+   "mean": "ねずみとり",
+   "file": "mousetrap"
+  },
   "mouth": {
    "pic": "👄",
    "ipa": "/ˈmaʊθ/",
    "mean": "くち",
    "file": "mouth"
+  },
+  "museum": {
+   "pic": "🏛️",
+   "ipa": "/mjuˈziəm/",
+   "mean": "はくぶつかん",
+   "file": "museum"
   },
   "mushroom": {
    "pic": "🍄",
@@ -853,11 +2143,29 @@ const DATA = {
    "mean": "おんがく",
    "file": "music"
   },
+  "musician": {
+   "pic": "🧑‍🎤",
+   "ipa": "/mjuˈzɪʃən/",
+   "mean": "ミュージシャン",
+   "file": "musician"
+  },
+  "mute": {
+   "pic": "🔇",
+   "ipa": "/ˈmjut/",
+   "mean": "おとをけす",
+   "file": "mute"
+  },
   "nail": {
    "pic": "💅",
    "ipa": "/ˈneɪl/",
    "mean": "つめ",
    "file": "nail"
+  },
+  "name tag": {
+   "pic": "📛",
+   "ipa": "/ˈneɪm ˌtæɡ/",
+   "mean": "なふだ",
+   "file": "name_tag"
   },
   "nap": {
    "pic": "😴",
@@ -865,11 +2173,23 @@ const DATA = {
    "mean": "ひるね",
    "file": "nap"
   },
+  "needle": {
+   "pic": "🪡",
+   "ipa": "/ˈnidəl/",
+   "mean": "はり（ぬいばり）",
+   "file": "needle"
+  },
   "nest": {
    "pic": "🪺",
    "ipa": "/ˈnɛst/",
    "mean": "す（とりの いえ）",
    "file": "nest"
+  },
+  "nesting doll": {
+   "pic": "🪆",
+   "ipa": "/ˈnɛstɪŋ ˌdɑl/",
+   "mean": "マトリョーシカ",
+   "file": "nesting_doll"
   },
   "net": {
    "pic": "🥅",
@@ -877,17 +2197,47 @@ const DATA = {
    "mean": "あみ",
    "file": "net"
   },
+  "newspaper": {
+   "pic": "📰",
+   "ipa": "/ˈnuzˌpeɪpər/",
+   "mean": "しんぶん",
+   "file": "newspaper"
+  },
+  "night": {
+   "pic": "🌃",
+   "ipa": "/ˈnaɪt/",
+   "mean": "よる",
+   "file": "night"
+  },
   "nine": {
    "pic": "9",
    "ipa": "/ˈnaɪn/",
    "mean": "きゅう",
    "file": "nine"
   },
+  "ninja": {
+   "pic": "🥷",
+   "ipa": "/ˈnɪndʒə/",
+   "mean": "にんじゃ",
+   "file": "ninja"
+  },
+  "noise": {
+   "pic": "📢",
+   "ipa": "/ˈnɔɪz/",
+   "mean": "うるさいおと",
+   "file": "noise"
+  },
   "noodles": {
    "pic": "🍜",
    "ipa": "/ˈnudəlz/",
    "mean": "めん",
    "file": "noodles"
+  },
+  "north": {
+   "pic": "🧭",
+   "ipa": "/ˈnɔrθ/",
+   "mean": "きた",
+   "file": "north"
   },
   "nose": {
    "pic": "👃",
@@ -900,6 +2250,18 @@ const DATA = {
    "ipa": "/ˈnoʊtˌbʊk/",
    "mean": "ノート",
    "file": "notebook"
+  },
+  "notepad": {
+   "pic": "🗒️",
+   "ipa": "/ˈnoʊtˌpæd/",
+   "mean": "メモちょう",
+   "file": "notepad"
+  },
+  "numbers": {
+   "pic": "🔢",
+   "ipa": "/ˈnʌmbərz/",
+   "mean": "すうじ",
+   "file": "numbers"
   },
   "nurse": {
    "pic": "🧑‍⚕️",
@@ -925,17 +2287,47 @@ const DATA = {
    "mean": "あぶら",
    "file": "oil"
   },
+  "oink": {
+   "pic": "🐖",
+   "ipa": "/ˈɔɪŋk/",
+   "mean": "ブーブー（ぶた）",
+   "file": "oink"
+  },
+  "olive": {
+   "pic": "🫒",
+   "ipa": "/ˈɑlɪv/",
+   "mean": "オリーブ",
+   "file": "olive"
+  },
+  "onion": {
+   "pic": "🧅",
+   "ipa": "/ˈʌnjən/",
+   "mean": "たまねぎ",
+   "file": "onion"
+  },
   "orange": {
    "pic": "🍊",
    "ipa": "/ˈɔrɪndʒ/",
    "mean": "オレンジ",
    "file": "orange"
   },
+  "ostrich": {
+   "pic": "🪶",
+   "ipa": "/ˈɑstrɪtʃ/",
+   "mean": "だちょう",
+   "file": "ostrich"
+  },
   "otter": {
    "pic": "🦦",
    "ipa": "/ˈɑtər/",
    "mean": "かわうそ",
    "file": "otter"
+  },
+  "ouch": {
+   "pic": "🤕",
+   "ipa": "/ˈaʊtʃ/",
+   "mean": "いたい！",
+   "file": "ouch"
   },
   "owl": {
    "pic": "🦉",
@@ -949,11 +2341,41 @@ const DATA = {
    "mean": "おうし",
    "file": "ox"
   },
+  "oyster": {
+   "pic": "🦪",
+   "ipa": "/ˈɔɪstər/",
+   "mean": "かき（かい）",
+   "file": "oyster"
+  },
+  "pail": {
+   "pic": "🪣",
+   "ipa": "/ˈpeɪl/",
+   "mean": "バケツ",
+   "file": "pail"
+  },
   "paint": {
    "pic": "🎨",
    "ipa": "/ˈpeɪnt/",
    "mean": "えのぐ",
    "file": "paint"
+  },
+  "paintbrush": {
+   "pic": "🖌️",
+   "ipa": "/ˈpeɪntˌbrʌʃ/",
+   "mean": "ふで",
+   "file": "paintbrush"
+  },
+  "painter": {
+   "pic": "🧑‍🎨",
+   "ipa": "/ˈpeɪntər/",
+   "mean": "えかき",
+   "file": "painter"
+  },
+  "painting": {
+   "pic": "🖼️",
+   "ipa": "/ˈpeɪntɪŋ/",
+   "mean": "え（かいが）",
+   "file": "painting"
   },
   "pan": {
    "pic": "🍳",
@@ -961,11 +2383,41 @@ const DATA = {
    "mean": "フライパン",
    "file": "pan"
   },
+  "pancake": {
+   "pic": "🥞",
+   "ipa": "/ˈpænˌkeɪk/",
+   "mean": "ホットケーキ",
+   "file": "pancake"
+  },
   "panda": {
    "pic": "🐼",
    "ipa": "/ˈpændə/",
    "mean": "パンダ",
    "file": "panda"
+  },
+  "parachute": {
+   "pic": "🪂",
+   "ipa": "/ˈpɛrəˌʃut/",
+   "mean": "パラシュート",
+   "file": "parachute"
+  },
+  "parrot": {
+   "pic": "🦜",
+   "ipa": "/ˈpɛrət/",
+   "mean": "オウム",
+   "file": "parrot"
+  },
+  "party": {
+   "pic": "🎉",
+   "ipa": "/ˈpɑrti/",
+   "mean": "パーティー",
+   "file": "party"
+  },
+  "peach": {
+   "pic": "🍑",
+   "ipa": "/ˈpitʃ/",
+   "mean": "もも",
+   "file": "peach"
   },
   "pear": {
    "pic": "🍐",
@@ -979,11 +2431,35 @@ const DATA = {
    "mean": "ペン",
    "file": "pen"
   },
+  "pencil": {
+   "pic": "✏️",
+   "ipa": "/ˈpɛnsəl/",
+   "mean": "えんぴつ",
+   "file": "pencil"
+  },
+  "penguin": {
+   "pic": "🐧",
+   "ipa": "/ˈpɛŋɡwɪn/",
+   "mean": "ペンギン",
+   "file": "penguin"
+  },
+  "pepper": {
+   "pic": "🫑",
+   "ipa": "/ˈpɛpər/",
+   "mean": "ピーマン",
+   "file": "pepper"
+  },
   "phone": {
    "pic": "📱",
    "ipa": "/ˈfoʊn/",
    "mean": "でんわ",
    "file": "phone"
+  },
+  "piano": {
+   "pic": "🎹",
+   "ipa": "/piˈænoʊ/",
+   "mean": "ピアノ",
+   "file": "piano"
   },
   "pie": {
    "pic": "🥧",
@@ -1003,6 +2479,12 @@ const DATA = {
    "mean": "ピン",
    "file": "pin"
   },
+  "pineapple": {
+   "pic": "🍍",
+   "ipa": "/ˈpaɪˌnæpəl/",
+   "mean": "パイナップル",
+   "file": "pineapple"
+  },
   "ping-pong": {
    "pic": "🏓",
    "ipa": "/ˈpɪŋˌpɑŋ/",
@@ -1015,11 +2497,35 @@ const DATA = {
    "mean": "ピザ",
    "file": "pizza"
   },
+  "planet": {
+   "pic": "🪐",
+   "ipa": "/ˈplænɪt/",
+   "mean": "わくせい",
+   "file": "planet"
+  },
+  "plug": {
+   "pic": "🔌",
+   "ipa": "/ˈplʌɡ/",
+   "mean": "プラグ",
+   "file": "plug"
+  },
   "point": {
    "pic": "👉",
    "ipa": "/ˈpɔɪnt/",
    "mean": "ゆびさす",
    "file": "point"
+  },
+  "police": {
+   "pic": "👮",
+   "ipa": "/pəˈlis/",
+   "mean": "けいさつ（おまわりさん）",
+   "file": "police"
+  },
+  "poodle": {
+   "pic": "🐩",
+   "ipa": "/ˈpudəl/",
+   "mean": "プードル",
+   "file": "poodle"
   },
   "popcorn": {
    "pic": "🍿",
@@ -1033,6 +2539,60 @@ const DATA = {
    "mean": "なべ",
    "file": "pot"
   },
+  "potato": {
+   "pic": "🥔",
+   "ipa": "/pəˈteɪtoʊ/",
+   "mean": "じゃがいも",
+   "file": "potato"
+  },
+  "pouch": {
+   "pic": "👝",
+   "ipa": "/ˈpaʊtʃ/",
+   "mean": "ポーチ",
+   "file": "pouch"
+  },
+  "pretzel": {
+   "pic": "🥨",
+   "ipa": "/ˈprɛtsəl/",
+   "mean": "プレッツェル",
+   "file": "pretzel"
+  },
+  "prince": {
+   "pic": "🤴",
+   "ipa": "/ˈprɪns/",
+   "mean": "おうじさま",
+   "file": "prince"
+  },
+  "princess": {
+   "pic": "👸",
+   "ipa": "/ˈprɪnsɛs/",
+   "mean": "おひめさま",
+   "file": "princess"
+  },
+  "printer": {
+   "pic": "🖨️",
+   "ipa": "/ˈprɪntər/",
+   "mean": "プリンター",
+   "file": "printer"
+  },
+  "pudding": {
+   "pic": "🍮",
+   "ipa": "/ˈpʊdɪŋ/",
+   "mean": "プリン",
+   "file": "pudding"
+  },
+  "pumpkin": {
+   "pic": "🎃",
+   "ipa": "/ˈpʌmpkɪn/",
+   "mean": "かぼちゃ",
+   "file": "pumpkin"
+  },
+  "purse": {
+   "pic": "👛",
+   "ipa": "/ˈpɜrs/",
+   "mean": "さいふ",
+   "file": "purse"
+  },
   "queen": {
    "pic": "card:Q♥",
    "ipa": "/ˈkwin/",
@@ -1045,11 +2605,53 @@ const DATA = {
    "mean": "しつもん",
    "file": "question"
   },
+  "quiet": {
+   "pic": "🤫",
+   "ipa": "/ˈkwaɪət/",
+   "mean": "しずか",
+   "file": "quiet"
+  },
+  "quiz": {
+   "pic": "📝",
+   "ipa": "/ˈkwɪz/",
+   "mean": "クイズ",
+   "file": "quiz"
+  },
   "rabbit": {
    "pic": "🐰",
    "ipa": "/ˈræbɪt/",
    "mean": "うさぎ",
    "file": "rabbit"
+  },
+  "raccoon": {
+   "pic": "🦝",
+   "ipa": "/ræˈkun/",
+   "mean": "アライグマ",
+   "file": "raccoon"
+  },
+  "race car": {
+   "pic": "🏎️",
+   "ipa": "/ˈreɪs ˌkɑr/",
+   "mean": "レーシングカー",
+   "file": "race_car"
+  },
+  "racket": {
+   "pic": "🏸",
+   "ipa": "/ˈrækɪt/",
+   "mean": "ラケット",
+   "file": "racket"
+  },
+  "radio": {
+   "pic": "📻",
+   "ipa": "/ˈreɪdioʊ/",
+   "mean": "ラジオ",
+   "file": "radio"
+  },
+  "railroad": {
+   "pic": "🛤️",
+   "ipa": "/ˈreɪlˌroʊd/",
+   "mean": "せんろ",
+   "file": "railroad"
   },
   "rain": {
    "pic": "🌧️",
@@ -1057,11 +2659,41 @@ const DATA = {
    "mean": "あめ",
    "file": "rain"
   },
+  "rainbow": {
+   "pic": "🌈",
+   "ipa": "/ˈreɪnˌboʊ/",
+   "mean": "にじ",
+   "file": "rainbow"
+  },
+  "raindrop": {
+   "pic": "💧",
+   "ipa": "/ˈreɪnˌdrɑp/",
+   "mean": "あまつぶ",
+   "file": "raindrop"
+  },
+  "rainy": {
+   "pic": "☔",
+   "ipa": "/ˈreɪni/",
+   "mean": "あめのひ",
+   "file": "rainy"
+  },
+  "ram": {
+   "pic": "🐏",
+   "ipa": "/ˈræm/",
+   "mean": "おひつじ",
+   "file": "ram"
+  },
   "rat": {
    "pic": "🐀",
    "ipa": "/ˈræt/",
    "mean": "ねずみ",
    "file": "rat"
+  },
+  "red": {
+   "pic": "🟥",
+   "ipa": "/ˈrɛd/",
+   "mean": "あか",
+   "file": "red"
   },
   "rescue": {
    "pic": "🛟",
@@ -1069,17 +2701,41 @@ const DATA = {
    "mean": "たすける",
    "file": "rescue"
   },
+  "rhino": {
+   "pic": "🦏",
+   "ipa": "/ˈraɪnoʊ/",
+   "mean": "サイ",
+   "file": "rhino"
+  },
+  "ribbon": {
+   "pic": "🎀",
+   "ipa": "/ˈrɪbən/",
+   "mean": "リボン",
+   "file": "ribbon"
+  },
   "rice": {
    "pic": "🍚",
    "ipa": "/ˈraɪs/",
    "mean": "ごはん",
    "file": "rice"
   },
+  "rice ball": {
+   "pic": "🍙",
+   "ipa": "/ˈraɪs ˌbɔl/",
+   "mean": "おにぎり",
+   "file": "rice_ball"
+  },
   "ring": {
    "pic": "💍",
    "ipa": "/ˈrɪŋ/",
    "mean": "ゆびわ",
    "file": "ring"
+  },
+  "river": {
+   "pic": "🏞️",
+   "ipa": "/ˈrɪvər/",
+   "mean": "かわ",
+   "file": "river"
   },
   "road": {
    "pic": "🛣️",
@@ -1105,17 +2761,65 @@ const DATA = {
    "mean": "ロケット",
    "file": "rocket"
   },
+  "roller skate": {
+   "pic": "🛼",
+   "ipa": "/ˈroʊlər ˌskeɪt/",
+   "mean": "ローラースケート",
+   "file": "roller_skate"
+  },
+  "rope": {
+   "pic": "🪢",
+   "ipa": "/ˈroʊp/",
+   "mean": "ロープ（なわ）",
+   "file": "rope"
+  },
   "rose": {
    "pic": "🌹",
    "ipa": "/ˈroʊz/",
    "mean": "ばら",
    "file": "rose"
   },
+  "rugby": {
+   "pic": "🏉",
+   "ipa": "/ˈrʌɡbi/",
+   "mean": "ラグビー",
+   "file": "rugby"
+  },
+  "run": {
+   "pic": "🏃",
+   "ipa": "/ˈrʌn/",
+   "mean": "はしる",
+   "file": "run"
+  },
+  "salad": {
+   "pic": "🥗",
+   "ipa": "/ˈsæləd/",
+   "mean": "サラダ",
+   "file": "salad"
+  },
+  "salt": {
+   "pic": "🧂",
+   "ipa": "/ˈsɔlt/",
+   "mean": "しお",
+   "file": "salt"
+  },
   "sand": {
    "pic": "🏖️",
    "ipa": "/ˈsænd/",
    "mean": "すな",
    "file": "sand"
+  },
+  "sandwich": {
+   "pic": "🥪",
+   "ipa": "/ˈsænˌwɪtʃ/",
+   "mean": "サンドイッチ",
+   "file": "sandwich"
+  },
+  "saw": {
+   "pic": "🪚",
+   "ipa": "/ˈsɔ/",
+   "mean": "のこぎり",
+   "file": "saw"
   },
   "saxophone": {
    "pic": "🎷",
@@ -1135,6 +2839,12 @@ const DATA = {
    "mean": "がっこう",
    "file": "school"
   },
+  "scooter": {
+   "pic": "🛴",
+   "ipa": "/ˈskutər/",
+   "mean": "キックボード",
+   "file": "scooter"
+  },
   "sea": {
    "pic": "🌊",
    "ipa": "/ˈsi/",
@@ -1146,6 +2856,30 @@ const DATA = {
    "ipa": "/ˈsil/",
    "mean": "あざらし",
    "file": "seal"
+  },
+  "seat": {
+   "pic": "💺",
+   "ipa": "/ˈsit/",
+   "mean": "ざせき（いす）",
+   "file": "seat"
+  },
+  "seven": {
+   "pic": "7",
+   "ipa": "/ˈsɛvən/",
+   "mean": "なな",
+   "file": "seven"
+  },
+  "shampoo": {
+   "pic": "🧴",
+   "ipa": "/ʃæmˈpu/",
+   "mean": "シャンプー",
+   "file": "shampoo"
+  },
+  "shamrock": {
+   "pic": "☘️",
+   "ipa": "/ˈʃæmˌrɑk/",
+   "mean": "クローバー",
+   "file": "shamrock"
   },
   "shark": {
    "pic": "🦈",
@@ -1183,6 +2917,42 @@ const DATA = {
    "mean": "くつ",
    "file": "shoe"
   },
+  "shop": {
+   "pic": "🏪",
+   "ipa": "/ˈʃɑp/",
+   "mean": "おみせ",
+   "file": "shop"
+  },
+  "shopping": {
+   "pic": "🛍️",
+   "ipa": "/ˈʃɑpɪŋ/",
+   "mean": "かいもの",
+   "file": "shopping"
+  },
+  "shorts": {
+   "pic": "🩳",
+   "ipa": "/ˈʃɔrts/",
+   "mean": "はんズボン",
+   "file": "shorts"
+  },
+  "shower": {
+   "pic": "🚿",
+   "ipa": "/ˈʃaʊər/",
+   "mean": "シャワー",
+   "file": "shower"
+  },
+  "shrimp": {
+   "pic": "🦐",
+   "ipa": "/ˈʃrɪmp/",
+   "mean": "えび",
+   "file": "shrimp"
+  },
+  "silver": {
+   "pic": "🥈",
+   "ipa": "/ˈsɪlvər/",
+   "mean": "ぎん",
+   "file": "silver"
+  },
   "sing": {
    "pic": "🎤",
    "ipa": "/ˈsɪŋ/",
@@ -1201,11 +2971,59 @@ const DATA = {
    "mean": "ろく",
    "file": "six"
   },
+  "skate": {
+   "pic": "⛸️",
+   "ipa": "/ˈskeɪt/",
+   "mean": "スケート",
+   "file": "skate"
+  },
+  "skateboard": {
+   "pic": "🛹",
+   "ipa": "/ˈskeɪtˌbɔrd/",
+   "mean": "スケートボード",
+   "file": "skateboard"
+  },
+  "ski": {
+   "pic": "🎿",
+   "ipa": "/ˈski/",
+   "mean": "スキー",
+   "file": "ski"
+  },
+  "skiing": {
+   "pic": "⛷️",
+   "ipa": "/ˈskiɪŋ/",
+   "mean": "スキー",
+   "file": "skiing"
+  },
+  "skunk": {
+   "pic": "🦨",
+   "ipa": "/ˈskʌŋk/",
+   "mean": "スカンク",
+   "file": "skunk"
+  },
+  "sled": {
+   "pic": "🛷",
+   "ipa": "/ˈslɛd/",
+   "mean": "そり",
+   "file": "sled"
+  },
+  "sleep": {
+   "pic": "💤",
+   "ipa": "/ˈslip/",
+   "mean": "ねむる",
+   "file": "sleep"
+  },
   "slide": {
    "pic": "🛝",
    "ipa": "/ˈslaɪd/",
    "mean": "すべりだい",
    "file": "slide"
+  },
+  "smile": {
+   "pic": "😊",
+   "ipa": "/ˈsmaɪl/",
+   "mean": "えがお",
+   "file": "smile"
   },
   "snail": {
    "pic": "🐌",
@@ -1219,11 +3037,29 @@ const DATA = {
    "mean": "へび",
    "file": "snake"
   },
+  "sneeze": {
+   "pic": "🤧",
+   "ipa": "/ˈsniz/",
+   "mean": "くしゃみ",
+   "file": "sneeze"
+  },
   "snow": {
    "pic": "❄️",
    "ipa": "/ˈsnoʊ/",
    "mean": "ゆき",
    "file": "snow"
+  },
+  "snowboard": {
+   "pic": "🏂",
+   "ipa": "/ˈsnoʊˌbɔrd/",
+   "mean": "スノーボード",
+   "file": "snowboard"
+  },
+  "snowman": {
+   "pic": "⛄",
+   "ipa": "/ˈsnoʊˌmæn/",
+   "mean": "ゆきだるま",
+   "file": "snowman"
   },
   "soap": {
    "pic": "🧼",
@@ -1237,11 +3073,35 @@ const DATA = {
    "mean": "くつした",
    "file": "sock"
   },
+  "song": {
+   "pic": "🎶",
+   "ipa": "/ˈsɔŋ/",
+   "mean": "うた",
+   "file": "song"
+  },
   "spade": {
    "pic": "♠️",
    "ipa": "/ˈspeɪd/",
    "mean": "スペード",
    "file": "spade"
+  },
+  "spaghetti": {
+   "pic": "🍝",
+   "ipa": "/spəˈɡɛti/",
+   "mean": "スパゲッティ",
+   "file": "spaghetti"
+  },
+  "sparkler": {
+   "pic": "🎇",
+   "ipa": "/ˈspɑrklər/",
+   "mean": "てもちはなび",
+   "file": "sparkler"
+  },
+  "speedboat": {
+   "pic": "🚤",
+   "ipa": "/ˈspidˌboʊt/",
+   "mean": "スピードボート",
+   "file": "speedboat"
   },
   "spider": {
    "pic": "🕷️",
@@ -1249,17 +3109,35 @@ const DATA = {
    "mean": "くも（むし）",
    "file": "spider"
   },
+  "splash": {
+   "pic": "💦",
+   "ipa": "/ˈsplæʃ/",
+   "mean": "ばしゃっ（みずしぶき）",
+   "file": "splash"
+  },
   "spoon": {
    "pic": "🥄",
    "ipa": "/ˈspun/",
    "mean": "スプーン",
    "file": "spoon"
   },
+  "sprout": {
+   "pic": "🌱",
+   "ipa": "/ˈspraʊt/",
+   "mean": "め（しんめ）",
+   "file": "sprout"
+  },
   "squid": {
    "pic": "🦑",
    "ipa": "/ˈskwɪd/",
    "mean": "いか",
    "file": "squid"
+  },
+  "squiggle": {
+   "pic": "〰️",
+   "ipa": "/ˈskwɪɡəl/",
+   "mean": "くねくねせん",
+   "file": "squiggle"
   },
   "squirrel": {
    "pic": "🐿️",
@@ -1273,17 +3151,89 @@ const DATA = {
    "mean": "ほし",
    "file": "star"
   },
+  "station": {
+   "pic": "🚉",
+   "ipa": "/ˈsteɪʃən/",
+   "mean": "えき",
+   "file": "station"
+  },
+  "stop": {
+   "pic": "🛑",
+   "ipa": "/ˈstɑp/",
+   "mean": "とまれ",
+   "file": "stop"
+  },
+  "store": {
+   "pic": "🏬",
+   "ipa": "/ˈstɔr/",
+   "mean": "デパート",
+   "file": "store"
+  },
   "storm": {
    "pic": "⛈️",
    "ipa": "/ˈstɔrm/",
    "mean": "あらし",
    "file": "storm"
   },
+  "streetcar": {
+   "pic": "🚋",
+   "ipa": "/ˈstritˌkɑr/",
+   "mean": "ろめんでんしゃ",
+   "file": "streetcar"
+  },
+  "suitcase": {
+   "pic": "🧳",
+   "ipa": "/ˈsutˌkeɪs/",
+   "mean": "スーツケース",
+   "file": "suitcase"
+  },
   "sun": {
    "pic": "☀️",
    "ipa": "/ˈsʌn/",
    "mean": "たいよう",
    "file": "sun"
+  },
+  "sunflower": {
+   "pic": "🌻",
+   "ipa": "/ˈsʌnˌflaʊər/",
+   "mean": "ひまわり",
+   "file": "sunflower"
+  },
+  "sunglasses": {
+   "pic": "🕶️",
+   "ipa": "/ˈsʌnˌɡlæsɪz/",
+   "mean": "サングラス",
+   "file": "sunglasses"
+  },
+  "sushi": {
+   "pic": "🍣",
+   "ipa": "/ˈsuʃi/",
+   "mean": "すし",
+   "file": "sushi"
+  },
+  "swan": {
+   "pic": "🦢",
+   "ipa": "/ˈswɑn/",
+   "mean": "はくちょう",
+   "file": "swan"
+  },
+  "sweet potato": {
+   "pic": "🍠",
+   "ipa": "/ˈswit pəˌteɪtoʊ/",
+   "mean": "さつまいも",
+   "file": "sweet_potato"
+  },
+  "swim": {
+   "pic": "🏊",
+   "ipa": "/ˈswɪm/",
+   "mean": "およぐ",
+   "file": "swim"
+  },
+  "taco": {
+   "pic": "🌮",
+   "ipa": "/ˈtɑkoʊ/",
+   "mean": "タコス",
+   "file": "taco"
   },
   "tap": {
    "pic": "🚰",
@@ -1303,17 +3253,83 @@ const DATA = {
    "mean": "おちゃ",
    "file": "tea"
   },
+  "teacher": {
+   "pic": "🧑‍🏫",
+   "ipa": "/ˈtitʃər/",
+   "mean": "せんせい",
+   "file": "teacher"
+  },
+  "teapot": {
+   "pic": "🫖",
+   "ipa": "/ˈtiˌpɑt/",
+   "mean": "きゅうす（ティーポット）",
+   "file": "teapot"
+  },
+  "teddy bear": {
+   "pic": "🧸",
+   "ipa": "/ˈtɛdi ˌbɛr/",
+   "mean": "くまの ぬいぐるみ",
+   "file": "teddy_bear"
+  },
+  "telephone": {
+   "pic": "☎️",
+   "ipa": "/ˈtɛləˌfoʊn/",
+   "mean": "でんわ（いえの でんわ）",
+   "file": "telephone"
+  },
+  "television": {
+   "pic": "📺",
+   "ipa": "/ˈtɛləˌvɪʒən/",
+   "mean": "テレビ",
+   "file": "television"
+  },
   "ten": {
    "pic": "10",
    "ipa": "/ˈtɛn/",
    "mean": "じゅう",
    "file": "ten"
   },
+  "tennis": {
+   "pic": "🎾",
+   "ipa": "/ˈtɛnɪs/",
+   "mean": "テニス",
+   "file": "tennis"
+  },
   "tent": {
    "pic": "⛺",
    "ipa": "/ˈtɛnt/",
    "mean": "テント",
    "file": "tent"
+  },
+  "thank you": {
+   "pic": "🙏",
+   "ipa": "/ˈθæŋk ˌju/",
+   "mean": "ありがとう",
+   "file": "thank_you"
+  },
+  "that": {
+   "pic": "👈",
+   "ipa": "/ˈðæt/",
+   "mean": "あれ",
+   "file": "that"
+  },
+  "theater": {
+   "pic": "🎭",
+   "ipa": "/ˈθiətər/",
+   "mean": "げきじょう",
+   "file": "theater"
+  },
+  "thermometer": {
+   "pic": "🌡️",
+   "ipa": "/θərˈmɑmɪtər/",
+   "mean": "おんどけい",
+   "file": "thermometer"
+  },
+  "think": {
+   "pic": "🤔",
+   "ipa": "/ˈθɪŋk/",
+   "mean": "かんがえる",
+   "file": "think"
   },
   "this": {
    "pic": "👇",
@@ -1345,6 +3361,12 @@ const DATA = {
    "mean": "かみなり",
    "file": "thunder"
   },
+  "ticket": {
+   "pic": "🎫",
+   "ipa": "/ˈtɪkɪt/",
+   "mean": "きっぷ（チケット）",
+   "file": "ticket"
+  },
   "tie": {
    "pic": "👔",
    "ipa": "/ˈtaɪ/",
@@ -1356,6 +3378,12 @@ const DATA = {
    "ipa": "/ˈtaɪɡər/",
    "mean": "とら",
    "file": "tiger"
+  },
+  "tire": {
+   "pic": "🛞",
+   "ipa": "/ˈtaɪər/",
+   "mean": "タイヤ",
+   "file": "tire"
   },
   "toast": {
    "pic": "🍞",
@@ -1369,11 +3397,35 @@ const DATA = {
    "mean": "トイレ",
    "file": "toilet"
   },
+  "toilet paper": {
+   "pic": "🧻",
+   "ipa": "/ˈtɔɪlət ˌpeɪpər/",
+   "mean": "トイレットペーパー",
+   "file": "toilet_paper"
+  },
   "tomato": {
    "pic": "🍅",
    "ipa": "/təˈmeɪtoʊ/",
    "mean": "トマト",
    "file": "tomato"
+  },
+  "tongue": {
+   "pic": "👅",
+   "ipa": "/ˈtʌŋ/",
+   "mean": "した（くちの なか）",
+   "file": "tongue"
+  },
+  "tool": {
+   "pic": "🔧",
+   "ipa": "/ˈtul/",
+   "mean": "どうぐ",
+   "file": "tool"
+  },
+  "toolbox": {
+   "pic": "🧰",
+   "ipa": "/ˈtulˌbɑks/",
+   "mean": "どうぐばこ",
+   "file": "toolbox"
   },
   "tooth": {
    "pic": "🦷",
@@ -1387,6 +3439,18 @@ const DATA = {
    "mean": "はブラシ",
    "file": "toothbrush"
   },
+  "tornado": {
+   "pic": "🌪️",
+   "ipa": "/tɔrˈneɪdoʊ/",
+   "mean": "たつまき",
+   "file": "tornado"
+  },
+  "tower": {
+   "pic": "🗼",
+   "ipa": "/ˈtaʊər/",
+   "mean": "タワー",
+   "file": "tower"
+  },
   "train": {
    "pic": "🚆",
    "ipa": "/ˈtreɪn/",
@@ -1399,11 +3463,41 @@ const DATA = {
    "mean": "き",
    "file": "tree"
   },
+  "truck": {
+   "pic": "🚚",
+   "ipa": "/ˈtrʌk/",
+   "mean": "トラック",
+   "file": "truck"
+  },
+  "tulip": {
+   "pic": "🌷",
+   "ipa": "/ˈtulɪp/",
+   "mean": "チューリップ",
+   "file": "tulip"
+  },
+  "turkey": {
+   "pic": "🦃",
+   "ipa": "/ˈtɜrki/",
+   "mean": "しちめんちょう",
+   "file": "turkey"
+  },
   "turtle": {
    "pic": "🐢",
    "ipa": "/ˈtɜrtəl/",
    "mean": "かめ",
    "file": "turtle"
+  },
+  "tuxedo": {
+   "pic": "🤵",
+   "ipa": "/tʌkˈsidoʊ/",
+   "mean": "タキシード",
+   "file": "tuxedo"
+  },
+  "two": {
+   "pic": "2",
+   "ipa": "/ˈtu/",
+   "mean": "に",
+   "file": "two"
   },
   "umbrella": {
    "pic": "☂️",
@@ -1429,11 +3523,35 @@ const DATA = {
    "mean": "ユニコーン",
    "file": "unicorn"
   },
+  "university": {
+   "pic": "🎓",
+   "ipa": "/ˌjunəˈvɜrsəti/",
+   "mean": "だいがく",
+   "file": "university"
+  },
+  "unlock": {
+   "pic": "🔓",
+   "ipa": "/ʌnˈlɑk/",
+   "mean": "かぎをあける",
+   "file": "unlock"
+  },
   "up": {
    "pic": "⬆️",
    "ipa": "/ˈʌp/",
    "mean": "うえ",
    "file": "up"
+  },
+  "upside-down": {
+   "pic": "🙃",
+   "ipa": "/ˌʌpsaɪdˈdaʊn/",
+   "mean": "さかさま",
+   "file": "upside-down"
+  },
+  "valentine": {
+   "pic": "💌",
+   "ipa": "/ˈvæləntaɪn/",
+   "mean": "バレンタイン",
+   "file": "valentine"
   },
   "vampire": {
    "pic": "🧛",
@@ -1446,6 +3564,12 @@ const DATA = {
    "ipa": "/ˈvæn/",
    "mean": "ワゴンしゃ",
    "file": "van"
+  },
+  "vanilla": {
+   "pic": "🍦",
+   "ipa": "/vəˈnɪlə/",
+   "mean": "バニラ",
+   "file": "vanilla"
   },
   "vase": {
    "pic": "🏺",
@@ -1465,17 +3589,59 @@ const DATA = {
    "mean": "ベスト",
    "file": "vest"
   },
+  "video": {
+   "pic": "📹",
+   "ipa": "/ˈvɪdioʊ/",
+   "mean": "ビデオ",
+   "file": "video"
+  },
+  "view": {
+   "pic": "🌄",
+   "ipa": "/ˈvju/",
+   "mean": "けしき",
+   "file": "view"
+  },
+  "village": {
+   "pic": "🏘️",
+   "ipa": "/ˈvɪlɪdʒ/",
+   "mean": "むら",
+   "file": "village"
+  },
   "violin": {
    "pic": "🎻",
    "ipa": "/ˌvaɪəˈlɪn/",
    "mean": "バイオリン",
    "file": "violin"
   },
+  "voice": {
+   "pic": "🗣️",
+   "ipa": "/ˈvɔɪs/",
+   "mean": "こえ",
+   "file": "voice"
+  },
   "volcano": {
    "pic": "🌋",
    "ipa": "/vɑlˈkeɪnoʊ/",
    "mean": "かざん",
    "file": "volcano"
+  },
+  "volleyball": {
+   "pic": "🏐",
+   "ipa": "/ˈvɑliˌbɔl/",
+   "mean": "バレーボール",
+   "file": "volleyball"
+  },
+  "waffle": {
+   "pic": "🧇",
+   "ipa": "/ˈwɑfəl/",
+   "mean": "ワッフル",
+   "file": "waffle"
+  },
+  "walk": {
+   "pic": "🚶",
+   "ipa": "/ˈwɔk/",
+   "mean": "あるく",
+   "file": "walk"
   },
   "watch": {
    "pic": "⌚",
@@ -1489,17 +3655,47 @@ const DATA = {
    "mean": "すいか",
    "file": "watermelon"
   },
+  "weather": {
+   "pic": "🌦️",
+   "ipa": "/ˈwɛðər/",
+   "mean": "てんき",
+   "file": "weather"
+  },
   "web": {
    "pic": "🕸️",
    "ipa": "/ˈwɛb/",
    "mean": "くものす",
    "file": "web"
   },
+  "wedding": {
+   "pic": "💒",
+   "ipa": "/ˈwɛdɪŋ/",
+   "mean": "けっこんしき",
+   "file": "wedding"
+  },
   "whale": {
    "pic": "🐳",
    "ipa": "/ˈweɪl/",
    "mean": "くじら",
    "file": "whale"
+  },
+  "wheelchair": {
+   "pic": "♿",
+   "ipa": "/ˈwilˌtʃɛr/",
+   "mean": "くるまいす",
+   "file": "wheelchair"
+  },
+  "white": {
+   "pic": "⬜",
+   "ipa": "/ˈwaɪt/",
+   "mean": "しろ",
+   "file": "white"
+  },
+  "wind": {
+   "pic": "🌬️",
+   "ipa": "/ˈwɪnd/",
+   "mean": "かぜ",
+   "file": "wind"
   },
   "window": {
    "pic": "🪟",
@@ -1513,6 +3709,24 @@ const DATA = {
    "mean": "つばさ",
    "file": "wing"
   },
+  "wink": {
+   "pic": "😉",
+   "ipa": "/ˈwɪŋk/",
+   "mean": "ウインク",
+   "file": "wink"
+  },
+  "winter": {
+   "pic": "☃️",
+   "ipa": "/ˈwɪntər/",
+   "mean": "ふゆ",
+   "file": "winter"
+  },
+  "witch": {
+   "pic": "🧙‍♀️",
+   "ipa": "/ˈwɪtʃ/",
+   "mean": "まじょ",
+   "file": "witch"
+  },
   "wolf": {
    "pic": "🐺",
    "ipa": "/ˈwʊlf/",
@@ -1525,11 +3739,29 @@ const DATA = {
    "mean": "き（ざいもく）",
    "file": "wood"
   },
+  "woof": {
+   "pic": "🐕",
+   "ipa": "/ˈwʊf/",
+   "mean": "わんわん",
+   "file": "woof"
+  },
   "worm": {
    "pic": "🪱",
    "ipa": "/ˈwɜrm/",
    "mean": "みみず",
    "file": "worm"
+  },
+  "wow": {
+   "pic": "😮",
+   "ipa": "/ˈwaʊ/",
+   "mean": "わあ！",
+   "file": "wow"
+  },
+  "x-ray": {
+   "pic": "🩻",
+   "ipa": "/ˈɛksreɪ/",
+   "mean": "レントゲン",
+   "file": "x-ray"
   },
   "yacht": {
    "pic": "⛵",
@@ -1561,6 +3793,12 @@ const DATA = {
    "mean": "えん（おかね）",
    "file": "yen"
   },
+  "yes": {
+   "pic": "✅",
+   "ipa": "/ˈjɛs/",
+   "mean": "はい",
+   "file": "yes"
+  },
   "yo-yo": {
    "pic": "🪀",
    "ipa": "/ˈjoʊjoʊ/",
@@ -1572,6 +3810,18 @@ const DATA = {
    "ipa": "/ˈjoʊɡə/",
    "mean": "ヨガ",
    "file": "yoga"
+  },
+  "you": {
+   "pic": "🫵",
+   "ipa": "/ˈju/",
+   "mean": "あなた",
+   "file": "you"
+  },
+  "yummy": {
+   "pic": "😋",
+   "ipa": "/ˈjʌmi/",
+   "mean": "おいしい",
+   "file": "yummy"
   },
   "zebra": {
    "pic": "🦓",
@@ -1626,7 +3876,109 @@ const DATA = {
     "moon",
     "fish"
    ],
-   "src": "sun"
+   "src": "sun",
+   "sets": [
+    {
+     "intro": [
+      "sun",
+      "snake",
+      "sock",
+      "six",
+      "seal"
+     ],
+     "yes": [
+      "sea",
+      "soap",
+      "sand",
+      "spade"
+     ],
+     "no": [
+      "cat",
+      "moon",
+      "fish"
+     ]
+    },
+    {
+     "intro": [
+      "suitcase",
+      "sister",
+      "seven",
+      "salt",
+      "salad"
+     ],
+     "yes": [
+      "swan",
+      "sunflower",
+      "snail",
+      "squirrel"
+     ],
+     "no": [
+      "pig",
+      "ink",
+      "jack"
+     ]
+    },
+    {
+     "intro": [
+      "sushi",
+      "Santa",
+      "sandwich",
+      "seat",
+      "saw"
+     ],
+     "yes": [
+      "sunglasses",
+      "sled",
+      "spaghetti",
+      "cereal"
+     ],
+     "no": [
+      "butter",
+      "cherry",
+      "duck"
+     ]
+    },
+    {
+     "intro": [
+      "saxophone",
+      "sand",
+      "spade",
+      "sandwich",
+      "seal"
+     ],
+     "yes": [
+      "snow",
+      "scarf",
+      "storm",
+      "skunk"
+     ],
+     "no": [
+      "hook",
+      "zombie",
+      "fan"
+     ]
+    },
+    {
+     "intro": [
+      "Santa",
+      "saw",
+      "seat",
+      "seven",
+      "sock"
+     ],
+     "yes": [
+      "city",
+      "star",
+      "snowman",
+      "circus"
+     ],
+     "no": [
+      "yo-yo",
+      "window",
+      "duck"
+     ]
+    }
+   ]
   },
   {
    "id": "a",
@@ -1654,7 +4006,104 @@ const DATA = {
     "sun",
     "pig"
    ],
-   "src": "cat"
+   "src": "cat",
+   "sets": [
+    {
+     "intro": [
+      "ant",
+      "apple",
+      "alligator",
+      "cat",
+      "hat"
+     ],
+     "yes": [
+      "axe",
+      "astronaut",
+      "ant"
+     ],
+     "no": [
+      "egg",
+      "sun",
+      "pig"
+     ]
+    },
+    {
+     "intro": [
+      "bag",
+      "rat",
+      "basket",
+      "hamster",
+      "van"
+     ],
+     "yes": [
+      "avocado",
+      "ambulance",
+      "alphabet"
+     ],
+     "no": [
+      "pen",
+      "coin",
+      "yo-yo"
+     ]
+    },
+    {
+     "intro": [
+      "fan",
+      "can",
+      "cactus",
+      "hand",
+      "crab"
+     ],
+     "yes": [
+      "abacus",
+      "add",
+      "angry"
+     ],
+     "no": [
+      "sheep",
+      "bike",
+      "rain"
+     ]
+    },
+    {
+     "intro": [
+      "backpack",
+      "sand",
+      "bat",
+      "camel",
+      "acrobat"
+     ],
+     "yes": [
+      "anchor",
+      "apple",
+      "add"
+     ],
+     "no": [
+      "tie",
+      "unicorn",
+      "rock"
+     ]
+    },
+    {
+     "intro": [
+      "map",
+      "racket",
+      "tap",
+      "cap",
+      "nap"
+     ],
+     "yes": [
+      "axe",
+      "angry",
+      "astronaut"
+     ],
+     "no": [
+      "zombie",
+      "couch",
+      "ship"
+     ]
+    }
+   ]
   },
   {
    "id": "t",
@@ -1682,7 +4131,104 @@ const DATA = {
     "pig",
     "sun"
    ],
-   "src": "ten"
+   "src": "ten",
+   "sets": [
+    {
+     "intro": [
+      "tiger",
+      "tent",
+      "ten",
+      "tomato",
+      "turtle"
+     ],
+     "yes": [
+      "taxi",
+      "tooth",
+      "tomato"
+     ],
+     "no": [
+      "dog",
+      "pig",
+      "sun"
+     ]
+    },
+    {
+     "intro": [
+      "teacher",
+      "toolbox",
+      "tea",
+      "tap",
+      "ticket"
+     ],
+     "yes": [
+      "tennis",
+      "toilet",
+      "turkey"
+     ],
+     "no": [
+      "frog",
+      "sheep",
+      "popcorn"
+     ]
+    },
+    {
+     "intro": [
+      "telephone",
+      "toothbrush",
+      "tulip",
+      "television",
+      "taco"
+     ],
+     "yes": [
+      "two",
+      "tongue",
+      "toast"
+     ],
+     "no": [
+      "jack",
+      "ring",
+      "bed"
+     ]
+    },
+    {
+     "intro": [
+      "teddy bear",
+      "tire",
+      "tie",
+      "teapot",
+      "telephone"
+     ],
+     "yes": [
+      "toolbox",
+      "tulip",
+      "toothbrush"
+     ],
+     "no": [
+      "pear",
+      "wing",
+      "whale"
+     ]
+    },
+    {
+     "intro": [
+      "tire",
+      "tooth",
+      "turtle",
+      "turkey",
+      "tennis"
+     ],
+     "yes": [
+      "toilet",
+      "tap",
+      "teddy bear"
+     ],
+     "no": [
+      "shark",
+      "wolf",
+      "violin"
+     ]
+    }
+   ]
   },
   {
    "id": "i",
@@ -1710,7 +4256,104 @@ const DATA = {
     "sun",
     "bed"
    ],
-   "src": "pig"
+   "src": "pig",
+   "sets": [
+    {
+     "intro": [
+      "insect",
+      "iguana",
+      "ink",
+      "pig",
+      "six"
+     ],
+     "yes": [
+      "ink",
+      "insect",
+      "ill"
+     ],
+     "no": [
+      "apple",
+      "sun",
+      "bed"
+     ]
+    },
+    {
+     "intro": [
+      "bricks",
+      "lips",
+      "ring",
+      "igloo",
+      "chick"
+     ],
+     "yes": [
+      "index finger",
+      "inch",
+      "iguana"
+     ],
+     "no": [
+      "jack",
+      "cheese",
+      "thumb"
+     ]
+    },
+    {
+     "intro": [
+      "kid",
+      "milk",
+      "wing",
+      "kitten",
+      "fish"
+     ],
+     "yes": [
+      "inch",
+      "ill",
+      "index finger"
+     ],
+     "no": [
+      "juice",
+      "ball",
+      "cheese"
+     ]
+    },
+    {
+     "intro": [
+      "mitten",
+      "zip",
+      "pin",
+      "gift",
+      "swim"
+     ],
+     "yes": [
+      "igloo",
+      "insect",
+      "index finger"
+     ],
+     "no": [
+      "food",
+      "zombie",
+      "butter"
+     ]
+    },
+    {
+     "intro": [
+      "king",
+      "dish",
+      "ribbon",
+      "bridge",
+      "ship"
+     ],
+     "yes": [
+      "ink",
+      "ill",
+      "inch"
+     ],
+     "no": [
+      "zombie",
+      "goat",
+      "watch"
+     ]
+    }
+   ]
   },
   {
    "id": "p",
@@ -1738,7 +4381,104 @@ const DATA = {
     "sun",
     "moon"
    ],
-   "src": "pen"
+   "src": "pen",
+   "sets": [
+    {
+     "intro": [
+      "pig",
+      "pen",
+      "panda",
+      "pizza",
+      "pear"
+     ],
+     "yes": [
+      "pan",
+      "pie",
+      "popcorn"
+     ],
+     "no": [
+      "bear",
+      "sun",
+      "moon"
+     ]
+    },
+    {
+     "intro": [
+      "purse",
+      "parachute",
+      "piano",
+      "pencil",
+      "peach"
+     ],
+     "yes": [
+      "prince",
+      "planet",
+      "pin"
+     ],
+     "no": [
+      "rescue",
+      "leaf",
+      "six"
+     ]
+    },
+    {
+     "intro": [
+      "paint",
+      "point",
+      "pineapple",
+      "poodle",
+      "parrot"
+     ],
+     "yes": [
+      "pepper",
+      "police",
+      "pancake"
+     ],
+     "no": [
+      "tiger",
+      "elevator",
+      "couch"
+     ]
+    },
+    {
+     "intro": [
+      "ping-pong",
+      "penguin",
+      "pumpkin",
+      "potato",
+      "pen"
+     ],
+     "yes": [
+      "princess",
+      "pretzel",
+      "parachute"
+     ],
+     "no": [
+      "alligator",
+      "star",
+      "moon"
+     ]
+    },
+    {
+     "intro": [
+      "pancake",
+      "peach",
+      "panda",
+      "popcorn",
+      "pumpkin"
+     ],
+     "yes": [
+      "penguin",
+      "pineapple",
+      "pear"
+     ],
+     "no": [
+      "whale",
+      "chick",
+      "yacht"
+     ]
+    }
+   ]
   },
   {
    "id": "n",
@@ -1766,7 +4506,104 @@ const DATA = {
     "dog",
     "fish"
    ],
-   "src": "net"
+   "src": "net",
+   "sets": [
+    {
+     "intro": [
+      "net",
+      "nest",
+      "nose",
+      "nine",
+      "nut"
+     ],
+     "yes": [
+      "notebook",
+      "noodles",
+      "nurse"
+     ],
+     "no": [
+      "map",
+      "dog",
+      "fish"
+     ]
+    },
+    {
+     "intro": [
+      "nesting doll",
+      "ninja",
+      "night",
+      "nap",
+      "name tag"
+     ],
+     "yes": [
+      "notepad",
+      "numbers",
+      "nail"
+     ],
+     "no": [
+      "watch",
+      "king",
+      "cat"
+     ]
+    },
+    {
+     "intro": [
+      "newspaper",
+      "needle",
+      "notepad",
+      "net",
+      "night"
+     ],
+     "yes": [
+      "nine",
+      "notebook",
+      "nut"
+     ],
+     "no": [
+      "food",
+      "tree",
+      "bed"
+     ]
+    },
+    {
+     "intro": [
+      "nap",
+      "numbers",
+      "name tag",
+      "ninja",
+      "newspaper"
+     ],
+     "yes": [
+      "nesting doll",
+      "nail",
+      "needle"
+     ],
+     "no": [
+      "wing",
+      "up",
+      "road"
+     ]
+    },
+    {
+     "intro": [
+      "nest",
+      "nurse",
+      "noodles",
+      "nose",
+      "nail"
+     ],
+     "yes": [
+      "needle",
+      "numbers",
+      "nesting doll"
+     ],
+     "no": [
+      "foot",
+      "pear",
+      "pizza"
+     ]
+    }
+   ]
   },
   {
    "id": "ck",
@@ -1795,7 +4632,109 @@ const DATA = {
     "sun",
     "pig"
    ],
-   "src": "kite"
+   "src": "kite",
+   "sets": [
+    {
+     "intro": [
+      "cat",
+      "cup",
+      "kite",
+      "king",
+      "key"
+     ],
+     "yes": [
+      "cake",
+      "cow",
+      "kangaroo",
+      "club"
+     ],
+     "no": [
+      "dog",
+      "sun",
+      "pig"
+     ]
+    },
+    {
+     "intro": [
+      "sock",
+      "castle",
+      "cucumber",
+      "camera",
+      "kiwi"
+     ],
+     "yes": [
+      "crayon",
+      "cloud",
+      "koala",
+      "candy"
+     ],
+     "no": [
+      "feather",
+      "hammer",
+      "bed"
+     ]
+    },
+    {
+     "intro": [
+      "kimono",
+      "kitten",
+      "cart",
+      "duck",
+      "cook"
+     ],
+     "yes": [
+      "coin",
+      "car",
+      "cabbage",
+      "kid"
+     ],
+     "no": [
+      "yarn",
+      "horse",
+      "sister"
+     ]
+    },
+    {
+     "intro": [
+      "couch",
+      "camel",
+      "backpack",
+      "cactus",
+      "rock"
+     ],
+     "yes": [
+      "carrot",
+      "clown",
+      "cookie",
+      "computer"
+     ],
+     "no": [
+      "web",
+      "bed",
+      "house"
+     ]
+    },
+    {
+     "intro": [
+      "curry",
+      "coconut",
+      "can",
+      "cupcake",
+      "chick"
+     ],
+     "yes": [
+      "candle",
+      "cute",
+      "clothes",
+      "clock"
+     ],
+     "no": [
+      "bath",
+      "sing",
+      "panda"
+     ]
+    }
+   ]
   },
   {
    "id": "e",
@@ -1823,7 +4762,104 @@ const DATA = {
     "ink",
     "dog"
    ],
-   "src": "bed"
+   "src": "bed",
+   "sets": [
+    {
+     "intro": [
+      "egg",
+      "elephant",
+      "elevator",
+      "bed",
+      "ten"
+     ],
+     "yes": [
+      "elephant",
+      "elf",
+      "egg"
+     ],
+     "no": [
+      "ant",
+      "ink",
+      "dog"
+     ]
+    },
+    {
+     "intro": [
+      "envelope",
+      "bell",
+      "helmet",
+      "leg",
+      "eggplant"
+     ],
+     "yes": [
+      "exercise",
+      "x-ray",
+      "elbow"
+     ],
+     "no": [
+      "dog",
+      "sheep",
+      "vase"
+     ]
+    },
+    {
+     "intro": [
+      "medal",
+      "vest",
+      "melon",
+      "cherry",
+      "red"
+     ],
+     "yes": [
+      "elf",
+      "x-ray",
+      "envelope"
+     ],
+     "no": [
+      "bus",
+      "horse",
+      "thunder"
+     ]
+    },
+    {
+     "intro": [
+      "seven",
+      "web",
+      "tent",
+      "tennis",
+      "net"
+     ],
+     "yes": [
+      "elbow",
+      "exercise",
+      "elevator"
+     ],
+     "no": [
+      "cup",
+      "ox",
+      "house"
+     ]
+    },
+    {
+     "intro": [
+      "hen",
+      "pepper",
+      "yellow",
+      "penguin",
+      "dress"
+     ],
+     "yes": [
+      "eggplant",
+      "elbow",
+      "x-ray"
+     ],
+     "no": [
+      "fish",
+      "yo-yo",
+      "house"
+     ]
+    }
+   ]
   },
   {
    "id": "h",
@@ -1851,7 +4887,104 @@ const DATA = {
     "fan",
     "apple"
    ],
-   "src": "hat"
+   "src": "hat",
+   "sets": [
+    {
+     "intro": [
+      "hat",
+      "hen",
+      "hand",
+      "horse",
+      "house"
+     ],
+     "yes": [
+      "hamburger",
+      "heart",
+      "helicopter"
+     ],
+     "no": [
+      "fish",
+      "fan",
+      "apple"
+     ]
+    },
+    {
+     "intro": [
+      "helmet",
+      "hospital",
+      "honey",
+      "hi",
+      "hammer"
+     ],
+     "yes": [
+      "hole",
+      "happy",
+      "hedgehog"
+     ],
+     "no": [
+      "frog",
+      "lemon",
+      "mouth"
+     ]
+    },
+    {
+     "intro": [
+      "hotel",
+      "hot",
+      "hook",
+      "hippo",
+      "hair"
+     ],
+     "yes": [
+      "hug",
+      "hockey",
+      "hundred"
+     ],
+     "no": [
+      "cheese",
+      "soap",
+      "chair"
+     ]
+    },
+    {
+     "intro": [
+      "hamster",
+      "hot dog",
+      "hedgehog",
+      "helmet",
+      "hand"
+     ],
+     "yes": [
+      "hen",
+      "heart",
+      "house"
+     ],
+     "no": [
+      "toilet",
+      "dog",
+      "mouse"
+     ]
+    },
+    {
+     "intro": [
+      "hat",
+      "hockey",
+      "hot",
+      "hot dog",
+      "hundred"
+     ],
+     "yes": [
+      "hug",
+      "hotel",
+      "helicopter"
+     ],
+     "no": [
+      "octopus",
+      "queen",
+      "cheese"
+     ]
+    }
+   ]
   },
   {
    "id": "r",
@@ -1879,7 +5012,104 @@ const DATA = {
     "sun",
     "moon"
    ],
-   "src": "rock"
+   "src": "rock",
+   "sets": [
+    {
+     "intro": [
+      "rabbit",
+      "ring",
+      "rock",
+      "rain",
+      "rose"
+     ],
+     "yes": [
+      "rocket",
+      "robot",
+      "rice"
+     ],
+     "no": [
+      "lion",
+      "sun",
+      "moon"
+     ]
+    },
+    {
+     "intro": [
+      "raccoon",
+      "race car",
+      "road",
+      "rainbow",
+      "radio"
+     ],
+     "yes": [
+      "ribbon",
+      "roller skate",
+      "rugby"
+     ],
+     "no": [
+      "watch",
+      "box",
+      "toilet"
+     ]
+    },
+    {
+     "intro": [
+      "racket",
+      "ram",
+      "rope",
+      "run",
+      "rat"
+     ],
+     "yes": [
+      "rhino",
+      "rice ball",
+      "rescue"
+     ],
+     "no": [
+      "mouse",
+      "soap",
+      "fish"
+     ]
+    },
+    {
+     "intro": [
+      "red",
+      "rocket",
+      "rat",
+      "rainbow",
+      "rose"
+     ],
+     "yes": [
+      "rabbit",
+      "ribbon",
+      "rescue"
+     ],
+     "no": [
+      "squid",
+      "ant",
+      "lion"
+     ]
+    },
+    {
+     "intro": [
+      "radio",
+      "road",
+      "raccoon",
+      "ram",
+      "ring"
+     ],
+     "yes": [
+      "roller skate",
+      "rock",
+      "rope"
+     ],
+     "no": [
+      "insect",
+      "fox",
+      "fan"
+     ]
+    }
+   ]
   },
   {
    "id": "m",
@@ -1907,7 +5137,104 @@ const DATA = {
     "sun",
     "dog"
    ],
-   "src": "moon"
+   "src": "moon",
+   "sets": [
+    {
+     "intro": [
+      "map",
+      "moon",
+      "mouse",
+      "milk",
+      "monkey"
+     ],
+     "yes": [
+      "mushroom",
+      "mango",
+      "mask"
+     ],
+     "no": [
+      "nose",
+      "sun",
+      "dog"
+     ]
+    },
+    {
+     "intro": [
+      "magic",
+      "microscope",
+      "motorcycle",
+      "melon",
+      "mermaid"
+     ],
+     "yes": [
+      "mail",
+      "mirror",
+      "mitten"
+     ],
+     "no": [
+      "box",
+      "fork",
+      "axe"
+     ]
+    },
+    {
+     "intro": [
+      "magnet",
+      "mosquito",
+      "medicine",
+      "maple",
+      "medal"
+     ],
+     "yes": [
+      "mother",
+      "mouth",
+      "mountain"
+     ],
+     "no": [
+      "kite",
+      "soap",
+      "web"
+     ]
+    },
+    {
+     "intro": [
+      "music",
+      "money",
+      "mammoth",
+      "magnet",
+      "moon"
+     ],
+     "yes": [
+      "mountain",
+      "mail",
+      "mermaid"
+     ],
+     "no": [
+      "leg",
+      "butter",
+      "fries"
+     ]
+    },
+    {
+     "intro": [
+      "medal",
+      "mother",
+      "monkey",
+      "mitten",
+      "magic"
+     ],
+     "yes": [
+      "mouse",
+      "music",
+      "milk"
+     ],
+     "no": [
+      "bath",
+      "iguana",
+      "boot"
+     ]
+    }
+   ]
   },
   {
    "id": "d",
@@ -1936,7 +5263,109 @@ const DATA = {
     "cat",
     "sun"
    ],
-   "src": "dog"
+   "src": "dog",
+   "sets": [
+    {
+     "intro": [
+      "dog",
+      "duck",
+      "door",
+      "dolphin",
+      "dinosaur"
+     ],
+     "yes": [
+      "doughnut",
+      "dice",
+      "deer",
+      "diamond"
+     ],
+     "no": [
+      "tiger",
+      "cat",
+      "sun"
+     ]
+    },
+    {
+     "intro": [
+      "dollar",
+      "dessert",
+      "daisy",
+      "dance",
+      "diving"
+     ],
+     "yes": [
+      "dumpling",
+      "dart",
+      "doctor",
+      "dish"
+     ],
+     "no": [
+      "jet",
+      "soap",
+      "seal"
+     ]
+    },
+    {
+     "intro": [
+      "detective",
+      "dove",
+      "doll",
+      "doctor",
+      "diamond"
+     ],
+     "yes": [
+      "dance",
+      "dessert",
+      "dish",
+      "diving"
+     ],
+     "no": [
+      "nail",
+      "apple",
+      "yellow"
+     ]
+    },
+    {
+     "intro": [
+      "dice",
+      "detective",
+      "dog",
+      "deer",
+      "dove"
+     ],
+     "yes": [
+      "doll",
+      "duck",
+      "doughnut",
+      "dollar"
+     ],
+     "no": [
+      "mouth",
+      "jellyfish",
+      "cup"
+     ]
+    },
+    {
+     "intro": [
+      "dart",
+      "door",
+      "dolphin",
+      "dumpling",
+      "daisy"
+     ],
+     "yes": [
+      "dinosaur",
+      "dog",
+      "diamond",
+      "dessert"
+     ],
+     "no": [
+      "butter",
+      "vase",
+      "iguana"
+     ]
+    }
+   ]
   },
   {
    "id": "g",
@@ -1964,7 +5393,104 @@ const DATA = {
     "duck",
     "king"
    ],
-   "src": "goat"
+   "src": "goat",
+   "sets": [
+    {
+     "intro": [
+      "goat",
+      "gorilla",
+      "gift",
+      "guitar",
+      "grapes"
+     ],
+     "yes": [
+      "game",
+      "ghost",
+      "glasses"
+     ],
+     "no": [
+      "cat",
+      "duck",
+      "king"
+     ]
+    },
+    {
+     "intro": [
+      "gold",
+      "garbage",
+      "golf",
+      "galaxy",
+      "globe"
+     ],
+     "yes": [
+      "green",
+      "gear",
+      "graph"
+     ],
+     "no": [
+      "paint",
+      "rescue",
+      "squid"
+     ]
+    },
+    {
+     "intro": [
+      "gas",
+      "grin",
+      "garlic",
+      "goggles",
+      "gondola"
+     ],
+     "yes": [
+      "grandpa",
+      "globe",
+      "game"
+     ],
+     "no": [
+      "jet",
+      "hook",
+      "web"
+     ]
+    },
+    {
+     "intro": [
+      "gorilla",
+      "glasses",
+      "galaxy",
+      "goggles",
+      "gas"
+     ],
+     "yes": [
+      "gondola",
+      "goat",
+      "gear"
+     ],
+     "no": [
+      "up",
+      "milk",
+      "ox"
+     ]
+    },
+    {
+     "intro": [
+      "ghost",
+      "golf",
+      "gold",
+      "graph",
+      "grapes"
+     ],
+     "yes": [
+      "green",
+      "garlic",
+      "garbage"
+     ],
+     "no": [
+      "cup",
+      "soap",
+      "vase"
+     ]
+    }
+   ]
   },
   {
    "id": "o",
@@ -1992,7 +5518,104 @@ const DATA = {
     "apple",
     "moon"
    ],
-   "src": "box"
+   "src": "box",
+   "sets": [
+    {
+     "intro": [
+      "octopus",
+      "ox",
+      "otter",
+      "sock",
+      "box"
+     ],
+     "yes": [
+      "octopus",
+      "otter",
+      "ox"
+     ],
+     "no": [
+      "umbrella",
+      "apple",
+      "moon"
+     ]
+    },
+    {
+     "intro": [
+      "rocket",
+      "bottle",
+      "golf",
+      "goggles",
+      "dolphin"
+     ],
+     "yes": [
+      "ostrich",
+      "olive",
+      "ox"
+     ],
+     "no": [
+      "road",
+      "violin",
+      "sheep"
+     ]
+    },
+    {
+     "intro": [
+      "hospital",
+      "pot",
+      "rock",
+      "chopsticks",
+      "lobster"
+     ],
+     "yes": [
+      "olive",
+      "ostrich",
+      "otter"
+     ],
+     "no": [
+      "cup",
+      "point",
+      "yellow"
+     ]
+    },
+    {
+     "intro": [
+      "shop",
+      "stop",
+      "clock",
+      "doll",
+      "lollipop"
+     ],
+     "yes": [
+      "octopus",
+      "olive",
+      "ostrich"
+     ],
+     "no": [
+      "sister",
+      "wood",
+      "three"
+     ]
+    },
+    {
+     "intro": [
+      "lock",
+      "fox",
+      "hot",
+      "gondola",
+      "doll"
+     ],
+     "yes": [
+      "ox",
+      "ostrich",
+      "olive"
+     ],
+     "no": [
+      "gorilla",
+      "cat",
+      "fries"
+     ]
+    }
+   ]
   },
   {
    "id": "u",
@@ -2020,7 +5643,104 @@ const DATA = {
     "apple",
     "egg"
    ],
-   "src": "cup"
+   "src": "cup",
+   "sets": [
+    {
+     "intro": [
+      "umbrella",
+      "up",
+      "unhappy",
+      "cup",
+      "bus"
+     ],
+     "yes": [
+      "underwear",
+      "up",
+      "umbrella"
+     ],
+     "no": [
+      "octopus",
+      "apple",
+      "egg"
+     ]
+    },
+    {
+     "intro": [
+      "duck",
+      "butter",
+      "cupcake",
+      "plug",
+      "mushroom"
+     ],
+     "yes": [
+      "onion",
+      "unlock",
+      "upside-down"
+     ],
+     "no": [
+      "pig",
+      "oil",
+      "ball"
+     ]
+    },
+    {
+     "intro": [
+      "skunk",
+      "hug",
+      "bubble",
+      "sunflower",
+      "sun"
+     ],
+     "yes": [
+      "unlock",
+      "onion",
+      "underwear"
+     ],
+     "no": [
+      "queen",
+      "grapes",
+      "whale"
+     ]
+    },
+    {
+     "intro": [
+      "thunder",
+      "truck",
+      "thumb",
+      "lung",
+      "bug"
+     ],
+     "yes": [
+      "upside-down",
+      "unhappy",
+      "underwear"
+     ],
+     "no": [
+      "shark",
+      "elevator",
+      "nine"
+     ]
+    },
+    {
+     "intro": [
+      "nut",
+      "drum",
+      "sun",
+      "bus",
+      "thunder"
+     ],
+     "yes": [
+      "upside-down",
+      "umbrella",
+      "unhappy"
+     ],
+     "no": [
+      "cat",
+      "otter",
+      "ring"
+     ]
+    }
+   ]
   },
   {
    "id": "l",
@@ -2048,7 +5768,104 @@ const DATA = {
     "moon",
     "sun"
    ],
-   "src": "leg"
+   "src": "leg",
+   "sets": [
+    {
+     "intro": [
+      "leg",
+      "lion",
+      "lemon",
+      "leaf",
+      "lollipop"
+     ],
+     "yes": [
+      "ladybug",
+      "ladder",
+      "log"
+     ],
+     "no": [
+      "rabbit",
+      "moon",
+      "sun"
+     ]
+    },
+    {
+     "intro": [
+      "lipstick",
+      "light",
+      "lung",
+      "lantern",
+      "lips"
+     ],
+     "yes": [
+      "letter",
+      "laugh",
+      "label"
+     ],
+     "no": [
+      "ten",
+      "ox",
+      "map"
+     ]
+    },
+    {
+     "intro": [
+      "lotus",
+      "lobster",
+      "lock",
+      "llama",
+      "lightning"
+     ],
+     "yes": [
+      "leg",
+      "lollipop",
+      "log"
+     ],
+     "no": [
+      "mouth",
+      "coat",
+      "cup"
+     ]
+    },
+    {
+     "intro": [
+      "ladybug",
+      "lemon",
+      "lantern",
+      "lion",
+      "lobster"
+     ],
+     "yes": [
+      "lung",
+      "letter",
+      "leaf"
+     ],
+     "no": [
+      "boat",
+      "point",
+      "pear"
+     ]
+    },
+    {
+     "intro": [
+      "lock",
+      "lightning",
+      "lotus",
+      "laugh",
+      "light"
+     ],
+     "yes": [
+      "lipstick",
+      "ladder",
+      "lips"
+     ],
+     "no": [
+      "key",
+      "unhappy",
+      "fan"
+     ]
+    }
+   ]
   },
   {
    "id": "f",
@@ -2076,7 +5893,104 @@ const DATA = {
     "hat",
     "pig"
    ],
-   "src": "fan"
+   "src": "fan",
+   "sets": [
+    {
+     "intro": [
+      "fish",
+      "fan",
+      "frog",
+      "fox",
+      "fire"
+     ],
+     "yes": [
+      "feather",
+      "fork",
+      "football"
+     ],
+     "no": [
+      "horse",
+      "hat",
+      "pig"
+     ]
+    },
+    {
+     "intro": [
+      "food",
+      "fairy",
+      "flamingo",
+      "fishing",
+      "family"
+     ],
+     "yes": [
+      "fog",
+      "four",
+      "ferris wheel"
+     ],
+     "no": [
+      "squid",
+      "alligator",
+      "hat"
+     ]
+    },
+    {
+     "intro": [
+      "fire truck",
+      "fireworks",
+      "feet",
+      "foot",
+      "flower"
+     ],
+     "yes": [
+      "fries",
+      "five",
+      "flag"
+     ],
+     "no": [
+      "mouse",
+      "rose",
+      "ten"
+     ]
+    },
+    {
+     "intro": [
+      "father",
+      "fountain",
+      "fries",
+      "flower",
+      "frog"
+     ],
+     "yes": [
+      "feather",
+      "five",
+      "fan"
+     ],
+     "no": [
+      "lollipop",
+      "zebra",
+      "rescue"
+     ]
+    },
+    {
+     "intro": [
+      "flamingo",
+      "foot",
+      "family",
+      "fish",
+      "father"
+     ],
+     "yes": [
+      "fishing",
+      "fireworks",
+      "feet"
+     ],
+     "no": [
+      "brother",
+      "pizza",
+      "book"
+     ]
+    }
+   ]
   },
   {
    "id": "b",
@@ -2104,7 +6018,104 @@ const DATA = {
     "pig",
     "moon"
    ],
-   "src": "bed"
+   "src": "bed",
+   "sets": [
+    {
+     "intro": [
+      "bed",
+      "bus",
+      "ball",
+      "bag",
+      "bear"
+     ],
+     "yes": [
+      "banana",
+      "bee",
+      "boat"
+     ],
+     "no": [
+      "van",
+      "pig",
+      "moon"
+     ]
+    },
+    {
+     "intro": [
+      "barbecue",
+      "book",
+      "bell",
+      "bat",
+      "bang"
+     ],
+     "yes": [
+      "backpack",
+      "bath",
+      "baby"
+     ],
+     "no": [
+      "sing",
+      "cup",
+      "ink"
+     ]
+    },
+    {
+     "intro": [
+      "bull",
+      "bowling",
+      "boy",
+      "beaver",
+      "bandage"
+     ],
+     "yes": [
+      "baseball",
+      "bean",
+      "bone"
+     ],
+     "no": [
+      "duck",
+      "kite",
+      "jar"
+     ]
+    },
+    {
+     "intro": [
+      "bike",
+      "blue",
+      "basket",
+      "broom",
+      "boot"
+     ],
+     "yes": [
+      "butter",
+      "bacon",
+      "balloon"
+     ],
+     "no": [
+      "cheese",
+      "paint",
+      "zero"
+     ]
+    },
+    {
+     "intro": [
+      "butterfly",
+      "brain",
+      "basketball",
+      "box",
+      "bug"
+     ],
+     "yes": [
+      "bird",
+      "brother",
+      "barbecue"
+     ],
+     "no": [
+      "train",
+      "moon",
+      "map"
+     ]
+    }
+   ]
   },
   {
    "id": "ai",
@@ -2132,7 +6143,104 @@ const DATA = {
     "boat",
     "moon"
    ],
-   "src": "day"
+   "src": "day",
+   "sets": [
+    {
+     "intro": [
+      "rain",
+      "snail",
+      "train",
+      "nail",
+      "paint"
+     ],
+     "yes": [
+      "chain",
+      "mail",
+      "cake"
+     ],
+     "no": [
+      "tree",
+      "boat",
+      "moon"
+     ]
+    },
+    {
+     "intro": [
+      "brain",
+      "email",
+      "railroad",
+      "daisy",
+      "mermaid"
+     ],
+     "yes": [
+      "eight",
+      "acorn",
+      "vase"
+     ],
+     "no": [
+      "cup",
+      "chick",
+      "bed"
+     ]
+    },
+    {
+     "intro": [
+      "paintbrush",
+      "afraid",
+      "rainy",
+      "pail",
+      "raindrop"
+     ],
+     "yes": [
+      "potato",
+      "baseball",
+      "snake"
+     ],
+     "no": [
+      "bus",
+      "dog",
+      "sheep"
+     ]
+    },
+    {
+     "intro": [
+      "painter",
+      "rainbow",
+      "paintbrush",
+      "nail",
+      "email"
+     ],
+     "yes": [
+      "skate",
+      "bacon",
+      "baby"
+     ],
+     "no": [
+      "web",
+      "yacht",
+      "lollipop"
+     ]
+    },
+    {
+     "intro": [
+      "railroad",
+      "pail",
+      "rainy",
+      "snail",
+      "train"
+     ],
+     "yes": [
+      "label",
+      "grapes",
+      "volcano"
+     ],
+     "no": [
+      "yacht",
+      "jet",
+      "rabbit"
+     ]
+    }
+   ]
   },
   {
    "id": "j",
@@ -2161,7 +6269,109 @@ const DATA = {
     "sun",
     "fish"
    ],
-   "src": "jet"
+   "src": "jet",
+   "sets": [
+    {
+     "intro": [
+      "jet",
+      "juice",
+      "jellyfish",
+      "jack",
+      "jar"
+     ],
+     "yes": [
+      "jacket",
+      "joker",
+      "jet",
+      "jack"
+     ],
+     "no": [
+      "dog",
+      "sun",
+      "fish"
+     ]
+    },
+    {
+     "intro": [
+      "juggle",
+      "jewel",
+      "judo",
+      "jeans",
+      "jigsaw"
+     ],
+     "yes": [
+      "genie",
+      "Japan",
+      "joystick",
+      "giraffe"
+     ],
+     "no": [
+      "ladder",
+      "moon",
+      "nest"
+     ]
+    },
+    {
+     "intro": [
+      "jigsaw",
+      "joystick",
+      "jacket",
+      "joker",
+      "Japan"
+     ],
+     "yes": [
+      "germ",
+      "giraffe",
+      "judo",
+      "juggle"
+     ],
+     "no": [
+      "door",
+      "rescue",
+      "mouth"
+     ]
+    },
+    {
+     "intro": [
+      "jewel",
+      "juice",
+      "jar",
+      "jellyfish",
+      "jeans"
+     ],
+     "yes": [
+      "genie",
+      "germ",
+      "joystick",
+      "jigsaw"
+     ],
+     "no": [
+      "house",
+      "hen",
+      "door"
+     ]
+    },
+    {
+     "intro": [
+      "jewel",
+      "Japan",
+      "joker",
+      "jacket",
+      "juice"
+     ],
+     "yes": [
+      "germ",
+      "jet",
+      "judo",
+      "juggle"
+     ],
+     "no": [
+      "dolphin",
+      "umbrella",
+      "ship"
+     ]
+    }
+   ]
   },
   {
    "id": "oa",
@@ -2189,7 +6399,104 @@ const DATA = {
     "tree",
     "moon"
    ],
-   "src": "go"
+   "src": "go",
+   "sets": [
+    {
+     "intro": [
+      "boat",
+      "goat",
+      "coat",
+      "soap",
+      "road"
+     ],
+     "yes": [
+      "toast",
+      "phone",
+      "snow"
+     ],
+     "no": [
+      "cat",
+      "tree",
+      "moon"
+     ]
+    },
+    {
+     "intro": [
+      "speedboat",
+      "cocoa",
+      "motorboat",
+      "railroad",
+      "road"
+     ],
+     "yes": [
+      "tornado",
+      "rose",
+      "nose"
+     ],
+     "no": [
+      "pear",
+      "sun",
+      "pizza"
+     ]
+    },
+    {
+     "intro": [
+      "cocoa",
+      "railroad",
+      "motorboat",
+      "boat",
+      "goat"
+     ],
+     "yes": [
+      "bone",
+      "elbow",
+      "bowling"
+     ],
+     "no": [
+      "king",
+      "jack",
+      "unicorn"
+     ]
+    },
+    {
+     "intro": [
+      "toast",
+      "coat",
+      "speedboat",
+      "soap",
+      "motorboat"
+     ],
+     "yes": [
+      "lotus",
+      "rope",
+      "volcano"
+     ],
+     "no": [
+      "hand",
+      "bus",
+      "fox"
+     ]
+    },
+    {
+     "intro": [
+      "speedboat",
+      "toast",
+      "road",
+      "cocoa",
+      "soap"
+     ],
+     "yes": [
+      "mango",
+      "piano",
+      "envelope"
+     ],
+     "no": [
+      "kite",
+      "pen",
+      "gorilla"
+     ]
+    }
+   ]
   },
   {
    "id": "ie",
@@ -2218,7 +6525,109 @@ const DATA = {
     "bee",
     "boat"
    ],
-   "src": "pie"
+   "src": "pie",
+   "sets": [
+    {
+     "intro": [
+      "pie",
+      "tie",
+      "fries",
+      "kite",
+      "bike"
+     ],
+     "yes": [
+      "ice",
+      "nine",
+      "slide",
+      "five"
+     ],
+     "no": [
+      "cat",
+      "bee",
+      "boat"
+     ]
+    },
+    {
+     "intro": [
+      "fried chicken",
+      "fried shrimp",
+      "flies",
+      "fries",
+      "tie"
+     ],
+     "yes": [
+      "island",
+      "fire",
+      "white",
+      "lion"
+     ],
+     "no": [
+      "six",
+      "axe",
+      "point"
+     ]
+    },
+    {
+     "intro": [
+      "fried chicken",
+      "flies",
+      "fried shrimp",
+      "pie",
+      "fries"
+     ],
+     "yes": [
+      "rice",
+      "diamond",
+      "violin",
+      "light"
+     ],
+     "no": [
+      "sheep",
+      "spoon",
+      "iguana"
+     ]
+    },
+    {
+     "intro": [
+      "flies",
+      "tie",
+      "pie",
+      "fried shrimp",
+      "fried chicken"
+     ],
+     "yes": [
+      "butterfly",
+      "tiger",
+      "night",
+      "dinosaur"
+     ],
+     "no": [
+      "ring",
+      "horse",
+      "cloud"
+     ]
+    },
+    {
+     "intro": [
+      "pie",
+      "tie",
+      "fried shrimp",
+      "fries",
+      "flies"
+     ],
+     "yes": [
+      "spider",
+      "eye",
+      "smile",
+      "lightning"
+     ],
+     "no": [
+      "coat",
+      "pizza",
+      "road"
+     ]
+    }
+   ]
   },
   {
    "id": "ee",
@@ -2246,7 +6655,104 @@ const DATA = {
     "boat",
     "cat"
    ],
-   "src": "feet"
+   "src": "feet",
+   "sets": [
+    {
+     "intro": [
+      "tree",
+      "bee",
+      "feet",
+      "sheep",
+      "cheese"
+     ],
+     "yes": [
+      "key",
+      "tea",
+      "three"
+     ],
+     "no": [
+      "pie",
+      "boat",
+      "cat"
+     ]
+    },
+    {
+     "intro": [
+      "beef",
+      "green",
+      "cheetah",
+      "queen",
+      "sweet potato"
+     ],
+     "yes": [
+      "piano",
+      "sleep",
+      "teacher"
+     ],
+     "no": [
+      "kite",
+      "star",
+      "book"
+     ]
+    },
+    {
+     "intro": [
+      "Christmas tree",
+      "sneeze",
+      "ferris wheel",
+      "wheelchair",
+      "sheep"
+     ],
+     "yes": [
+      "ski",
+      "leaf",
+      "seal"
+     ],
+     "no": [
+      "sun",
+      "goat",
+      "ant"
+     ]
+    },
+    {
+     "intro": [
+      "sweet potato",
+      "bee",
+      "tree",
+      "wheelchair",
+      "sneeze"
+     ],
+     "yes": [
+      "beaver",
+      "jeans",
+      "sea"
+     ],
+     "no": [
+      "rabbit",
+      "six",
+      "butter"
+     ]
+    },
+    {
+     "intro": [
+      "queen",
+      "beef",
+      "green",
+      "three",
+      "sleep"
+     ],
+     "yes": [
+      "eagle",
+      "pizza",
+      "genie"
+     ],
+     "no": [
+      "fan",
+      "popcorn",
+      "goat"
+     ]
+    }
+   ]
   },
   {
    "id": "or",
@@ -2274,7 +6780,104 @@ const DATA = {
     "bee",
     "cat"
    ],
-   "src": "four"
+   "src": "four",
+   "sets": [
+    {
+     "intro": [
+      "fork",
+      "corn",
+      "horse",
+      "popcorn",
+      "orange"
+     ],
+     "yes": [
+      "door",
+      "four",
+      "storm"
+     ],
+     "no": [
+      "car",
+      "bee",
+      "cat"
+     ]
+    },
+    {
+     "intro": [
+      "unicorn",
+      "tornado",
+      "forty",
+      "acorn",
+      "forest"
+     ],
+     "yes": [
+      "dinosaur",
+      "fourteen",
+      "morning"
+     ],
+     "no": [
+      "tie",
+      "foot",
+      "jar"
+     ]
+    },
+    {
+     "intro": [
+      "shorts",
+      "unicorn",
+      "corn",
+      "popcorn",
+      "acorn"
+     ],
+     "yes": [
+      "keyboard",
+      "boar",
+      "skateboard"
+     ],
+     "no": [
+      "octopus",
+      "ox",
+      "mouse"
+     ]
+    },
+    {
+     "intro": [
+      "shorts",
+      "tornado",
+      "fork",
+      "storm",
+      "forest"
+     ],
+     "yes": [
+      "store",
+      "snowboard",
+      "orange"
+     ],
+     "no": [
+      "yarn",
+      "net",
+      "duck"
+     ]
+    },
+    {
+     "intro": [
+      "horse",
+      "morning",
+      "forty",
+      "corn",
+      "shorts"
+     ],
+     "yes": [
+      "boar",
+      "store",
+      "fourteen"
+     ],
+     "no": [
+      "coin",
+      "pen",
+      "tent"
+     ]
+    }
+   ]
   },
   {
    "id": "z",
@@ -2300,7 +6903,94 @@ const DATA = {
     "bee",
     "cat"
    ],
-   "src": "zoo"
+   "src": "zoo",
+   "sets": [
+    {
+     "intro": [
+      "zebra",
+      "zero",
+      "zombie"
+     ],
+     "yes": [
+      "zebra",
+      "zero",
+      "zombie"
+     ],
+     "no": [
+      "sun",
+      "bee",
+      "cat"
+     ]
+    },
+    {
+     "intro": [
+      "zip",
+      "zero",
+      "zebra"
+     ],
+     "yes": [
+      "zombie",
+      "zip",
+      "zebra"
+     ],
+     "no": [
+      "ten",
+      "fish",
+      "dog"
+     ]
+    },
+    {
+     "intro": [
+      "zip",
+      "zero",
+      "zebra"
+     ],
+     "yes": [
+      "zombie",
+      "zip",
+      "zero"
+     ],
+     "no": [
+      "web",
+      "train",
+      "watch"
+     ]
+    },
+    {
+     "intro": [
+      "zip",
+      "zero",
+      "zebra"
+     ],
+     "yes": [
+      "zombie",
+      "zip",
+      "zero"
+     ],
+     "no": [
+      "bus",
+      "chopsticks",
+      "boot"
+     ]
+    },
+    {
+     "intro": [
+      "zebra",
+      "zip",
+      "zero"
+     ],
+     "yes": [
+      "zombie",
+      "zip",
+      "zebra"
+     ],
+     "no": [
+      "gift",
+      "web",
+      "cat"
+     ]
+    }
+   ]
   },
   {
    "id": "w",
@@ -2328,7 +7018,104 @@ const DATA = {
     "moon",
     "egg"
    ],
-   "src": "web"
+   "src": "web",
+   "sets": [
+    {
+     "intro": [
+      "web",
+      "window",
+      "watch",
+      "whale",
+      "wolf"
+     ],
+     "yes": [
+      "watermelon",
+      "worm",
+      "wing"
+     ],
+     "no": [
+      "van",
+      "moon",
+      "egg"
+     ]
+    },
+    {
+     "intro": [
+      "wood",
+      "wind",
+      "walk",
+      "witch",
+      "waffle"
+     ],
+     "yes": [
+      "wedding",
+      "white",
+      "wink"
+     ],
+     "no": [
+      "door",
+      "mouth",
+      "pig"
+     ]
+    },
+    {
+     "intro": [
+      "whale",
+      "web",
+      "waffle",
+      "witch",
+      "wing"
+     ],
+     "yes": [
+      "wolf",
+      "white",
+      "wind"
+     ],
+     "no": [
+      "alligator",
+      "jellyfish",
+      "ring"
+     ]
+    },
+    {
+     "intro": [
+      "wink",
+      "walk",
+      "watch",
+      "worm",
+      "watermelon"
+     ],
+     "yes": [
+      "wedding",
+      "window",
+      "wood"
+     ],
+     "no": [
+      "sing",
+      "panda",
+      "cute"
+     ]
+    },
+    {
+     "intro": [
+      "watermelon",
+      "watch",
+      "walk",
+      "web",
+      "wolf"
+     ],
+     "yes": [
+      "window",
+      "wind",
+      "wedding"
+     ],
+     "no": [
+      "box",
+      "bed",
+      "yellow"
+     ]
+    }
+   ]
   },
   {
    "id": "ng",
@@ -2355,7 +7142,99 @@ const DATA = {
     "sun",
     "dog"
    ],
-   "src": "king"
+   "src": "king",
+   "sets": [
+    {
+     "intro": [
+      "king",
+      "ring",
+      "wing",
+      "sing"
+     ],
+     "yes": [
+      "ping-pong",
+      "sing",
+      "ring"
+     ],
+     "no": [
+      "pin",
+      "sun",
+      "dog"
+     ]
+    },
+    {
+     "intro": [
+      "painting",
+      "fishing",
+      "shopping",
+      "building"
+     ],
+     "yes": [
+      "boomerang",
+      "bank",
+      "penguin"
+     ],
+     "no": [
+      "insect",
+      "tent",
+      "jack"
+     ]
+    },
+    {
+     "intro": [
+      "bang",
+      "wedding",
+      "song",
+      "bowling"
+     ],
+     "yes": [
+      "tongue",
+      "thank you",
+      "think"
+     ],
+     "no": [
+      "ox",
+      "bike",
+      "dog"
+     ]
+    },
+    {
+     "intro": [
+      "lung",
+      "skiing",
+      "pudding",
+      "fishing"
+     ],
+     "yes": [
+      "ink",
+      "wink",
+      "kangaroo"
+     ],
+     "no": [
+      "lemon",
+      "toilet",
+      "zombie"
+     ]
+    },
+    {
+     "intro": [
+      "wing",
+      "ping-pong",
+      "lung",
+      "painting"
+     ],
+     "yes": [
+      "angry",
+      "monkey",
+      "thank you"
+     ],
+     "no": [
+      "shell",
+      "wood",
+      "sock"
+     ]
+    }
+   ]
   },
   {
    "id": "v",
@@ -2383,7 +7262,104 @@ const DATA = {
     "bed",
     "fish"
    ],
-   "src": "van"
+   "src": "van",
+   "sets": [
+    {
+     "intro": [
+      "van",
+      "vest",
+      "violin",
+      "volcano",
+      "vase"
+     ],
+     "yes": [
+      "vampire",
+      "violin",
+      "vegetables"
+     ],
+     "no": [
+      "bus",
+      "bed",
+      "fish"
+     ]
+    },
+    {
+     "intro": [
+      "valentine",
+      "volleyball",
+      "video",
+      "voice",
+      "vanilla"
+     ],
+     "yes": [
+      "village",
+      "vampire",
+      "vegetables"
+     ],
+     "no": [
+      "apple",
+      "fox",
+      "bed"
+     ]
+    },
+    {
+     "intro": [
+      "vanilla",
+      "volcano",
+      "valentine",
+      "volleyball",
+      "van"
+     ],
+     "yes": [
+      "vase",
+      "village",
+      "video"
+     ],
+     "no": [
+      "sun",
+      "road",
+      "watch"
+     ]
+    },
+    {
+     "intro": [
+      "vest",
+      "voice",
+      "valentine",
+      "video",
+      "volcano"
+     ],
+     "yes": [
+      "vegetables",
+      "vanilla",
+      "volleyball"
+     ],
+     "no": [
+      "bag",
+      "sock",
+      "cat"
+     ]
+    },
+    {
+     "intro": [
+      "violin",
+      "voice",
+      "village",
+      "van",
+      "vase"
+     ],
+     "yes": [
+      "vest",
+      "vampire",
+      "volleyball"
+     ],
+     "no": [
+      "apple",
+      "brother",
+      "sing"
+     ]
+    }
+   ]
   },
   {
    "id": "oo_s",
@@ -2411,7 +7387,104 @@ const DATA = {
     "cat",
     "bee"
    ],
-   "src": "book"
+   "src": "book",
+   "sets": [
+    {
+     "intro": [
+      "book",
+      "foot",
+      "cook",
+      "wood",
+      "hook"
+     ],
+     "yes": [
+      "cookie",
+      "wolf",
+      "hook"
+     ],
+     "no": [
+      "moon",
+      "cat",
+      "bee"
+     ]
+    },
+    {
+     "intro": [
+      "bookmark",
+      "look",
+      "woof",
+      "notebook",
+      "football"
+     ],
+     "yes": [
+      "bull",
+      "pudding",
+      "cook"
+     ],
+     "no": [
+      "boot",
+      "cup",
+      "squid"
+     ]
+    },
+    {
+     "intro": [
+      "look",
+      "wood",
+      "cookie",
+      "woof",
+      "foot"
+     ],
+     "yes": [
+      "pudding",
+      "notebook",
+      "book"
+     ],
+     "no": [
+      "yo-yo",
+      "train",
+      "tiger"
+     ]
+    },
+    {
+     "intro": [
+      "football",
+      "bookmark",
+      "cookie",
+      "look",
+      "wood"
+     ],
+     "yes": [
+      "bull",
+      "wolf",
+      "notebook"
+     ],
+     "no": [
+      "octopus",
+      "chick",
+      "fish"
+     ]
+    },
+    {
+     "intro": [
+      "football",
+      "book",
+      "woof",
+      "cook",
+      "foot"
+     ],
+     "yes": [
+      "hook",
+      "pudding",
+      "bookmark"
+     ],
+     "no": [
+      "moon",
+      "iguana",
+      "cheese"
+     ]
+    }
+   ]
   },
   {
    "id": "oo_l",
@@ -2438,7 +7511,99 @@ const DATA = {
     "cat",
     "boat"
    ],
-   "src": "boot"
+   "src": "boot",
+   "sets": [
+    {
+     "intro": [
+      "moon",
+      "spoon",
+      "food",
+      "boot"
+     ],
+     "yes": [
+      "tooth",
+      "broom",
+      "school"
+     ],
+     "no": [
+      "book",
+      "cat",
+      "boat"
+     ]
+    },
+    {
+     "intro": [
+      "noodles",
+      "raccoon",
+      "cool",
+      "bamboo"
+     ],
+     "yes": [
+      "shoe",
+      "tulip",
+      "suitcase"
+     ],
+     "no": [
+      "sheep",
+      "chopsticks",
+      "nose"
+     ]
+    },
+    {
+     "intro": [
+      "boomerang",
+      "moo",
+      "poodle",
+      "toothbrush"
+     ],
+     "yes": [
+      "two",
+      "canoe",
+      "loop"
+     ],
+     "no": [
+      "iguana",
+      "lion",
+      "ten"
+     ]
+    },
+    {
+     "intro": [
+      "igloo",
+      "tool",
+      "toolbox",
+      "balloon"
+     ],
+     "yes": [
+      "kangaroo",
+      "blue",
+      "parachute"
+     ],
+     "no": [
+      "gorilla",
+      "fox",
+      "yacht"
+     ]
+    },
+    {
+     "intro": [
+      "scooter",
+      "raccoon",
+      "noodles",
+      "toolbox"
+     ],
+     "yes": [
+      "juice",
+      "shampoo",
+      "school"
+     ],
+     "no": [
+      "hat",
+      "frog",
+      "whale"
+     ]
+    }
+   ]
   },
   {
    "id": "y",
@@ -2465,7 +7630,99 @@ const DATA = {
     "egg",
     "moon"
    ],
-   "src": "yarn"
+   "src": "yarn",
+   "sets": [
+    {
+     "intro": [
+      "yo-yo",
+      "yellow",
+      "yacht",
+      "yarn"
+     ],
+     "yes": [
+      "yawn",
+      "yen",
+      "yoga"
+     ],
+     "no": [
+      "jet",
+      "egg",
+      "moon"
+     ]
+    },
+    {
+     "intro": [
+      "yes",
+      "yummy",
+      "you",
+      "yoga"
+     ],
+     "yes": [
+      "unicorn",
+      "yen",
+      "yawn"
+     ],
+     "no": [
+      "ring",
+      "jar",
+      "chopsticks"
+     ]
+    },
+    {
+     "intro": [
+      "you",
+      "yellow",
+      "yummy",
+      "yarn"
+     ],
+     "yes": [
+      "yo-yo",
+      "unicorn",
+      "yacht"
+     ],
+     "no": [
+      "oil",
+      "ox",
+      "shoe"
+     ]
+    },
+    {
+     "intro": [
+      "yes",
+      "you",
+      "yo-yo",
+      "yarn"
+     ],
+     "yes": [
+      "yawn",
+      "yummy",
+      "yen"
+     ],
+     "no": [
+      "juice",
+      "bee",
+      "kite"
+     ]
+    },
+    {
+     "intro": [
+      "yes",
+      "yacht",
+      "yellow",
+      "yoga"
+     ],
+     "yes": [
+      "unicorn",
+      "yo-yo",
+      "you"
+     ],
+     "no": [
+      "dog",
+      "wolf",
+      "snake"
+     ]
+    }
+   ]
   },
   {
    "id": "x",
@@ -2493,7 +7750,104 @@ const DATA = {
     "bus",
     "cat"
    ],
-   "src": "box"
+   "src": "box",
+   "sets": [
+    {
+     "intro": [
+      "box",
+      "fox",
+      "six",
+      "ox",
+      "axe"
+     ],
+     "yes": [
+      "taxi",
+      "saxophone",
+      "fox"
+     ],
+     "no": [
+      "sock",
+      "bus",
+      "cat"
+     ]
+    },
+    {
+     "intro": [
+      "toolbox",
+      "exercise",
+      "x-ray",
+      "excited",
+      "mailbox"
+     ],
+     "yes": [
+      "tuxedo",
+      "axe",
+      "ox"
+     ],
+     "no": [
+      "book",
+      "barbecue",
+      "feather"
+     ]
+    },
+    {
+     "intro": [
+      "saxophone",
+      "x-ray",
+      "tuxedo",
+      "taxi",
+      "excited"
+     ],
+     "yes": [
+      "six",
+      "mailbox",
+      "exercise"
+     ],
+     "no": [
+      "rabbit",
+      "fork",
+      "sock"
+     ]
+    },
+    {
+     "intro": [
+      "toolbox",
+      "box",
+      "x-ray",
+      "tuxedo",
+      "mailbox"
+     ],
+     "yes": [
+      "exercise",
+      "ox",
+      "fox"
+     ],
+     "no": [
+      "popcorn",
+      "cup",
+      "hand"
+     ]
+    },
+    {
+     "intro": [
+      "box",
+      "toolbox",
+      "six",
+      "axe",
+      "taxi"
+     ],
+     "yes": [
+      "excited",
+      "saxophone",
+      "x-ray"
+     ],
+     "no": [
+      "yo-yo",
+      "guitar",
+      "bath"
+     ]
+    }
+   ]
   },
   {
    "id": "ch",
@@ -2521,7 +7875,104 @@ const DATA = {
     "sun",
     "cat"
    ],
-   "src": "chick"
+   "src": "chick",
+   "sets": [
+    {
+     "intro": [
+      "chair",
+      "cheese",
+      "chick",
+      "chopsticks",
+      "cherry"
+     ],
+     "yes": [
+      "chicken",
+      "chocolate",
+      "church"
+     ],
+     "no": [
+      "ship",
+      "sun",
+      "cat"
+     ]
+    },
+    {
+     "intro": [
+      "chips",
+      "cheer",
+      "chess",
+      "chat",
+      "choo-choo"
+     ],
+     "yes": [
+      "chain",
+      "chili",
+      "cheese"
+     ],
+     "no": [
+      "lollipop",
+      "juice",
+      "turtle"
+     ]
+    },
+    {
+     "intro": [
+      "choo-choo",
+      "chain",
+      "chess",
+      "chili",
+      "cherry"
+     ],
+     "yes": [
+      "cheer",
+      "chat",
+      "chicken"
+     ],
+     "no": [
+      "shark",
+      "frog",
+      "jar"
+     ]
+    },
+    {
+     "intro": [
+      "chopsticks",
+      "chick",
+      "chocolate",
+      "chair",
+      "church"
+     ],
+     "yes": [
+      "chips",
+      "chess",
+      "cherry"
+     ],
+     "no": [
+      "zero",
+      "nest",
+      "zebra"
+     ]
+    },
+    {
+     "intro": [
+      "chicken",
+      "cheer",
+      "chick",
+      "chocolate",
+      "chair"
+     ],
+     "yes": [
+      "chopsticks",
+      "chili",
+      "cheese"
+     ],
+     "no": [
+      "ten",
+      "ant",
+      "tree"
+     ]
+    }
+   ]
   },
   {
    "id": "sh",
@@ -2549,7 +8000,104 @@ const DATA = {
     "sun",
     "sock"
    ],
-   "src": "ship"
+   "src": "ship",
+   "sets": [
+    {
+     "intro": [
+      "ship",
+      "shoe",
+      "shell",
+      "sheep",
+      "fish"
+     ],
+     "yes": [
+      "shirt",
+      "shark",
+      "toothbrush"
+     ],
+     "no": [
+      "chair",
+      "sun",
+      "sock"
+     ]
+    },
+    {
+     "intro": [
+      "paintbrush",
+      "shopping",
+      "shower",
+      "shampoo",
+      "shamrock"
+     ],
+     "yes": [
+      "fishing",
+      "shrimp",
+      "splash"
+     ],
+     "no": [
+      "cute",
+      "jack",
+      "mouse"
+     ]
+    },
+    {
+     "intro": [
+      "mushroom",
+      "shorts",
+      "sushi",
+      "dish",
+      "shell"
+     ],
+     "yes": [
+      "parachute",
+      "station",
+      "fish"
+     ],
+     "no": [
+      "fox",
+      "bed",
+      "coat"
+     ]
+    },
+    {
+     "intro": [
+      "dish",
+      "shopping",
+      "shoe",
+      "mushroom",
+      "shower"
+     ],
+     "yes": [
+      "shamrock",
+      "shorts",
+      "shirt"
+     ],
+     "no": [
+      "watch",
+      "web",
+      "coat"
+     ]
+    },
+    {
+     "intro": [
+      "sushi",
+      "ship",
+      "shark",
+      "fishing",
+      "paintbrush"
+     ],
+     "yes": [
+      "toothbrush",
+      "sheep",
+      "splash"
+     ],
+     "no": [
+      "fire",
+      "horse",
+      "mouse"
+     ]
+    }
+   ]
   },
   {
    "id": "th_v",
@@ -2575,7 +8123,94 @@ const DATA = {
     "dog",
     "cat"
    ],
-   "src": "other"
+   "src": "other",
+   "sets": [
+    {
+     "intro": [
+      "feather",
+      "mother",
+      "brother"
+     ],
+     "yes": [
+      "father",
+      "brother",
+      "grandmother"
+     ],
+     "no": [
+      "zebra",
+      "dog",
+      "cat"
+     ]
+    },
+    {
+     "intro": [
+      "that",
+      "weather",
+      "this"
+     ],
+     "yes": [
+      "father",
+      "mother",
+      "grandmother"
+     ],
+     "no": [
+      "snake",
+      "hen",
+      "shoe"
+     ]
+    },
+    {
+     "intro": [
+      "weather",
+      "feather",
+      "that"
+     ],
+     "yes": [
+      "this",
+      "mother",
+      "grandmother"
+     ],
+     "no": [
+      "fan",
+      "zombie",
+      "sheep"
+     ]
+    },
+    {
+     "intro": [
+      "weather",
+      "father",
+      "feather"
+     ],
+     "yes": [
+      "this",
+      "that",
+      "brother"
+     ],
+     "no": [
+      "fork",
+      "bath",
+      "barbecue"
+     ]
+    },
+    {
+     "intro": [
+      "weather",
+      "feather",
+      "father"
+     ],
+     "yes": [
+      "grandmother",
+      "that",
+      "this"
+     ],
+     "no": [
+      "seal",
+      "vase",
+      "yo-yo"
+     ]
+    }
+   ]
   },
   {
    "id": "th_u",
@@ -2602,7 +8237,99 @@ const DATA = {
     "sock",
     "fish"
    ],
-   "src": "bath"
+   "src": "bath",
+   "sets": [
+    {
+     "intro": [
+      "thumb",
+      "three",
+      "bath",
+      "thunder"
+     ],
+     "yes": [
+      "tooth",
+      "mouth",
+      "thread"
+     ],
+     "no": [
+      "sun",
+      "sock",
+      "fish"
+     ]
+    },
+    {
+     "intro": [
+      "thank you",
+      "birthday",
+      "theater",
+      "think"
+     ],
+     "yes": [
+      "thermometer",
+      "north",
+      "toothbrush"
+     ],
+     "no": [
+      "question",
+      "chick",
+      "yo-yo"
+     ]
+    },
+    {
+     "intro": [
+      "three",
+      "thank you",
+      "toothbrush",
+      "thunder"
+     ],
+     "yes": [
+      "think",
+      "bath",
+      "birthday"
+     ],
+     "no": [
+      "seal",
+      "sock",
+      "tent"
+     ]
+    },
+    {
+     "intro": [
+      "thread",
+      "theater",
+      "tooth",
+      "north"
+     ],
+     "yes": [
+      "thermometer",
+      "mouth",
+      "thumb"
+     ],
+     "no": [
+      "popcorn",
+      "star",
+      "umbrella"
+     ]
+    },
+    {
+     "intro": [
+      "birthday",
+      "bath",
+      "theater",
+      "think"
+     ],
+     "yes": [
+      "thread",
+      "tooth",
+      "three"
+     ],
+     "no": [
+      "squid",
+      "road",
+      "ship"
+     ]
+    }
+   ]
   },
   {
    "id": "qu",
@@ -2628,7 +8355,94 @@ const DATA = {
     "whale",
     "moon"
    ],
-   "src": "queen"
+   "src": "queen",
+   "sets": [
+    {
+     "intro": [
+      "queen",
+      "question",
+      "squid"
+     ],
+     "yes": [
+      "squid",
+      "squirrel",
+      "queen"
+     ],
+     "no": [
+      "cat",
+      "whale",
+      "moon"
+     ]
+    },
+    {
+     "intro": [
+      "quiet",
+      "aquarium",
+      "equal"
+     ],
+     "yes": [
+      "squiggle",
+      "quiz",
+      "squirrel"
+     ],
+     "no": [
+      "leaf",
+      "feet",
+      "panda"
+     ]
+    },
+    {
+     "intro": [
+      "aquarium",
+      "equal",
+      "question"
+     ],
+     "yes": [
+      "quiet",
+      "quiz",
+      "squiggle"
+     ],
+     "no": [
+      "sister",
+      "oil",
+      "chick"
+     ]
+    },
+    {
+     "intro": [
+      "aquarium",
+      "quiet",
+      "squirrel"
+     ],
+     "yes": [
+      "quiz",
+      "squiggle",
+      "equal"
+     ],
+     "no": [
+      "fish",
+      "yo-yo",
+      "chopsticks"
+     ]
+    },
+    {
+     "intro": [
+      "queen",
+      "question",
+      "squid"
+     ],
+     "yes": [
+      "aquarium",
+      "squirrel",
+      "quiz"
+     ],
+     "no": [
+      "lollipop",
+      "sock",
+      "tent"
+     ]
+    }
+   ]
   },
   {
    "id": "ou",
@@ -2657,7 +8471,109 @@ const DATA = {
     "moon",
     "car"
    ],
-   "src": "cow"
+   "src": "cow",
+   "sets": [
+    {
+     "intro": [
+      "house",
+      "mouse",
+      "cloud",
+      "mouth",
+      "couch"
+     ],
+     "yes": [
+      "cow",
+      "flower",
+      "clown",
+      "owl"
+     ],
+     "no": [
+      "boat",
+      "moon",
+      "car"
+     ]
+    },
+    {
+     "intro": [
+      "loud",
+      "hourglass",
+      "fountain",
+      "mousetrap",
+      "pouch"
+     ],
+     "yes": [
+      "cloudy",
+      "crown",
+      "wow",
+      "frown"
+     ],
+     "no": [
+      "cherry",
+      "elephant",
+      "door"
+     ]
+    },
+    {
+     "intro": [
+      "mountain",
+      "ouch",
+      "sprout",
+      "mousetrap",
+      "mouth"
+     ],
+     "yes": [
+      "cowboy",
+      "down",
+      "shower",
+      "tower"
+     ],
+     "no": [
+      "rain",
+      "ten",
+      "seal"
+     ]
+    },
+    {
+     "intro": [
+      "sprout",
+      "pouch",
+      "couch",
+      "mountain",
+      "mouse"
+     ],
+     "yes": [
+      "brown",
+      "flower",
+      "clown",
+      "shower"
+     ],
+     "no": [
+      "umbrella",
+      "jellyfish",
+      "bee"
+     ]
+    },
+    {
+     "intro": [
+      "cloud",
+      "cloudy",
+      "house",
+      "hourglass",
+      "loud"
+     ],
+     "yes": [
+      "down",
+      "cowboy",
+      "crown",
+      "wow"
+     ],
+     "no": [
+      "ship",
+      "bear",
+      "unicorn"
+     ]
+    }
+   ]
   },
   {
    "id": "oi",
@@ -2684,7 +8600,99 @@ const DATA = {
     "bee",
     "cat"
    ],
-   "src": "boy"
+   "src": "boy",
+   "sets": [
+    {
+     "intro": [
+      "coin",
+      "oil",
+      "point",
+      "toilet"
+     ],
+     "yes": [
+      "coin",
+      "toilet",
+      "boy"
+     ],
+     "no": [
+      "owl",
+      "bee",
+      "cat"
+     ]
+    },
+    {
+     "intro": [
+      "voice",
+      "toilet paper",
+      "oink",
+      "noise"
+     ],
+     "yes": [
+      "joystick",
+      "oyster",
+      "annoyed"
+     ],
+     "no": [
+      "sock",
+      "dinosaur",
+      "pizza"
+     ]
+    },
+    {
+     "intro": [
+      "point",
+      "oil",
+      "oink",
+      "noise"
+     ],
+     "yes": [
+      "cowboy",
+      "voice",
+      "annoyed"
+     ],
+     "no": [
+      "hat",
+      "bee",
+      "dinosaur"
+     ]
+    },
+    {
+     "intro": [
+      "toilet paper",
+      "coin",
+      "voice",
+      "point"
+     ],
+     "yes": [
+      "oyster",
+      "boy",
+      "joystick"
+     ],
+     "no": [
+      "duck",
+      "squid",
+      "pizza"
+     ]
+    },
+    {
+     "intro": [
+      "oil",
+      "noise",
+      "toilet paper",
+      "toilet"
+     ],
+     "yes": [
+      "cowboy",
+      "annoyed",
+      "oink"
+     ],
+     "no": [
+      "zombie",
+      "goat",
+      "axe"
+     ]
+    }
+   ]
   },
   {
    "id": "ue",
@@ -2712,7 +8720,104 @@ const DATA = {
     "cat",
     "bee"
    ],
-   "src": "cue"
+   "src": "cue",
+   "sets": [
+    {
+     "intro": [
+      "cute",
+      "rescue",
+      "barbecue",
+      "unicorn",
+      "music"
+     ],
+     "yes": [
+      "computer",
+      "cucumber",
+      "music"
+     ],
+     "no": [
+      "boat",
+      "cat",
+      "bee"
+     ]
+    },
+    {
+     "intro": [
+      "rescue",
+      "barbecue",
+      "university",
+      "bugle",
+      "mute"
+     ],
+     "yes": [
+      "cupid",
+      "museum",
+      "you"
+     ],
+     "no": [
+      "monkey",
+      "jellyfish",
+      "coat"
+     ]
+    },
+    {
+     "intro": [
+      "rescue",
+      "barbecue",
+      "musician",
+      "view",
+      "human"
+     ],
+     "yes": [
+      "mute",
+      "unicorn",
+      "university"
+     ],
+     "no": [
+      "yacht",
+      "goat",
+      "tree"
+     ]
+    },
+    {
+     "intro": [
+      "barbecue",
+      "rescue",
+      "cupid",
+      "museum",
+      "view"
+     ],
+     "yes": [
+      "musician",
+      "computer",
+      "bugle"
+     ],
+     "no": [
+      "rose",
+      "umbrella",
+      "tree"
+     ]
+    },
+    {
+     "intro": [
+      "barbecue",
+      "rescue",
+      "you",
+      "human",
+      "cucumber"
+     ],
+     "yes": [
+      "cute",
+      "cupid",
+      "musician"
+     ],
+     "no": [
+      "otter",
+      "kite",
+      "window"
+     ]
+    }
+   ]
   },
   {
    "id": "er",
@@ -2739,7 +8844,99 @@ const DATA = {
     "cat",
     "moon"
    ],
-   "src": "bird"
+   "src": "bird",
+   "sets": [
+    {
+     "intro": [
+      "hammer",
+      "ladder",
+      "sister",
+      "butter"
+     ],
+     "yes": [
+      "tiger",
+      "spider",
+      "letter"
+     ],
+     "no": [
+      "car",
+      "cat",
+      "moon"
+     ]
+    },
+    {
+     "intro": [
+      "printer",
+      "flower",
+      "thunder",
+      "herb"
+     ],
+     "yes": [
+      "hamburger",
+      "father",
+      "firefighter"
+     ],
+     "no": [
+      "train",
+      "oil",
+      "couch"
+     ]
+    },
+    {
+     "intro": [
+      "beaver",
+      "silver",
+      "river",
+      "germ"
+     ],
+     "yes": [
+      "purse",
+      "alligator",
+      "church"
+     ],
+     "no": [
+      "ring",
+      "spoon",
+      "key"
+     ]
+    },
+    {
+     "intro": [
+      "computer",
+      "hamster",
+      "thermometer",
+      "grasshopper"
+     ],
+     "yes": [
+      "winter",
+      "sunflower",
+      "bird"
+     ],
+     "no": [
+      "feet",
+      "dog",
+      "three"
+     ]
+    },
+    {
+     "intro": [
+      "cucumber",
+      "otter",
+      "lobster",
+      "helicopter"
+     ],
+     "yes": [
+      "mirror",
+      "worm",
+      "dollar"
+     ],
+     "no": [
+      "king",
+      "book",
+      "sheep"
+     ]
+    }
+   ]
   },
   {
    "id": "ar",
@@ -2767,7 +8964,104 @@ const DATA = {
     "bee",
     "cat"
    ],
-   "src": "car"
+   "src": "car",
+   "sets": [
+    {
+     "intro": [
+      "car",
+      "star",
+      "jar",
+      "arm",
+      "shark"
+     ],
+     "yes": [
+      "guitar",
+      "scarf",
+      "cart"
+     ],
+     "no": [
+      "fork",
+      "bee",
+      "cat"
+     ]
+    },
+    {
+     "intro": [
+      "dart",
+      "streetcar",
+      "yarn",
+      "farmer",
+      "barber"
+     ],
+     "yes": [
+      "sparkler",
+      "alarm",
+      "card"
+     ],
+     "no": [
+      "vest",
+      "leg",
+      "hook"
+     ]
+    },
+    {
+     "intro": [
+      "party",
+      "barbecue",
+      "garlic",
+      "dart",
+      "scarf"
+     ],
+     "yes": [
+      "guard",
+      "heart",
+      "card"
+     ],
+     "no": [
+      "soap",
+      "cup",
+      "cheese"
+     ]
+    },
+    {
+     "intro": [
+      "guitar",
+      "cart",
+      "arm",
+      "farmer",
+      "car"
+     ],
+     "yes": [
+      "sparkler",
+      "alarm",
+      "barbecue"
+     ],
+     "no": [
+      "moon",
+      "up",
+      "sing"
+     ]
+    },
+    {
+     "intro": [
+      "party",
+      "barber",
+      "jar",
+      "garlic",
+      "streetcar"
+     ],
+     "yes": [
+      "heart",
+      "guard",
+      "shark"
+     ],
+     "no": [
+      "pen",
+      "goat",
+      "frog"
+     ]
+    }
+   ]
   }
  ],
  "blend": [
