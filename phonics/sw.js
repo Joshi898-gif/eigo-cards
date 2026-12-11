@@ -1,5 +1,5 @@
 // フォニックスの オフライン対応。教材や音声を直したら、下の V を 新しくする（古い取りおきが 消える）。
-const V = "phonics-202612111829";
+const V = "phonics-202612120833";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("phonics-") && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));

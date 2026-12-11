@@ -97,7 +97,10 @@ async function downloadAll(onProgress) {
   const worker = async () => {
     while (list.length) {
       const u = list.pop();
-      try { const r = await fetch(u); if (!r.ok) failed++; else await r.blob(); } catch (e) { failed++; }
+      // 1 つが止まっても 全体が止まらないように、20 秒で あきらめて つぎへ（もう一度 押せば 取りなおす）
+      const ac = new AbortController(), t = setTimeout(() => ac.abort(), 20000);
+      try { const r = await fetch(u, { signal: ac.signal }); if (!r.ok) failed++; else await r.blob(); } catch (e) { failed++; }
+      clearTimeout(t);
       onProgress(++done, urls.size);
     }
   };
