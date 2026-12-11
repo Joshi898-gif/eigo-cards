@@ -17,13 +17,16 @@
   .title-en{font-size:20px;color:#555;margin-bottom:10px}
   .intro{background:#fff3e0;border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.6}
   .round{background:#fff;border-radius:16px;box-shadow:0 2px 6px #0001;padding:14px;margin:16px 0}
-  .round .no{display:inline-block;background:#ff9f43;color:#fff;border-radius:20px;padding:2px 12px;font-weight:bold}
+  .round .no{display:inline-block;background:#ff9f43;color:#fff;border-radius:20px;padding:9px 12px 2px;font-weight:bold}
+  .round .no rt{color:#fff}
   .say{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
   .play{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:#4dabf7;color:#fff;font-size:22px;cursor:pointer}
   .play.kid{background:#51cf66}
   .play.on{background:#e8590c}
   .en{font-size:21px;font-weight:bold;line-height:1.35}
-  .ja{font-size:15px;color:#666;margin-top:2px}
+  .ja{font-size:17px;color:#444;margin-top:4px;line-height:2}
+  rt{font-size:.55em;color:#777;font-weight:normal}
+  .title{line-height:1.9}
   .hint{font-size:14px;color:#777;background:#f8f9fa;border-radius:10px;padding:8px 10px;margin:8px 0}
   .show{border:2px dashed #51cf66;background:#fff;color:#2b8a3e;border-radius:12px;padding:8px 14px;font-size:16px;cursor:pointer;margin-top:4px}
   .ex{display:none;border-left:4px solid #b2f2bb;padding-left:10px}
@@ -57,7 +60,7 @@
 <body>
 <header><a id="totop" href="../">← トップ</a><button id="back" hidden>← もどる</button><span id="head">おやこ ディベート</span><button id="slow" aria-pressed="false" title="ゆっくり 読む">🐢 ゆっくり</button></header>
 <main id="main"></main>
-<script src="data.js?v=20261211"></script>
+<script src="data.js?v=20261211b"></script>
 <script>
 const $main=document.getElementById('main'), $back=document.getElementById('back'), $top=document.getElementById('totop'), $head=document.getElementById('head'), $slow=document.getElementById('slow');
 const KEY='oyako-debate-v1';
@@ -81,10 +84,11 @@ function play(id,btn){
 function paintSlow(){$slow.classList.toggle('on',!!DB.slow); $slow.setAttribute('aria-pressed',DB.slow?'true':'false')}
 $slow.onclick=()=>{DB.slow=!DB.slow; save(); paintSlow(); player.playbackRate=DB.slow?0.75:1};
 
+function rb(s){return esc(s).replace(/\{([^|{}]+)\|([^{}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>')}
 function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function say(item,kid,dv){
   return `<div class="say"><button class="play${kid?' kid':''}${dv?' dv':''}" data-a="${item.a}" aria-label="英語を聞く">▶</button>
-  <div><div class="en">${esc(item.en)}</div><div class="ja">${esc(item.ja)}</div></div></div>`;
+  <div><div class="en">${esc(item.en)}</div><div class="ja">${rb(item.ja)}</div></div></div>`;
 }
 function devil(d){
   return `<div class="devil"><div class="tag">😈 わざと まちがえる役（Devil's advocate）</div>${say(d,false,true)}
@@ -101,7 +105,7 @@ function home(){
   h+='<div class="list">';
   for(const t of TOPICS){
     if(DB.cat&&t.cat!==DB.cat) continue;
-    h+=`<button id="t${t.n}" class="${t.ready?'':'off'}${DB.done[t.n]?' done':''}" data-n="${t.n}"><span class="mk">${DB.done[t.n]?'✅':''}</span>${t.n}. ${esc(t.ja)}<small>${esc(t.en)}${t.ready?'':'（じゅんびちゅう）'}</small></button>`;
+    h+=`<button id="t${t.n}" class="${t.ready?'':'off'}${DB.done[t.n]?' done':''}" data-n="${t.n}"><span class="mk">${DB.done[t.n]?'✅':''}</span>${t.n}. ${rb(t.ja)}<small>${esc(t.en)}${t.ready?'':'（じゅんびちゅう）'}</small></button>`;
   }
   $main.innerHTML=h+'</div>';
   const el=DB.last&&document.getElementById('t'+DB.last);
@@ -113,9 +117,9 @@ function topic(n){
   DB.last=n; save();
   $back.hidden=false; $top.hidden=true; $head.textContent='お題 '+n; document.title='お題 '+n+'｜おやこ ディベート';
   const i=READY.indexOf(n), prev=READY[i-1], next=READY[i+1];
-  let h=`<div class="title">${esc(d.ja)}</div><div class="title-en">${esc(d.en)}</div><div class="intro">${esc(d.intro)}</div>`;
+  let h=`<div class="title">${rb(d.ja)}</div><div class="title-en">${esc(d.en)}</div><div class="intro">${esc(d.intro)}</div>`;
   for(const r of d.rounds){
-    h+=`<div class="round"><span class="no">${r.no} 往復目　${esc(r.label)}</span>${say(r.p,false)}
+    h+=`<div class="round"><span class="no">${r.no} 往復目　${rb(r.label)}</span>${say(r.p,false)}
     <div class="hint">ヒント：${esc(r.hint)}</div>
     <button class="show" data-w="答えの例">答えの例を見る</button><div class="ex">${r.c.map(c=>say(c,true)).join('')}</div>${r.d?devil(r.d):''}</div>`;
   }
