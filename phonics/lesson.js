@@ -48,7 +48,7 @@ function pre(...names) {
   for (const n of names.flat(Infinity)) {
     if (!n || ready.has(n) || loading.has(n)) continue;
     loading.add(n);
-    fetch(A + n + ".mp3").then(r => r.ok ? r.blob() : Promise.reject()).then(b => ready.set(n, URL.createObjectURL(b))).catch(() => loading.delete(n));
+    fetch(audioUrl(n)).then(r => r.ok ? r.blob() : Promise.reject()).then(b => ready.set(n, URL.createObjectURL(b))).catch(() => loading.delete(n));
   }
 }
 let seqId = 0, curDone = null;
@@ -60,7 +60,7 @@ function playOne(name) {
     curDone = done;
     timer = setTimeout(done, 8000);                 // 読みこめないときも 8 秒で先へ
     player.onended = done; player.onerror = done;
-    player.src = ready.get(name) || A + name + ".mp3";
+    player.src = ready.get(name) || audioUrl(name);
     pre(name);
     player.play().catch(done);
   });
@@ -156,7 +156,8 @@ function reviewSet() {
   const miss = {};
   for (const r of JSON.parse(localStorage.getItem("phonics_log") || "[]")) {
     if (r.name !== childName() || r.result !== "まちがい") continue;
-    const l = DATA.lessons.find(x => labelOf(x) === r.lesson) || DATA.lessons.find(x => x.label === r.correct);
+    const name = String(r.lesson || "").replace(/ パターン\d+$/, "");
+    const l = DATA.lessons.find(x => labelOf(x) === name) || DATA.lessons.find(x => x.label === r.correct);
     if (l) miss[l.id] = (miss[l.id] || 0) + 1;
   }
   const rank = shuffle(older.slice()).sort((a, b) => (miss[b.id] || 0) - (miss[a.id] || 0) || (seen[a.id] || 0) - (seen[b.id] || 0));
@@ -168,7 +169,7 @@ if (HAS_REV) {
     const prev = REV ? GL : reviewSet();
     const seen = JSON.parse(localStorage.getItem("phonics_seen_" + getChild()) || "{}");
     prev.forEach(l => seen[l.id] = Date.now());
-    localStorage.setItem("phonics_seen_" + getChild(), JSON.stringify(seen));
+    safeSet("phonics_seen_" + getChild(), JSON.stringify(seen));
     tiles.innerHTML = "";
     shuffle(prev.slice()).forEach(l => {
       const t = document.createElement("div");
@@ -323,13 +324,16 @@ const choices = document.getElementById("choices");
 document.getElementById("yesno").style.display = REV ? "none" : "";
 const hasLetters = (w, l) => l.id === "ck" ? /[ck]/.test(w) : w.includes(l.letters);
 // 発音記号で、その音が単語に「聞こえる」かを見る（つづりに無くても聞こえる音を、まちがいの選択肢に出さないため）
+// 後読み (?<! は 古い iPad（iOS 16.3 まで）で 止まるので 使わない。「前の 1 文字が ちがう」は (?:^|[^…]) で書く
 const SOUND_IPA = { s: "s", a: "æ", t: "t", i: "ɪ", p: "p", n: "n", ck: "k", e: "ɛ", h: "h", r: "r", m: "m", d: "d(?!ʒ)",
-  g: "ɡ|g", o: "ɑ(?!r)|ɔ(?![rɪ])", u: "ʌ", l: "l", f: "f", b: "b", ai: "eɪ", j: "dʒ", oa: "oʊ", ie: "aɪ", ee: "(?<![aeɔ])i",
-  or: "ɔr", z: "z", w: "w", ng: "ŋ", v: "v", oo_s: "(?<![oa])ʊ", oo_l: "(?<!j)u", y: "j", x: "ks", ch: "tʃ", sh: "(?<!t)ʃ",
+  g: "ɡ|g", o: "ɑ(?!r)|ɔ(?![rɪ])", u: "ʌ", l: "l", f: "f", b: "b", ai: "eɪ", j: "dʒ", oa: "oʊ", ie: "aɪ", ee: "(?:^|[^aeɔ])i",
+  or: "ɔr", z: "z", w: "w", ng: "ŋ", v: "v", oo_s: "(?:^|[^oa])ʊ", oo_l: "(?:^|[^j])u", y: "j", x: "ks", ch: "tʃ", sh: "(?:^|[^t])ʃ",
   th_v: "ð", th_u: "θ", qu: "kw", ou: "aʊ", oi: "ɔɪ", ue: "ju", er: "ər|ɜr", ar: "ɑr" };
+const START_IPA = { ee: "i", oo_s: "ʊ", oo_l: "u", sh: "ʃ" };   // 語のはじめなら 前の文字の決まりは いらない
 const heard = (w, l, atStart) => {
   const ipa = WD[w].ipa.replace(/[\/ˈˌ]/g, "");
-  return new RegExp((atStart ? "^(?:" : "(?:") + SOUND_IPA[l.id] + ")").test(ipa);
+  if (atStart) return new RegExp("^(?:" + (START_IPA[l.id] || SOUND_IPA[l.id]) + ")").test(ipa);
+  return new RegExp("(?:" + SOUND_IPA[l.id] + ")").test(ipa);
 };
 if (REV) {
   document.getElementById("quizQ").textContent = GL.every(l => l.mode === "start") ? "どの おとで はじまる？" : "どの おとが きこえる？";
@@ -345,8 +349,7 @@ function drawQuiz() {
   busy = false;
   if (REV) {
     choices.innerHTML = "";
-    const atStart = GL.every(l => l.mode === "start");
-    const others = shuffle(GL.filter(l => l !== it.l && !hasLetters(it.w, l) && !heard(it.w, l, atStart) && l.label !== it.l.label)).slice(0, 2);
+    const others = shuffle(othersFor(it.w, it.l)).slice(0, 2);
     shuffle([it.l, ...others]).forEach(l => {
       const t = document.createElement("div");
       t.className = "tile"; t.textContent = l.label;
@@ -356,9 +359,12 @@ function drawQuiz() {
   }
   play(wf(it.w));
 }
+// ふくしゅうの日の まちがいの選択肢：その単語に 文字も音も 入っていない音
+const othersFor = (w, l) => { const atStart = GL.every(x => x.mode === "start");
+  return GL.filter(x => x !== l && !hasLetters(w, x) && !heard(w, x, atStart) && x.label !== l.label); };
 enter.s3 = () => {
   order = REV
-    ? shuffle(GL.map(l => ({ w: shuffle(yesAll(l))[0], l })))
+    ? shuffle(GL.map(l => { const ws = shuffle(yesAll(l)); return { w: ws.find(w => othersFor(w, l).length >= 2) || ws[0], l }; }))
     : shuffle([...new Set(LESSON.yes)].map(w => ({ w, yes: true })).concat(LESSON.no.map(w => ({ w, yes: false }))));
   qi = 0; quizRight = 0; quizCount = 0; quizWrong = []; quizState = "とちゅう"; quizGen++;
   drawQuiz();
@@ -585,7 +591,7 @@ if (REV) {
 let finishCount = 0;   // 「はじめから」で もう一度おわったら、きろくは 足さずに 書きかえる
 enter.s5 = async () => {
   setDone(LESSON.id);
-  if (PAT_KEY) localStorage.setItem(PAT_KEY, P);
+  if (PAT_KEY) safeSet(PAT_KEY, String(P));
   logAnswer(LABEL, "おわり", "1 日分", "できた", "できた");
   const saved = document.getElementById("saved");
   saved.textContent = "きろく ちゅう…";

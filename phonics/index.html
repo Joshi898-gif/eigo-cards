@@ -41,8 +41,8 @@
   <button id="dl">おうちの人へ：きろくを Excel に</button>
   <button id="offline">おうちの人へ：電波が なくても 使えるように する</button>
 </div>
-<script src="lessons.js?v=202612120838"></script>
-<script src="common.js?v=202612120838"></script>
+<script src="lessons.js?v=202612120939"></script>
+<script src="common.js?v=202612120939"></script>
 <script>
 const who = document.getElementById("who");
 function drawWho() {
@@ -85,10 +85,16 @@ document.getElementById("rename").onclick = () => {
   setNames(names); drawWho();
 };
 document.getElementById("dl").onclick = downloadHistory;
+// パソコンのサーバー（http）で開いたときは 電波なしの仕組みを使わないので、ボタンを出さない
+if (location.protocol !== "https:") document.getElementById("offline").style.display = "none";
 document.getElementById("offline").onclick = async e => {
   const b = e.currentTarget;
-  if (!navigator.serviceWorker) { alert("この ブラウザでは 使えません。"); return; }
   b.disabled = true;
+  if (!(await offlineReady())) {
+    b.disabled = false;
+    b.textContent = "この開き方では 使えません（公開ページを Safari か Chrome で 開いてください）";
+    return;
+  }
   const failed = await downloadAll((n, all) => b.textContent = `よみこみ中… ${n} / ${all}`);
   b.disabled = false;
   b.textContent = failed ? `よみこめなかった ものが ${failed} 個 あります。もう一度 押してください` : "✅ 電波が なくても 使えます";

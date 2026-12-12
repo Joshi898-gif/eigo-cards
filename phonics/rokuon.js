@@ -12,7 +12,7 @@
   // ---- 右上の表示（おうちの人用）：押すと 録音する／しない を切りかえ ----
   const badge = document.createElement("button");
   badge.id = "recBadge";
-  badge.style.cssText = "position:fixed;right:8px;bottom:8px;z-index:50;border:0;border-radius:18px;padding:6px 12px;" +
+  badge.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:50;border:0;border-radius:18px;padding:6px 12px;" +
     "font-size:14px;font-weight:bold;cursor:pointer;opacity:.85";
   document.body.appendChild(badge);
   function paint(msg) {
@@ -29,6 +29,7 @@
 
   // ---- 録音 ----
   let rec = null, stream = null, sid = "", t0 = 0, seq = 0, ending = false, starting = false;
+  let finishTimer = null, restart = false, leaving = false;
   let events = [], sendChain = Promise.resolve();
   const now = () => Math.round(performance.now() - t0);
   const post = (path, body, type) => fetch(path, { method: "POST", body, headers: { "Content-Type": type || "application/json" } });
@@ -59,6 +60,8 @@
     rec.ondataavailable = e => {
       if (!e.data || !e.data.size) return;
       const n = seq++, id = sid;
+      // ページを はなれたあとの 最後のかけらは fetch だと とどかないので sendBeacon で送る
+      if (leaving) { navigator.sendBeacon(`/rec/chunk?id=${id}&seq=${n}`, e.data); return; }
       queue(() => post(`/rec/chunk?id=${id}&seq=${n}`, e.data, "application/octet-stream"));
       flushEvents();
     };
@@ -75,12 +78,14 @@
       queue(() => post("/rec/end", JSON.stringify({ id, reason, ms: now() })));
       stream.getTracks().forEach(t => t.stop());
       rec = null; paint();
+      if (restart) { restart = false; start(); }   // 「はじめから」：前の録音を しめてから 新しく はじめる
     };
     r.stop();
   }
   // ページを閉じた・ほかの日へ移ったとき：ここまでの分を送って おわりにする
   addEventListener("pagehide", () => {
     if (!rec) return;
+    leaving = true;
     try { rec.requestData(); } catch (e) {}
     ev({ type: "end", reason: "leave" });
     const list = events; events = [];
@@ -112,10 +117,17 @@
   };
   const _show = show;
   show = function (id) {
-    if (id !== "s0") start();
+    // おわりの画面から 4 秒たつ前に「はじめから」を押したら、前の録音を すぐ しめて、しめおわったら 新しく はじめる
+    if (finishTimer && id !== "s5") {
+      clearTimeout(finishTimer); finishTimer = null;
+      const live = rec && !ending;   // 録音していなかったときは 待たずに ふつうに はじめる
+      finish("finish");
+      if (id !== "s0" && live) restart = true;
+    }
+    if (id !== "s0" && !restart) start();
     ev({ type: "step", step: id, name: NAMES[id] || id });
     _show(id);
-    if (id === "s5") setTimeout(() => finish("finish"), 4000);   // おわりの画面の あとの声も少し入れる
+    if (id === "s5") finishTimer = setTimeout(() => { finishTimer = null; finish("finish"); }, 4000);   // おわりの画面の あとの声も少し入れる
   };
   const _logAnswer = logAnswer;
   logAnswer = function (lesson, part, question, answer, correct) {

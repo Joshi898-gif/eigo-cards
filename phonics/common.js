@@ -1,18 +1,31 @@
 // メニューとレッスンで共通の、名前・記録まわり（記録は端末の中に、子どもごとに分けてためる）
 function getNames() { return JSON.parse(localStorage.getItem("phonics_names") || '["1 ばん","2 ばん","3 ばん"]'); }
-function setNames(n) { localStorage.setItem("phonics_names", JSON.stringify(n)); }
+// 端末の保存場所（localStorage）が いっぱいでも 画面を止めない。phonics_log は古い分を へらして もう一度
+function safeSet(k, v) {
+  try { localStorage.setItem(k, v); return true; } catch (e) {
+    try {
+      const log = JSON.parse(localStorage.getItem("phonics_log") || "[]");
+      if (log.length > 500) { localStorage.setItem("phonics_log", JSON.stringify(log.slice(-500))); localStorage.setItem(k, v); return true; }
+    } catch (e2) {}
+    return false;
+  }
+}
+function setNames(n) { safeSet("phonics_names", JSON.stringify(n)); }
 function getChild() { return +(localStorage.getItem("phonics_child") || 0); }
-function setChild(i) { localStorage.setItem("phonics_child", String(i)); }
+function setChild(i) { safeSet("phonics_child", String(i)); }
 function childName() { return getNames()[getChild()]; }
 function getDone() { return JSON.parse(localStorage.getItem("phonics_done_" + getChild()) || "{}"); }
-function setDone(id) { const d = getDone(); d[id] = new Date().toLocaleString("ja-JP"); localStorage.setItem("phonics_done_" + getChild(), JSON.stringify(d)); }
+function setDone(id) { const d = getDone(); d[id] = new Date().toLocaleString("ja-JP"); safeSet("phonics_done_" + getChild(), JSON.stringify(d)); }
 
-// 1 問ごとの記録（端末の中）
+// 1 問ごとの記録（端末の中）。新しい 3,000 行だけ残す（ふくしゅうの 苦手えらびには 最近の分で足りる）
+const LOG_MAX = 3000;
 function logAnswer(lesson, part, question, answer, correct) {
-  const rows = JSON.parse(localStorage.getItem("phonics_log") || "[]");
-  rows.push({ time: new Date().toLocaleString("ja-JP"), name: childName(), lesson, part, question, answer, correct,
-              result: answer === correct ? "正解" : "まちがい" });
-  localStorage.setItem("phonics_log", JSON.stringify(rows));
+  try {
+    const rows = JSON.parse(localStorage.getItem("phonics_log") || "[]");
+    rows.push({ time: new Date().toLocaleString("ja-JP"), name: childName(), lesson, part, question, answer, correct,
+                result: answer === correct ? "正解" : "まちがい" });
+    safeSet("phonics_log", JSON.stringify(rows.slice(-LOG_MAX)));
+  } catch (e) {}   // 記録できなくても 画面は進める
 }
 
 // おわったときの 1 行。いつも端末の中（phonics_history）にためる → メニューの「きろくを Excel に」で取り出せる。
@@ -21,10 +34,11 @@ const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname) && location
 async function sendFinish(row, replaceLast) {
   const h = JSON.parse(localStorage.getItem("phonics_history") || "[]");
   if (replaceLast && h.length) h[h.length - 1] = row; else h.push(row);
-  localStorage.setItem("phonics_history", JSON.stringify(h));
-  if (!LOCAL || replaceLast) return true;
+  safeSet("phonics_history", JSON.stringify(h));
+  if (!LOCAL) return true;
+  // 「はじめから」で もう一度おわったときも、学習記録.csv には「（やりなおし）」を付けて 1 行足す
   const q = JSON.parse(localStorage.getItem("phonics_unsent") || "[]");
-  q.push(row);
+  q.push(replaceLast ? Object.assign({}, row, { "レッスン": row["レッスン"] + "（やりなおし）" }) : row);
   const left = [];
   for (const r of q) {
     try {
@@ -32,7 +46,7 @@ async function sendFinish(row, replaceLast) {
       if (!res.ok) throw new Error(res.status);
     } catch (e) { left.push(r); }
   }
-  localStorage.setItem("phonics_unsent", JSON.stringify(left));
+  safeSet("phonics_unsent", JSON.stringify(left));
   return left.length === 0;
 }
 
@@ -69,6 +83,14 @@ function allDays() {
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
+// 音声の場所。?h= は中身の印（作りなおすと変わる → 端末の取りおきが 古い音のまま残らない）
+function audioUrl(n) { const h = DATA.ah && DATA.ah[n]; return "audio/" + n + ".mp3" + (h ? "?h=" + h : ""); }
+// 電波なし用の仕組み（service worker）が この開き方で 使えるか
+async function offlineReady() {
+  if (!("serviceWorker" in navigator) || location.protocol !== "https:") return false;
+  const ok = await Promise.race([navigator.serviceWorker.ready.then(() => true), new Promise(r => setTimeout(() => r(false), 8000))]);
+  return ok;
+}
 // 教材で使う音声ファイルの名前ぜんぶ
 function allAudio() {
   const f = w => DATA.words[w].file, out = new Set();
@@ -86,13 +108,12 @@ function allAudio() {
 // ぜんぶの音声と画面を先に取っておく（電波のない所で使う前に、おうちの人が 1 回 押す）
 async function downloadAll(onProgress) {
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-  if (navigator.serviceWorker) await navigator.serviceWorker.ready;
   const pages = ["index.html", "lesson.html", "check.html"];
   const urls = new Set(pages.concat(["./"]));
   for (const p of pages) {
     try { (await (await fetch(p)).text()).replace(/<script src="([^"]+)"/g, (_, u) => urls.add(u)); } catch (e) {}
   }
-  allAudio().forEach(n => urls.add("audio/" + n + ".mp3"));
+  allAudio().forEach(n => urls.add(audioUrl(n)));
   const list = [...urls]; let done = 0, failed = 0;
   const worker = async () => {
     while (list.length) {
@@ -105,5 +126,11 @@ async function downloadAll(onProgress) {
     }
   };
   await Promise.all([1, 2, 3, 4, 5, 6].map(worker));
+  // 作りなおして 使わなくなった 古い音声を 取りおきから消す
+  try {
+    const keep = new Set([...urls].filter(u => u.startsWith("audio/")).map(u => new URL(u, location.href).href));
+    const c = await caches.open("phonics-audio");
+    for (const req of await c.keys()) if (!keep.has(req.url)) await c.delete(req);
+  } catch (e) {}
   return failed;
 }

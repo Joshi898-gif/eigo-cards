@@ -75,6 +75,10 @@
   .patrow { display: flex; gap: 8px; align-items: center; justify-content: center; margin-top: 14px; color: #888; font-size: 15px; }
   .patrow .pat { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #ccc; background: #fff; color: #888; font-size: 17px; padding: 0; }
   .patrow .pat.on { border-color: #f39c12; background: #fff4e0; color: #c0392b; font-weight: bold; }
+  /* せまい画面（iPhone たて向き）：タイルを 折りかえし、小さくする（1 文字目が 左に切れないように） */
+  #bTiles, #dwTiles, #choices { flex-wrap: wrap; justify-content: center; max-width: 96vw; }
+  @media (max-width: 520px) { .skip { bottom: auto; top: 50px; right: 8px; font-size: 14px; padding: 4px 12px; } }
+  @media (max-width: 520px) { .tile { font-size: 44px; min-width: 52px; padding: 2px 6px; border-radius: 14px; } .tiles { gap: 7px; } }
 </style>
 </head>
 <body>
@@ -211,10 +215,10 @@
   <table id="logTable"></table>
 </div>
 
-<script src="lessons.js?v=202612120838"></script>
-<script src="letters.js?v=202612120838"></script>
-<script src="common.js?v=202612120838"></script>
-<script src="lesson.js?v=202612120838"></script>
-<script src="rokuon.js?v=202612120838"></script>
+<script src="lessons.js?v=202612120939"></script>
+<script src="letters.js?v=202612120939"></script>
+<script src="common.js?v=202612120939"></script>
+<script src="lesson.js?v=202612120939"></script>
+<script src="rokuon.js?v=202612120939"></script>
 </body>
 </html>

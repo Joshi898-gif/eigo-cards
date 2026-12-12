@@ -1,8 +1,10 @@
 // フォニックスの オフライン対応。教材や音声を直したら、下の V を 新しくする（古い取りおきが 消える）。
-const V = "phonics-202612120838";
+// 音声は 版の入らない取りおき AUDIO に入れる（公開しなおしても消えない）。音声の中身が変わると ?h= が変わるので 新しい音になる。
+const AUDIO = "phonics-audio";
+const V = "phonics-202612120939";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(
-  caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("phonics-") && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+  caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("phonics-") && k !== V && k !== AUDIO).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 
 // Safari は 音声を「一部分だけ」たのむ（Range）。取りおきから その部分だけを 切って返す。
 async function ranged(req, res) {
@@ -25,7 +27,7 @@ self.addEventListener("fetch", e => {
   if (u.pathname.includes("/audio/")) {
     // 音声：取りおきが あれば それを使う。なければ 取ってきて 取りおく
     e.respondWith((async () => {
-      const c = await caches.open(V);
+      const c = await caches.open(AUDIO);
       let hit = await c.match(u.href);
       if (!hit) {
         const res = await fetch(u.href);
