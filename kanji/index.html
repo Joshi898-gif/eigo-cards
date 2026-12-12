@@ -272,7 +272,8 @@ function batch(skip,forceNew){
   return [...shuffle(out.filter(c=>dueIds.has(c.id))),...out.filter(c=>!dueIds.has(c.id))].map(c=>({c,retry:false,mode:pickMode()}));
 }
 function skipSet(){const s=new Set();if(!SES)return s;for(let i=Math.max(0,SES.i-3);i<SES.q.length;i++)s.add(SES.q[i].c.id);return s}
-function refill(force){if(SES.q.length-SES.i>2&&!force)return;const add=batch(skipSet(),force);SES.q.push(...add);return add.length}
+function refill(force){if(!force)return 0;   // 1 回は せっていの まい数（＋出直し）で区切る。自動では足さない（2026-12-12 保護者の指定）
+  const add=batch(skipSet(),force);SES.q.push(...add);return add.length}
 
 /* ---------- 音声 ---------- */
 const player=new Audio();player.preload="auto";let playingBtn=null,seqId=0;
@@ -397,8 +398,8 @@ function knowIt(it,afterReveal){
   next();
 }
 function showDone(){
-  const nw=newList().length;$("#qArea").innerHTML=`<div class="qcard done"><div style="font-size:44px">🎉</div><h2>きょうの分はおわり！</h2><p class="note">${SES.n?`${SES.n}問 といて、${SES.ok}問 できました。`:""}復習のカードは、わすれるころにまた出てきます。</p>${nw?`<button class="big" id="moreBtn">新しいカードを ${Math.min(nw,S().per)}まい やる</button>`:""}<button class="link" style="width:100%;margin-top:8px" data-go2="home">🏠 ホームへ</button></div>`;
-  updateTop();if(nw)$("#moreBtn").onclick=()=>{const n=refill(true);if(n)showQ();else showDone()};$('[data-go2="home"]').onclick=()=>go("home");
+  const nw=newList().length,dw=dueList().length,more=dw||nw;$("#qArea").innerHTML=`<div class="qcard done"><div style="font-size:44px">🎉</div><h2>${more?"ひとくぎり！ よくできました":"きょうの分はおわり！"}</h2><p class="note">${SES.n?`${SES.n}問 といて、${SES.ok}問 できました。`:""}復習のカードは、わすれるころにまた出てきます。</p>${more?`<button class="big" id="moreBtn">${dw?`つづけて ${Math.min(dw+nw,S().per)}まい やる`:`新しいカードを ${Math.min(nw,S().per)}まい やる`}</button>`:""}<button class="link" style="width:100%;margin-top:8px" data-go2="home">🏠 ホームへ</button></div>`;
+  updateTop();if(more)$("#moreBtn").onclick=()=>{const n=refill(true);if(n)showQ();else showDone()};$('[data-go2="home"]').onclick=()=>go("home");
 }
 $("#quitBtn").onclick=()=>go("home");
 document.addEventListener("keydown",e=>{if(!$("#s-quiz").classList.contains("on")||e.metaKey||e.ctrlKey||e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA")return;
