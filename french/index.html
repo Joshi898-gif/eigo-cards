@@ -176,7 +176,7 @@ textarea{width:100%;min-height:140px;border-radius:14px;border:2px solid var(--l
 
 <!-- HOME -->
 <section class="screen on" id="s-home">
-  <a class="totop" href="../" style="display:inline-block;align-self:flex-start;margin:0 0 6px;padding:8px 4px;font-size:16px;font-weight:700;color:#6E7690;text-decoration:none">← フランス語カード</a>
+  <a class="totop" href="../" style="display:inline-block;align-self:flex-start;margin:0 0 6px;padding:8px 4px;font-size:16px;font-weight:700;color:#6E7690;text-decoration:none">← えいごカード</a>
   <div class="topbar">
     <div class="title">🇫🇷 フランス語</div>
     <div class="spacer"></div>
@@ -352,12 +352,14 @@ function unlock(){if(unlocked)return;unlocked=true;try{player.muted=true;player.
 document.addEventListener("pointerdown",unlock,{capture:true});
 function flash(btn){if(playingBtn)playingBtn.classList.remove("playing");playingBtn=btn;if(btn){btn.classList.add("playing");setTimeout(()=>btn.classList.remove("playing"),1800)}}
 function preload(w){try{preloader=new Audio(audSrc(w));preloader.preload="auto";preloader.load()}catch(e){}}
+let playN=0;
 function play(w,btn){
-  flash(btn);
+  flash(btn);const n=++playN,mine=()=>n===playN;
+  try{speechSynthesis.cancel()}catch(e){}
   try{player.pause();player.muted=false;player.src=audSrc(w);
     player.onended=()=>{if(playingBtn)playingBtn.classList.remove("playing")};
-    player.onerror=()=>tts(w.en);
-    const p=player.play();if(p&&p.catch)p.catch(()=>{if(btn)btn.classList.add("need");tts(w.en)});
+    player.onerror=()=>{if(mine())tts(w.en)};
+    const p=player.play();if(p&&p.catch)p.catch(e=>{if(!mine()||(e&&e.name==="AbortError"))return;if(btn)btn.classList.add("need");tts(w.en)});
     if(btn)player.onplaying=()=>btn.classList.remove("need");
   }catch(e){tts(w.en)}
 }
@@ -538,7 +540,7 @@ function renderWords(){
   if(wcat)rows=rows.filter(x=>x.w.cat===wcat);
   if(wf==="due")rows=rows.filter(x=>isDue(x.s,now));else if(wf!=="all")rows=rows.filter(x=>"b"+x.k===wf);
   if(q)rows=rows.filter(x=>x.w.en.toLowerCase().includes(q)||x.w.ja.includes(q));
-  $("#wordTable tbody").innerHTML=rows.map(x=>`<tr data-id="${x.w.id}" style="cursor:pointer"><td><img src="${imgSrc(x.w)}" alt="" style="width:44px;height:33px;object-fit:contain;background:#FFFFFF;border-radius:8px;vertical-align:middle"></td><td class="en" style="font-weight:600">${esc(x.w.en)}</td><td>${esc(x.w.ja)}</td><td><span class="badge b${x.k}">${STNAME[x.k]}</span></td><td class="num">${x.s.c}/${x.s.a}</td><td>${x.s.seen?fmtD(x.s.due):"—"}</td></tr>`).join("")||'<tr><td colspan="6" class="empty">該当する単語がありません</td></tr>';
+  $("#wordTable tbody").innerHTML=rows.map(x=>`<tr data-id="${x.w.id}" style="cursor:pointer"><td><img src="${imgSrc(x.w)}" alt="" loading="lazy" style="width:44px;height:33px;object-fit:contain;background:#FFFFFF;border-radius:8px;vertical-align:middle"></td><td class="en" style="font-weight:600">${esc(x.w.en)}</td><td>${esc(x.w.ja)}</td><td><span class="badge b${x.k}">${STNAME[x.k]}</span></td><td class="num">${x.s.c}/${x.s.a}</td><td>${x.s.seen?fmtD(x.s.due):"—"}</td></tr>`).join("")||'<tr><td colspan="6" class="empty">該当する単語がありません</td></tr>';
   $$("#wordTable tr[data-id]").forEach(tr=>tr.onclick=()=>play(BYID[tr.dataset.id],null));
 }
 function renderSettings(){}
