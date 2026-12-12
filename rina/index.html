@@ -209,6 +209,15 @@ function saveLocal() {
   if (S.mode === 'db') return;
   try { localStorage.setItem(LKEY, JSON.stringify({ srs: S.srs, cards: S.dbCards, photos: S.dbPhotos, excl: S.excl, settings: S.settings })); } catch (e) {}
 }
+/* Another tab (or the home-screen icon and the browser) may have saved since this page read the
+   record. Read the learner's own record again before this page is used, so it never writes back an old copy. */
+function reloadLocal() {
+  if (S.mode === 'db') return;
+  try { const d = JSON.parse(localStorage.getItem(LKEY) || '{}');
+    S.srs = d.srs || {}; S.excl = d.excl || {};
+    if (d.settings) S.settings = { ...S.settings, ...d.settings };
+  } catch (e) {}
+}
 const PERSONAL = new Set(['srs', 'excluded', 'meta']);   // each person's own progress
 const pending = {};   // one write at a time per doc
 async function put(coll, id, data) {
@@ -320,28 +329,40 @@ function nextLabel(r) {
 const AUD = { words: null, idx: null, parts: {} };
 const VER = '20261210';   // change when seed.json or audio/ is rebuilt, so tablets do not keep old files
 const loadJSON = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
+const idxLoad = {};
+/* the table of contents of the recordings; tried again later when the first try failed (no signal at start) */
+function loadIdx(k, u) {
+  if (!idxLoad[k]) idxLoad[k] = loadJSON(u).then(j => { AUD[k] = j; return j; }).catch(() => { delete idxLoad[k]; return null; });
+  return idxLoad[k];
+}
 function warmAudio() {
-  loadJSON('audio/windex.json').then(j => { AUD.widx = j; }).catch(() => {});
-  loadJSON('audio/index.json').then(j => { AUD.idx = j; }).catch(() => {});
+  loadIdx('widx', 'audio/windex.json');
+  loadIdx('idx', 'audio/index.json');
 }
 function partAudio(p) { if (!AUD.parts[p]) AUD.parts[p] = loadJSON(`audio/sents-${p}.json`).catch(() => { delete AUD.parts[p]; return null; }); return AUD.parts[p]; }
 function wpart(p) { AUD.wparts = AUD.wparts || {}; if (!AUD.wparts[p]) AUD.wparts[p] = loadJSON(`audio/words-${p}.json`).catch(() => { delete AUD.wparts[p]; return null; }); return AUD.wparts[p]; }
 async function wordAudio(id) {
+  if (!AUD.widx) await loadIdx('widx', 'audio/windex.json');
   if (!AUD.widx || !AUD.widx[id]) return null;
   const j = await wpart(AUD.widx[id]); return (j && j[id]) || null;
 }
 async function sentAudio(n) {
+  if (!AUD.idx) await loadIdx('idx', 'audio/index.json');
   if (!AUD.idx || !AUD.idx[n]) return null;
   const j = await partAudio(AUD.idx[n]); return (j && j[n]) || null;
 }
 const player = new Audio();
+let speakSeq = 0;   // every call (and every new question) gets a number; an older call that is still waiting stays silent
 async function speak(text, key = {}) {
+  const my = ++speakSeq;
   let src = key.w ? await wordAudio(key.w) : null;
-  if (!src && key.s) src = await sentAudio(String(key.s));
+  if (!src && key.s && my === speakSeq) src = await sentAudio(String(key.s));
+  if (my !== speakSeq) return;
   if (src) {
     try { speechSynthesis.cancel(); } catch (e) {}
     try { player.pause(); player.src = src; player.currentTime = 0; await player.play(); return; }
-    catch (e) { if (e && e.name === 'NotAllowedError') return; }
+    // AbortError: a newer tap stopped this one. That is not a failure, so no machine voice
+    catch (e) { if (my !== speakSeq || (e && (e.name === 'NotAllowedError' || e.name === 'AbortError'))) return; }
   }
   ttsSpeak(text);
 }
@@ -464,8 +485,13 @@ function setTab(t) {
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-current', b.dataset.tab === t ? 'page' : 'false'));
   render(); window.scrollTo(0, 0);
 }
+let onDone = false;   // the end-of-quiz screen is showing (session is already null)
+// claude.ai with the owner's database: the record arrives a moment later; a quiz started before that
+// would treat every word as new and overwrite its record
+let srsWait = typeof window !== 'undefined' && !!(window.claude && window.claude.use);
 function render() {
   if (!S.ready) return;
+  onDone = false;
   if (tab === 'home') return session ? renderQuiz() : renderHome();
   if (tab === 'add') return renderAdd();
   if (tab === 'list') return renderList();
@@ -481,10 +507,10 @@ function renderHome() {
       <div class="stat"><b>${k.newLeft}</b><span>新しい単語</span></div>
       <div class="stat ${k.weak ? 'warn' : ''}"><b>${k.weak}</b><span>苦手</span></div>
     </div>
-    <button class="btn primary block" id="go" ${todo ? '' : 'disabled'} style="min-height:60px;font-size:18px">${todo ? `クイズを始める（${Math.min(todo, SIT)}問）` : 'きょうの分は終わりました'}</button>
-    ${todo > SIT ? `<div class="small muted" style="text-align:center">きょうの分は全部で${todo}問。${SIT}問ずつ出します。</div>` : ''}
-    <button class="btn block" id="goWeak" ${k.weak ? '' : 'disabled'}>苦手な単語だけ出題する（${k.weak}語）</button>
-    ${!todo && k.unseen ? `<button class="btn ghost block" id="more">新しい単語をあと10語やる</button>` : ''}
+    <button class="btn primary block" id="go" ${todo && !srsWait ? '' : 'disabled'} style="min-height:60px;font-size:18px">${srsWait ? '記録を読み込み中…' : todo ? `クイズを始める（${Math.min(todo, SIT)}問）` : 'きょうの分は終わりました'}</button>
+    ${todo > SIT && !srsWait ? `<div class="small muted" style="text-align:center">きょうの分は全部で${todo}問。${SIT}問ずつ出します。</div>` : ''}
+    <button class="btn block" id="goWeak" ${k.weak && !srsWait ? '' : 'disabled'}>苦手な単語だけ出題する（${k.weak}語）</button>
+    ${!todo && k.unseen && !srsWait ? `<button class="btn ghost block" id="more">新しい単語をあと10語やる</button>` : ''}
     <div class="card small muted">
       全${k.total}語のうち ${k.learned}語を学習中。<br>わすれかけたころに、もう一度出ます（忘却曲線）。まちがえた単語は10分後と、同じ回の4問あとにもう一度。正解するたびに 1日→3日→約1週間→約3週間… と間があきます。3回続けて正解すると「苦手」から外れます。<br>知っている単語は「もう知ってる」を押すと、もう出ません。<br>答えのあとの例文で、わからない単語をタップすると、その単語の意味が見られます。
     </div>
@@ -497,6 +523,7 @@ function renderHome() {
 /* ---------- quiz ---------- */
 const SIT = 30;   // questions in one sitting; the rest wait for the next press
 function startQuiz(mode) {
+  if (srsWait) return;
   const now = Date.now(), vis = visibleCards();
   let ids;
   if (mode === 'weak') ids = shuffle(vis.filter(c => isWeak(c.id))).map(c => c.id);
@@ -582,6 +609,7 @@ function nextQuestion() {
   const field = type === 'a' ? 'ja' : 'w';
   const opts = shuffle([c, ...distractors(c, field)]);
   s.cur = { c, type, opts, field }; s.answered = false; s.shownAt = Date.now();
+  speakSeq++;   // a recording of the last word that is still on its way must not play over this one
   if (AUD.idx && c.ex && AUD.idx[c.ex[0]]) partAudio(AUD.idx[c.ex[0]]);
   const nx = cardById(s.queue[s.i + 1]); if (nx && AUD.widx && AUD.widx[nx.id]) wpart(AUD.widx[nx.id]); if (nx && AUD.idx && nx.ex && AUD.idx[nx.ex[0]]) partAudio(AUD.idx[nx.ex[0]]);
   renderQuiz();
@@ -637,13 +665,15 @@ function answer(i) {
   const before = S.srs[id] ? { ...S.srs[id] } : null;
   const wasWrong = s.wrongIds.has(id);
   let requeued = false;
-  const again = () => { s.queue.splice(Math.min(s.queue.length, s.i + 4), 0, id); };
+  // 4 questions later in this sitting. With fewer than 3 other questions left it would come back at once,
+  // so it is left to the review 10 minutes later
+  const again = () => { if (s.queue.length - s.i - 1 < 3) return false; s.queue.splice(s.i + 4, 0, id); return true; };
   grade(id, ok, weakMode);
   s.done++;
   if (ok) s.right++; else {
     s.wrongIds.add(id);
     const n = (s.retries[id] || 0);
-    if (n < 2) { s.retries[id] = n + 1; again(); s.total++; requeued = true; }
+    if (n < 2 && again()) { s.retries[id] = n + 1; s.total++; requeued = true; }
   }
   view.querySelectorAll('.choice').forEach((b, k) => {
     b.disabled = true;
@@ -667,7 +697,7 @@ function answer(i) {
     // take the "correct" back first, so the record counts one mistake and no correct answer
     if (before) S.srs[id] = { ...before }; else delete S.srs[id];
     grade(id, false, weakMode); s.right--; s.wrongIds.add(id);
-    if ((s.retries[id] || 0) < 2) { s.retries[id] = (s.retries[id] || 0) + 1; again(); s.total++; }
+    if ((s.retries[id] || 0) < 2 && again()) { s.retries[id] = (s.retries[id] || 0) + 1; s.total++; }
     lucky.disabled = true; lucky.textContent = 'まちがいとして記録しました';
   };
   const undo = $('#undo');
@@ -679,10 +709,16 @@ function answer(i) {
     undo.disabled = true; undo.textContent = '記録を取り消しました';
     const v = after.querySelector('.verdict'); if (v) v.textContent = 'まちがいの記録を取り消しました（少しあとでもう一度出ます）';
   };
-  $('#drop').onclick = () => { excludeCard(q.c); s.queue = s.queue.filter((x, k) => k <= s.i || x !== q.c.id); s.i++; nextQuestion(); window.scrollTo(0, 0); };
+  $('#drop').onclick = () => {
+    excludeCard(q.c);
+    // the word will not be asked again: take back its repeats from the bar and from 「まちがえた単語」
+    const left = s.queue.filter((x, k) => k > s.i && x === q.c.id).length;
+    s.queue = s.queue.filter((x, k) => k <= s.i || x !== q.c.id); s.total -= left; s.wrongIds.delete(q.c.id);
+    s.i++; nextQuestion(); window.scrollTo(0, 0);
+  };
 }
 function renderDone() {
-  const s = session; session = null;
+  const s = session; session = null; onDone = true;
   const wrong = [...s.wrongIds].map(cardById).filter(Boolean);
   view.innerHTML = `<div class="stack">
     <div class="card stack"><h2>おつかれさまでした</h2>
@@ -703,8 +739,8 @@ function restoreCard(c) { del('excluded', c.id); toast(`「${c.w}」を戻しま
 
 /* ---------- list ---------- */
 let listFilter = 'all', listQuery = '';
-function renderList() {
-  const now = Date.now();
+/* only the count and the rows: the search box stays, so Japanese input (かな漢字変換) is not cut off */
+function listBody() {
   let cs = allCards();
   const f = listFilter;
   cs = cs.filter(c => f === 'excl' ? S.excl[c.id] : !S.excl[c.id]);
@@ -719,19 +755,26 @@ function renderList() {
   else if (f === 'added') cs.sort((a, b) => (b.at || 0) - (a.at || 0));
   else cs.sort((a, b) => a.w.localeCompare(b.w));
   const addedLabel = c => { const d = new Date(c.at || 0); return `${d.getMonth() + 1}/${d.getDate()} ${c.src === 'tap' ? '文中から' : '写真から'}`; };
-  const chip = (k, l) => `<button class="chip" data-f="${k}" aria-pressed="${f === k}">${l}</button>`;
-  view.innerHTML = `<div class="stack">
-    <input class="search" id="q" type="search" placeholder="単語・意味で検索" value="${esc(listQuery)}" aria-label="検索">
-    <div class="chips">${chip('all', 'すべて')}${presentLv().map(l => chip('lv:' + l, l)).join('')}${allCards().some(c => c.src === 'app' || c.src === 'tap') ? chip('added', '追加した単語') : ''}${chip('weak', '苦手')}${chip('learning', '学習中')}${chip('new', '未学習')}${chip('excl', '知ってる')}</div>
-    <div class="small muted">${cs.length}語</div>
+  return `<div class="small muted">${cs.length}語</div>
     ${cs.length ? `<div class="list">${cs.slice(0, 400).map(c => {
       const r = S.srs[c.id]; const weak = isWeak(c.id);
       const st = S.excl[c.id] ? '知ってる' : f === 'added' ? addedLabel(c) : weak ? `苦手 ×${r.wrong}` : nextLabel(r);
       return `<button class="lrow" data-open="${esc(c.id)}"><span class="lw">${esc(c.w)}</span><span class="ls ${weak ? 'weak' : ''}">${esc(st)}</span><span class="lj">${esc(c.ja)}</span></button>`;
-    }).join('')}</div>` : `<div class="card muted">${f === 'weak' ? 'まちがえた単語はまだありません。' : f === 'excl' ? '「もう知ってる」にした単語はありません。' : f === 'added' ? '写真や文中から追加した単語はまだありません。' : '該当する単語がありません。'}</div>`}
+    }).join('')}</div>${cs.length > 400 ? `<div class="small muted">ほかに ${cs.length - 400}語。検索で探してください。</div>` : ''}` : `<div class="card muted">${f === 'weak' ? 'まちがえた単語はまだありません。' : f === 'excl' ? '「もう知ってる」にした単語はありません。' : f === 'added' ? '写真や文中から追加した単語はまだありません。' : '該当する単語がありません。'}</div>`}`;
+}
+function renderList() {
+  const f = listFilter;
+  const chip = (k, l) => `<button class="chip" data-f="${k}" aria-pressed="${f === k}">${l}</button>`;
+  view.innerHTML = `<div class="stack">
+    <input class="search" id="q" type="search" placeholder="単語・意味で検索" value="${esc(listQuery)}" aria-label="検索">
+    <div class="chips">${chip('all', 'すべて')}${presentLv().map(l => chip('lv:' + l, l)).join('')}${allCards().some(c => c.src === 'app' || c.src === 'tap') ? chip('added', '追加した単語') : ''}${chip('weak', '苦手')}${chip('learning', '学習中')}${chip('new', '未学習')}${chip('excl', '知ってる')}</div>
+    <div class="stack" id="lbody">${listBody()}</div>
   </div>`;
   const qi = $('#q');
-  qi.oninput = () => { listQuery = qi.value; const pos = qi.selectionStart; renderList(); const n = $('#q'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} };
+  // while a word is being converted (IME), wait; the rows are redrawn when it is fixed
+  const upd = () => { listQuery = qi.value; $('#lbody').innerHTML = listBody(); };
+  qi.oninput = e => { if (e.isComposing) return; upd(); };
+  qi.addEventListener('compositionend', upd);
   view.querySelectorAll('.chip[data-f]').forEach(b => b.onclick = () => { listFilter = b.dataset.f; renderList(); });
 }
 function openSheet(id) {
@@ -744,7 +787,7 @@ function openSheet(id) {
       ${ex ? '<button class="btn" id="sRestore">クイズに戻す</button>' : '<button class="btn" id="sDrop">もう知ってる（出さない）</button>'}
       <button class="btn primary" id="sClose">閉じる</button></div></div></div>`;
   document.body.appendChild(sh);
-  const close = () => { sh.remove(); render(); };
+  const close = () => { sh.remove(); if (!onDone) render(); };   // keep the end-of-quiz screen to look at the other words
   sh.addEventListener('click', e => { if (e.target === sh) close(); });
   $('#sClose', sh).onclick = close;
   $('#sDrop', sh)?.addEventListener('click', () => { excludeCard(c); close(); });
@@ -1193,8 +1236,17 @@ function findExisting(text) {
 }
 
 /* No AI on this screen (shared page): a tap on a word in an example shows that word's card. */
+/* biting could be bit or bite: prefer the card this example belongs to, then the longer word */
+function lookupCard(w, tw) {
+  const cs = allCards(), k = slug(w);
+  const exact = cs.find(c => c.id === k || slug(c.w) === k); if (exact) return exact;
+  const cand = cs.filter(c => samePhrase(w, c.w) || (c.form && samePhrase(w, c.form)));
+  if (cand.length < 2) return cand[0] || null;
+  const box = tw.closest('[data-set]'), set = box ? box.dataset.set : '';
+  return (set && cand.find(c => (c.ex || []).includes(set))) || cand.sort((a, b) => b.w.length - a.w.length)[0];
+}
 function lookupWord(tw) {
-  const w = tw.dataset.w || tw.textContent, found = findExisting(w);
+  const w = tw.dataset.w || tw.textContent, found = lookupCard(w, tw);
   const sh = wordSheet();
   paintSheet(sh, found ? detailHTML(found) : `<div class="w-en big">${esc(w)}</div><p class="muted" style="margin:0">この単語のカードはありません。</p>`);
 }
@@ -1292,6 +1344,7 @@ function renderSettings() {
     ${S.mode !== 'local' ? '' : `<div class="card stack">
       <h2>記録のバックアップ</h2>
       <p class="small muted" style="margin:0">記録はこの端末のブラウザにだけあります。ときどき書き出しておくと、消えたときや別の端末に移すときに戻せます。</p>
+      <p class="small muted" style="margin:0">iPad は、ホーム画面に追加して使うと記録が消えにくくなります。</p>
       <div class="actions"><button class="btn" id="bkOut">記録を書き出す</button><button class="btn" id="bkIn">記録を読みこむ</button></div>
       <input type="file" id="bkFile" accept=".json,application/json" hidden>
     </div>`}
@@ -1308,7 +1361,7 @@ function renderSettings() {
       const blob = new Blob([JSON.stringify({ app: LKEY, at: Date.now(), srs: S.srs, excl: S.excl, settings: S.settings })], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
       a.download = `理奈のメモリーカード_記録_${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}.json`;
-      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);   // Safari reads it only after the 「ダウンロード」 question
       toast('記録を書き出しました');
     };
     $('#bkIn').onclick = () => $('#bkFile').click();
@@ -1357,9 +1410,17 @@ async function boot() {
   loadLocal();
   warmAudio();
   S.ready = true; render();
+  // back to this page (next morning, from another tab, from the home-screen icon): read the record again
+  // and redraw 「きょう」, so the day's words and the 10-minute reviews show up. Not during a quiz.
+  const freshHome = () => { if (!session && !onDone && tab === 'home' && !document.querySelector('.sheet')) render(); };
+  const comeBack = () => { if (document.hidden) return; reloadLocal(); freshHome(); };
+  document.addEventListener('visibilitychange', comeBack);
+  window.addEventListener('pageshow', comeBack);
+  window.addEventListener('storage', e => { if (e.key !== LKEY) return; reloadLocal(); freshHome(); });
   const use = n => (window.claude && window.claude.use) ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
   const [db, assets, sample, user] = await Promise.all([use('db'), use('assets'), use('sample'), use('user')]);
   S.editor = user ? !!(await user.canEdit().catch(() => false)) : false;
+  if (srsWait && !(db && S.editor)) { srsWait = false; freshHome(); }
   assetsRef = S.editor ? assets : null;
   if (sample) { try { const lim = await sample.limits(); sampleRef = lim && lim.images ? sample : null; if (lim && lim.images && lim.images.maxCount) imgMax = lim.images.maxCount; } catch (e) { sampleRef = null; } }
   if (db) {
@@ -1373,8 +1434,9 @@ async function boot() {
     const sub = (coll, apply) => db.collection(coll).onSnapshot(snap => {
       apply(Object.fromEntries(snap.docs.map(d => [d.id, d.data()])));
       if (!snap.metadata.fromCache) firstDone.add(coll);
+      if (firstDone.has('srs')) srsWait = false;
       if (firstDone.size >= want) { clearTimeout(timer); sync.textContent = S.editor ? '記録は自動で保存されます' : '記録はこの端末に保存'; }
-      if (!session && !document.querySelector('.sheet') && tab !== 'add') render();
+      if (!session && !onDone && !document.querySelector('.sheet') && tab !== 'add') render();
       if (tab === 'add') drawBatches();
     }, () => { sync.textContent = '記録の同期が止まりました'; });
     sub('cards', m => S.dbCards = m);
