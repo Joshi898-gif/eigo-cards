@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ムエタイ・プロレス えいご</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:#12142b;color:#fff;font-family:"BIZ UDPGothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;user-select:none;-webkit-user-select:none}
+  header{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#1e2148;border-bottom:3px solid #ffd43b}
+  header a{color:#fff;text-decoration:none;border:2px solid #ffd43b;border-radius:6px;padding:4px 10px;font-weight:bold;font-size:14px}
+  header h1{margin:0;font-size:19px;flex:1;letter-spacing:1px}
+  main{max-width:820px;margin:0 auto;padding:10px}
+  .stagewrap{position:sticky;top:4px;z-index:5;width:min(100% - 8px,calc(46vh * 1.6));margin:4px auto 0;border:4px solid #ffd43b;border-radius:6px;overflow:hidden;background:#000;box-shadow:0 0 0 4px #e8590c}
+  canvas{display:block;width:100%;image-rendering:pixelated;image-rendering:crisp-edges;cursor:pointer}
+  .shake{animation:shk .18s}
+  @keyframes shk{0%,100%{transform:translate(0,0)}25%{transform:translate(-6px,3px)}50%{transform:translate(5px,-3px)}75%{transform:translate(-3px,-2px)}}
+  .banner{position:absolute;left:0;right:0;top:2%;text-align:center;pointer-events:none;font-family:"Arial Black","Segoe UI Black",Impact,sans-serif;
+          font-size:min(4.2vw,26px);color:#ffd43b;-webkit-text-stroke:1px #7a1d00;text-shadow:2px 2px 0 #7a1d00;letter-spacing:2px;opacity:0;text-transform:uppercase}
+  .banner.on{animation:ban 1.1s ease-out forwards}
+  @keyframes ban{0%{transform:scale(1.5);opacity:0}12%{transform:scale(1);opacity:1}70%{opacity:1}100%{opacity:0}}
+  .sub{position:absolute;left:0;right:0;top:calc(2% + min(5vw,32px));text-align:center;pointer-events:none;font-size:min(2.8vw,15px);font-weight:bold;text-shadow:2px 2px 0 #000;opacity:0}
+  .sub.on{animation:ban 1.1s ease-out forwards}
+  .bubble{position:absolute;pointer-events:none;background:#fff;color:#222;border:3px solid #222;border-radius:4px;padding:2px 8px;font-weight:bold;font-size:min(4.6vw,24px);
+          transform:translate(-50%,-130%);white-space:nowrap;font-family:"Arial Black","Segoe UI",sans-serif}
+  .bubble small{display:block;font-size:.6em;font-family:"BIZ UDPGothic",sans-serif;color:#555;text-align:center}
+  .vs{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 0}
+  .vs b{color:#ff922b;font-family:"Arial Black",sans-serif;font-size:20px}
+  .vs button{border:0;background:none;color:#fff;font-family:"Arial Black","Segoe UI",sans-serif;font-size:19px;cursor:pointer;padding:4px 6px;border-radius:6px}
+  .vs button:hover{background:#212547}
+  .who{display:flex;gap:8px;margin:12px 0 0}
+  .who button{flex:1;border:3px solid #ff922b;background:#1e2148;color:#ffc078;font-size:18px;font-weight:bold;padding:6px;border-radius:6px;cursor:pointer;font-family:inherit}
+  .who button small{display:block;font-size:12px;color:#adb5bd}
+  .who button.on{background:#ff922b;color:#fff}
+  .who button.on small{color:#fff}
+  .tabs{display:flex;gap:6px;margin:12px 0 8px}
+  .tabs button{flex:1;border:3px solid #ffd43b;background:#1e2148;color:#ffd43b;font-size:18px;font-weight:bold;padding:8px 4px;border-radius:6px;cursor:pointer;font-family:inherit}
+  .tabs button small{display:block;font-size:12px;font-weight:bold}
+  .tabs button.on{background:#ffd43b;color:#1e2148}
+  .cats{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+  .cats button{border:2px solid #74c0fc;background:transparent;color:#74c0fc;border-radius:20px;padding:5px 12px;font-size:15px;font-weight:bold;cursor:pointer;font-family:inherit}
+  .cats button small{font-size:11px}
+  .cats button.on{background:#74c0fc;color:#12142b}
+  .moves{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+  .mv{border:3px solid #495057;background:#212547;color:#fff;border-radius:8px;padding:8px 6px;cursor:pointer;text-align:center;font-family:inherit}
+  .mv:active,.mv.now{border-color:#ffd43b;background:#3b2f00}
+  .mv b{display:block;font-family:"Arial Black","Segoe UI",sans-serif;font-size:17px;color:#ffd43b}
+  .mv span{display:block;font-size:14px;margin-top:2px}
+  .mv i{display:block;font-size:11px;color:#adb5bd;font-style:normal;margin-top:2px}
+  .info{display:flex;align-items:center;gap:10px;background:#212547;border:3px solid #495057;border-radius:8px;padding:8px 10px;margin:8px 0;min-height:58px}
+  .info .t{flex:1;font-size:15px;line-height:1.5}
+  .info .t b{font-family:"Arial Black","Segoe UI",sans-serif;font-size:19px;color:#ffd43b}
+  .snd{border:0;background:#ffd43b;color:#1e2148;border-radius:6px;padding:8px 10px;font-size:15px;font-weight:bold;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}
+  .pt{border:3px solid #495057;background:#212547;color:#fff;border-radius:8px;padding:6px;cursor:pointer;font-family:inherit}
+  .pt b{display:block;font-family:"Arial Black","Segoe UI",sans-serif;font-size:17px;color:#63e6be}
+  .pt.now{border-color:#63e6be}
+  .q{text-align:center;font-size:20px;margin:8px 0}
+  .q b{font-family:"Arial Black","Segoe UI",sans-serif;color:#ffd43b;font-size:24px}
+  .ch{display:grid;grid-template-columns:1fr;gap:8px;max-width:460px;margin:0 auto}
+  .ch button{border:3px solid #74c0fc;background:#212547;color:#fff;border-radius:8px;padding:12px;font-size:20px;font-weight:bold;cursor:pointer;font-family:"Arial Black","Segoe UI",sans-serif}
+  .ch button.ok{border-color:#51cf66;background:#1b4332} .ch button.ng{border-color:#fa5252;animation:shk .3s}
+  .big{display:block;margin:12px auto;border:0;background:#e8590c;color:#fff;font-size:22px;font-weight:bold;padding:12px 30px;border-radius:8px;cursor:pointer;box-shadow:0 5px 0 #7a1d00;font-family:inherit}
+  .hp{display:flex;gap:3px;justify-content:center;margin:6px 0}
+  .hp i{width:22px;height:12px;background:#343a40;border:2px solid #000;display:block}
+  .hp i.ok{background:#ffd43b} .hp i.ng{background:#fa5252} .hp i.now{background:#74c0fc}
+  .hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;gap:10px;padding:4px 6px;pointer-events:none;font-family:"Arial Black","Segoe UI",sans-serif;font-size:min(2.6vw,14px);text-shadow:1px 1px 0 #000}
+  .hud .hp2{flex:1;max-width:44%} .hud .hp2.r{text-align:right}
+  .hud .bar{height:9px;background:#343a40;border:2px solid #000;margin-top:2px;position:relative}
+  .hud .bar i{position:absolute;top:0;bottom:0;left:0;background:#51cf66;transition:width .4s} .hud .r .bar i{left:auto;right:0}
+  .hud .bar i.mid{background:#fcc419} .hud .bar i.low{background:#fa5252}
+  .intent{position:absolute;pointer-events:none;background:#fff;color:#c92a2a;border:3px solid #222;border-radius:14px;padding:2px 8px;font-family:"Arial Black","Segoe UI",sans-serif;font-size:min(3.4vw,18px);transform:translate(-50%,-100%);white-space:nowrap}
+  .intent small{display:block;font-family:"BIZ UDPGothic",sans-serif;font-size:.62em;color:#555;text-align:center}
+  .pop{position:absolute;pointer-events:none;font-family:"Arial Black","Segoe UI",sans-serif;font-size:min(5vw,30px);color:#fff;-webkit-text-stroke:1px #000;text-shadow:2px 2px 0 #000;transform:translate(-50%,-50%);animation:pop 1s ease-out forwards}
+  .pop.dmg{color:#ffd43b} .pop.me{color:#ff6b6b} .pop.heal{color:#69db7c} .pop.miss{color:#a5d8ff}
+  @keyframes pop{0%{opacity:0;transform:translate(-50%,-20%) scale(1.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-160%)}}
+  .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+  .acts button{border:3px solid #000;border-radius:10px;padding:10px 4px;font-size:21px;font-weight:bold;cursor:pointer;font-family:"Arial Black","Segoe UI",sans-serif;color:#fff;box-shadow:0 4px 0 #000}
+  .acts button small{display:block;font-family:"BIZ UDPGothic",sans-serif;font-size:13px;font-weight:bold}
+  .acts .a{background:#e03131} .acts .d{background:#1971c2} .acts .v{background:#2f9e44}
+  .acts button:disabled,.ilist button:disabled,.fmoves button:disabled{opacity:.4;cursor:default}
+  .fbar{display:flex;gap:8px;align-items:center;margin-top:8px}
+  .fbar .log{flex:1;background:#212547;border:3px solid #495057;border-radius:8px;padding:6px 10px;font-size:15px;line-height:1.5;min-height:46px}
+  .fbar button{border:3px solid #fab005;background:#3b2f00;color:#ffd43b;border-radius:8px;padding:8px 10px;font-size:16px;font-weight:bold;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .fmoves{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px}
+  .fmoves button{border:3px solid #495057;background:#212547;color:#fff;border-radius:8px;padding:6px;cursor:pointer;font-family:inherit;text-align:center}
+  .fmoves b{display:block;font-family:"Arial Black","Segoe UI",sans-serif;font-size:16px;color:#ffd43b}
+  .fmoves span{display:block;font-size:12px;color:#ced4da}
+  .ilist{display:grid;gap:6px;margin-top:8px}
+  .ilist button{display:flex;align-items:center;gap:10px;border:3px solid #495057;background:#212547;color:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;font-family:inherit;text-align:left}
+  .ilist button b{font-family:"Arial Black","Segoe UI",sans-serif;font-size:17px;color:#63e6be}
+  .ilist button .n{margin-left:auto;font-size:18px;font-weight:bold;color:#ffd43b}
+  .ilist .e{font-size:13px;color:#ced4da}
+  .back{margin-top:8px;border:2px solid #adb5bd;background:transparent;color:#adb5bd;border-radius:8px;padding:6px 12px;font-size:14px;cursor:pointer;font-family:inherit}
+  .hud[hidden]{display:none}
+.mini{font:inherit;font-size:.85em;padding:2px 8px;margin-left:4px;border-radius:8px;border:2px solid #ffd43b;background:#2b2f5a;color:#fff;cursor:pointer}
+  .wcard{position:absolute;left:3%;right:3%;top:6%;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border-radius:14px;
+    background:rgba(255,253,240,.96);border:4px solid #ffd43b;color:#222;pointer-events:none;opacity:0;transform:scale(.8);transition:opacity .25s,transform .25s;z-index:6}
+  .wcard.on{opacity:1;transform:none}
+  .wcard.dark{background:rgba(40,10,30,.95);border-color:#e03131;color:#fff}
+  .wcard .row{display:flex;gap:10px;justify-content:center;align-items:flex-end}
+  .wcard .w{display:flex;flex-direction:column;align-items:center;min-width:70px}
+  .wcard .w .pic{font-size:min(9vw,52px);line-height:1.1}
+  .wcard .w b{font-size:min(5vw,24px)}
+  .wcard .w small{font-size:min(3.4vw,15px);opacity:.85}
+  .wcard .of{font-size:min(4vw,18px);opacity:.6;padding-bottom:22px}
+  .wcard .story{font-size:min(3.6vw,16px);text-align:center;white-space:pre-line}
+  .cutin{position:absolute;left:0;right:0;top:30%;height:34%;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden;
+         background:repeating-linear-gradient(-60deg,#ff922b 0 10px,#e8590c 10px 20px);border-top:4px solid #fff;border-bottom:4px solid #fff;animation:cut 1.3s ease-out forwards}
+  .cutin b{font-family:"Arial Black","Segoe UI Black",Impact,sans-serif;font-size:min(6vw,40px);color:#fff;-webkit-text-stroke:2px #000;text-shadow:3px 3px 0 #000;font-style:italic;white-space:nowrap}
+  .cutin small{display:block;font-family:"BIZ UDPGothic",sans-serif;font-size:min(3vw,16px);font-style:normal;text-align:center;-webkit-text-stroke:0}
+  .cutin span{font-size:min(10vw,64px);margin-right:10px}
+  @keyframes cut{0%{transform:translateX(100%) skewX(-10deg)}15%{transform:translateX(0) skewX(-10deg)}80%{transform:translateX(0) skewX(-10deg);opacity:1}100%{transform:translateX(-100%) skewX(-10deg);opacity:0}}
+  .flyfood{position:absolute;pointer-events:none;font-size:min(7vw,40px);transform:translate(-50%,-50%);z-index:3}
+  .hand{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+  .hand button,.pot button{border:3px solid #495057;background:#212547;color:#fff;border-radius:10px;padding:6px 4px;cursor:pointer;font-family:inherit;text-align:center}
+  .hand button .em,.pot .em{display:block;font-size:30px;line-height:1.1}
+  .hand button b,.pot b{display:block;font-family:"Arial Black","Segoe UI",sans-serif;font-size:16px;color:#ffd43b}
+  .hand button small,.pot small{display:block;font-size:12px;color:#ced4da}
+  .hand button.in{opacity:.35}
+  .hand.shelf{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .hand.shelf b{overflow-wrap:anywhere}
+  @media (max-width:480px){.hand.shelf{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .pot{display:flex;gap:6px;align-items:center;justify-content:center;background:#3b2f00;border:3px dashed #fab005;border-radius:12px;padding:6px;min-height:72px;margin-top:8px}
+  .pot .ph{color:#ffd43b;font-size:15px}
+  .cookbtn{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:8px}
+  .cookbtn button{border:3px solid #000;border-radius:10px;padding:10px;font-size:20px;font-weight:bold;cursor:pointer;font-family:"Arial Black","Segoe UI",sans-serif;color:#fff;box-shadow:0 4px 0 #000;background:#e8590c}
+  .cookbtn button small{display:block;font-family:"BIZ UDPGothic",sans-serif;font-size:12px}
+  .cookbtn button.rb{background:#5f3dc4}
+  .recipes{display:grid;gap:5px;margin-top:8px}
+  .recipes div{background:#212547;border:2px solid #495057;border-radius:8px;padding:5px 10px;font-size:15px}
+  .recipes div b{font-family:"Arial Black","Segoe UI",sans-serif;color:#ffd43b}
+  .help{font-size:13px;color:#adb5bd;line-height:1.7;margin-top:14px}
+</style>
+</head>
+<body>
+<header><a href="../">← えいごカード</a><h1 id="title">🥊 ムエタイ えいご</h1></header>
+<main>
+  <div class="stagewrap" id="wrap"><canvas id="cv" width="128" height="80"></canvas>
+    <div class="banner" id="ban"></div><div class="sub" id="sub"></div><div class="bubble" id="bub" hidden></div>
+    <div class="hud" id="hud" hidden></div><div class="intent" id="intent" hidden></div></div>
+  <div class="vs" id="vs"></div>
+  <div class="who"><button data-w="nam">🥊 Calamity<small>Muay Thai（むえたい）</small></button><button data-w="go">💪 Dynamo<small>Pro wrestling（ぷろれす）</small></button></div>
+  <div class="tabs"><button data-m="moves" class="on">🥊 Moves<small>わざ</small></button><button data-m="body">🧍 Body<small>からだ</small></button><button data-m="quiz">⭐ Quiz<small>くいず</small></button><button data-m="fight">🔔 Fight<small>たたかう</small></button></div>
+  <div id="panel"></div>
+  <div class="help">Calamity（カラミティ）が ムエタイの わざを、Dynamo（ダイナモ）が プロレスの わざを 見せてくれます（上で えらぶ）。わざを 押すと、英語の 名前と「どこで 打つか」を 読みあげます。<br>
+    「からだ」では キャラクターの からだを 押すと、その ところの 英語を 読みます。わざの 全体の 一覧は ムエタイの技一覧.md（3 つの サイトから）。</div>
+</main>
+<script src="data.js?v=20261213c"></script>
+<script>
+// ================= 音（英語の声＝mp3、効果音＝ブラウザで 合成）=================
+const voice = new Audio(); let vDone = null;
+let sayEpoch = 0;   // 画面を かえると ふえる。前の 画面の つづきの 声は 鳴らさない
+const stale = ep => ep !== sayEpoch;
+function say(a) { const ep = sayEpoch; return new Promise(res => { if (vDone) vDone(); if (!a || ep !== sayEpoch) return res(); let t;
+  const d = () => { clearTimeout(t); if (vDone === d) vDone = null; res(); }; vDone = d; t = setTimeout(d, 8000);
+  voice.onended = d; voice.onerror = d; voice.src = "audio/" + a + ".mp3"; voice.play().catch(d); }); }
+let AC = null, NZ = null;
+function ac() { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); NZ = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
+  const d = NZ.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } if (AC.state === "suspended") AC.resume(); return AC; }
+function nz(t, dur, type, f1, f2, q, v) { const c = ac(), s = c.createBufferSource(); s.buffer = NZ; const f = c.createBiquadFilter(); f.type = type; f.Q.value = q;
+  f.frequency.setValueAtTime(f1, t); if (f2) f.frequency.exponentialRampToValueAtTime(f2, t + dur); const g = c.createGain();
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  s.connect(f).connect(g).connect(c.destination); s.start(t, Math.random() * .5); s.stop(t + dur + .02); }
+function tn(t, f1, f2, dur, v, type = "sine") { const c = ac(), o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f1, t);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .005);
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + .02); }
+const SFX = {
+  whoosh() { const t = ac().currentTime; nz(t, .16, "bandpass", 600, 2600, 1.2, .25); },
+  hit() { const t = ac().currentTime; nz(t, .12, "lowpass", 3000, 300, .7, .7); tn(t, 140, 55, .18, .6); nz(t, .03, "highpass", 4000, 0, .7, .3); },
+  block() { const t = ac().currentTime; tn(t, 420, 300, .08, .3, "square"); nz(t, .05, "bandpass", 2000, 0, 3, .3); },
+  jump() { const t = ac().currentTime; tn(t, 300, 900, .15, .12, "square"); },
+  land() { const t = ac().currentTime; tn(t, 90, 50, .1, .4); },
+  ok() { const t = ac().currentTime; [784, 1047, 1319].forEach((f, k) => tn(t + k * .08, f, 0, .2, .12, "square")); },
+  ng() { const t = ac().currentTime; tn(t, 200, 140, .25, .15, "square"); },
+  bell() { const t = ac().currentTime; [0, .25].forEach(d => { tn(t + d, 1250, 0, .9, .12); tn(t + d, 3100, 0, .5, .05); }); },
+};
+
+// ================= ドット絵の キャラクター（カラミティ・ダイナモ・ブルー マスク）=================
+const W = 128, H = 80, GROUND = 73;
+const cv = document.getElementById("cv"), cx = cv.getContext("2d"), img = cx.createImageData(W, H);
+const PAL = ["", "#2b1d2e", "#f2c09a", "#d99a76", "#3b2416", "#ff4f8b", "#c92a6b", "#e03131", "#a51d1d", "#ffd43b", "#1c7ed6", "#1864ab",
+             "#ffffff", "#ff922b", "#fff3bf", "#63e6be", "#c98a5e", "#9c6644", "#212529", "#fab005", "#4c6ef5", "#364fc7", "#2f9e44", "#8d5a3b", "#ced4da", "#495057", "#74c0fc", "#9c36b5", "#5f3dc4", "#ff0000", "#ffc9e3", "#f06595", "#e8590c", "#d9a066", "#a0703c", "#2b8a3e", "#c92a2a"];
+//  33 木 34 木の かげ 35 こい みどり 36 こい赤（おなかの 中）
+//  22 みどり 23 茶 24 銀 25 こい灰 26 水色ガラス 27 むらさき 28 こい むらさき 29 赤い目
+//  1 ふち 2 はだ 3 かげ 4 かみ 5 トップス 6 その影 7 赤 8 こい赤 9 金 10 グローブ 11 その影 12 白 13 だいだい 14 光 15 みどり
+//  16 日やけ はだ 17 その影 18 黒 19 こい金 20 青（マスク）21 こい青
+const RGB = PAL.map(h => h ? [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)] : null);
+const ch = new Uint8Array(W * H);          // キャラの 層（あとで ふちどり）
+const bg = new Uint8ClampedArray(W * H * 4);
+const G = { bfront: 0, blf: 0, ffl: 1, bfl: 1, x: 0, y: 0, f: 1, t: 8, fs: 40, fe: 110, bs: 25, be: 125, fh: 22, fk: 8, bh: -18, bk: 4 };
+const L = { ua: 10, fa: 10, th: 13, sh: 13, foot: 5 };
+const STYLE = {
+  nam: { name: "Calamity", sc: 1 },
+  go: { name: "Dynamo", sc: 1.18, skin: 16, shade: 17, trunks: 18, belt: 19, boots: 7, pad: 12, hair: 18, stache: 18 },
+  mask: { name: "Cobalt Leopard", sc: 1.15, skin: 16, shade: 17, trunks: 20, belt: 12, boots: 12, pad: 21, mask: 1 },
+  boss: { name: "Galactic Emperor", sc: 1.3, skin: 27, shade: 28, trunks: 18, belt: 9, boots: 9, pad: 9, horn: 1, cape: 7 },
+  alien: { name: "Alien Admiral", sc: 1.1, skin: 22, shade: 35, trunks: 27, belt: 24, boots: 28, pad: 28, hair: 0, stache: 0, antenna: 1 },
+  cinder: { name: "Cinderella", sc: 1, girl: 1, hair: 9, top: 30, dress: 31, dress2: 30, slip: 26 },
+  puppet: { name: "Marionette", sc: 1.05, w: .6, skin: 33, shade: 34, trunks: 35, belt: 9, boots: 23, pad: 34, hair: 0, stache: 0, nose: 1, hat: 35, joints: 1, strings: 1 },
+  titan: { name: "Iron Fist", sc: 1.27, skin: 2, shade: 3, trunks: 22, belt: 9, boots: 18, pad: 18, hair: 0, stache: 23, beard: 1 },
+};
+const actor = (style, home, dir) => ({ style, home, dir, P: Object.assign({}, G), anim: null, base: 0, baseTo: 0, tail: 0 });
+// ロボットの 名前「Indomitable」＝ぜったいに まけない（12/11 ユーザー：英語で むずかしいけど かっこいい 名前）
+const player = actor("nam", 38, 1), enemy = actor("go", 96, -1);
+const rad = d => d * Math.PI / 180, V = a => [Math.sin(rad(a)), Math.cos(rad(a))];
+function fkA(A, P = A.P) {    // 関節の 位置（前むき で 計算 → 向きで 左右）
+  const sc = STYLE[A.style].sc, p = {}, hip = [0, 0], add = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k];
+  const up = [Math.sin(rad(P.t)), -Math.cos(rad(P.t))];
+  p.hip = hip; p.shoulder = add(hip, up, 14 * sc); p.neck = add(hip, up, 17 * sc); p.head = add(hip, up, 17 * sc + 6);
+  p.chest = add(add(hip, up, 11 * sc), [1, 0], 2); p.stomach = add(add(hip, up, 6 * sc), [1, 0], 2);
+  for (const s of ["f", "b"]) {
+    const sh = add(p.shoulder, [s === "f" ? .5 : -1.5, 0], 1), el = add(sh, V(P[s + "s"]), L.ua * sc), fl = L.fa * sc * P[s + "fl"], dv = V(P[s + "s"] + P[s + "e"]);
+    p[s + "sh"] = sh; p[s + "elbow"] = el; p[s + "wrist"] = add(el, dv, Math.max(1, fl - 2)); p[s + "hand"] = add(el, dv, Math.max(1, fl - 1)); p[s + "fist"] = add(el, dv, fl);
+    p[s + "arm"] = add(sh, V(P[s + "s"]), L.ua * sc / 2);
+    const hj = add(hip, [s === "f" ? 1 : -1, 0], 1), kn = add(hj, V(P[s + "h"]), L.th * sc), sa = P[s + "h"] - P[s + "k"], an = add(kn, V(sa), L.sh * sc);
+    p[s + "hj"] = hj; p[s + "knee"] = kn; p[s + "ankle"] = an; p[s + "thigh"] = add(hj, V(P[s + "h"]), L.th * sc / 2); p[s + "shin"] = add(kn, V(sa), L.sh * sc / 2);
+    p[s + "foot"] = add(an, V(sa + 90), L.foot * sc); p[s + "heel"] = add(an, V(sa + 90), -1.5); p[s + "sa"] = sa;
+  }
+  const low = Math.max(p.fankle[1], p.bankle[1], p.ffoot[1], p.bfoot[1]) + 2;     // 足を 地面に（とぶ ときは y）
+  const f = P.f * A.dir, ox = A.home + (P.x + A.base) * A.dir, oy = GROUND - low + Math.min(0, P.y);
+  const out = {};
+  for (const k in p) if (Array.isArray(p[k])) out[k] = [ox + p[k][0] * f, oy + p[k][1]]; else out[k] = p[k];
+  out.chin = [out.head[0] + 3 * f, out.head[1] + 4];
+  return out;
+}
+function disc(buf, x, y, r, c) {
+  for (let j = Math.floor(y - r); j <= Math.ceil(y + r); j++) for (let i = Math.floor(x - r); i <= Math.ceil(x + r); i++) {
+    if (i < 0 || j < 0 || i >= W || j >= H) continue;
+    if ((i + .5 - x) ** 2 + (j + .5 - y) ** 2 <= r * r) buf[j * W + i] = c;
+  }
+}
+function seg(buf, a, b, r, c) { const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 2)); for (let i = 0; i <= n; i++) disc(buf, a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, r, c); }
+function px(buf, x, y, c) { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < W && y < H) buf[y * W + x] = c; }
+const lerp = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+
+function drawActor(A, hl) {
+  const P = A.P, p = fkA(A), f = P.f * A.dir, st = STYLE[A.style];
+  if (A.style === "nam" || st.girl) {
+    const HAIR = st.hair || 4, DR = st.dress;
+    const leg = (s, skin) => {
+      seg(ch, p[s + "hj"], p[s + "knee"], 2.6, skin); seg(ch, p[s + "knee"], p[s + "ankle"], 2.1, skin); seg(ch, p[s + "ankle"], p[s + "foot"], 1.4, skin);
+      const mid = lerp(p[s + "hj"], p[s + "knee"], .5);
+      if (DR) { seg(ch, p[s + "ankle"], p[s + "foot"], 1.8, st.slip); return; }                   // ガラスの くつ
+      seg(ch, p[s + "hj"], mid, 3.4, s === "f" ? 7 : 8); disc(ch, mid[0], mid[1], 2.2, 9);          // ムエタイ パンツと 金の ライン
+      disc(ch, p[s + "ankle"][0], p[s + "ankle"][1], 1.6, 12);                                     // 足首の サポーター
+    };
+    const arm = (s, skin, glove) => {
+      seg(ch, p[s + "sh"], p[s + "elbow"], 2.0, skin); seg(ch, p[s + "elbow"], p[s + "wrist"], 1.8, DR ? 12 : skin);
+      if (DR) { disc(ch, p[s + "fist"][0], p[s + "fist"][1], 1.8, 12); return; }                   // 白い 手ぶくろ
+      disc(ch, p[s + "arm"][0], p[s + "arm"][1], 1.6, 9);                                         // うでの おまもり（プラジェッ）
+      disc(ch, p[s + "fist"][0], p[s + "fist"][1], 3.2, glove); disc(ch, p[s + "wrist"][0], p[s + "wrist"][1], 1.6, 12);
+    };
+    if (P.blf < .5) leg("b", 3); if (P.bfront < .5) arm("b", 3, 11);
+    seg(ch, p.hip, p.neck, 3.8, 2);
+    seg(ch, lerp(p.hip, p.neck, .55), p.shoulder, 4, st.top || 5);                               // トップス
+    if (!DR) { disc(ch, p.hip[0], p.hip[1] + 1, 4.4, 7); for (let i = -4; i <= 4; i++) px(ch, p.hip[0] + i, p.hip[1] - 3, 9); }
+    leg("f", 2); if (P.blf >= .5) leg("b", 2);
+    if (DR) {                                                                                     // ふんわりした ドレス
+      const wa = lerp(p.hip, p.neck, .3), bot = Math.min(GROUND - 6, p.hip[1] + 13);
+      for (let k = -1; k <= 1; k += .25) seg(ch, wa, [p.hip[0] + k * 11 + A.tail * .5, bot], 2.6, Math.abs(k) > .8 ? st.dress2 : DR);
+      for (let i = -11; i <= 11; i++) px(ch, p.hip[0] + i + A.tail * .5, bot + 2, 12);
+      for (let i = -3; i <= 3; i++) px(ch, wa[0] + i, wa[1], 12);
+    }
+    const hd = p.head, tx = hd[0] - 7 * f + A.tail * f, ty = hd[1] + 2 + Math.abs(A.tail) * .3;
+    if (DR) { disc(ch, hd[0] - 4 * f, hd[1] - 5, 3, HAIR); seg(ch, [hd[0] - 5 * f, hd[1]], [hd[0] - 6 * f, hd[1] + 6], 1.6, HAIR); }   // おだんごと 長い かみ
+    else { seg(ch, [hd[0] - 4 * f, hd[1] - 3], [tx, ty], 1.8, HAIR); disc(ch, tx, ty + 1, 1.8, HAIR); }        // ポニーテール
+    disc(ch, hd[0] - .5 * f, hd[1] - .5, 6.2, HAIR); disc(ch, hd[0] + 1 * f, hd[1] + .5, 5.2, 2);
+    if (DR) { for (let i = -3; i <= 3; i++) px(ch, hd[0] + i, hd[1] - 6, i % 2 ? 9 : 12); px(ch, hd[0], hd[1] - 7, 26); }   // ティアラ
+    else for (let i = -6; i <= 6; i++) { const x = hd[0] + i, y = hd[1] - 3; if ((x + .5 - hd[0]) ** 2 + (y + .5 - hd[1]) ** 2 <= 40) px(ch, x, y, (Math.round(x) % 2) ? 12 : 7); }   // モンコン
+    if (Math.abs(f) > .35) { px(ch, hd[0] + 3 * f, hd[1] - 1, 1); px(ch, hd[0] + 3 * f, hd[1], 1); px(ch, hd[0] + 2 * f, hd[1] + 3, 6); }
+    arm("f", 2, 10); if (P.bfront >= .5) arm("b", 2, 11);
+  } else {
+    const K = st.w || 1;   // 太さ（人形は 細い）
+    // プロレスラー：はだかの 上半身、ショート タイツ、ひざ当て、ブーツ、リスト バンド
+    const leg = (s, skin) => {
+      seg(ch, p[s + "hj"], p[s + "knee"], 3.2 * K, skin); seg(ch, p[s + "knee"], p[s + "ankle"], 2.7 * K, skin);
+      seg(ch, lerp(p[s + "knee"], p[s + "ankle"], .45), p[s + "ankle"], 2.9 * K, st.boots); seg(ch, p[s + "ankle"], p[s + "foot"], 2, st.boots);
+      disc(ch, p[s + "knee"][0], p[s + "knee"][1], 2.7 * K, st.pad);
+      seg(ch, p[s + "hj"], lerp(p[s + "hj"], p[s + "knee"], .22), 3.6 * K, st.trunks);
+    };
+    const arm = (s, skin) => {
+      seg(ch, p[s + "sh"], p[s + "elbow"], 2.8 * K, skin); seg(ch, p[s + "elbow"], p[s + "wrist"], 2.4 * K, skin);
+      disc(ch, p[s + "wrist"][0], p[s + "wrist"][1], 2.2 * K, 12); disc(ch, p[s + "fist"][0], p[s + "fist"][1], 2.6 * K, skin);
+    };
+    if (st.cape) { const c0 = p.neck, c1 = [p.hip[0] - 7 * f, p.hip[1] + 6]; seg(ch, c0, c1, 3.6 * K, st.cape); seg(ch, lerp(c0, c1, .5), [c1[0] - 2 * f, c1[1] + 5], 3, 8); }   // マント
+    if (P.blf < .5) leg("b", st.shade); if (P.bfront < .5) arm("b", st.shade);
+    seg(ch, p.hip, p.neck, 5.2 * K, st.skin);
+    disc(ch, p.chest[0] + 1 * f, p.chest[1] + 1, 2, st.shade);                                    // むねの かげ
+    disc(ch, p.hip[0], p.hip[1] + 1, 5.4 * K, st.trunks);
+    for (let i = -5; i <= 5; i++) px(ch, p.hip[0] + i, p.hip[1] - 4, st.belt);
+    leg("f", st.skin); if (P.blf >= .5) leg("b", st.skin);
+    const hd = p.head;
+    seg(ch, p.neck, lerp(p.neck, hd, .5), 3, st.skin);
+    if (st.horn) {
+      disc(ch, hd[0], hd[1], 5.6, st.skin);
+      seg(ch, [hd[0] - 3, hd[1] - 4], [hd[0] - 6, hd[1] - 11], 1.4, 9); seg(ch, [hd[0] + 3, hd[1] - 4], [hd[0] + 6, hd[1] - 11], 1.4, 9);   // つの
+      for (let i = -4; i <= 4; i++) px(ch, hd[0] + i, hd[1] - 4, 9);                                                                   // かんむり
+      if (Math.abs(f) > .35) { px(ch, hd[0] + 3 * f, hd[1] - 1, 29); px(ch, hd[0] + 2 * f, hd[1] - 1, 29); px(ch, hd[0] + 1 * f, hd[1] + 3, 1); px(ch, hd[0] + 3 * f, hd[1] + 3, 1); }
+    } else if (!st.mask) {
+      if (st.hair) disc(ch, hd[0] - 1 * f, hd[1] - 1.5, 5.8, st.hair);                           // みじかい かみ（なければ スキンヘッド）
+      disc(ch, hd[0] + 1 * f, hd[1] + 1, 5, st.skin);
+      if (st.beard) disc(ch, hd[0] + 2 * f, hd[1] + 4, 2.6, st.stache);                          // あごひげ
+      if (Math.abs(f) > .35) { px(ch, hd[0] + 3 * f, hd[1] - 1, 1); px(ch, hd[0] + 2 * f, hd[1] - 2, 1); px(ch, hd[0] + 3 * f, hd[1] - 2, 1);   // こい まゆ
+        if (st.stache) for (let i = 1; i <= 4; i++) px(ch, hd[0] + i * f, hd[1] + 3, st.stache); }   // ひげ
+      if (st.nose) { const nl = 5 + (A.nose || 0); seg(ch, [hd[0] + 4 * f, hd[1] + 1], [hd[0] + (4 + nl) * f, hd[1] + 1], .8, st.skin); }   // 長い はな
+      if (st.antenna) { for (const d of [-2, 2]) { seg(ch, [hd[0] + d, hd[1] - 5], [hd[0] + d * 2.2, hd[1] - 12], .6, 22); disc(ch, hd[0] + d * 2.2, hd[1] - 12, 1.5, 29); }
+        disc(ch, hd[0] + 2 * f, hd[1] - 1, 1.6, 1); disc(ch, hd[0] + 4.5 * f, hd[1] - 1, 1.3, 1); }                            // しょっかくと 大きな 目
+      if (st.hat) { disc(ch, hd[0] - 1 * f, hd[1] - 4, 5, st.hat); for (let i = -6; i <= 7; i++) px(ch, hd[0] + i * f, hd[1] - 2, st.hat); px(ch, hd[0] - 4 * f, hd[1] - 9, 36); px(ch, hd[0] - 5 * f, hd[1] - 10, 36); }   // ぼうし
+    } else {
+      disc(ch, hd[0], hd[1], 6, 20);                                                              // マスク
+      for (let j = -5; j <= 0; j++) px(ch, hd[0] - 1 * f, hd[1] + j - 1, 12);
+      if (Math.abs(f) > .35) { disc(ch, hd[0] + 3 * f, hd[1] - 1, 1.6, 12); px(ch, hd[0] + 3 * f, hd[1] - 1, 1); px(ch, hd[0] + 3 * f, hd[1] + 3, 3); }
+    }
+    arm("f", st.skin); if (P.bfront >= .5) arm("b", st.skin);
+  }
+  if (st.joints) for (const k of ["felbow", "belbow", "fknee", "bknee"]) disc(ch, p[k][0], p[k][1], 1.3, st.shade);   // 人形の 関節
+  if (st.strings) for (const k of ["ffist", "bfist", "head"]) { const q = p[k]; for (let yy = 0; yy < q[1] - 3; yy += 2) px(ch, q[0] + (k === "head" ? 0 : 0), yy, 24); }   // あやつりの 糸
+  if (hl) { const q = p[hl]; if (q) for (let a = 0; a < 16; a++) px(ch, q[0] + Math.cos(a / 16 * 6.283) * 5.5, q[1] + Math.sin(a / 16 * 6.283) * 5.5, 9); }
+  return p;
+}
+function outline() {
+  const o = new Uint8Array(ch);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x; if (ch[i]) continue;
+    if ((x > 0 && ch[i - 1] && ch[i - 1] !== 9) || (x < W - 1 && ch[i + 1] && ch[i + 1] !== 9) || (y > 0 && ch[i - W] && ch[i - W] !== 9) || (y < H - 1 && ch[i + W] && ch[i + W] !== 9)) o[i] = 1;
+  }
+  return o;
+}
+// --- リング（背景）---
+const bgRing = bg, bgSpace = new Uint8ClampedArray(W * H * 4);
+let curBg = bgRing;
+function makeSpace() {
+  const set = (x, y, c) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const i = (y * W + x) * 4; bgSpace[i] = c[0]; bgSpace[i + 1] = c[1]; bgSpace[i + 2] = c[2]; bgSpace[i + 3] = 255; };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let c = [6 + y * .2, 4 + y * .15, 22 + y * .5];
+    if ((x * 31 + y * 17) % 53 === 0 || (x * 7 + y * 29) % 89 === 0) c = [255, 255, 230];
+    if ((x - 100) ** 2 + (y - 16) ** 2 < 120) c = ((x - 103) ** 2 + (y - 13) ** 2 < 60 || (x + y) % 7 < 2) ? [64, 192, 87] : [51, 154, 240];   // ちきゅう
+    if ((x - 22) ** 2 + (y - 12) ** 2 < 30) c = [233, 236, 239];                                                                      // 月
+    if (y >= GROUND - 4) c = (x % 8 === 0 || y === GROUND - 4) ? [134, 142, 150] : [73, 80, 87];                                          // 宇宙ステーションの 床
+    set(x, y, c);
+  }
+}
+makeSpace();
+const bgBall = new Uint8ClampedArray(W * H * 4);
+(function makeBall() {
+  const set = (x, y, c) => { const i = (y * W + x) * 4; bgBall[i] = c[0]; bgBall[i + 1] = c[1]; bgBall[i + 2] = c[2]; bgBall[i + 3] = 255; };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let c = [40 + y * .6, 20 + y * .3, 70 + y * .6];
+    if (x % 26 < 3 && y > 14 && y < GROUND - 4) c = [120, 90, 160];                                           // はしら
+    const dx = x - 64, dy = y - 8; if (dx * dx / 4 + dy * dy < 30 && (x + y) % 2) c = [255, 230, 150];         // シャンデリア
+    if ((x * 11 + y * 5) % 67 === 0 && y < 40) c = [255, 240, 200];
+    if (y >= GROUND - 4) c = ((Math.floor(x / 8) + Math.floor(y / 2)) % 2) ? [230, 220, 240] : [150, 130, 180];  // ゆかの もよう
+    set(x, y, c);
+  }
+})();
+const bgStore = new Uint8ClampedArray(W * H * 4), bgStore2 = new Uint8ClampedArray(W * H * 4);
+function makeStore(buf, rival) {
+  const set = (x, y, c) => { const i = (y * W + x) * 4; buf[i] = c[0]; buf[i + 1] = c[1]; buf[i + 2] = c[2]; buf[i + 3] = 255; };
+  const goods = [[230, 80, 80], [80, 170, 230], [250, 200, 60], [120, 200, 90], [240, 140, 200], [255, 255, 255]];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let c = [236, 240, 232];
+    if (y < 6) c = (x % 16 < 8) ? [60, 160, 90] : [240, 120, 40];                                                   // かんばんの おび
+    if (x < 44 && y > 12 && y < GROUND - 4) { c = [200, 200, 205]; if (y % 12 < 2) c = [150, 150, 160]; else if (y % 12 > 3 && (x % 6) < 4) c = goods[(Math.floor(x / 6) + Math.floor(y / 12) * 3) % goods.length]; }   // たな
+    if (x > 84 && y > 12 && y < 46) { c = [170, 215, 245]; if (x % 21 === 0 || y === 29) c = [120, 130, 140];       // まど
+      if (rival && x > 92 && x < 124 && y > 20 && y < 46) { c = [110, 60, 150]; if (y < 26) c = (x % 4 < 2) ? [255, 210, 60] : [200, 40, 60]; if (y > 34 && x > 103 && x < 112) c = [40, 30, 60]; } }   // ライバルの みせ
+    if (y >= GROUND - 4) c = ((Math.floor(x / 8) + Math.floor(y / 3)) % 2) ? [215, 215, 220] : [190, 190, 200];
+    set(x, y, c);
+  }
+}
+makeStore(bgStore, 0); makeStore(bgStore2, 1);
+const bgCity = new Uint8ClampedArray(W * H * 4), bgNight = new Uint8ClampedArray(W * H * 4);
+function makeCity(buf, night) {
+  const set = (x, y, c) => { const i = (y * W + x) * 4; buf[i] = c[0]; buf[i + 1] = c[1]; buf[i + 2] = c[2]; buf[i + 3] = 255; };
+  const bld = [[0, 14, 30], [14, 30, 22], [30, 44, 36], [44, 52, 18], [52, 66, 28], [66, 80, 40], [80, 94, 24], [94, 108, 34], [108, 128, 20]];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let c = night ? [15 + y * .4, 15 + y * .3, 50 + y * .6] : [150 + y * .8, 200 + y * .4, 250];
+    if (night && (x * 7 + y * 13) % 97 === 0 && y < 30) c = [255, 255, 220];
+    for (const [a, b, h] of bld) if (x >= a && x < b && y > GROUND - 4 - h) { c = night ? [40, 45, 70] : [120 + (a % 3) * 20, 130, 150];
+      if ((x - a) % 4 === 1 && (y % 5) === 1) c = night ? ((x * y) % 3 ? [255, 220, 120] : [60, 60, 90]) : [200, 230, 255]; }
+    if (y >= GROUND - 4) c = night ? [50, 50, 60] : [110, 110, 120];
+    set(x, y, c);
+  }
+}
+makeCity(bgCity, 0); makeCity(bgNight, 1);
+const bgMicro = new Uint8ClampedArray(W * H * 4);
+(function () { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, v = ((x * 31 + y * 17) % 53 === 0) ? 30 : 0;
+  bgMicro[i] = 170 + v + y * .3; bgMicro[i + 1] = 225 + v / 2; bgMicro[i + 2] = 215 + v / 3; bgMicro[i + 3] = 255; if ((x - 64) ** 2 + (y - 40) ** 2 > 62 ** 2) { bgMicro[i] -= 70; bgMicro[i + 1] -= 70; bgMicro[i + 2] -= 70; } } })();   // けんびきょうの まるい しや
+const bgBelly = new Uint8ClampedArray(W * H * 4);
+(function makeBelly() {
+  const set = (x, y, c) => { const i = (y * W + x) * 4; bgBelly[i] = c[0]; bgBelly[i + 1] = c[1]; bgBelly[i + 2] = c[2]; bgBelly[i + 3] = 255; };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let c = [120 + y * .8, 30 + y * .3, 60 + y * .2];
+    const rib = Math.abs(((x + 8) % 32) - 16) < 2 && y < GROUND - 6; if (rib) c = [190, 70, 100];               // あばら（ひだ）
+    if (Math.abs(y - (8 + Math.sin(x / 9) * 4)) < 2) c = [200, 80, 110];
+    if ((x * 13 + y * 7) % 71 === 0 && y < GROUND - 8) c = [230, 140, 170];
+    if (y >= GROUND - 4) c = ((x + y * 3) % 11 === 0) ? [180, 255, 120] : [100, 190, 60];                      // いえき（みどりの 水）
+    set(x, y, c);
+  }
+})();
+function makeBg() {
+  const set = (x, y, c) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const i = (y * W + x) * 4; bg[i] = c[0]; bg[i + 1] = c[1]; bg[i + 2] = c[2]; bg[i + 3] = 255; };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let c = y < 46 ? [24 + y, 22 + y * .6, 58 + y] : y < GROUND - 4 ? [44, 40, 92] : [66, 99, 235];
+    if (y >= GROUND - 4 && (x + y) % 9 === 0) c = [92, 124, 250];
+    if (y === GROUND - 4) c = [255, 255, 255];
+    if (y < 30 && (x * 7 + y * 13) % 97 === 0) c = [255, 240, 180];
+    set(x, y, c);
+  }
+  for (let x = 0; x < W; x++) { [[40, [224, 49, 49]], [48, [240, 240, 240]], [56, [28, 126, 214]]].forEach(([y, c]) => { set(x, y, c); set(x, y + 1, c.map(v => v * .7)); }); }
+  for (let y = 34; y < GROUND - 3; y++) { [2, 3, 124, 125].forEach(x => set(x, y, [200, 200, 210])); }
+}
+makeBg();
+// --- 火花 ---
+let sparks = [];
+function spark(x, y, n = 12, col = [9, 12, 13]) { for (let k = 0; k < n; k++) { const a = Math.random() * 6.283, s = .6 + Math.random() * 1.6; sparks.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 10 + Math.random() * 8, c: col[k % col.length] }); } }
+
+// ================= 動き =================
+const ANIM = {   // ガード（G）からの ちがいだけ 書く。hit＝当たる ところ、trail＝通った あとを 光らせる、inc＝相手の こうげきが 来る
+  // パンチ：ジャブ＝前の手 まっすぐ、クロス＝うしろの手＋こしを ひねる、フック＝よこに まるく、アッパー＝下から、オーバーハンド＝上から
+  jab: [{ d: 80, fs: 92, fe: 0, t: 12, x: 2, hit: "ffist" }],
+  cross: [{ d: 120, bs: 10, be: 140, t: 0, f: .9 }, { d: 70, bfront: 1, bs: 60, be: 60, t: 18, f: .75, bh: -32, bk: 25, x: 3, trail: "bfist" }, { d: 70, bfront: 1, bs: 93, be: 0, t: 30, f: 1, bh: -38, bk: 30, x: 6, fs: 25, fe: 150, hit: "bfist" }],
+  hook: [{ d: 130, fs: -40, fe: 140, t: -8, f: .85 }, { d: 70, fs: 30, fe: 60, ffl: .6, t: 8, f: .7, trail: "ffist" }, { d: 80, fs: 88, fe: 5, ffl: .35, t: 22, f: .8, hit: "ffist" }],
+  uppercut: [{ d: 130, bfront: 1, bs: -10, be: 70, t: 22, fk: 30, bk: 30 }, { d: 110, bfront: 1, bs: 45, be: 85, t: 2, hit: "bfist" }],
+  overhand: [{ d: 130, bs: -70, be: 110, t: -10 }, { d: 110, bfront: 1, bs: 175, be: 10, t: 5, trail: "bfist" }, { d: 110, bfront: 1, bs: 95, be: 10, t: 38, x: 3, fk: 30, bk: 30, hit: "bfist" }],
+  backfist: [{ d: 140, f: -1, t: 10 }, { d: 140, f: 1, fs: 95, fe: 5, t: 5, hit: "ffist" }],
+  superman: [{ d: 120, bh: -45, bk: 10, t: 0 }, { d: 170, x: 10, y: -10, fs: 92, fe: 0, bh: -70, bk: 60, fh: 15, fk: 20, t: 18, hit: "ffist", jump: 1 }, { d: 150, x: 8, y: 0, land: 1 }],
+  // ひじ：よこ＝肩の 高さで よこに、した から＝下から 上へ、うえ から＝上から 下へ、つく＝ふみこんで まえへ
+  elbow: [{ d: 110, fs: 30, fe: 150, t: 0, f: .85 }, { d: 110, fs: 95, fe: 175, t: 22, f: .8, hit: "felbow" }],
+  upelbow: [{ d: 120, bfront: 1, bs: -5, be: 175, fk: 25, bk: 25, t: 15 }, { d: 120, bfront: 1, bs: 150, be: 170, t: 0, hit: "belbow" }],
+  downelbow: [{ d: 150, bfront: 1, bs: 170, be: 170, t: -10 }, { d: 110, bfront: 1, bs: 80, be: 175, t: 30, fk: 30, bk: 30, hit: "belbow" }],
+  spearelbow: [{ d: 100, fs: 60, fe: 170, t: 5 }, { d: 120, x: 9, fs: 95, fe: 172, t: 25, bh: -35, hit: "felbow" }],
+  spinelbow: [{ d: 150, f: -1, t: 8 }, { d: 130, f: 1, bfront: 1, bs: 95, be: 175, t: 15, hit: "belbow" }],
+  flyelbow: [{ d: 130, fk: 40, bk: 40, t: 10 }, { d: 170, x: 8, y: -16, bfront: 1, bs: 170, be: 165, fh: 60, fk: 100, bh: -10, bk: 60, jump: 1 }, { d: 110, x: 10, y: -8, bfront: 1, bs: 95, be: 170, t: 30, hit: "belbow" }, { d: 140, x: 8, y: 0, land: 1 }],
+  // ひざ：まっすぐ＝ひざが まえへ、ななめ＝もっと 高く・からだを ひねる、とび＝ジャンプ
+  knee: [{ d: 110, fs: 110, fe: 60, bs: 105, be: 60, t: 5, x: 4, bfront: 1 }, { d: 130, blf: 1, bfront: 1, bh: 100, bk: 110, t: -22, x: 6, fs: 85, fe: 60, bs: 80, be: 60, hit: "bknee" }],
+  diagknee: [{ d: 110, fs: 110, fe: 60, bs: 105, be: 60, t: 5, x: 4, bfront: 1 }, { d: 140, blf: 1, bfront: 1, bh: 135, bk: 150, t: -28, f: .75, x: 5, fs: 85, fe: 60, bs: 80, be: 60, hit: "bknee" }],
+  flyknee: [{ d: 140, fk: 40, bk: 40, t: 12 }, { d: 190, blf: 1, bfront: 1, x: 10, y: -18, bh: 120, bk: 160, fh: -25, fk: 70, fs: 115, fe: 50, bs: 110, be: 60, t: -15, hit: "bknee", jump: 1 }, { d: 200, x: 8, y: 0, land: 1 }],
+  // キック：ロー＝ふとももの 高さ、まわしげり＝おなかの 高さ、ハイ＝あたまの 高さ（すねで）
+  round: [{ d: 110, blf: 1, t: -10, bh: 20, bk: 80, bs: -10, be: 60, trail: "bshin" }, { d: 140, blf: 1, bh: 95, bk: 5, t: -32, f: .85, fs: 15, fe: 150, bs: -60, be: 10, hit: "bshin" }, { d: 140, blf: 1, bh: 40, bk: 50 }],
+  low: [{ d: 110, blf: 1, bh: 10, bk: 60, t: -5, trail: "bshin" }, { d: 130, blf: 1, bh: 52, bk: 0, t: -14, f: .85, fs: 15, fe: 150, bs: -45, be: 10, hit: "bshin" }],
+  high: [{ d: 120, blf: 1, bh: 50, bk: 90, t: -20, trail: "bshin" }, { d: 160, blf: 1, bh: 128, bk: 0, t: -50, f: .85, fs: 10, fe: 150, bs: -70, be: 10, hit: "bshin" }, { d: 140, blf: 1, bh: 60, bk: 60 }],
+  switch: [{ d: 120, x: -3, fh: -18, fk: 4, bh: 22, bk: 8 }, { d: 70, x: -3, bh: 22, fh: 40, fk: 70, t: -10, trail: "fshin" }, { d: 110, x: -3, bh: 22, fh: 100, fk: 5, t: -32, bs: 15, be: 160, bfront: 1, fs: -60, fe: 10, hit: "fshin" }, { d: 120, x: -3, fh: 40, fk: 50 }],
+  axe: [{ d: 180, blf: 1, bh: 168, bk: 0, t: -25, trail: "bheel" }, { d: 140, blf: 1, bh: 70, bk: 0, t: 0, hit: "bheel" }],
+  spinkick: [{ d: 150, f: -1, t: 12 }, { d: 160, f: -1, blf: 1, bh: -100, bk: 0, t: 40, hit: "bheel" }, { d: 150, f: 1 }],
+  // ティープ：まえげり＝ひざを たたんで まっすぐ おす、よこげり＝からだを よこに むけて おす
+  teep: [{ d: 110, fh: 95, fk: 110, t: -5 }, { d: 140, fh: 95, fk: 0, t: -18, hit: "ffoot" }],
+  sideteep: [{ d: 120, fh: 80, fk: 120, t: -30, f: .6 }, { d: 140, fh: 100, fk: 0, t: -55, f: .55, hit: "ffoot" }],
+  jumpteep: [{ d: 130, fk: 35, bk: 35, t: 8 }, { d: 180, blf: 1, x: 7, y: -14, fh: 20, fk: 100, bh: 95, bk: 0, t: -22, hit: "bfoot", jump: 1 }, { d: 160, x: 6, y: 0, land: 1 }],
+  // まもる：相手の パンチ・キックが 右から 来る
+  guard: [{ d: 260, fs: 15, fe: 165, bs: 10, be: 170, t: 18, fk: 20, bk: 20, block: 1, inc: "fist", hit: "head" }, { d: 300, fs: 15, fe: 165, bs: 10, be: 170, t: 18, fk: 20, bk: 20 }],
+  check: [{ d: 260, fh: 80, fk: 110, t: -4, block: 1, inc: "kick", hit: "fshin" }, { d: 300, fh: 80, fk: 110, t: -4 }],
+  parry: [{ d: 200, fs: 80, fe: 80, t: 10 }, { d: 90, fs: 35, fe: 120, t: 10, block: 1, inc: "fist", hit: "ffist", trail: "ffist" }, { d: 200, fs: 35, fe: 120, t: 10 }],
+  leanback: [{ d: 260, t: -38, x: -4, fh: 30, bh: -30, block: 1, inc: "miss", hit: "head" }, { d: 250, t: -38, x: -4, fh: 30, bh: -30 }],
+  // クリンチ：ふみこんで くびを つかみ、ひきよせて ひざ
+  clinch: [{ d: 150, x: 10, fs: 110, fe: 50, bs: 105, be: 55, t: 15, bfront: 1 }, { d: 140, x: 10, fs: 80, fe: 60, bs: 75, be: 60, t: 20, bfront: 1, hit: "ffist", soft: 1 }, { d: 130, x: 10, blf: 1, bfront: 1, fs: 80, fe: 60, bs: 75, be: 60, bh: 100, bk: 120, t: -5, hit: "bknee" }],
+};
+
+// プロレス（ゴウ）
+Object.assign(ANIM, {
+  chop: [{ d: 130, fs: 150, fe: 40, t: -5, f: .85 }, { d: 90, fs: 80, fe: 10, t: 20, f: .8, hit: "fhand" }],
+  lariat: [{ d: 150, bs: -50, be: 5, t: 0, bh: -30 }, { d: 130, x: 10, bfront: 1, bs: 92, be: 5, t: 22, f: .8, bh: -40, bk: 20, hit: "barm" }],
+  forearm: [{ d: 110, fs: 40, fe: 130, t: 0 }, { d: 100, fs: 88, fe: 92, t: 22, x: 3, hit: "fwrist" }],
+  headbutt: [{ d: 160, t: -28, fs: 30, fe: 140, bs: 25, be: 140 }, { d: 100, t: 38, x: 5, hit: "head" }],
+  dropkick: [{ d: 130, fk: 40, bk: 40, t: 10 }, { d: 210, x: 12, y: -30, blf: 1, fh: 92, fk: 0, bh: 88, bk: 0, t: -70, fs: 150, fe: 20, bs: 160, be: 20, hit: "ffoot", jump: 1 }, { d: 160, x: 10, y: 0, t: -95, blf: 1, fh: 88, fk: 0, bh: 84, bk: 6, fs: -95, fe: 0, bs: -85, be: 0, land: 1 }, { d: 300, x: 10, t: -95, blf: 1, fh: 88, fk: 0, bh: 84, bk: 6, fs: -95, fe: 0, bs: -85, be: 0 }, { d: 260, x: 8, t: 25, fh: 70, fk: 110, bh: 40, bk: 120 }],
+  bigboot: [{ d: 120, fh: 60, fk: 95, t: -5 }, { d: 120, fh: 118, fk: 0, t: -28, hit: "ffoot" }],
+  enzui: [{ d: 120, fk: 40, bk: 40, t: 8 }, { d: 220, y: -14, x: 6, f: .6, blf: 1, bh: 135, bk: 0, fh: -20, fk: 60, t: -65, hit: "bfoot", jump: 1 }, { d: 200, x: 4, y: 0, land: 1 }],
+  spinheel: [{ d: 150, f: -1, t: 10 }, { d: 150, f: 1, blf: 1, bh: 100, bk: 0, t: -32, hit: "bheel" }, { d: 140, blf: 1, bh: 50, bk: 50 }],
+  shoulder: [{ d: 150, t: 30, fs: 70, fe: 90, bs: 30, be: 110, fk: 25, bk: 25 }, { d: 130, x: 14, t: 35, bh: -45, bk: 10, fs: 70, fe: 90, hit: "fsh" }],
+  spear: [{ d: 150, t: 45, fk: 45, bk: 45, fs: 100, fe: 40, bs: 95, be: 40 }, { d: 140, x: 16, t: 72, bh: -55, bk: 0, fk: 30, fs: 110, fe: 30, bs: 105, be: 30, bfront: 1, hit: "fsh" }],
+  crosschop: [{ d: 130, fk: 40, bk: 40, fs: 150, fe: 60, bs: 150, be: 60, bfront: 1 }, { d: 200, x: 12, y: -14, fs: 90, fe: 5, bs: 86, be: 5, bfront: 1, fh: 40, fk: 90, bh: -10, bk: 80, hit: "fhand", jump: 1 }, { d: 200, x: 8, y: 0, land: 1 }],
+  pose: [{ d: 220, fs: 90, fe: 90, bs: 90, be: 90, bfront: 1, t: -5, hit: "farm", pose: 1 }, { d: 600, fs: 90, fe: 90, bs: 90, be: 90, bfront: 1, t: -5 }],
+});
+// 敵の うごき：やられる・パンチ・キック（D は 当たるまでの 時間）
+const DOWN = [{ d: 120, t: -40, x: -6, fs: 150, fe: 20, bs: 160, be: 20 }, { d: 240, t: -95, x: -7, blf: 1, fh: 88, fk: 0, bh: 84, bk: 6, fs: -95, fe: 0, bs: -85, be: 0 }, { d: 700, t: -95, x: -7, blf: 1, fh: 88, fk: 0, bh: 84, bk: 6, fs: -95, fe: 0, bs: -85, be: 0 }];
+const LEAN = [{ d: 200, t: -38, x: -5, fh: 30, bh: -30 }, { d: 260, t: -38, x: -5, fh: 30, bh: -30 }];
+const GUARD = [{ d: 200, fs: 15, fe: 165, bs: 10, be: 170, t: 18, fk: 20, bk: 20 }, { d: 420, fs: 15, fe: 165, bs: 10, be: 170, t: 18, fk: 20, bk: 20 }];
+const HURT = [{ d: 90, t: -22, x: -5, fs: 70, fe: 140, bs: 60, be: 150, fk: 20 }, { d: 240, t: -22, x: -5, fs: 70, fe: 140, bs: 60, be: 150, fk: 20 }];
+const EATK = {
+  fist: D => [{ d: D * .55, fs: 10, fe: 140, t: 0 }, { d: D * .45, fs: 92, fe: 0, t: 14 }, { d: 260, fs: 92, fe: 0, t: 14 }],
+  kick: D => [{ d: D * .55, blf: 1, bh: 15, bk: 80, t: -5 }, { d: D * .45, blf: 1, bh: 55, bk: 0, t: -15 }, { d: 260, blf: 1, bh: 55, bk: 0, t: -15 }],
+};
+const EATK_PT = { fist: "ffist", kick: "bshin" };
+let trail = [];
+let anim = null, hlPart = null, hlUntil = 0;
+const P = player.P;
+const ease = t => 1 - Math.pow(1 - t, 3);
+function runSeq(A, seq, onDone, opt = {}) { A.anim = { seq: opt.keep ? seq : seq.concat([Object.assign({}, G, { d: 220 })]), i: 0, t0: performance.now(), from: Object.assign({}, A.P), res: onDone || (() => {}), done: {}, onHit: opt.onHit, home: opt.home, keep: opt.keep }; }
+const seqOf = arr => arr.map(k => Object.assign({}, G, k));
+function play(id, opt = {}) {
+  return new Promise(res => {
+    const seq = ANIM[id].map(k => Object.assign({}, G, k));
+    runSeq(player, seq, res, { onHit: opt.onHit }); anim = player.anim;
+    // 敵が ちょうど いい ところへ 近づく（当たる ところの 高さに いちばん 近い 体の 場所を そろえる）
+    const hk = seq.find(k => k.hit && !k.block && !k.pose);
+    if (hk) {
+      const q = fkA(player, hk)[hk.hit], e0 = fkA(Object.assign({}, enemy, { base: 0 }), G);
+      const body = ["head", "chest", "stomach", "hip", "fknee"].map(n => e0[n]).sort((a, b) => Math.abs(a[1] - q[1]) - Math.abs(b[1] - q[1]))[0];
+      let bt = body[0] - q[0] - 6;                                         // 当たる ところの 少し 先に 体の まん中
+      if (hk.hit !== "head") bt = Math.min(bt, e0.head[0] - fkA(player, hk).head[0] - 13);   // 顔と 顔は はなす（ずつきに 見えない ように）
+      enemy.baseTo = Math.max(-4, Math.min(40, bt - (opt.miss ? 9 : 0)));
+    }
+    const ik = seq.find(k => k.inc);
+    if (ik) {
+      const kind = ik.inc === "kick" ? "kick" : "fist", atk = EATK[kind](ik.d - 40), strike = Object.assign({}, G, atk[1]);
+      const target = ik.inc === "miss" ? fkA(player, G)[ik.hit] : fkA(player, ik)[ik.hit];
+      const sx = fkA(Object.assign({}, enemy, { base: 0 }), strike)[EATK_PT[kind]];
+      enemy.baseTo = Math.max(-4, Math.min(40, sx[0] - target[0] - (ik.inc === "miss" ? -1 : 3)));
+      enemy.base = enemy.baseTo;
+      ik.startEnemy = () => runSeq(enemy, atk.map(k => Object.assign({}, G, k)));
+    }
+    SFX.whoosh();
+  });
+}
+function enemyStrike(seq, onHit) {
+  return new Promise(res => {
+    const hk = seq.find(k => k.hit), q = fkA(Object.assign({}, enemy, { base: 0 }), hk)[hk.hit], pp = fkA(player, G), e0 = fkA(Object.assign({}, enemy, { base: 0 }), hk);
+    const body = ["head", "chest", "stomach", "hip", "fknee"].map(n => pp[n]).sort((a, b) => Math.abs(a[1] - q[1]) - Math.abs(b[1] - q[1]))[0];
+    let b = q[0] - (body[0] + 6);
+    if (hk.hit !== "head") b = Math.min(b, e0.head[0] - pp.head[0] - 13);
+    enemy.baseTo = Math.max(-4, Math.min(40, b));
+    runSeq(enemy, seq, res, { onHit, home: true }); SFX.whoosh();
+  });
+}
+function stepActor(A, now) {
+  const an = A.anim;
+  if (!an) { if (!A.down) A.P.y = 0; return; }
+  const k = an.seq[an.i], u = Math.min(1, (now - an.t0) / k.d);
+  if (k.startEnemy && !an.done["e" + an.i]) { an.done["e" + an.i] = 1; k.startEnemy(); }
+  for (const key in G) A.P[key] = an.from[key] + (k[key] - an.from[key]) * ease(u);
+  if (A === player) {
+    const tk = k.trail || k.hit; if (tk && !k.block && !k.pose) { const q = fkA(player)[tk]; if (q) trail.push({ x: q[0], y: q[1], life: 14 }); }
+    if (k.jump && !an.done["j" + an.i]) { an.done["j" + an.i] = 1; SFX.jump(); }
+  }
+  if (u >= 1) {
+    if (k.hit && !an.done[an.i]) { an.done[an.i] = 1; if (an.onHit) an.onHit(k); else if (A === player) impact(k); }
+    if (A === player && k.land) SFX.land();
+    an.i++; an.from = Object.assign({}, A.P); an.t0 = now + (A === player && k.hit ? 90 : 0);
+    if (an.i >= an.seq.length) { A.anim = null; if (!an.keep) Object.assign(A.P, G); if (A === player) { anim = null; enemy.baseTo = 0; } if (an.home) enemy.baseTo = 0; an.res(); }
+  }
+}
+function step(now) {
+  stepActor(player, now); stepActor(enemy, now);
+  enemy.base += (enemy.baseTo - enemy.base) * .18;
+  for (const A of [player, enemy]) A.tail += ((A.anim ? -A.P.x * .3 - (A.P.f < 0 ? 3 : 0) : Math.sin(now / 300) * .8) - A.tail) * .15;
+  render(now);
+  requestAnimationFrame(step);
+}
+function impact(k) {
+  const q = fkA(player)[k.hit];
+  hlPart = k.hit; hlUntil = performance.now() + 700;
+  if (k.pose) { SFX.ok(); for (let i = 0; i < 3; i++) setTimeout(() => spark(q[0] + (Math.random() - .5) * 16, q[1] - 6 + (Math.random() - .5) * 10, 6, [9, 12, 14]), i * 120); return; }
+  if (k.block) { SFX.block(); spark(q[0] + 3, q[1], 8, [15, 12]); return; }
+  SFX.hit(); spark(q[0] + 1, q[1], 16);
+  runSeq(enemy, HURT.map(h => Object.assign({}, G, h)));
+  wrap.classList.remove("shake"); void wrap.offsetWidth; wrap.classList.add("shake");
+}
+function cancelAnim() {
+  for (const A of [player, enemy]) if (A.anim) { const r = A.anim.res; A.anim = null; Object.assign(A.P, G); r(); }
+  anim = null; enemy.baseTo = 0;
+}
+let lastP = null, hlFixed = null;
+let scene = {}, fx = [];
+// ロボット「Indomitable」：ドット絵（x＝まん中、y＝足の 下）
+// ロボット「Indomitable」の ドット絵（右むき・SD）。色は オリジナル：白・黒・オレンジ、水色の 目
+const ROBO = [
+  "..........oo....................................",
+  "..........oYYo..................................",
+  "...........oYYo.................................",
+  "............oYYo................................",
+  ".............oYYoo..............................",
+  "..............oYYYo.............................",
+  ".........oo....oYYYoooo.........................",
+  "........oCCo..ooWWYYWWWoo.......................",
+  "........oLLo.oWWWWWWWWWWWo......................",
+  "........oGGooWWWWWWWBBBBBWo.....................",
+  "........oGGoWWWWWWWBBBBBBBBo....................",
+  ".......ooGGoWRRWWWWWBBBBBBBBo...................",
+  "......oBBBBoWRRWWWWWWoBBBBBBo...................",
+  ".....oBBBBBoWRRWWWWWoKKoBBBoKo..................",
+  ".....oBBBBBoWRRWWWWWoKEEEoBoEEo.................",
+  ".....oBBBBBoWWWWWWWWoKKEEEKEEEKo................",
+  "......oBBBoWWWWWWWWWoKKKKKKKKKo.................",
+  ".......oooooWWWWWWWWoGLGLGLGo...................",
+  ".........oooWWWWWWWWWoRRRRRo....................",
+  ".......ooLLLooWWWWWWWWoRRRo.....................",
+  "......oLLLLLLLooooooooooooooooooo...............",
+  ".....oLLLLLLLLoBBBBBBBBBoWWWWWWWWWoo............",
+  ".....oRRRRRRRRoBBYYBBBBBoWWWWWWWWWWWo...........",
+  ".....oLLLLLLLLoBBBYYBBBBoRRRRRRRRRRRWo..........",
+  "......oLLLLLLoBBBBBBYYBBoWWWWWWWWWWWWo..........",
+  ".......oGGGGo.oBBCCBBBBBooWWWWWWWWWWo...........",
+  ".......oGGGGo.oBBCCBBBBBo.ooGGGGGGoo............",
+  ".......oWWWWo.oBBBBBBBBBo...oGGGGGo.............",
+  ".......oWWWWo.oYYYYYYYYYo...oWWWWWWo............",
+  ".......oLLLLo..oRRRYRRRo....oWWRRWWo............",
+  ".......oKKKKo..oRRRYRRRo....oWWWWWWWo...........",
+  "........oooo..oWWWWoWWWWo...oKKKKKKKo...........",
+  "..............oGGGGoGGGGo....ooooooo............",
+  ".............oWWWWWoWWWWWo......................",
+  ".............oWBBWWoWBBWWo......................",
+  "............oWWBBWWoWWBBWWo.....................",
+  "............oWWWWWWoWWWWWWo.....................",
+  "............oBBBBBBoBBBBBBo.....................",
+  "............oBBBBBBoBBBBBBo.....................",
+  "...........oWWWWWWWoWWWWWWWo....................",
+  "...........oRRRRRRRoRRRRRRRRo...................",
+  "..........oRRRRRRRRoRRRRRRRRRo..................",
+  "..........oooooooooooooooooooo.................."];
+const ROBO_C = { o: 1, W: 12, L: 24, G: 25, B: 18, R: 32, Y: 13, C: 26, K: 1, E: 26 };
+const RS = 1.4;   // ロボットの 大きさ（ドット絵を 1.4 ばい）
+const ROBO_AT = { ox: 19, oy: 43, core: [17.5, 25.5], eye: [26, 14], fist: [33, 30], sh: [30, 21], back: [10, 9] };
+const bob = r => r.hover ? Math.round(Math.sin(performance.now() / 230) * 1.6) : 0;
+function drawRobot(r) {
+  const now = performance.now();
+  if (r.blink && now < r.blink && (now / 70 | 0) % 2) return;                                     // やられたら チカチカ（動画と おなじ）
+  const x0 = Math.round(r.x - ROBO_AT.ox * RS + (r.shake ? (Math.random() - .5) * 3 : 0)), y0 = Math.round(r.y - ROBO_AT.oy * RS) + bob(r);
+  if (r.hover) { const L = r.boost ? 9 : 4; for (let i = 0; i < L; i++) { const w = (r.boost ? 3 : 2) - i * (r.boost ? .3 : .45); if (w <= 0) break;   // せなかと 足の あおい ジェット
+    disc(ch, x0 + ROBO_AT.back[0] * RS - 3 - i * 1.6, y0 + ROBO_AT.back[1] * RS + 4 + i * .9 + Math.random(), w, i < 2 ? 12 : 26);
+    disc(ch, x0 + 15 * RS - i * 1.2, y0 + 43 * RS + i * 1.2 + Math.random(), w * .8, i < 1 ? 12 : 26); } }
+  if (r.flame) for (let i = 0; i < 4; i++) { disc(ch, x0 + 15 * RS, y0 + 43 * RS + i * 3 + Math.random() * 2, 3 - i * .6, i ? 9 : 13); disc(ch, x0 + 23 * RS, y0 + 43 * RS + i * 3 + Math.random() * 2, 3 - i * .6, i ? 9 : 13); disc(ch, x0 + 9 * RS - i * 2, y0 + 14 * RS + i * 2, 2.4 - i * .4, i ? 9 : 26); }
+  for (let j = 0; j < ROBO.length; j++) { const row = ROBO[j]; for (let i = 0; i < row.length; i++) { const c = ROBO_C[row[i]]; if (!c) continue;
+    for (let yy = Math.floor(j * RS); yy < Math.floor((j + 1) * RS); yy++) for (let xx = Math.floor(i * RS); xx < Math.floor((i + 1) * RS); xx++) px(ch, x0 + xx, y0 + yy, c); } }
+  if (r.charge) disc(ch, x0 + ROBO_AT.core[0] * RS, y0 + ROBO_AT.core[1] * RS, 1.5 + r.charge * 3.4, r.charge > .5 ? 12 : 9);
+  if (r.saber != null) { const f = [x0 + ROBO_AT.fist[0] * RS, y0 + ROBO_AT.fist[1] * RS], a2 = r.saber * Math.PI / 180, L = 30, e = [f[0] + Math.sin(a2) * L, f[1] - Math.cos(a2) * L]; seg(ch, f, e, 2.4, 31); seg(ch, f, e, 1, 12); }
+}
+const tween = (o, k, to, ms) => new Promise(res => { const from = o[k], t0 = performance.now(); const f = () => { const u = Math.min(1, (performance.now() - t0) / ms); o[k] = from + (to - from) * (u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2); u < 1 ? requestAnimationFrame(f) : res(); }; f(); });
+function render(now) {
+  ch.fill(0);
+  if (scene.robot && scene.robot.back) drawRobot(scene.robot);
+  if (!scene.noEnemy) drawActor(enemy, null);
+  const p = scene.hidePlayer ? fkA(player) : drawActor(player, (now < hlUntil || hlFixed) ? (hlFixed || hlPart) : null);
+  if (scene.robot && !scene.robot.back) drawRobot(scene.robot);
+  if (scene.micro) drawMicro(scene.micro);
+  if (scene.axo) drawAxo(scene.axo);
+  if (scene.ufo) { const u = scene.ufo, t = performance.now(); disc(ch, u.x, u.y - 3, 6, 26); for (let i = -14; i <= 14; i++) { seg(ch, [u.x + i, u.y], [u.x + i, u.y + 2], .6, Math.abs(i) > 11 ? 25 : 24); }
+    for (let k = 0; k < 5; k++) px(ch, u.x - 10 + k * 5, u.y + 1, ((t / 150 | 0) + k) % 2 ? 13 : 29);
+    if (u.beam) for (let yy = u.y + 3; yy < GROUND; yy += 2) for (let i = -(yy - u.y) / 4; i <= (yy - u.y) / 4; i += 2) px(ch, u.x + i, yy, 14); }
+  fx = fx.filter(e => e.until > now); for (const e of fx) e.draw(now);
+  const o = outline(), d = img.data; d.set(curBg);
+  if (scene.warp) for (let k = 0; k < 40; k++) { const x = (k * 37) % W, y0 = ((k * 23 + now / 2 * (1 + k % 3)) % (H + 20)) - 20; for (let y = y0; y < y0 + 10; y++) if (y >= 0 && y < H) { const j = (Math.floor(y) * W + x) * 4; d[j] = d[j + 1] = d[j + 2] = 200; } }
+  for (let i = 0; i < W * H; i++) { const c = ch[i] || o[i]; if (!c) continue; const rgb = RGB[c]; d[i * 4] = rgb[0]; d[i * 4 + 1] = rgb[1]; d[i * 4 + 2] = rgb[2]; d[i * 4 + 3] = 255; }
+  for (const A of [player, enemy]) {    // かげ
+    if ((A === player && scene.hidePlayer) || (A === enemy && scene.noEnemy)) continue;
+    const sx = Math.round(fkA(A).hip[0]);
+    for (let i = -7; i <= 7; i++) { const x = sx + i, j = ((GROUND + 1) * W + x) * 4; if (x >= 0 && x < W) { d[j] *= .6; d[j + 1] *= .6; d[j + 2] *= .6; } }
+  }
+  trail = trail.filter(t => (t.life -= 1) > 0);
+  for (let i = 1; i < trail.length; i++) {           // こぶし・足の 通った あと
+    const a = trail[i - 1], b = trail[i], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y)));
+    for (let k = 0; k <= n; k++) { const x = Math.round(a.x + (b.x - a.x) * k / n), y = Math.round(a.y + (b.y - a.y) * k / n);
+      if (x < 0 || y < 0 || x >= W || y >= H || ch[y * W + x]) continue; const j = (y * W + x) * 4, al = b.life / 14 * .85;
+      d[j] = d[j] * (1 - al) + 255 * al; d[j + 1] = d[j + 1] * (1 - al) + 244 * al; d[j + 2] = d[j + 2] * (1 - al) + 180 * al; }
+  }
+  sparks = sparks.filter(s => (s.life -= 1) > 0);
+  for (const s of sparks) { s.x += s.vx; s.y += s.vy; const x = Math.round(s.x), y = Math.round(s.y); if (x >= 0 && y >= 0 && x < W && y < H) { const rgb = RGB[s.c], j = (y * W + x) * 4; d[j] = rgb[0]; d[j + 1] = rgb[1]; d[j + 2] = rgb[2]; } }
+  cx.putImageData(img, 0, 0);
+  lastP = p;
+}
+const wrap = document.getElementById("wrap");
+requestAnimationFrame(step);
+
+// ================= 画面 =================
+const $panel = document.getElementById("panel"), ban = document.getElementById("ban"), sub = document.getElementById("sub"), bub = document.getElementById("bub");
+const hira = s => String(s).replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const PART = Object.fromEntries(DATA.parts.map(p => [p.en, p]));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function banner(en, ja) { ban.textContent = en; sub.textContent = hira(ja || ""); [ban, sub].forEach(e => { e.classList.remove("on"); void e.offsetWidth; e.classList.add("on"); }); }
+function bubble(partKey, en, ja) {
+  if (!lastP || !partKey) { bub.hidden = true; return; }
+  const q = fkA(Object.assign({}, player, { P: G }))[partKey] || lastP[partKey]; const r = cv.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+  bub.style.left = (q[0] / W * r.width + r.left - wr.left) + "px"; bub.style.top = (q[1] / H * r.height + r.top - wr.top) + "px";
+  bub.innerHTML = `${esc(en)}<small>${esc(hira(ja))}</small>`; bub.hidden = false;
+}
+const CATEN = { punch: "Punch", elbow: "Elbow", knee: "Knee", kick: "Kick", teep: "Teep", guard: "Defense", w_hit: "Strike", w_kick: "Kick", w_rush: "Tackle", w_pose: "Pose" };
+const PARTKEY = { head: "head", chin: "chin", neck: "neck", shoulder: "fsh", chest: "chest", stomach: "stomach", hip: "hip", arm: "farm", elbow: "felbow",
+  wrist: "fwrist", hand: "fhand", fist: "ffist", thigh: "fthigh", knee: "fknee", shin: "fshin", ankle: "fankle", foot: "ffoot", heel: "fheel" };
+let mode = "moves", busy = false, cat = "punch", who = localStorage.mt_who || "nam";
+const WHO = { nam: { enemy: "go", sport: "Muay Thai", ja: "ムエタイ", cat: "punch" }, go: { enemy: "mask", sport: "Pro wrestling", ja: "プロレス", cat: "w_hit" } };
+const myName = () => STYLE[who].name;
+const myMoves = () => DATA.moves.filter(m => DATA.cats.find(c => c.id === m.cat).who === who);
+function setWho(w) {
+  who = w; localStorage.mt_who = w; cancelAnim(); moveTok++; busy = false;
+  player.style = w; enemy.style = WHO[w].enemy; cat = WHO[w].cat; fight = null;
+  document.querySelectorAll(".who button").forEach(b => b.classList.toggle("on", b.dataset.w === w));
+  document.getElementById("title").textContent = (w === "nam" ? "🥊 ムエタイ" : "💪 プロレス") + " えいご";
+  banner(WHO[w].sport + "!", `${myName()} VS ${STYLE[WHO[w].enemy].name}`);
+  say(DATA.extra[`${myName()} versus ${STYLE[WHO[w].enemy].name}!`]);
+  document.getElementById("vs").innerHTML = [myName(), STYLE[WHO[w].enemy].name].map((n, i) => `<button data-n="${n}">${i ? "" : "🔊 "}${n}${i ? " 🔊" : ""}</button>`).join("<b>VS</b>");
+  setMode(mode === "quiz" ? "moves" : mode);
+  if (mode === "fight") return;
+}
+document.getElementById("vs").onclick = e => { const b = e.target.closest("button"); if (b) { ac(); say(DATA.extra[b.dataset.n]); } };
+// 冒険の とちゅう（1 人目より 先）で タブ・キャラを 押したら、さいしょからに なる前に 確認する
+const midAdventure = () => !!fight && mode === "fight" && fight.stage > 0 && !(fight.alien && fight.alien.phase === "win") && !(fight.micro && fight.micro.phase === "end");
+const okLeave = () => !midAdventure() || confirm("ぼうけんの とちゅうだよ。ほかを えらぶと、さいしょから に なるよ。いい？");
+document.querySelector(".who").onclick = e => { const b = e.target.closest("button"); if (b) { ac(); if (!okLeave()) return; setWho(b.dataset.w); } };
+document.querySelector(".tabs").onclick = e => { const b = e.target.closest("button"); if (!b) return; ac(); if (b.dataset.m !== "fight" && !okLeave()) return; setMode(b.dataset.m); };
+function setMode(m) {
+  mode = m; hlFixed = null; bub.hidden = true; quiz = null;
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
+  sayEpoch++; voice.pause(); if (vDone) vDone();
+  if (m !== "fight") leaveFight();
+  ({ moves: movesPanel, body: bodyPanel, quiz: quizPanel, fight: fightPanel })[m]();
+}
+
+// --- わざ ---
+let moveTok = 0;
+async function doMove(mv, withSentence = true) {
+  // 技の とちゅうでも、もう一度 押したら すぐ やりなおす
+  const my = ++moveTok; cancelAnim(); busy = true;
+  bub.hidden = true; hlFixed = null;
+  banner(mv.en + "!", mv.ja);
+  // 文は 技の 名前で はじまるので、名前と 文を 続けて 読むと 名前が 2 回 聞こえる → 文を 1 回だけ 読む（12/11 ユーザー：かぶって 聞こえる）
+  const spoken = say(withSentence ? mv.sau : mv.au);
+  await play(mv.id);
+  if (my !== moveTok) return;
+  if (withSentence) { const pk = ANIM[mv.id].find(k => k.hit)?.hit; hlFixed = pk; await spoken; if (my !== moveTok) return; hlFixed = null; }
+  busy = false;
+}
+function movesPanel() {
+  const list = DATA.moves.filter(m => m.cat === cat);
+  $panel.innerHTML = `<div class="cats">${DATA.cats.filter(c => c.who === who).map(c => `<button data-c="${c.id}" class="${c.id === cat ? "on" : ""}">${esc(CATEN[c.id] || c.id)} <small>${esc(hira(c.ja))}</small></button>`).join("")}</div>
+    <div class="info" id="info"><div class="t">わざを 押してね。${esc(myName())}が やってみせるよ！</div></div>
+    <div class="moves">${list.map(m => `<button class="mv" data-id="${m.id}"><b>${esc(m.en)}</b><span>${esc(hira(m.ja))}</span>${m.thai ? `<i>${esc(m.thai)}</i>` : ""}</button>`).join("")}</div>`;
+  $panel.onclick = e => {
+    const c = e.target.closest("[data-c]"); if (c) { cat = c.dataset.c; return movesPanel(); }
+    const s = e.target.closest(".snd"); if (s) return say(s.dataset.a);
+    const b = e.target.closest(".mv"); if (!b) return;
+    const mv = DATA.moves.find(m => m.id === b.dataset.id), pt = PART[mv.part];
+    document.querySelectorAll(".mv").forEach(x => x.classList.toggle("now", x === b));
+    document.getElementById("info").innerHTML = `<div class="t"><b>${esc(mv.en)}</b>　${esc(hira(mv.ja))}${mv.thai ? `（タイ語：${esc(mv.thai)}）` : ""}<br>
+      つかう ところ：<b style="font-size:16px;color:#63e6be">${esc(pt.en)}</b>（${esc(hira(pt.ja))}）　「${esc(mv.say)}」</div>
+      <button class="snd" data-a="${mv.au}">🔊 なまえ</button><button class="snd" data-a="${mv.sau}">🔊 文</button>`;
+    doMove(mv);
+  };
+}
+// --- からだ ---
+function bodyPanel() {
+  $panel.innerHTML = `<div class="info"><div class="t">${esc(myName())}の からだを 押してみよう！ 下の ボタンでも いいよ。</div><button class="snd" id="all">🔊 ぜんぶ</button></div>
+    <div class="parts">${DATA.parts.map(p => `<button class="pt" data-p="${p.en}"><b>${esc(p.en)}</b>${esc(hira(p.ja))}</button>`).join("")}</div>`;
+  $panel.onclick = async e => {
+    if (e.target.id === "all") { for (const p of DATA.parts) { if (mode !== "body") return; showPart(p.en); await say(p.au); await wait(250); } return; }
+    const b = e.target.closest(".pt"); if (b) { showPart(b.dataset.p); say(PART[b.dataset.p].au); }
+  };
+}
+function showPart(en) {
+  hlFixed = PARTKEY[en]; const p = PART[en]; bubble(PARTKEY[en], p.en, p.ja);
+  document.querySelectorAll(".pt").forEach(x => x.classList.toggle("now", x.dataset.p === en));
+}
+function partAt(ev) {
+  const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * W, y = (ev.clientY - r.top) / r.height * H;
+  const p = fkA(player); let best = null, bd = 1e9;
+  for (const [en, k] of Object.entries(PARTKEY)) { const q = p[k]; const d = Math.hypot(q[0] - x, q[1] - y); if (d < bd) { bd = d; best = en; } }
+  return bd <= 6 ? best : null;
+}
+cv.addEventListener("click", ev => {
+  ac();
+  const en = partAt(ev);
+  if (mode === "body" && en) { showPart(en); say(PART[en].au); }
+  else if (mode === "quiz" && quiz && quiz.cur && quiz.cur.type === "touch") quizTouch(en);
+  else if (mode === "moves" && !busy) { const r = cv.getBoundingClientRect(); if ((ev.clientX - r.left) / r.width * W > fkA(enemy).hip[0] - 8) { SFX.hit(); runSeq(enemy, HURT.map(h => Object.assign({}, G, h))); } }
+});
+
+// --- クイズ ---
+let quiz = null;
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function quizPanel() {
+  $panel.innerHTML = `<div class="info"><div class="t">10 もん！「からだを さわる」と「わざの 名前」の 2 しゅるい。</div></div><button class="big" id="go">🔔 FIGHT!</button>`;
+  $panel.onclick = e => { if (e.target.id === "go") startQuiz(); };
+}
+function startQuiz() {
+  const qs = [];
+  const parts = shuffle(DATA.parts.slice()), moves = shuffle(myMoves().filter(m => m.id !== "guard"));
+  for (let i = 0; i < 10; i++) qs.push(i % 2 ? { type: "move", mv: moves[i] } : { type: "touch", part: parts[i] });
+  quiz = { qs, i: 0, res: [] }; SFX.bell(); say(DATA.extra["Fight!"]); banner("Fight!", ""); setTimeout(nextQ, 900);
+}
+function bar() { return `<div class="hp">${quiz.qs.map((_, i) => `<i class="${i < quiz.res.length ? (quiz.res[i] ? "ok" : "ng") : i === quiz.i ? "now" : ""}"></i>`).join("")}</div>`; }
+async function nextQ() {
+  if (!quiz) return;
+  hlFixed = null; bub.hidden = true;
+  if (quiz.i >= quiz.qs.length) {
+    const n = quiz.res.filter(Boolean).length;
+    $panel.innerHTML = bar() + `<div class="q"><b>${n} / 10</b><br>${n === 10 ? "パーフェクト！" : n >= 7 ? "すごい！" : "よく がんばったね！"}</div><button class="big" id="go">もう いちど</button>`;
+    banner(n === 10 ? "Perfect!" : "Great job!", ""); SFX.bell(); say(DATA.extra["Great job!"]);
+    $panel.onclick = e => { if (e.target.id === "go") startQuiz(); };
+    return;
+  }
+  const q = quiz.cur = quiz.qs[quiz.i]; q.miss = 0;
+  if (q.type === "touch") {
+    $panel.innerHTML = bar() + `<div class="q">${esc(myName())}の <b>${esc(q.part.en)}</b> を さわろう！<br><button class="snd" id="rep">🔊 もう いちど</button></div>`;
+    $panel.onclick = e => { if (e.target.id === "rep") say(q.part.touch); };
+    say(q.part.touch);
+  } else {
+    const opts = shuffle([q.mv, ...shuffle(myMoves().filter(m => m.id !== q.mv.id && m.id !== "guard")).slice(0, 2)]);
+    $panel.innerHTML = bar() + `<div class="q">この わざは なに？ <button class="snd" id="rep">▶ もう いちど 見る</button></div>
+      <div class="ch">${opts.map(o => `<button data-id="${o.id}">${esc(o.en)}</button>`).join("")}</div>`;
+    say(DATA.extra["Which move is this?"]);
+    let first = true;   // さいしょの 動きが おわるまでは 押しても 待つ（前の 問題の onclick を のこさない）
+    $panel.onclick = async e => {
+      if (first) return;
+      if (e.target.id === "rep") { cancelAnim(); busy = true; await play(q.mv.id); busy = false; return; }
+      const b = e.target.closest(".ch button"); if (!b || q.done) return;
+      if (b.dataset.id === q.mv.id) { q.done = 1; b.classList.add("ok"); SFX.ok(); banner(q.mv.en + "!", q.mv.ja); await say(q.mv.au); answer(q.miss === 0); }
+      else { q.miss++; b.classList.add("ng"); SFX.ng(); }
+    };
+    await wait(900); if (quiz?.cur !== q) return; busy = true; await play(q.mv.id); busy = false; first = false;
+  }
+}
+async function quizTouch(en) {
+  const q = quiz.cur; if (q.done) return;
+  if (en === q.part.en) {
+    q.done = 1; SFX.ok(); showPart(en); await say(q.part.au); answer(q.miss === 0);
+  } else { q.miss++; SFX.ng(); if (en) { showPart(en); say(PART[en].au); } if (q.miss >= 2) { await wait(900); showPart(q.part.en); } }
+}
+async function answer(ok) { quiz.res.push(ok); quiz.i++; await wait(700); nextQ(); }
+
+// ================= たたかう（ターンせい）=================
+// きまり：あいてが つぎに なにを するか 見て、Attack（わざを えらぶ）・Defend（まもる）・Dodge（よける）を えらぶ。
+// 小わざは ほぼ 当たるが 小さい、大わざは 当たりにくいが 大きい。あいての たいりょくが へるほど 当たりやすい。
+const TIER = { s: { dmg: 3, acc: .95, star: 1 }, m: { dmg: 5, acc: .8, star: 2 }, b: { dmg: 9, acc: .55, star: 3 } };
+const MTIER = { jab: "s", teep: "s", low: "s", sideteep: "s", chop: "s", forearm: "s",
+  cross: "m", hook: "m", uppercut: "m", overhand: "m", backfist: "m", elbow: "m", upelbow: "m", downelbow: "m", spearelbow: "m", knee: "m", diagknee: "m", round: "m", switch: "m", clinch: "m",
+  lariat: "m", headbutt: "m", bigboot: "m", shoulder: "m",
+  superman: "b", spinelbow: "b", flyelbow: "b", flyknee: "b", high: "b", axe: "b", spinkick: "b", jumpteep: "b", dropkick: "b", enzui: "b", spinheel: "b", spear: "b", crosschop: "b" };
+const ROSTER = { nam: ["go", "mask", "titan", "boss"], go: ["mask", "titan", "boss"] };
+const FOE = {
+  go: { hp: 30, dmg: { punch: 3, kick: 4, big: 7 }, w: { punch: 35, kick: 30, big: 15, guard: 20 }, hide: 0, big: "lariat" },
+  mask: { hp: 40, dmg: { punch: 4, kick: 5, big: 8 }, w: { punch: 30, kick: 30, big: 20, guard: 20 }, hide: .25, big: "dropkick" },
+  titan: { hp: 42, dmg: { punch: 4, kick: 5, big: 8 }, w: { punch: 30, kick: 25, big: 25, guard: 20 }, hide: .3, big: "spear" },
+  puppet: { hp: 50, dmg: { punch: 4, kick: 5, big: 9 }, w: { punch: 30, kick: 30, big: 20, guard: 20 }, hide: .3, big: "spear",
+    names: { punch: ["🍎 Forbidden Fruit!", "きんだんの かじつ"], kick: ["🐍 Serpent Strike!", "へびの いちげき"], big: ["🔥 Fiery Furnace!", "もえさかる かまど"], guard: ["🌑 Shadow Shield!", "やみの まく（がーど）"] } },
+  boss: { hp: 50, dmg: { punch: 4, kick: 6, big: 10 }, w: { punch: 30, kick: 25, big: 25, guard: 20 }, hide: .3, big: "spinheel" },
+};
+const INTENT = { punch: ["👊 Punch!", "パンチ", "Here comes a punch!"], kick: ["🦵 Kick!", "キック", "Here comes a kick!"], big: ["💥 Big attack!", "大わざ", "Here comes a big attack!"],
+  guard: ["🛡 Guard!", "ガード", "He is guarding!"], hide: ["❓ ???", "なにを するかな？", "What will he do?"] };
+const ITEM = Object.fromEntries(DATA.items.map(i => [i.id, i]));
+const MAXHP = 30;
+let fight = null;
+const ex = t => DATA.extra[t];
+const rnd = Math.random;
+function newFight(stage = 0, keep, foeOverride) {
+  const foe = foeOverride || ROSTER[who][stage];
+  fight = { stage, foe, hp: keep ? keep.hp : MAXHP, ehp: FOE[foe].hp, emax: FOE[foe].hp, items: keep ? keep.items : { bandage: 1, vitamins: 1 },
+    buff: {}, xray: 0, busy: false, view: "main", log: "", over: false, intent: null };
+  enemy.style = foe; enemy.nose = 0; curBg = foe === "boss" ? bgSpace : foe === "puppet" ? bgBelly : bgRing; scene = foe === "boss" ? { robot: { x: 22, y: GROUND - 8, pilot: 1, hover: 1 }, hidePlayer: true, mech: true } : {}; enemy.down = false; player.down = false; Object.assign(enemy.P, G); Object.assign(player.P, G); enemy.base = enemy.baseTo = 0;
+}
+function pickIntent() {
+  if (!fight || !FOE[fight.foe] || fight.over) return;
+  fight.veilDone = false;
+  const f = FOE[fight.foe], tot = Object.values(f.w).reduce((a, b) => a + b, 0); let r = rnd() * tot, k = "punch";
+  for (const [n, w] of Object.entries(f.w)) { if ((r -= w) < 0) { k = n; break; } }
+  fight.intent = k; fight.hidden = fight.xray <= 0 && rnd() < f.hide;
+  showIntent(true);
+}
+function showIntent(speak) {
+  const el = document.getElementById("intent");
+  if (!fight || fight.over || !fight.intent) { el.hidden = true; return; }
+  const nm = !fight.hidden && FOE[fight.foe].names && FOE[fight.foe].names[fight.intent];
+  const t = nm ? [nm[0], nm[1], fight.intent === "guard" ? "Shadow Shield" : `Here comes the ${nm[0].replace(/^\S+ /, "").replace("!", "")}!`] : INTENT[fight.hidden ? "hide" : fight.intent];
+  if (nm && fight.intent === "guard" && !fight.veilDone) { fight.veilDone = true; wordCard("veil", 1800); }
+  el.innerHTML = `${t[0]}<small>${esc(hira(t[1]))}</small>`; el.hidden = false;
+  const q = fkA(Object.assign({}, enemy, { base: 0 }), G).head, r = cv.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+  el.style.left = Math.min(r.width - 60, q[0] / W * r.width) + "px"; el.style.top = ((q[1] - 9) / H * r.height + r.top - wr.top) + "px";
+  if (speak) say(ex(t[2]));
+}
+function hud() {
+  const el = document.getElementById("hud");
+  if (!fight || (scene.robot && !scene.mech)) { el.hidden = true; return; }
+  const cls = v => v > .5 ? "" : v > .25 ? "mid" : "low";
+  const a = fight.hp / MAXHP, b = fight.ehp / fight.emax;
+  if (fight.fund) { const Fd = fight.fund, val = Fd.owned.reduce((a, c) => a + c.value, 0); el.innerHTML = `<div class="hp2">💼 Buyout fund　¥${Fd.cash}</div><div class="hp2 r">${Fd.owned.length ? `📈 ¥${Math.round(val)}` : `Investor ${Fd.inv}/${DATA.fund.investors.length}`}</div>`; el.hidden = false; return; }
+  if (fight.micro) { const M = fight.micro; el.innerHTML = `<div class="hp2">🫧 Amoeba ${"❤️".repeat(M.lives)}　🦠×${M.food}　${M.friends.map(k => MPIC[k]).join("")}${M.shield ? "🛡️" : ""}</div><div class="hp2 r">🔬 ${M.phase === "pond" ? `${M.found.length}/${DATA.micro.pond.length}` : `Cell ${M.qi || 0}/${DATA.micro.cell.length}`}</div>`; el.hidden = false; return; }
+  if (fight.alien) { const A2 = fight.alien; el.innerHTML = `<div class="hp2">🌍 Earth　🕊️ ${"■".repeat(Math.max(0, A2.peace))}${"□".repeat(Math.max(0, 10 - A2.peace))}</div><div class="hp2 r">👽 Alien Admiral</div>`; el.hidden = false; return; }
+  if (fight.store) { const S = fight.store; el.innerHTML = `<div class="hp2">🏪 ${esc(myName())} ¥${S.money}　⭐${S.stars}</div><div class="hp2 r">${S.rival ? `🏬 Evil ¥${Math.max(0, S.rmoney)}` : `Day ${S.day}`}</div>`; el.hidden = false; return; }
+  if (fight.dance) { const D2 = fight.dance; el.innerHTML = `<div class="hp2">${esc(myName())} ${"❤️".repeat(D2.lives)}${"🤍".repeat(3 - D2.lives)}</div><div class="hp2 r">Round ${Math.min(D2.round, D2.goal)} / ${D2.goal}　${"⭐".repeat(D2.round - 1)} Cinderella</div>`; el.hidden = false; return; }
+  el.innerHTML = `<div class="hp2">${scene.mech ? "🤖 Indomitable" : esc(myName())} ${fight.hp}<div class="bar"><i class="${cls(a)}" style="width:${a * 100}%"></i></div></div>
+    <div class="hp2 r">${fight.ehp} ${fight.foe === "axo" ? "😋 Axolotl（Hungry）" : esc(STYLE[fight.foe].name)}<div class="bar"><i class="${cls(b)}" style="width:${b * 100}%"></i></div></div>`;
+  el.hidden = false;
+}
+function popAt(A, txt, cls) {
+  const q = fkA(A).head, r = cv.getBoundingClientRect(), wr = wrap.getBoundingClientRect(), d = document.createElement("div");
+  d.className = "pop " + cls; d.textContent = txt;
+  d.style.left = (q[0] / W * r.width) + "px"; d.style.top = ((q[1] - 4) / H * r.height + r.top - wr.top) + "px";
+  wrap.appendChild(d); setTimeout(() => d.remove(), 1000);
+}
+function hitChance(id) {
+  if (fight.buff.sure) return 1;
+  const t = TIER[MTIER[id] || "m"]; let a = t.acc + (1 - fight.ehp / fight.emax) * .35 + (fight.buff.counter ? .25 : 0);
+  return Math.min(.98, a);
+}
+function leaveFight() { fight = null; curBg = bgRing; scene = {}; fx = []; player.base = 0; wrap.style.filter = wrap.style.transition = ""; enemy.style = WHO[who].enemy; enemy.style = WHO[who].enemy; enemy.down = player.down = false; Object.assign(enemy.P, G); Object.assign(player.P, G); hud(); showIntent(); }
+// 場面がわりの とちゅうで タブを かえた・やりなおした → そこで やめる（見た目も もどす）
+function gone(F) { if (fight === F && mode === "fight") return false; player.base = 0; wrap.style.filter = wrap.style.transition = ""; if (!fight || mode !== "fight") leaveFight(); return true; }
+function fightPanel() {
+  if (fight && fight.cook) return cookPanel();
+  if (fight && fight.dance) return dancePanel();
+  if (fight && fight.store) return storePanel();
+  if (fight && fight.fund) return fundPanel();
+  if (fight && fight.alien) return alienPanel();
+  if (fight && fight.micro) return microPanel();
+  if (!fight) { if (mode !== "fight") return; newFight(0); setTimeout(() => { banner(STYLE[fight.foe].name + "!", NAME_JA[fight.foe] || ("VS " + myName())); SFX.bell(); say(ex(`${STYLE[fight.foe].name} versus ${myName()}!`)).then(() => { if (fight && !fight.intent) pickIntent(); }); }, 100); }
+  hud(); showIntent();
+  const F = fight, dis = F.busy || F.over ? "disabled" : "";
+  const nItems = Object.values(F.items).reduce((a, b) => a + b, 0);
+  const bar = `<div class="fbar"><div class="log">${F.log || `${esc(STYLE[F.foe].name)}${NAME_JA[F.foe] ? `<small>（${esc(NAME_JA[F.foe].replace(/^[^（]*（|）$/g, ""))}）</small>` : ""}が つぎに なにを するか 見て、えらんでね。<br>Attack＝こうげき　Defend＝まもる　Dodge＝よける`}</div>
+    <button id="itm" ${dis}>🎒 Items ${nItems}</button></div>`;
+  if (F.over === "win" && F.foe === "puppet") {
+    $panel.innerHTML = bar + `<div class="q"><b>✨ Knockout!</b><br>…あれ？ なにかが ひかって いる…</div><button class="big" id="seal">Next! ▶<br><small>つぎへ</small></button>`;
+  } else if (F.over === "win") {
+    $panel.innerHTML = bar + (F.stage + 1 < ROSTER[who].length ? (ROSTER[who][F.stage + 1] === "boss" ? `<button class="big" id="robo">🤖 Get in the robot!<br><small>ろぼっとに のろう</small></button>` : `<button class="big" id="next">Next fighter! ▶<br><small>つぎの あいて</small></button>`) : `<div class="q"><b>🌏 You saved the galaxy!</b><br>らすぼすを たおした！ ぎんがを まもったよ！</div><button class="big" id="cookgo">🍳 Next!<br><small>つぎへ</small></button>`);
+  } else if (F.over === "lose") {
+    $panel.innerHTML = bar + `<button class="big" id="retry">Try again!<br><small>もう いちど</small></button>`;
+  } else if (F.view === "attack") {
+    const list = F.foe === "boss" ? MECH : F.foe === "puppet" ? BIBLE : myMoves().filter(m => MTIER[m.id]);
+    $panel.innerHTML = bar + `<div class="fmoves">${list.map(m => { const t = TIER[MTIER[m.id]];
+      return `<button data-id="${m.id}" ${dis}>${WPIC[m.id] ? `<span style="font-size:1.5em">${WPIC[m.id].w.filter(x => x.length > 1).map(x => x[0]).join(" ")}</span>` : ""}<b>${esc(m.en)}</b><span>${esc(hira(m.ja))}　${"★".repeat(t.star)}<br>ダメージ ${t.dmg}・あたる ${Math.round(hitChance(m.id) * 100)}%</span></button>`; }).join("")}
+      ${F.foe !== "boss" && F.foe !== "puppet" && myMoves().some(m => m.id === "pose") ? `<button data-id="pose" ${dis}><b>Flex</b><span>ちからこぶを みせる<br>つぎの わざ 2 ばい</span></button>` : ""}</div><button class="back" id="bk">← もどる</button>`;
+  } else if (F.view === "items") {
+    const ids = Object.keys(F.items).filter(k => F.items[k] > 0);
+    $panel.innerHTML = bar + `<div class="ilist">${ids.length ? ids.map(k => { const it = ITEM[k];
+      return `<button data-it="${k}" ${dis || (k === "ambulance" ? "disabled" : "")}><div><b>${esc(it.en)}</b>　${esc(hira(it.ja))}<div class="e">${esc(it.eff)}${k === "ambulance" ? "（たおれた ときに 自動で つかう）" : ""}</div></div><span class="n">×${F.items[k]}</span></button>`; }).join("") : `<div class="q">アイテムが ないよ。かつと もらえる！</div>`}</div>
+      <button class="back" id="bk">← もどる</button>`;
+  } else {
+    $panel.innerHTML = bar + `<div class="acts"><button class="a" data-act="attack" ${dis}>⚔ Attack<small>こうげき</small></button><button class="d" data-act="defend" ${dis}>🛡 Defend<small>まもる</small></button><button class="v" data-act="dodge" ${dis}>💨 Dodge<small>よける</small></button></div>`;
+  }
+  $panel.onclick = async e => {
+    const t = e.target.closest("button"); if (!t || t.disabled) return; ac();
+    if (t.id === "itm") { F.view = "items"; return fightPanel(); }
+    if (t.id === "bk") { F.view = "main"; return fightPanel(); }
+    if (t.id === "next") { if (F.leaving) return; F.leaving = true; F.busy = true;  newFight(F.stage + 1, { hp: Math.min(MAXHP, F.hp + 10), items: F.items }); fight.log = ""; return startRound(); }
+    if (t.id === "again") { newFight(0); return startRound(); }
+    if (t.id === "seal") { if (F.leaving) return; F.leaving = true; F.busy = true;  F.busy = true; fightPanel(); await toDance(); if (gone(F)) return; return startDance({ hp: MAXHP, items: F.items }); }
+    if (t.id === "cookgo") { if (F.leaving) return; F.leaving = true; F.busy = true;  F.busy = true; fightPanel(); await toKitchen(); if (gone(F)) return; return startCooking({ hp: MAXHP, items: F.items }); }
+    if (t.id === "robo") { if (F.leaving) return; F.leaving = true; F.busy = true;  const keep = { hp: MAXHP, items: F.items }; F.busy = true; fightPanel(); await toSpace(); if (gone(F)) return; newFight(F.stage + 1, keep); fight.log = ""; return startRound(); }
+    if (t.id === "retry") { newFight(F.stage, { hp: MAXHP, items: F.items }, F.foe === "puppet" ? "puppet" : null); return startRound(); }
+    if (t.dataset.act === "attack") { say(ex("Attack!")); F.view = "attack"; return fightPanel(); }
+    if (t.dataset.act) { say(ex(t.dataset.act === "defend" ? "Defend!" : "Dodge!")); return doTurn(t.dataset.act); }
+    if (t.dataset.id) return doTurn("attack", t.dataset.id);
+    if (t.dataset.it) return useItem(t.dataset.it);
+  };
+}
+async function toSpace() { const F = fight;
+  // ロボットが おりてくる → のりこむ → 宇宙へ → ラスボス
+  const r = { x: 22, y: -10, back: true }; scene = { robot: r, noEnemy: true }; showIntent(); document.getElementById("hud").hidden = true;
+  banner("Indomitable!", "ぜったいに まけない ろぼっと"); say(ex("Indomitable"));
+  r.flame = 1; SFX.jump(); await tween(r, "y", GROUND + 1, 1400); if (gone(F)) return; r.flame = 0; SFX.land();
+  await say(ex("Get in the robot!")); if (gone(F)) return;
+  await tween(player, "base", -12, 500); if (gone(F)) return; scene.hidePlayer = true; r.pilot = 1; r.back = false; player.base = 0; SFX.ok(); await wait(400); if (gone(F)) return;
+  banner("Blast off!", "はっしゃ！"); r.flame = 1; say(ex("Blast off!"));
+  for (let i = 0; i < 4; i++) setTimeout(() => SFX.whoosh(), i * 250);
+  await tween(r, "y", -70, 1300); if (gone(F)) return; scene.warp = true; curBg = bgSpace; banner("To outer space!", "うちゅうへ！"); await say(ex("To outer space!")); if (gone(F)) return; await wait(600); if (gone(F)) return;
+  scene.warp = false; r.y = -70; await tween(r, "y", GROUND + 1, 1300); if (gone(F)) return; r.flame = 0; SFX.land(); await wait(300); if (gone(F)) return;
+  await tween(r, "x", 22, 400); if (gone(F)) return; r.hover = 1; await tween(r, "y", GROUND - 8, 300); if (gone(F)) return; scene = { robot: r, hidePlayer: true, mech: true, noEnemy: true };
+  banner("The final boss!", "ラスボス"); await say(ex("The final boss!")); if (gone(F)) return;
+}
+async function startRound() {
+  fightPanel(); banner(STYLE[fight.foe].name + "!", NAME_JA[fight.foe] || ("VS " + myName())); SFX.bell();
+  await say(ex(`${STYLE[fight.foe].name} versus ${myName()}!`)); if (fight && !fight.intent) pickIntent();
+}
+async function useItem(k) {
+  const F = fight, it = ITEM[k]; F.items[k]--; F.view = "main";
+  let msg = "";
+  const heal = { bandage: 5, icepack: 8, medicine: 12, firstaid: 20 }[k];
+  if (heal) { const h = Math.min(MAXHP - F.hp, heal); F.hp += h; popAt(player, "+" + h, "heal"); msg = `たいりょくが ${h} ふえた！`; }
+  if (k === "vitamins") { F.buff.sure = 1; msg = "つぎの わざは かならず 当たる！"; }
+  if (k === "adrenaline") { F.buff.power = 2; msg = "つぎの わざは ダメージ 2 ばい！"; }
+  if (k === "xray") { F.xray = 3; F.hidden = false; msg = "あいての わざが 3 ターン 見える！"; }
+  SFX.ok(); for (let i = 0; i < 3; i++) setTimeout(() => spark(fkA(player).chest[0] + (rnd() - .5) * 12, fkA(player).chest[1] + (rnd() - .5) * 12, 5, [15, 12, 14]), i * 120);
+  F.log = `🎒 <b>${esc(it.en)}</b>（${esc(hira(it.ja))}）　${msg}`; hud(); fightPanel(); banner(it.en, it.ja);
+  await say(it.au); if (fight === F) say(it.sau);
+}
+const eSeq = { punch: [{ d: 170, fs: 10, fe: 140 }, { d: 110, fs: 92, fe: 0, t: 14, x: 4, hit: "ffist" }, { d: 200, fs: 92, fe: 0, t: 14, x: 4 }],
+  kick: [{ d: 170, blf: 1, bh: 15, bk: 80, t: -5 }, { d: 130, blf: 1, bh: 62, bk: 0, t: -15, bs: -50, be: 10, hit: "bshin" }, { d: 200, blf: 1, bh: 62, bk: 0, t: -15 }] };
+async function enemyAttack(kind, react) {
+  if (fight.foe === "puppet") return puppetAttack(kind, react);
+  // react：player の うごき（defend / dodge / null）。ダメージは よびだしがわで 計算
+  const seq = seqOf(kind === "big" ? ANIM[FOE[fight.foe].big] : eSeq[kind]);
+  let hitDone;
+  const p = enemyStrike(seq, () => { if (!hitDone) { hitDone = 1; react.onHit(); } });
+  if (react.anim) runSeq(player, seqOf(react.anim));
+  await p; await wait(150);
+}
+async function doTurn(act, mid) {
+  const F = fight; if (F.busy || F.over) return;
+  if (!F.intent) pickIntent();   // あいての わざが まだ きまって いない うちに おしても 止まらない ように
+  F.busy = true; F.view = "main"; fightPanel(); document.getElementById("intent").hidden = true;
+  const intent = F.intent, foe = FOE[F.foe];
+  let log = [];
+  if (act === "attack" && mid === "pose") {
+    F.buff.power = 2; banner("Flex!", "つぎの わざ 2 ばい"); say(DATA.moves.find(m => m.id === "pose").au); await play("pose");
+    log.push("💪 つぎの わざは 2 ばい！");
+  } else if (act === "attack") {
+    const mv = DATA.moves.find(m => m.id === mid) || MECH.find(m => m.id === mid) || BIBLE.find(m => m.id === mid), t = TIER[MTIER[mid]];
+    const hit = rnd() < hitChance(mid), guarded = intent === "guard" && MTIER[mid] !== "b";
+    let dmg = t.dmg * (F.buff.power || 1) * (F.buff.counter ? 1.5 : 1); const crit = hit && rnd() < .12; if (crit) dmg *= 1.5;
+    if (intent === "guard") dmg = MTIER[mid] === "b" ? dmg : dmg / 2;
+    dmg = Math.max(1, Math.round(dmg));
+    F.buff = {};
+    if (intent === "guard") runSeq(enemy, seqOf(GUARD));
+    const onHit = k => {
+      if (k.soft) return;
+      const q = k.q || fkA(player)[k.hit];
+      if (!hit) { SFX.whoosh(); popAt(enemy, "Miss!", "miss"); return; }
+      F.ehp = Math.max(0, F.ehp - dmg); hud();
+      if (guarded) { SFX.block(); spark(q[0] + 2, q[1], 8, [15, 12]); if (scene.mech) addFx(500, now => { const c = fkA(enemy).chest; for (let a = -60; a <= 60; a += 8) { const ra = a * Math.PI / 180; px(ch, c[0] - 8 - Math.cos(ra) * 4, c[1] + Math.sin(ra) * 18, 26); } }); }
+      else { SFX.hit(); spark(q[0] + 1, q[1], crit ? 26 : 16); wrap.classList.remove("shake"); void wrap.offsetWidth; wrap.classList.add("shake"); }
+      popAt(enemy, (crit ? "💥" : "") + dmg, "dmg");
+      if (F.ehp <= 0 || MTIER[mid] === "b") { enemy.down = F.ehp <= 0; runSeq(enemy, seqOf(DOWN), null, { keep: F.ehp <= 0 }); }
+      else if (!guarded) runSeq(enemy, seqOf(HURT));
+    };
+    if (scene.mech) await mechAttack(mid, hit, q => onHit({ q }));
+    else if (F.foe === "puppet") await bibleAttack(mid, hit, q => onHit({ q }));
+    else { banner(mv.en + "!", mv.ja); say(mv.au); if (!hit) runSeq(enemy, seqOf(LEAN)); await play(mid, { miss: !hit, onHit }); }
+    if (!hit) { log.push(`💨 ${esc(mv.en)} は よけられた… Miss!`); await say(ex("Miss!")); }
+    else { log.push(`${crit ? "💥 Critical hit! " : ""}${esc(mv.en)}！ ${dmg} ダメージ${guarded ? "（ガードされて はんぶん）" : intent === "guard" ? "（大わざで ガードを やぶった！）" : ""}`); if (crit) await say(ex("Critical hit!")); }
+    if (F.ehp <= 0) return win(log);
+    if (intent === "punch" || intent === "kick" || intent === "big") { await wait(200); await takeHit(intent, null, log); }
+  } else if (intent === "guard") {
+    runSeq(enemy, seqOf(GUARD)); runSeq(player, seqOf(act === "defend" ? GUARD : LEAN)); await wait(700);
+    log.push(`${esc(STYLE[F.foe].name)}も まもって いた。なにも おきない…`);
+  } else if (act === "defend") {
+    await takeHit(intent, "defend", log);
+  } else {
+    const ok = rnd() < ({ punch: .75, kick: .65, big: .8 })[intent];
+    await takeHit(intent, ok ? "dodge" : "dodgefail", log);
+    if (ok) { F.buff.counter = 1; log.push("つぎの わざは 当たりやすく、1.5 ばい！"); }
+  }
+  if (!fight || fight !== F) return;
+  if (F.hp <= 0) return;
+  if (F.xray > 0) F.xray--;
+  F.busy = false; F.log = log.join("<br>"); F.intent = null; fightPanel();
+  await wait(300); if (fight === F && !F.over) pickIntent();
+}
+async function takeHit(kind, react, log) {
+  const F = fight, base = FOE[F.foe].dmg[kind];
+  let dmg = base, anim = null, text;
+  if (react === "defend") { dmg = Math.ceil(base * (kind === "big" ? .5 : .3)); anim = kind === "kick" ? ANIM.check.slice(0, 1).map(k => Object.assign({}, k, { block: 0, inc: 0, hit: 0, d: 200 })).concat([{ d: 400, fh: 80, fk: 110, t: -4 }]) : GUARD; }
+  if (react === "dodge") { dmg = 0; anim = LEAN; }
+  const nmP = FOE[F.foe].names, name = nmP ? nmP[kind][0].replace(/^\S+ /, "").replace("!", "") : { punch: "パンチ", kick: "キック", big: "大わざ" }[kind];
+  if (scene.mech) { anim = null; if (react === "defend") robotReact("shield"); if (react === "dodge") robotReact("dodge"); }
+  await enemyAttack(kind, { anim, onHit: () => {
+    if (!dmg) { SFX.whoosh(); popAt(player, "Dodge!", "miss"); return; }
+    F.hp = Math.max(0, F.hp - dmg); hud();
+    const q = fkA(player).chest;
+    if (react === "defend") { SFX.block(); spark(q[0] - 2, q[1], 8, [15, 12]); }
+    else if (scene.mech) { SFX.hit(); spark(q[0] + 8, q[1], 14); robotReact("hurt"); wrap.classList.remove("shake"); void wrap.offsetWidth; wrap.classList.add("shake"); }
+    else { SFX.hit(); spark(q[0], q[1], 14); wrap.classList.remove("shake"); void wrap.offsetWidth; wrap.classList.add("shake");
+      if (F.hp <= 0 || kind === "big") runSeq(player, seqOf(DOWN), null, { keep: F.hp <= 0 }); else runSeq(player, seqOf(HURT)); }
+    popAt(player, "-" + dmg, "me");
+  } });
+  if (react === "dodge") { text = `💨 Nice dodge! ${name}を よけた！`; await say(ex("Nice dodge!")); }
+  else if (react === "defend") { text = `🛡 Blocked! ${name}を まもった。${dmg} ダメージ だけ。`; await say(ex("Blocked!")); }
+  else text = `${esc(STYLE[F.foe].name)}の ${name}！ ${dmg} ダメージ${react === "dodgefail" ? "（よけきれなかった）" : ""}`;
+  log.push(text);
+  if (F.hp <= 0) {
+    if (F.items.ambulance > 0) {
+      F.items.ambulance--; await wait(800); F.hp = 15; hud(); player.down = false; runSeq(player, seqOf([{ d: 300, t: 20, fk: 100, bk: 100 }]));
+      popAt(player, "+15", "heal"); banner("Revived!", "Ambulance（きゅうきゅうしゃ）で ふっかつ！"); log.push("🚑 Ambulance で ふっかつ！"); await say(ex("Revived!")); await say(ITEM.ambulance.au);
+    } else return lose(log);
+  }
+}
+async function win(log) {
+  const F = fight; F.over = "win"; F.intent = null; showIntent();
+  const pool = Object.keys(ITEM), got = pool[Math.floor(rnd() * pool.length)];
+  F.items[got] = (F.items[got] || 0) + 1;
+  log.push(`🏆 Knockout! かった！<br>🎒 アイテム ゲット：<b>${esc(ITEM[got].en)}</b>（${esc(hira(ITEM[got].ja))}）…${esc(ITEM[got].eff)}`);
+  F.log = log.join("<br>"); F.busy = false;
+  await wait(500); if (fight !== F || mode !== "fight") return; banner("Knockout!", "K.O.!"); SFX.bell(); fightPanel();
+  await say(ex("Knockout!")); await say(ex("You win!"));
+  if (fight !== F) return;
+  await say(ex("You got an item!")); if (fight !== F) return; await say(ITEM[got].au);
+  if (fight === F && F.foe === "puppet") return;
+  if (fight === F && F.stage + 1 >= ROSTER[who].length) { banner("You saved the galaxy!", "ぎんがを まもった！"); say(ex("You saved the galaxy!")); }
+}
+async function lose(log) {
+  const F = fight; F.over = "lose"; F.intent = null; showIntent(); log.push("😵 たおれちゃった… もう いちど！");
+  F.log = log.join("<br>"); F.busy = false; fightPanel(); banner("K.O.", "まけちゃった"); await say(ex("Try again!"));
+}
+
+// ================= おなかの 中：あやつり人形「Marionette」と たたかう（こうげきは 聖書の ことば）=================
+const BIBLE = [{ id: "sling", en: "Shepherd's Sling", ja: "ひつじかいの いしなげ", t: "s" }, { id: "fire", en: "Pillar of Fire", ja: "ひの はしら", t: "m" },
+  { id: "trumpet", en: "Trumpet Blast", ja: "らっぱの おおきな おと（かべも たおれる）", t: "m" }, { id: "locust", en: "Locust Swarm", ja: "いなごの おおぐん", t: "m" },
+  { id: "sea", en: "Sea Splitter", ja: "うみを ふたつに わる", t: "b" }, { id: "flood", en: "Great Flood", ja: "だいこうずい（のあの はこぶね）", t: "b" }];
+BIBLE.forEach(m => MTIER[m.id] = m.t);
+async function toBelly() { const F = fight;
+  const A = scene.axo || { x: 96, y: GROUND + 1 }; scene = { noEnemy: true, axo: A }; A.full = 0; A.mouth = 1;
+  await say(ex("I'm hungry!")); if (gone(F)) return; await tween(player, "base", 40, 700); if (gone(F)) return;
+  banner("Gulp!", "ぱくっ！"); SFX.hit(); scene.hidePlayer = true; A.mouth = 0; await say(ex("Gulp!")); if (gone(F)) return;
+  wrap.style.transition = "filter .5s"; wrap.style.filter = "brightness(0)"; await say(ex("You were swallowed!")); if (gone(F)) return; await wait(300); if (gone(F)) return;
+  curBg = bgBelly; scene = { noEnemy: true }; player.base = 0; wrap.style.filter = ""; await wait(400); if (gone(F)) return; wrap.style.transition = "";
+  banner("Inside the belly!", "おなかの なか"); await say(ex("Inside the belly!")); if (gone(F)) return;
+  say(ex("Marionette")); await wordCard("marionette", 3000); if (gone(F)) return;
+}
+
+// 聖書の ことばを 絵で：ことば ごとに 絵と いみ、下に みじかい おはなし（12/11 ユーザー：映像で 分かるように）
+const NAME_JA = { go: "だいなも（ちからの みなもと）", mask: "こばると れおぱーど（あおい ひょう）", titan: "あいあん ふぃすと（てつの こぶし）", boss: "ぎゃらくてぃっく えんぺらー（ぎんがの こうてい）",
+  puppet: "まりおねっと（いとで うごかす あやつり にんぎょう）", cinder: "しんでれら" };
+const WPIC = {
+  marionette: { dark: 1, w: [["🎭🧵", "Marionette", "まりおねっと：いとで うごかす あやつり にんぎょう"]], story: "うえから いとで ひっぱって うごかす にんぎょう。かおは きで できて いる" },
+  sling:   { w: [["🧑‍🌾🐑", "Shepherd's", "ひつじかいの"], ["🪢🪨", "Sling", "いしなげ ひも"]], story: "ちいさな ひつじかいの おとこのこが、いしなげで おおきな きょじんを たおした" },
+  fire:    { w: [["🏛️", "Pillar", "はしら"], ["of"], ["🔥", "Fire", "ひ"]], story: "よるの みちを、ひの はしらが てらして くれた" },
+  trumpet: { w: [["🎺", "Trumpet", "らっぱ"], ["💥🔊", "Blast", "ものすごい おと"]], story: "らっぱを おおきく ふくと、まちの かべが くずれた 🧱" },
+  locust:  { w: [["🦗", "Locust", "いなご（ばったの なかま）"], ["🦗🦗🦗🦗", "Swarm", "おおぜいの むれ"]], story: "いなごの むれが きて、はたけを ぜんぶ たべて しまった" },
+  sea:     { w: [["🌊", "Sea", "うみ"], ["🌊↔️🌊", "Splitter", "ふたつに わる もの"]], story: "うみが ふたつに わかれて、まんなかに みちが できた" },
+  flood:   { w: [["⬆️", "Great", "おおきな"], ["🌧️🌊🏠", "Flood", "こうずい（まちが みずに しずむ）"]], story: "おおあめで せかいが みずびたしに。のあは はこぶね 🚢 で たすかった" },
+  fruit:   { dark: 1, w: [["🚫", "Forbidden", "たべては いけない"], ["🍎", "Fruit", "くだもの"]], story: "たべては いけないと いわれた くだもの" },
+  serpent: { dark: 1, w: [["🐍", "Serpent", "へび（むかしの いいかた）"], ["💥", "Strike", "いちげき"]], story: "へびが がぶっと かみつく" },
+  brim:    { dark: 1, w: [["🔥", "Fiery", "もえさかる"], ["🏭🔥", "Furnace", "かまど（ものを もやす おおきな ろ）"]], story: "もえさかる かまどの ほのおが おそって くる" },
+  veil:    { dark: 1, w: [["🌑", "Shadow", "かげ"], ["🛡️", "Shield", "たて"]], story: "かげの たてで まもる（がーど）" },
+};
+function wordCard(id, ms = 2200) {
+  const c = WPIC[id]; if (!c) return Promise.resolve();
+  const el = document.createElement("div"); el.className = "wcard" + (c.dark ? " dark" : "");
+  el.innerHTML = `<div class="row">${c.w.map(x => x.length === 1 ? `<span class="of">${esc(x[0])}</span>` : `<div class="w"><span class="pic">${x[0]}</span><b>${esc(x[1])}</b><small>${esc(x[2])}</small></div>`).join("")}</div><div class="story">${esc(c.story)}</div>`;
+  wrap.appendChild(el); requestAnimationFrame(() => el.classList.add("on"));
+  return new Promise(res => setTimeout(() => { el.classList.remove("on"); setTimeout(() => el.remove(), 300); res(); }, ms));
+}
+async function bibleAttack(id, hit, onImpact) {
+  const m = BIBLE.find(x => x.id === id), tg = fkA(enemy).chest, aim = hit ? tg : [tg[0] + 4, tg[1] - 22], me = fkA(player);
+  say(ex(m.en)); await wordCard(id, m.t === "b" ? 2600 : 2200);
+  if (!hit) runSeq(enemy, seqOf(LEAN));
+  runSeq(player, seqOf([{ d: 200, fs: 165, fe: 10, bs: 160, be: 10, bfront: 1, t: -6 }, { d: 700, fs: 165, fe: 10, bs: 160, be: 10, bfront: 1, t: -6 }]));
+  if (id === "sling") {
+    runSeq(player, seqOf([{ d: 160, fs: 200, fe: 20, t: -8 }, { d: 140, fs: 80, fe: 5, t: 12 }]));
+    await wait(300); const o = { k: 0 }, p0 = me.ffist; SFX.whoosh();
+    addFx(420, () => { const q = lerp(p0, aim, o.k); disc(ch, q[0], q[1] - Math.sin(o.k * Math.PI) * 10, 1.8, 25); });
+    await tween(o, "k", 1, 380); onImpact(aim); await wait(150);
+  } else if (id === "fire") {
+    const o = { h: 0 }, fx0 = aim[0]; SFX.whoosh();
+    addFx(1100, now => { for (let yy = GROUND - 2; yy > GROUND - 2 - o.h; yy -= 2) { const w2 = 4 + Math.sin(yy / 3 + now / 60) * 1.5; disc(ch, fx0 + Math.sin(yy / 4 + now / 80) * 2, yy, w2, yy % 6 < 2 ? 9 : yy % 6 < 4 ? 13 : 7); } });
+    await tween(o, "h", 70, 400); onImpact(aim); await wait(600);
+  } else if (id === "trumpet") {
+    const src = [me.head[0] + 6, me.head[1] + 3];
+    for (let n = 0; n < 4; n++) setTimeout(() => { SFX.bell(); const o = { k: 0 }; addFx(500, () => { const c = lerp(src, aim, o.k); for (let a = -50; a <= 50; a += 10) { const ra = a * Math.PI / 180; px(ch, c[0] + Math.cos(ra) * 6, c[1] + Math.sin(ra) * 9, 9); } }); tween(o, "k", 1, 480); }, n * 150);
+    addFx(1000, () => { const t = fkA(player).head; seg(ch, [t[0] + 4, t[1] + 3], [t[0] + 11, t[1] + 1], 1, 9); disc(ch, t[0] + 12, t[1] + 1, 2.4, 9); });
+    await wait(480 + 3 * 150); onImpact(aim); await wait(200);
+  } else if (id === "locust") {
+    const bugs = Array.from({ length: 34 }, (_, i) => ({ x: -10 - rnd() * 30, y: 20 + rnd() * 40, ph: rnd() * 6 })), o = { k: 0 }; SFX.whoosh();
+    addFx(1100, now => { for (const b of bugs) { const x = b.x + (aim[0] - b.x) * o.k + Math.sin(now / 50 + b.ph) * 2, y = b.y + (aim[1] - b.y) * o.k + Math.cos(now / 40 + b.ph) * 2; px(ch, x, y, 22); px(ch, x + 1, y, 23); } });
+    await tween(o, "k", 1, 800); onImpact(aim); await wait(250);
+  } else if (id === "sea") {
+    const o = { h: 0, k: 0 };
+    addFx(1600, now => { for (let x = 0; x < W; x++) { const left = x < 40 - o.k * 30, right = x > 88 + o.k * 30; if (!left && !right) continue;
+      for (let yy = GROUND - 2; yy > GROUND - 2 - o.h + Math.sin(x / 5 + now / 90) * 2; yy--) px(ch, x, yy, (x + yy) % 7 === 0 ? 12 : yy % 4 ? 20 : 26); } });
+    await tween(o, "h", 60, 500); await tween(o, "k", 1, 300);
+    const w2 = { x: W + 10 }; addFx(700, now => { for (let x = Math.floor(w2.x); x < W; x++) for (let yy = GROUND - 2; yy > 18 + Math.sin(x / 4 + now / 70) * 3; yy--) px(ch, x, yy, (x + yy) % 9 === 0 ? 12 : 20); });
+    SFX.whoosh(); await tween(w2, "x", aim[0] - 6, 300); onImpact(aim); await wait(400);
+  } else if (id === "flood") {
+    const o = { lv: 0 };
+    addFx(1700, now => { for (let x = 0; x < W; x++) for (let yy = GROUND; yy > GROUND - o.lv + Math.sin(x / 6 + now / 100) * 2; yy--) if ((x + yy) % 2 === 0 || yy > GROUND - o.lv + 4) px(ch, x, yy, (x * 3 + yy) % 11 === 0 ? 12 : 20); });
+    addFx(1700, () => { const ax = 20, ay = GROUND - o.lv - 4; for (let i = -9; i <= 9; i++) { px(ch, ax + i, ay, 34); px(ch, ax + i, ay + 1, 34); } for (let j = -5; j < 0; j++) for (let i = -4; i <= 4; i++) px(ch, ax + i, ay + j, 33); });   // はこぶね
+    SFX.whoosh(); await tween(o, "lv", 50, 700); onImpact(aim); await wait(500); await tween(o, "lv", 0, 400);
+  }
+}
+async function puppetAttack(kind, react) {
+  const key = { punch: "fruit", kick: "serpent", big: "brim" }[kind]; say(ex(FOE.puppet.names[kind][0].replace(/^\S+ /, "").replace("!", ""))); await wordCard(key, 2000);
+  // 人形の こうげき：Forbidden Fruit（りんごを なげる）・Serpent Strike（へび）・Fiery Furnace（足もとから ほのお）
+  if (react.anim) runSeq(player, seqOf(react.anim));
+  const e0 = fkA(enemy), tgt = fkA(player).chest;
+  if (kind === "punch") {
+    runSeq(enemy, seqOf([{ d: 200, fs: -50, fe: 40 }, { d: 160, fs: 110, fe: 0, t: 10 }]));
+    await wait(250); await throwFood("🍎", e0.ffist, tgt, 500); react.onHit();
+  } else if (kind === "kick") {
+    runSeq(enemy, seqOf([{ d: 250, fs: 90, fe: 0, bs: 90, be: 0, bfront: 1, t: 10 }, { d: 500, fs: 90, fe: 0, bs: 90, be: 0, bfront: 1, t: 10 }]));
+    const o = { k: 0 }, p0 = e0.ffist; SFX.whoosh();
+    addFx(700, now => { for (let i = 0; i < 16; i++) { const u = Math.max(0, o.k - i * .04), q = lerp(p0, tgt, u); disc(ch, q[0], q[1] + Math.sin(u * 20 + now / 60) * 3, i ? 1.3 : 2.2, i ? 35 : 22); } });
+    await tween(o, "k", 1, 600); react.onHit();
+  } else {
+    enemy.nose = 0; runSeq(enemy, seqOf([{ d: 300, fs: 170, fe: 10, bs: 170, be: 10, bfront: 1, t: -10 }, { d: 700, fs: 170, fe: 10, bs: 170, be: 10, bfront: 1, t: -10 }]));
+    await tween(enemy, "nose", 8, 400); const o = { h: 0 }, fx0 = tgt[0]; SFX.whoosh();
+    addFx(1000, now => { for (let yy = GROUND - 2; yy > GROUND - 2 - o.h; yy -= 2) disc(ch, fx0 + Math.sin(yy / 3 + now / 50) * 3, yy, 5 + Math.sin(yy + now / 40), yy % 6 < 2 ? 36 : yy % 6 < 4 ? 32 : 9); });
+    await tween(o, "h", 60, 400); react.onHit(); await wait(400); enemy.nose = 0;
+  }
+  await wait(250);
+}
+
+// ================= ダンスバトル（ふういんされて いた Cinderella）=================
+// きまり：シンデレラが おどる（Watch me!）→ おなじ じゅんばんで ボタンを おす（Your turn!）。2 → 3 → 4 → 5 こ。まちがえたら ❤ が へる。
+const DMOVES = [
+  { id: "twirl", en: "Twirl", ja: "くるっと まわる", emo: "🌀", k: [{ d: 170, f: -1, fs: 120, fe: 20, bs: 120, be: 20, bfront: 1 }, { d: 170, f: 1, fs: 120, fe: 20, bs: 120, be: 20, bfront: 1 }, { d: 170, f: -1, fs: 120, fe: 20, bs: 120, be: 20, bfront: 1 }, { d: 170, f: 1 }] },
+  { id: "curtsy", en: "Curtsy", ja: "ひざを まげて おじぎ", emo: "🙇", k: [{ d: 300, fk: 50, bk: 60, bh: -30, t: 14, fs: -25, fe: 20, bs: -30, be: 20 }, { d: 400, fk: 50, bk: 60, bh: -30, t: 14, fs: -25, fe: 20, bs: -30, be: 20 }] },
+  { id: "clap", en: "Clap", ja: "てを たたく", emo: "👏", k: [{ d: 130, fs: 130, fe: 60, bs: 130, be: 60, bfront: 1 }, { d: 120, fs: 100, fe: 20, bs: 100, be: 20, bfront: 1, clap: 1 }, { d: 130, fs: 130, fe: 60, bs: 130, be: 60, bfront: 1 }, { d: 120, fs: 100, fe: 20, bs: 100, be: 20, bfront: 1, clap: 1 }] },
+  { id: "leap", en: "Leap", ja: "おおきく とぶ", emo: "⤴️", k: [{ d: 150, fk: 40, bk: 40 }, { d: 260, y: -16, x: 6, fh: 80, fk: 0, bh: -60, bk: 0, fs: 150, fe: 10, bs: 140, be: 10, bfront: 1 }, { d: 220, x: 8, y: 0 }] },
+  { id: "pirouette", en: "Spin", ja: "かたあしで くるくる まわる", emo: "🩰", k: [{ d: 180, fs: 175, fe: 30, bs: 175, be: 30, bfront: 1, blf: 1, bh: 40, bk: 110 }, { d: 140, f: -1, fs: 175, fe: 30, bs: 175, be: 30, bfront: 1, blf: 1, bh: 40, bk: 110 }, { d: 140, f: 1, fs: 175, fe: 30, bs: 175, be: 30, bfront: 1, blf: 1, bh: 40, bk: 110 }, { d: 140, f: -1, fs: 175, fe: 30, bs: 175, be: 30, bfront: 1, blf: 1, bh: 40, bk: 110 }, { d: 140, f: 1 }] },
+  { id: "shuffle", en: "Shuffle", ja: "あしを すべらせる", emo: "👟", k: [{ d: 120, x: 3, fh: 30, bh: -10 }, { d: 120, x: 0, fh: -10, bh: 20 }, { d: 120, x: 3, fh: 30, bh: -10 }, { d: 120, x: 0, fh: -10, bh: 20 }] },
+  { id: "moonwalk", en: "Moonwalk", ja: "うしろに すべる", emo: "🕺", k: [{ d: 200, x: -4, fk: 40, bh: -20 }, { d: 200, x: -8, bk: 40, fh: 10 }, { d: 200, x: -12, fk: 40, bh: -20 }, { d: 250, x: -12 }] },
+  { id: "arabesque", en: "Stomp", ja: "あしで ドンと ふむ", emo: "🦶", k: [{ d: 160, fh: 70, fk: 80, fs: 60, fe: 70, bs: 60, be: 70 }, { d: 120, fh: 0, fk: 0, y: 1, stomp: 1 }, { d: 160, bh: 70, bk: 80 }, { d: 120, bh: 0, bk: 0, y: 1 }, { d: 150 }] },
+];
+const DM = Object.fromEntries(DMOVES.map(m => [m.id, m]));
+async function toDance() { const F = fight;
+  // 人形が きえて、ふういんが とける → シンデレラ
+  const at = fkA(enemy).chest; for (let i = 0; i < 8; i++) setTimeout(() => spark(at[0] + (rnd() - .5) * 20, at[1] + (rnd() - .5) * 30, 6, [9, 12, 26]), i * 120);
+  SFX.bell(); await wait(600); if (gone(F)) return; enemy.down = false; scene = { noEnemy: true }; wrap.style.transition = "filter .4s"; wrap.style.filter = "brightness(3)";
+  banner("The seal is broken!", "ふういんが とけた！"); await say(ex("The seal is broken!")); if (gone(F)) return;
+  curBg = bgBall; enemy.style = "cinder"; Object.assign(enemy.P, G); enemy.base = enemy.baseTo = 0; scene = {}; wrap.style.filter = ""; await wait(400); if (gone(F)) return; wrap.style.transition = "";
+  for (let i = 0; i < 10; i++) setTimeout(() => { const h = fkA(enemy).head; spark(h[0] + (rnd() - .5) * 24, h[1] + rnd() * 40, 4, [9, 12, 30]); }, i * 90);
+  banner("Cinderella!", "しんでれら"); await say(ex("Cinderella")); if (gone(F)) return;
+  banner("Dance battle!", "だんす ばとる"); await say(ex("Dance battle!")); if (gone(F)) return;
+}
+function startDance(keep) {
+  fight = { stage: 99, foe: "cinder", hp: keep.hp, ehp: 1, emax: 1, items: keep.items, buff: {}, xray: 0, busy: false, view: "main", log: "", over: false, intent: null,
+    dance: { round: 1, goal: 4, lives: 3, seq: [], pos: 0, phase: "watch" } };
+  curBg = bgBall; enemy.style = "cinder"; scene = {}; Object.assign(player.P, G); Object.assign(enemy.P, G); enemy.down = player.down = false;
+  hud(); danceRound(true);
+}
+async function danceShow(A, id) { const m = DM[id]; banner(m.en + "!", m.ja); say(ex(m.en)); await new Promise(res => runSeq(A, seqOf(m.k), res)); }
+async function danceRound(fresh) {
+  const F = fight, D2 = F.dance; if (!D2) return;
+  if (fresh) { const ids = DMOVES.map(m => m.id); D2.seq = Array.from({ length: D2.round + 1 }, () => ids[Math.floor(rnd() * ids.length)]); }
+  D2.pos = 0; D2.phase = "watch"; F.busy = true; dancePanel();
+  await say(ex("Watch me!"));
+  for (let i = 0; i < D2.seq.length; i++) { if (fight !== F) return; D2.show = i; dancePanel(); await danceShow(enemy, D2.seq[i]); await wait(250); }
+  if (fight !== F) return;
+  D2.show = -1; D2.phase = "play"; F.busy = false; banner("Your turn!", "こんどは きみの ばん"); dancePanel(); say(ex("Your turn!"));
+}
+function dancePanel() {
+  const F = fight, D2 = F.dance; hud();
+  const slots = D2.seq.map((id, i) => { const done = D2.phase === "play" && i < D2.pos, showing = D2.phase === "watch" && i === D2.show;
+    return `<span style="display:inline-block;min-width:54px;margin:2px;padding:4px;border-radius:8px;border:3px solid ${showing ? "#ffd43b" : done ? "#51cf66" : "#495057"};background:#212547;text-align:center">${(D2.phase === "watch" && i <= D2.show) || done ? DM[id].emo : "❓"}</span>`; }).join("");
+  const msg = D2.phase === "watch" ? "👀 Watch me! シンデレラの だんすを よく 見てね。" : D2.phase === "play" ? `🎵 Your turn! おなじ じゅんばんで おしてね（${D2.pos + 1} こめ）` : "";
+  if (F.over === "win") { $panel.innerHTML = `<div class="q"><b>👑 You win the dance battle!</b><br>だんす ばとるに かった！ しんでれらと なかよしに なった。</div><button class="big" id="storego">Next! ▶<br><small>つぎへ</small></button>`; }
+  else if (F.over === "lose") { $panel.innerHTML = `<div class="q">❤️ が なくなっちゃった…</div><button class="big" id="dretry">Try again!<br><small>もう いちど</small></button>`; }
+  else $panel.innerHTML = `<div class="fbar"><div class="log">${msg}<div>${slots}</div></div></div>
+    <div class="hand" style="grid-template-columns:repeat(4,1fr)">${DMOVES.map(m => `<button data-dm="${m.id}" ${D2.phase !== "play" || F.busy ? "disabled" : ""}><span class="em">${m.emo}</span><b>${esc(m.en)}</b><small>${esc(m.ja)}</small></button>`).join("")}</div>`;
+  $panel.onclick = async e => {
+    const t = e.target.closest("button"); if (!t || t.disabled) return; ac();
+    if (t.id === "again") { newFight(0); return startRound(); }
+    if (t.id === "dretry") return startDance({ hp: MAXHP, items: F.items });
+    if (t.id === "storego") { if (F.leaving) return; F.leaving = true; F.busy = true;  F.busy = true; return startStore(); }
+    if (t.dataset.dm) return danceTap(t.dataset.dm);
+  };
+}
+async function danceTap(id) {
+  const F = fight, D2 = F.dance; if (D2.phase !== "play" || F.busy) return;
+  F.busy = true; dancePanel();
+  await danceShow(player, id);
+  if (fight !== F) return;
+  if (id === D2.seq[D2.pos]) {
+    SFX.ok(); D2.pos++;
+    if (D2.pos >= D2.seq.length) {
+      banner("Perfect!", "ぱーふぇくと！"); for (let i = 0; i < 6; i++) setTimeout(() => { const h = fkA(player).head; spark(h[0] + (rnd() - .5) * 20, h[1] - 4, 5, [9, 12, 30]); }, i * 100);
+      await say(ex(D2.round >= D2.goal ? "Bravo!" : "Perfect!")); D2.round++;
+      if (D2.round > D2.goal) { F.over = "win"; F.busy = false; hud(); dancePanel(); SFX.bell(); banner("You win!", "だんす ばとるに かった！"); await say(ex("You win the dance battle!")); return; }
+      F.busy = false; await wait(400); return danceRound(true);
+    }
+    F.busy = false; dancePanel();
+  } else {
+    SFX.ng(); D2.lives--; banner("Wrong move!", `せいかいは ${DM[D2.seq[D2.pos]].en}`); hud(); await say(ex("Wrong move!"));
+    if (D2.lives <= 0) { F.over = "lose"; F.busy = false; dancePanel(); say(ex("Try again!")); return; }
+    await say(ex("One more time!")); F.busy = false; return danceRound(false);
+  }
+}
+
+// ================= コンビニ（シンデレラと いっしょに 店長）→ ライバル Evil を 倒産させたら 勝ち =================
+const SP = Object.fromEntries(DATA.store.map(p => [p.id, p])), NUMW = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+const CUST = ["go", "mask", "titan", "puppet", "boss"];
+async function startStore() {
+  fight = { stage: 100, foe: "store", hp: MAXHP, ehp: 1, emax: 1, items: {}, buff: {}, busy: true, over: false, view: "main", log: "",
+    store: { day: 1, money: 1000, stars: 0, rival: false, rmoney: 4000, stock: Object.fromEntries(DATA.store.map(p => [p.id, 2])), flyers: 0, card: false, phase: "intro", n: 0, per: 5, served: 0, lost: 0, earned: 0 } };
+  const F = fight; curBg = bgStore; scene = {}; enemy.style = "cinder"; enemy.down = player.down = false; Object.assign(enemy.P, G); enemy.base = enemy.baseTo = 0; hud();
+  $panel.innerHTML = `<div class="q">🏪 しんでれらと いっしょに こんびにの てんちょうに なった！</div>`;
+  banner("Convenience store", "こんびに"); await say(ex("Convenience store")); if (gone(F)) return;
+  banner("Store manager", "てんちょう"); await say(ex("Let's run a convenience store together!")); if (gone(F)) return;
+  return storeDay();
+}
+async function storeDay() {
+  const F = fight, S = F.store; S.n = 0; S.served = S.lost = S.earned = 0; S.per = 5 + S.flyers * 2; S.flyers = 0;
+  S.weather = S.day >= 2 && rnd() < .5 ? (rnd() < .5 ? "rain" : "hot") : "";
+  curBg = S.rival ? bgStore2 : bgStore; S.phase = "open"; hud(); F.busy = true; storePanel();
+  banner(`Day ${S.day}!`, `${S.day} にちめ`); await say(ex(`Day ${NUMW[Math.min(S.day, 12)]}!`)); if (fight !== F) return;
+  if (S.weather === "rain") { banner("It's raining!", "あめ！ かさが うれるかも"); await say(ex("It's raining!")); }
+  if (S.weather === "hot") { banner("It's a hot day!", "あつい！ つめたい ものが うれるかも"); await say(ex("It's a hot day!")); }
+  if (S.per > 5) { banner("Lots of customers today!", "おきゃくさんが いっぱい"); await say(ex("Lots of customers today!")); }
+  banner("The store is open!", "かいてん！"); SFX.bell(); await say(ex("The store is open!")); if (fight !== F) return;
+  return nextCustomer();
+}
+function pickProduct(S) {
+  const ids = DATA.store.map(p => p.id), w = id => (S.weather === "rain" && id === "umbrella") ? 8 : (S.weather === "hot" && ["shavedice", "sunscreen", "ice"].includes(id)) ? 3 : 1;
+  let tot = ids.reduce((a, id) => a + w(id), 0), r = rnd() * tot; for (const id of ids) { r -= w(id); if (r < 0) return id; } return ids[0];
+}
+async function nextCustomer() {
+  const F = fight, S = F.store; if (fight !== F) return;
+  if (S.n >= S.per) return closeDay();
+  S.n++; const want = pickProduct(S), k = Math.floor(rnd() * 3);
+  S.c = { want, k, tries: S.card ? 4 : 3, hint: false, style: CUST[Math.floor(rnd() * CUST.length)] };
+  // ライバルの セール：さいしょの おきゃくさんを とられる
+  if (S.rival && S.n === 1 && rnd() < .35) { banner("The rival is having a sale!", "らいばるが せーる！ おきゃくさんを とられた"); await say(ex("The rival is having a sale!")); S.rmoney += 300; S.lost++; hud(); if (fight !== F) return; return nextCustomer(); }
+  enemy.style = S.c.style; Object.assign(enemy.P, G); enemy.base = enemy.baseTo = 50; scene = {}; await wait(50); enemy.baseTo = 0;
+  S.phase = "ask"; F.busy = true; storePanel(); await wait(500);
+  banner("Welcome!", "いらっしゃいませ"); await say(ex("Welcome!")); if (fight !== F) return;
+  F.busy = false; storePanel(); await say(SP[want].ask[k]);
+}
+function storePanel() {
+  const F = fight, S = F.store; hud();
+  const shelf = () => `<div class="hand shelf">${DATA.store.map(p => `<button data-sp="${p.id}" ${S.phase !== "ask" || F.busy ? "disabled" : ""}><span class="em">${p.emo}</span><b>${esc(p.en)}</b><small>¥${p.price}　のこり ${S.stock[p.id]}</small></button>`).join("")}</div>`;
+  if (S.phase === "ask" && S.c) {
+    const p = SP[S.c.want];
+    $panel.innerHTML = `<div class="fbar"><div class="log">🗣 <b style="font-size:1.25em">${esc(p.asks[S.c.k])}</b> <button class="mini" id="again1">🔊</button>
+      <button class="mini" id="hint">👸 Hint</button>${S.c.hint ? `<br><small>しんでれら「${esc(hira(p.ja))} が ほしいって！」</small>` : ""}
+      <div>${"💛".repeat(S.c.tries)}　おきゃくさん ${S.n} / ${S.per}</div></div></div>` + shelf();
+  } else if (S.phase === "night") {
+    const need = DATA.store.filter(p => S.stock[p.id] < 3), cost = need.reduce((a, p) => a + (3 - S.stock[p.id]) * Math.round(p.price / 2), 0);
+    $panel.innerHTML = `<div class="q"><b>🌙 The store is closed!</b><br>きょうの うりあげ ¥${S.earned}　うれた ${S.served} にん　にげた ${S.lost} にん${S.rival ? `<br>🏬 Evil の おかね ¥${Math.max(0, S.rmoney)}（やちん −500）` : ""}</div>
+      <div class="hand" style="grid-template-columns:repeat(2,1fr)">
+      <button data-buy="restock" ${cost === 0 || S.money < cost ? "disabled" : ""}><span class="em">📦</span><b>Restock</b><small>しいれ（ぜんぶ 3 こに）¥${cost}</small></button>
+      <button data-buy="flyers" ${S.money < 300 || S.flyers ? "disabled" : ""}><span class="em">📰</span><b>Flyers</b><small>ちらし：あした おきゃくさん +2　¥300</small></button>
+      ${S.rival ? `<button data-buy="sale" ${S.money < 500 ? "disabled" : ""}><span class="em">🏷</span><b>Big sale!</b><small>せーる：らいばる −¥800　¥500</small></button>
+      <button data-buy="card" ${S.money < 400 || S.card ? "disabled" : ""}><span class="em">💳</span><b>Rewards card</b><small>ぽいんと かーど：まいにち らいばる −¥300、💛+1　¥400</small></button>` : ""}
+      </div><button class="big" id="open">Open the store! ▶<br><small>つぎの ひへ</small></button>`;
+  } else if (S.phase === "win") {
+    $panel.innerHTML = `<div class="q"><b>🏆 The rival store went bankrupt!</b><br>Evil は とうさん！ きみの かち！　もうけ ¥${S.money}</div><button class="big" id="fundgo">Next! ▶<br><small>つぎへ</small></button>`;
+  } else $panel.innerHTML = `<div class="fbar"><div class="log">🏪 …</div></div>` + shelf();
+  $panel.onclick = async e => {
+    const t = e.target.closest("button"); if (!t || t.disabled) return; ac();
+    if (t.id === "again1") return say(SP[S.c.want].ask[S.c.k]);
+    if (t.id === "hint") { S.c.hint = true; storePanel(); return say(SP[S.c.want].au); }
+    if (t.dataset.sp) return storeTap(t.dataset.sp);
+    if (t.dataset.buy) return storeBuy(t.dataset.buy);
+    if (t.id === "open") { S.day++; return storeDay(); }
+    if (t.id === "fundgo") { if (F.leaving) return; F.leaving = true; F.busy = true;  F.busy = true; return startFund(S.money); }
+  };
+}
+async function custLeave(F) { enemy.baseTo = 60; await wait(500); scene = { noEnemy: true }; enemy.base = enemy.baseTo = 0; }
+async function storeTap(id) {
+  const F = fight, S = F.store, c = S.c, p = SP[id]; if (F.busy || S.phase !== "ask") return;
+  F.busy = true; storePanel(); say(p.au); await wait(700); if (fight !== F) return;
+  if (id !== c.want) {
+    SFX.ng(); c.tries--; banner("That's not it!", `${p.en} じゃない`); await say(ex("That's not it!")); if (fight !== F) return;
+    if (c.tries <= 0) { banner("Never mind.", "ほかの みせに いくね"); await say(ex("Never mind. I'll go to the other store.")); if (S.rival) S.rmoney += SP[c.want].price; S.lost++; await custLeave(F); return nextCustomer(); }
+    F.busy = false; storePanel(); return say(SP[c.want].ask[c.k]);
+  }
+  if (S.stock[id] <= 0) { SFX.ng(); banner("Sorry, it's sold out.", "うりきれ…（よるに しいれよう）"); await say(ex("Sorry, it's sold out.")); if (S.rival) S.rmoney += p.price; S.lost++; await custLeave(F); return nextCustomer(); }
+  S.stock[id]--; SFX.ok();
+  if (p.heat) { banner("Shall I heat it up?", "あたためますか？"); await say(ex("Shall I heat it up?")); await say(ex("Yes, please.")); }
+  banner(`That will be ${p.price} yen.`, `${p.price} えん です`); await say(ex(`That will be ${p.price} yen.`)); if (fight !== F) return;
+  if (rnd() < .4) { banner("Here is your change.", "おつりです"); await say(ex("Here is your change.")); }
+  else { banner("Would you like a bag?", "ふくろは いりますか？"); await say(ex("Would you like a bag?")); await say(ex(rnd() < .5 ? "Yes, please." : "No, thank you.")); }
+  banner("Here you are.", "どうぞ"); await say(ex("Here you are."));
+  S.money += p.price; S.earned += p.price; S.served++;
+  if (c.tries === (S.card ? 4 : 3)) { S.stars++; banner("Great service!", "すばらしい せっきゃく！ ⭐"); }
+  if (S.rival) { S.rmoney -= 100 + Math.round(p.price / 2); }
+  hud(); await say(ex("Thank you! Come again!")); await custLeave(F); if (fight !== F) return;
+  if (S.rival && S.rmoney <= 0) return storeWin();
+  return nextCustomer();
+}
+async function closeDay() {
+  const F = fight, S = F.store; scene = { noEnemy: true };
+  banner("The store is closed!", "へいてん"); await say(ex("The store is closed!")); if (fight !== F) return;
+  if (S.rival) { banner("Rent day!", "やちんの ひ：らいばる −¥500"); S.rmoney -= 500 + (S.card ? 300 : 0); hud(); await say(ex("Rent day!")); if (S.rmoney <= 0) return storeWin(); }
+  if (S.day === 2 && !S.rival) {
+    S.rival = true; curBg = bgStore2; enemy.style = "mask"; scene = {}; enemy.base = enemy.baseTo = 40; await wait(30); enemy.baseTo = 0;
+    banner("A rival store opened nearby!", "ちかくに らいばるの こんびにが できた！"); await say(ex("A rival store opened nearby!"));
+    banner("Evil", "いーびる（evil＝わるい。てんちょうは こばると れおぱーど）"); await say(ex("Evil"));
+    banner("Convenience store battle!", "こんびに ばとる！ あいてを とうさんさせよう"); SFX.bell(); await say(ex("Convenience store battle!")); scene = { noEnemy: true };
+  }
+  S.phase = "night"; F.busy = false; storePanel(); banner("Restock time!", "しいれの じかん"); say(ex("Restock time!"));
+}
+async function storeBuy(k) {
+  const F = fight, S = F.store;
+  if (k === "restock") { for (const p of DATA.store) if (S.stock[p.id] < 3) { S.money -= (3 - S.stock[p.id]) * Math.round(p.price / 2); S.stock[p.id] = 3; } SFX.ok(); }
+  if (k === "flyers") { S.money -= 300; S.flyers = 1; SFX.ok(); say(ex("We made flyers!")); }
+  if (k === "sale") { S.money -= 500; S.rmoney -= 800; SFX.hit(); banner("Big sale!", "せーる！ らいばる −¥800"); say(ex("Big sale!")); }
+  if (k === "card") { S.money -= 400; S.card = true; SFX.ok(); banner("Rewards card", "ぽいんと かーど（えいごでは りわーず かーど）"); say(ex("Rewards card")); }
+  hud(); storePanel(); if (S.rival && S.rmoney <= 0) return storeWin();
+}
+async function storeWin() {
+  const F = fight, S = F.store; S.phase = "win"; F.busy = false; scene = { noEnemy: true }; storePanel(); SFX.bell();
+  banner("The rival store went bankrupt!", "らいばるは とうさん！"); await say(ex("The rival store went bankrupt!")); if (fight === F) say(ex("You are the best store manager!"));
+}
+
+// ================= 買収ファンド（コンビニの おかねで）=================
+const FD = DATA.fund, yen = n => "¥" + Math.round(n).toLocaleString();
+const bi = (en, ja) => `<b>${esc(en)}</b><small>${esc(hira(ja))}</small>`;
+async function startFund(money) {
+  fight = { stage: 200, foe: "fund", hp: MAXHP, ehp: 1, emax: 1, items: {}, buff: {}, busy: true, over: false, view: "main", log: "",
+    fund: { phase: "intro", own: money, cash: money, inv: 0, raised: [], owned: [], pick: [], year: 0, wrong: 0, ev: null, act: null } };
+  const F = fight; curBg = bgCity; scene = { noEnemy: true }; hud(); fundPanel();
+  banner("Buyout fund", "ばいあうと ふぁんど（かいしゃを かって よく する）"); await say(ex("Let's start a buyout fund!")); if (gone(F)) return;
+  return nextInvestor();
+}
+async function nextInvestor() {
+  const F = fight, Fd = F.fund; if (fight !== F) return;
+  if (Fd.inv >= FD.investors.length) { scene = { noEnemy: true }; Fd.phase = "buy"; F.busy = false; fundPanel(); banner("Let's invest!", "とうし しよう"); await say(ex("Let's invest!")); return say(ex("Choose the companies to buy.")); }
+  const iv = FD.investors[Fd.inv]; Fd.order = iv.ch.map((c, i) => i).sort(() => rnd() - .5); Fd.wrong = 0;
+  enemy.style = iv.style; Object.assign(enemy.P, G); enemy.base = enemy.baseTo = 50; scene = {}; await wait(30); enemy.baseTo = 0;
+  Fd.phase = "pitch"; F.busy = true; fundPanel(); banner("Investor", "とうしか（おかねを だして くれる ひと）"); await say(ex("Investor"));
+  if (fight !== F) return; F.busy = false; fundPanel(); await say(ex(iv.q[0]));
+}
+function fundPanel() {
+  const F = fight, Fd = F.fund; hud(); let h = "";
+  if (Fd.phase === "pitch") { const iv = FD.investors[Fd.inv];
+    h = `<div class="fbar"><div class="log">🗣 <b style="font-size:1.2em">${esc(iv.q[0])}</b> <button class="mini" id="rq">🔊</button><br><small>${esc(hira(iv.q[1]))}</small></div></div>
+      <div class="hand" style="grid-template-columns:1fr">${Fd.order.map(i => { const c = iv.ch[i]; return `<button data-ans="${i}" ${F.busy ? "disabled" : ""}>${bi(c[0], c[1])}</button>`; }).join("")}</div>`; }
+  else if (Fd.phase === "buy") { const tot = Fd.pick.reduce((a, id) => a + FD.companies.find(c => c.id === id).price, 0);
+    h = `<div class="fbar"><div class="log">🏢 Choose the companies to buy.<br><small>かう かいしゃを えらぼう（つかえる おかね ${yen(Fd.cash)}／えらんだ ${yen(tot)}）</small></div></div>
+      <div class="hand" style="grid-template-columns:repeat(2,1fr)">${FD.companies.map(c => { const on = Fd.pick.includes(c.id); return `<button data-co="${c.id}" style="${on ? "outline:4px solid #51cf66" : ""}" ${!on && tot + c.price > Fd.cash ? "disabled" : ""}><span class="em">${c.emo}</span>${bi(c.en, c.ja)}<small>${yen(c.price)}</small></button>`; }).join("")}</div>
+      <button class="big" id="buy" ${Fd.pick.length ? "" : "disabled"}>Buy! ▶<br><small>かう</small></button>`; }
+  else if (Fd.phase === "year") { const e = Fd.ev;
+    h = `<div class="fbar"><div class="log">📅 <b>Year ${["", "one", "two", "three"][Fd.year]}</b>　${e ? `<br>📰 <b>${esc(e.en)}</b><br><small>${esc(hira(e.ja))}${e.target ? `（${esc(e.target)}）` : ""}</small>` : ""}</div></div>
+      ${ownedList(Fd)}<div class="fbar"><div class="log">🛠 Help a company! <small>どうやって たすける？</small></div></div>
+      <div class="hand" style="grid-template-columns:repeat(3,1fr)">${FD.actions.map(a => `<button data-act="${a.id}" style="${Fd.act === a.id ? "outline:4px solid #51cf66" : ""}" ${F.busy || a.cost > Fd.cash ? "disabled" : ""}><span class="em">${a.emo}</span>${bi(a.en, a.ja)}</button>`).join("")}</div>
+      ${Fd.act ? `<div class="hand" style="grid-template-columns:repeat(${Fd.owned.length},1fr)">${Fd.owned.map((c, i) => `<button data-help="${i}" ${F.busy ? "disabled" : ""}><span class="em">${c.emo}</span><b>${esc(c.en)}</b></button>`).join("")}</div>` : ""}`; }
+  else if (Fd.phase === "ipo") h = `${ownedList(Fd)}<button class="big" id="ipo" ${F.busy ? "disabled" : ""}>🔔 Go public! ▶<br><small>じょうじょう する（かぶを みんなに うる）</small></button>`;
+  else if (Fd.phase === "done") h = `<div class="q">${Fd.summary}</div><button class="big" id="aliengo">Next! ▶<br><small>つぎへ</small></button>`;
+  else h = `<div class="fbar"><div class="log">💼 …</div></div>`;
+  $panel.innerHTML = h;
+  $panel.onclick = async e => {
+    const t = e.target.closest("button"); if (!t || t.disabled) return; ac();
+    if (t.id === "rq") return say(ex(FD.investors[Fd.inv].q[0]));
+    if (t.dataset.ans != null) return fundAnswer(+t.dataset.ans);
+    if (t.dataset.co) { const id = t.dataset.co, c = FD.companies.find(x => x.id === id); say(ex(c.en)); Fd.pick = Fd.pick.includes(id) ? Fd.pick.filter(x => x !== id) : [...Fd.pick, id]; return fundPanel(); }
+    if (t.id === "buy") return fundBuy();
+    if (t.dataset.act) { Fd.act = t.dataset.act; say(ex(FD.actions.find(a => a.id === Fd.act).en)); return fundPanel(); }
+    if (t.dataset.help != null) return fundHelp(+t.dataset.help);
+    if (t.id === "ipo") return fundIPO();
+    if (t.id === "aliengo") { if (F.leaving) return; F.leaving = true; F.busy = true;  F.busy = true; return startAlien(Fd.rich); }
+  };
+}
+function ownedList(Fd) { return `<div class="hand" style="grid-template-columns:repeat(${Math.max(1, Fd.owned.length)},1fr)">${Fd.owned.map(c => { const r = c.value / c.price;
+  return `<button disabled style="opacity:1"><span class="em">${c.emo}</span><b>${esc(c.en)}</b><small>${yen(c.value)}　<span style="color:${r >= 1 ? "#51cf66" : "#ff6b6b"}">${r >= 1 ? "▲" : "▼"}${Math.round(Math.abs(r - 1) * 100)}%</span></small></button>`; }).join("")}</div>`; }
+async function fundAnswer(i) {
+  const F = fight, Fd = F.fund, iv = FD.investors[Fd.inv], c = iv.ch[i]; if (F.busy) return;
+  F.busy = true; fundPanel(); await say(ex(c[0])); if (fight !== F) return;
+  if (c[2]) { const amt = Fd.wrong ? Math.round(iv.amount / 2) : iv.amount; SFX.ok(); Fd.cash += amt; Fd.raised.push({ style: iv.style, amt });
+    banner("Thank you for investing!", `${yen(amt)} あつまった！`); hud(); await say(ex("Thank you for investing!")); enemy.baseTo = 60; await wait(500); Fd.inv++; return nextInvestor(); }
+  SFX.ng(); Fd.wrong++; banner("Sorry, I will not invest.", "それでは おかねを だせないな…（もう いちど えらぼう）"); await say(ex("Sorry, I will not invest."));
+  if (fight !== F) return; F.busy = false; fundPanel();
+}
+async function fundBuy() {
+  const F = fight, Fd = F.fund; F.busy = true;
+  for (const id of Fd.pick) { const c = FD.companies.find(x => x.id === id); Fd.cash -= c.price; Fd.owned.push({ ...c, value: c.price }); }
+  SFX.bell(); Fd.year = 0; return fundYear();
+}
+async function fundYear() {
+  const F = fight, Fd = F.fund; if (fight !== F) return;
+  if (Fd.year >= 3) { Fd.phase = "ipo"; F.busy = false; fundPanel(); return say(ex("Go public!")); }
+  Fd.year++; Fd.act = null; Fd.phase = "year"; const e = { ...FD.events[Math.floor(rnd() * FD.events.length)] };
+  if (e.all) Fd.owned.forEach(c => c.value *= e.all); else { const c = Fd.owned[Math.floor(rnd() * Fd.owned.length)]; c.value *= e.one; e.target = c.en; }
+  Fd.ev = e; F.busy = true; fundPanel(); banner(`Year ${["", "one", "two", "three"][Fd.year]}`, `${Fd.year} ねんめ`); await say(ex(`Year ${["", "one", "two", "three"][Fd.year]}`)); if (fight !== F) return;
+  (e.all ? e.all >= 1 : e.one >= 1) ? SFX.ok() : SFX.ng(); await say(ex(e.en)); if (fight !== F) return;
+  F.busy = false; fundPanel(); say(ex("Help a company!"));
+}
+async function fundHelp(i) {
+  const F = fight, Fd = F.fund, a = FD.actions.find(x => x.id === Fd.act), c = Fd.owned[i]; if (F.busy || !a) return;
+  F.busy = true; Fd.cash -= a.cost; c.value *= a.mult; SFX.ok(); banner(a.en + "!", `${c.en} が せいちょう した`); hud(); fundPanel(); await say(ex(a.en)); await wait(300);
+  return fundYear();
+}
+async function fundIPO() {
+  const F = fight, Fd = F.fund; F.busy = true; fundPanel();
+  banner("Ring the bell!", "かねを ならそう！ じょうじょう"); SFX.bell(); await say(ex("Ring the bell!")); SFX.bell();
+  Fd.owned.forEach(c => c.value *= 2.2); hud(); fundPanel(); banner("The stock price is going up!", "かぶかが あがって いる！"); await say(ex("The stock price is going up!")); if (fight !== F) return;
+  const start = Fd.own + Fd.raised.reduce((a, r) => a + r.amt, 0), end = Fd.cash + Fd.owned.reduce((a, c) => a + c.value, 0), mult = end / start;
+  const fee = Math.max(0, (end - start) * .2), invBack = Fd.raised.map(r => ({ ...r, back: r.amt * mult * (1 - (end > start ? .2 : 0)) }));
+  Fd.rich = Math.round(Fd.own * mult + fee);
+  Fd.summary = `<b>💰 Here is your return.</b><br>はじめ ${yen(start)} → さいご ${yen(end)}（${mult.toFixed(1)} ばい・${mult >= 1 ? "Profit もうけ" : "Loss そん"}）<br>
+    ${invBack.map(r => `${esc(STYLE[r.style].name)}：${yen(r.amt)} → ${yen(r.back)}`).join("<br>")}<br><b>🤑 You are rich!</b> きみの おかね ${yen(Fd.rich)}`;
+  banner("Here is your return.", "おかねを かえします"); await say(ex("Here is your return.")); await say(ex("Thank you for trusting us!"));
+  Fd.phase = "done"; F.busy = false; fundPanel(); SFX.bell(); banner("You are rich!", "おおがねもちに なった！"); await say(ex(mult >= 1 ? "Great job!" : "Thank you for trusting us!")); if (fight === F) say(ex("You are rich!"));
+}
+
+// ================= 宇宙人と 交渉（せんそうに ならないように）→ 世界は 救われた =================
+const AL = DATA.alien;
+async function startAlien(rich) {
+  fight = { stage: 300, foe: "alien", hp: MAXHP, ehp: 1, emax: 1, items: {}, buff: {}, busy: true, over: false, view: "main", log: "",
+    alien: { round: 0, peace: 3, rich: rich || 0, gift: false, order: [], phase: "intro", last: "" } };
+  const F = fight; curBg = bgNight; scene = { noEnemy: true, ufo: { x: 96, y: -10 } }; hud(); alienPanel();
+  banner("Aliens are coming!", "うちゅうじんが せめて きた！"); SFX.bell(); await say(ex("Aliens are coming!")); if (gone(F)) return;
+  const u = scene.ufo; await tween(u, "y", 18, 900); if (gone(F)) return; u.beam = 1; await wait(300); if (gone(F)) return;
+  enemy.style = "alien"; Object.assign(enemy.P, G); enemy.base = enemy.baseTo = 0; scene = { ufo: u }; await wait(400); if (gone(F)) return; u.beam = 0;
+  banner("Alien Admiral", "えいりあん あどみらる（うちゅうじんの かんたいの たいちょう）"); await say(ex("Alien Admiral")); if (gone(F)) return;
+  banner("Negotiation!", "こうしょう（はなしあいで きめる）"); await say(ex("Don't fight. Let's talk!")); if (gone(F)) return;
+  return alienRound();
+}
+async function alienRound() {
+  const F = fight, A2 = F.alien; if (fight !== F) return;
+  if (A2.round >= AL.rounds.length) return alienEnd();
+  const r = AL.rounds[A2.round]; A2.order = r.ch.map((c, i) => i).sort(() => rnd() - .5); A2.phase = "talk";
+  F.busy = true; alienPanel(); runSeq(enemy, seqOf([{ d: 200, fs: 60, fe: 60 }, { d: 300, fs: 60, fe: 60 }]));
+  await say(ex(r.say[0])); if (fight !== F) return; F.busy = false; alienPanel();
+}
+function alienPanel() {
+  const F = fight, A2 = F.alien; hud(); let h = "";
+  if (A2.phase === "talk") { const r = AL.rounds[A2.round];
+    h = `<div class="fbar"><div class="log">👽 <b style="font-size:1.2em">${esc(r.say[0])}</b> <button class="mini" id="ra">🔊</button><br><small>${esc(hira(r.say[1]))}</small>${A2.last ? `<br>${A2.last}` : ""}</div></div>
+      <div class="hand" style="grid-template-columns:1fr">${A2.order.map(i => { const c = r.ch[i]; return `<button data-al="${i}" ${F.busy ? "disabled" : ""}>${bi(c[0], c[1])}</button>`; }).join("")}
+      ${A2.rich && !A2.gift ? `<button data-gift="1" ${F.busy ? "disabled" : ""}>🎁 ${bi(AL.gift[0], AL.gift[1] + `（${yen(Math.round(A2.rich / 2))} つかう）`)}</button>` : ""}</div>`; }
+  else if (A2.phase === "win") h = `<div class="q"><b>🌍 The world is saved!</b><br>せかいは すくわれた！ へいわ じょうやくが むすばれた。<br>Thank you for saving the world!<br>おしまい。あそんで くれて ありがとう！</div><button class="big" id="again">もう いちど<br><small>Play again</small></button>`;
+  else if (A2.phase === "ray") h = `<div class="q">🕊️ <b>Peace treaty!</b> へいわ じょうやくが むすばれた！ …と おもったら？</div>`;
+  else if (A2.phase === "war") h = `<div class="q">💥 War! せんそうに なって しまった… もう いちど はなしあおう。</div><button class="big" id="aretry">Try again!<br><small>もう いちど</small></button>`;
+  else h = `<div class="fbar"><div class="log">👽 …</div></div>`;
+  $panel.innerHTML = h;
+  $panel.onclick = async e => {
+    const t = e.target.closest("button"); if (!t || t.disabled) return; ac();
+    if (t.id === "ra") return say(ex(AL.rounds[A2.round].say[0]));
+    if (t.dataset.al != null) return alienAnswer(+t.dataset.al);
+    if (t.dataset.gift) return alienGift();
+    if (t.id === "aretry") return startAlien(A2.rich);
+    if (t.id === "again") { newFight(0); return startRound(); }
+  };
+}
+async function alienReact(delta) {
+  const F = fight, A2 = F.alien; A2.peace = Math.max(0, Math.min(10, A2.peace + delta)); hud();
+  if (delta > 0) { SFX.ok(); A2.last = "😊 The aliens are happy. <small>うちゅうじんは うれしそう</small>"; banner("The aliens are happy.", "うちゅうじんは うれしそう 🕊️"); const h = fkA(enemy).head; spark(h[0], h[1] - 6, 6, [30, 31, 12]); await say(ex("The aliens are happy.")); }
+  else if (delta < 0) { SFX.ng(); A2.last = "😠 The aliens are angry! <small>うちゅうじんは おこって いる</small>"; banner("The aliens are angry!", "うちゅうじんが おこった！"); wrap.classList.remove("shake"); void wrap.offsetWidth; wrap.classList.add("shake"); await say(ex("The aliens are angry!")); }
+  else A2.last = "😐 …";
+}
+async function alienAnswer(i) {
+  const F = fight, A2 = F.alien, c = AL.rounds[A2.round].ch[i]; if (F.busy) return;
+  F.busy = true; alienPanel(); await say(ex(c[0])); if (fight !== F) return; await alienReact(c[2]); if (fight !== F) return;
+  if (A2.peace <= 0) { A2.phase = "war"; F.busy = false; alienPanel(); return say(ex("War! Let's try again.")); }
+  A2.round++; return alienRound();
+}
+async function alienGift() {
+  const F = fight, A2 = F.alien; if (F.busy) return; F.busy = true; A2.gift = true; alienPanel();
+  await say(ex(AL.gift[0])); if (fight !== F) return; await alienReact(AL.gift[2]); F.busy = false; alienPanel();
+}
+async function alienEnd() {
+  const F = fight, A2 = F.alien;
+  if (A2.peace < 8) { A2.phase = "war"; F.busy = false; alienPanel(); banner("War!", "はなしあいが まとまらなかった…"); return say(ex("War! Let's try again.")); }
+  banner("Peace treaty!", "へいわ じょうやく！"); SFX.bell(); await say(ex("Peace treaty!")); if (fight !== F) return;
+  for (let i = 0; i < 16; i++) setTimeout(() => spark(10 + rnd() * 108, 6 + rnd() * 30, 10, [9, 12, 13, 26, 30, 31]), i * 160);
+  A2.phase = "ray"; alienPanel(); await wait(800); if (fight !== F) return;
+  // へいわに なったと おもったら…
+  banner("Oh no! A strange ray!", "あっ！ へんな ひかりが！"); const u = scene.ufo; await tween(u, "x", fkA(player).head[0] + 4, 500); u.beam = 1; SFX.whoosh(); await say(ex("Oh no! A strange ray!")); if (fight !== F) return;
+  wrap.style.transition = "filter .4s"; wrap.style.filter = "brightness(3) hue-rotate(90deg)"; await wait(600); if (gone(F)) return; wrap.style.filter = ""; await wait(300); if (gone(F)) return; wrap.style.transition = "";
+  return startMicro();
+}
+
+// ================= アメーバに なって 小さな 世界を たんけん（さいぼうの 英語）=================
+const MC = DATA.micro, MPOND = Object.fromEntries(MC.pond.map(x => [x[0], x])), MCELL = Object.fromEntries(MC.cell.map(x => [x[0], x]));
+const MPIC = { bacteria: "🦠", paramecium: "🩴", euglena: "🟢", algae: "🌿", tardigrade: "🐻", virus: "👾",
+  membrane: "⭕", cytoplasm: "🫧", nucleus: "🟣", mitochondria: "🔋", vacuole: "💧", dna: "🧬" };
+const FRIEND = { paramecium: ["I can swim fast!", "はやく およげるよ（すぴーど あっぷ）"], euglena: ["I can make food from sunlight!", "ひかりで ごはんを つくるよ（🦠+1）"],
+  algae: ["I make oxygen for you!", "さんそを つくるよ（❤️+1）"], tardigrade: ["I am very tough!", "とても つよいよ（ういるすを 1 かい ふせぐ）"] };
+const CELLPOS = { membrane: [64, 11], cytoplasm: [56, 46], nucleus: [74, 36], mitochondria: [48, 30], vacuole: [52, 50], dna: [74, 36] };
+function factCard(x, ms) { WPIC["m_" + x[0]] = { w: [[MPIC[x[0]], x[1], x[2]]], story: x[3] + "\n" + x[4] }; return wordCard("m_" + x[0], ms); }
+async function startMicro() {
+  scene = { noEnemy: true, hidePlayer: true }; curBg = bgMicro;
+  const objs = [], add = (k, x, y, ex) => objs.push({ k, x, y, y0: y, ph: rnd() * 6, ...ex });
+  for (let i = 0; i < 6; i++) add("bacteria", 50 + i * 55, 20 + (i * 23) % 40);
+  add("paramecium", 90, 55); add("algae", 150, 22); add("euglena", 215, 52); add("tardigrade", 290, 34);
+  add("virus", 125, 38, { vy: 1 }); add("virus", 250, 30, { vy: 1.2 }); add("virus", 330, 50, { vy: .9 });
+  fight = { stage: 400, foe: "micro", hp: MAXHP, ehp: 1, emax: 1, items: {}, buff: {}, busy: true, over: false, view: "main", log: "",
+    micro: { phase: "pond", lives: 3, food: 0, found: [], friends: [], trail: [], shield: 0, speed: 1.2, me: { x: 20, y: 40 }, cam: 0, objs, dir: [0, 0], blink: 0, qi: 0, quiz: [], learn: 0 } };
+  const F = fight; scene.micro = fight.micro; hud(); microPanel();
+  banner("You turned into an amoeba!", "あめーばに なっちゃった！"); await say(ex("You turned into an amoeba!")); if (gone(F)) return;
+  banner("Amoeba", "あめーば：からだが 1 つの さいぼう（cell）だけの いきもの"); await say(ex("Amoeba")); if (gone(F)) return;
+  banner("Welcome to the micro world!", "ちいさな せかいへ ようこそ（けんびきょうで みる せかい）"); await say(ex("Welcome to the micro world!")); if (gone(F)) return;
+  fight.busy = false; microPanel(); say(ex("Let's explore!")); microLoop(fight);
+}
+function drawMicro(M) {
+  const t = performance.now() / 1000, X = x => Math.round(x - M.cam);
+  if (M.phase === "pond") {
+    for (const o of M.objs) { if (o.gone) continue; const x = X(o.x), y = o.y; if (x < -12 || x > W + 12) continue;
+      if (o.k === "bacteria") { const a = o.ph + t; seg(ch, [x - 2 * Math.cos(a), y - 2 * Math.sin(a)], [x + 2 * Math.cos(a), y + 2 * Math.sin(a)], 1.3, 22); }
+      if (o.k === "paramecium") { seg(ch, [x - 7, y], [x + 7, y + 1], 3, 33); for (let i = -7; i <= 7; i += 2) { px(ch, x + i, y - 4 + ((i + (t * 8 | 0)) % 2), 34); px(ch, x + i, y + 5 - ((i + (t * 8 | 0)) % 2), 34); } disc(ch, x + 1, y, 1.2, 34); }
+      if (o.k === "algae") for (let i = 0; i < 6; i++) disc(ch, x + i * 3, y + Math.sin(t + i) * 1.5, 1.6, 35);
+      if (o.k === "euglena") { seg(ch, [x - 6, y], [x + 5, y], 2.2, 22); px(ch, x + 4, y - 1, 29); for (let i = 0; i < 8; i++) px(ch, x + 6 + i, y + Math.sin(t * 8 + i) * 1.5, 35); }
+      if (o.k === "tardigrade") { seg(ch, [x - 7, y], [x + 6, y], 3.4, 30); disc(ch, x + 7, y, 2.6, 30); px(ch, x + 8, y - 1, 1); for (let i = 0; i < 4; i++) { seg(ch, [x - 5 + i * 3.5, y + 2], [x - 5 + i * 3.5 + Math.sin(t * 6 + i), y + 6], .8, 31); } }
+      if (o.k === "virus") { disc(ch, x, y, 3, 27); for (let a = 0; a < 8; a++) { const r = a * Math.PI / 4 + t; px(ch, x + Math.cos(r) * 5, y + Math.sin(r) * 5, 28); } }
+    }
+    M.friends.forEach((k, i) => { const q = M.trail[Math.min(M.trail.length - 1, (i + 1) * 9)] || M.me; drawFriend(k, X(q.x), q.y, t); });
+    if (M.shield) for (let a = 0; a < 360; a += 30) { const r = a * Math.PI / 180 + t; px(ch, X(M.me.x) + Math.cos(r) * 10, M.me.y + Math.sin(r) * 10, 13); }
+    if (!(M.blink > performance.now() && (performance.now() / 80 | 0) % 2)) drawAmoeba(X(M.me.x), M.me.y, 7, t);
+  } else {
+    // さいぼうの なか（おおきく）
+    for (let a = 0; a < 360; a += 3) { const r = a * Math.PI / 180, rr = 29 + Math.sin(r * 4 + t * 2) * 1.5; disc(ch, 64 + Math.cos(r) * rr * 1.3, 40 + Math.sin(r) * rr, 2, 26); }
+    for (let yy = 13; yy < 68; yy++) for (let xx = 28; xx < 101; xx++) { const dx = (xx - 64) / 1.3, dy = yy - 40; if (dx * dx + dy * dy < 26 * 26) px(ch, xx, yy, 12); }
+    disc(ch, 74, 36, 9, 27); for (let i = -6; i <= 6; i++) px(ch, 74 + i, 36 + Math.sin(i + t * 3) * 2.5, 31);
+    for (const [mx, my] of [[48, 30], [86, 52], [60, 58]]) { seg(ch, [mx - 3, my], [mx + 3, my + 1], 1.8, 32); px(ch, mx, my, 9); }
+    disc(ch, 52, 50, 5, 20); px(ch, 50, 48, 12);
+    const hl = M.hl && CELLPOS[M.hl]; if (hl && (performance.now() / 250 | 0) % 2) { for (let i = 0; i < 6; i++) px(ch, hl[0], hl[1] - 12 - i, 13); disc(ch, hl[0], hl[1] - 11, 1.5, 13); seg(ch, [hl[0] - 3, hl[1] - 9], [hl[0], hl[1] - 6], .7, 13); seg(ch, [hl[0] + 3, hl[1] - 9], [hl[0], hl[1] - 6], .7, 13); }
+  }
+}
+function drawFriend(k, x, y, t) {   // なかまは 小さめ・ニコニコ
+  if (k === "paramecium") { seg(ch, [x - 4, y], [x + 4, y], 2.2, 33); for (let i = -4; i <= 4; i += 2) px(ch, x + i, y - 3 + ((i + (t * 8 | 0)) % 2), 34); }
+  if (k === "euglena") { seg(ch, [x - 4, y], [x + 3, y], 1.8, 22); px(ch, x + 3, y - 1, 29); for (let i = 0; i < 5; i++) px(ch, x + 4 + i, y + Math.sin(t * 8 + i), 35); }
+  if (k === "algae") for (let i = 0; i < 4; i++) disc(ch, x - 4 + i * 2.5, y + Math.sin(t + i), 1.3, 35);
+  if (k === "tardigrade") { seg(ch, [x - 4, y], [x + 3, y], 2.4, 30); disc(ch, x + 4, y, 1.8, 30); for (let i = 0; i < 3; i++) px(ch, x - 3 + i * 3, y + 3, 31); }
+  px(ch, x - 1, y - 1, 1); px(ch, x + 1, y - 1, 1);
+}
+function drawAmoeba(x, y, r, t) {
+  for (let a = 0; a < 360; a += 15) { const q = a * Math.PI / 180, rr = r + Math.sin(q * 3 + t * 3) * 1.6; disc(ch, x + Math.cos(q) * rr * .7, y + Math.sin(q) * rr * .7, r * .45, 26); }
+  disc(ch, x, y, r * .6, 12); disc(ch, x + 1, y + 1, 2, 27); px(ch, x - 2, y - 2, 1); px(ch, x + 2, y - 2, 1);
+}
+function microLoop(F) {
+  const M = F.micro, sp = 1.2;
+  const id = setInterval(() => {
+    if (fight !== F || M.phase !== "pond") return clearInterval(id);
+    for (const o of M.objs) if (o.vy) { o.y = o.y0 + Math.sin(performance.now() / 600 * o.vy + o.ph) * 14; }
+    if (F.busy) return;
+    M.me.x = Math.max(6, Math.min(380, M.me.x + M.dir[0] * M.speed)); M.me.y = Math.max(10, Math.min(70, M.me.y + M.dir[1] * M.speed));
+    if (M.dir[0] || M.dir[1] || !M.trail.length) { M.trail.unshift({ x: M.me.x, y: M.me.y }); M.trail.length = Math.min(M.trail.length, 60); }
+    M.cam = Math.max(0, Math.min(384 - W, M.me.x - 50));
+    for (const o of M.objs) { if (o.gone || Math.hypot(o.x - M.me.x, o.y - M.me.y) > 9) continue; if (o.k === "virus" && M.found.includes("virus") && performance.now() < (M.blink || 0) + 1200) continue; microTouch(o); break; }   // あたった あと すこしの あいだは ういるすを すりぬける
+  }, 33);
+}
+async function microTouch(o) {
+  const F = fight, M = F.micro; F.busy = true; M.dir = [0, 0]; microPanel();
+  const x = MPOND[o.k], first = !M.found.includes(o.k);
+  if (first) { M.found.push(o.k); SFX.ok(); say(ex(x[1])); await factCard(x, 2600); await say(ex(x[3])); if (fight !== F) return; }
+  if (first && FRIEND[o.k]) {   // なかまに なる
+    const f = FRIEND[o.k]; M.friends.push(o.k); o.gone = 1; SFX.bell(); banner("Let's be friends!", "なかまに なろう！"); await say(ex("Let's be friends!"));
+    banner("I will join you!", `${hira(x[2])}が なかまに なった！`); await say(ex("I will join you!")); banner(f[0], f[1]); await say(ex(f[0]));
+    if (o.k === "paramecium") M.speed = 1.8; if (o.k === "euglena") M.food++; if (o.k === "algae") M.lives = Math.min(5, M.lives + 1); if (o.k === "tardigrade") M.shield = 1;
+    if (M.friends.length === 4) { banner("My friends!", "なかまが 4 ひき あつまった！"); await say(ex("My friends!")); }
+  }
+  else if (o.k === "bacteria") { o.gone = 1; M.food++; banner("Engulf!", "からだで つつんで たべる"); await say(ex("Engulf!")); say(ex("Yum!")); }
+  else if (o.k === "virus" && M.shield) { M.shield = 0; SFX.hit(); M.blink = performance.now() + 900; M.me.x -= 18; banner("My friend protected me!", "くまむしが まもって くれた！"); await say(ex("My friend protected me!")); }
+  else if (o.k === "virus") { M.lives--; SFX.hit(); M.blink = performance.now() + 900; banner("Watch out! A virus!", "ういるすに きを つけて！"); M.me.x -= 18; await say(ex("Watch out! A virus!"));
+    if (M.lives <= 0) { M.lives = 3; M.me = { x: 20, y: 40 }; banner("Ouch!", "さいしょから もう いちど"); await say(ex("Ouch!")); } }
+  else { M.me.x += 12; if (!first) { /* もう しって いる */ } }
+  hud(); F.busy = false; microPanel();
+}
+function microPanel() {
+  const F = fight, M = F.micro; hud(); let h = "";
+  const pad = `<div style="display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;margin:6px 0">
+    <span></span><button class="big" data-mv="0,-1" style="padding:8px 0">▲</button><span></span>
+    <button class="big" data-mv="-1,0" style="padding:8px 0">◀</button><button class="big" data-mv="0,1" style="padding:8px 0">▼</button><button class="big" data-mv="1,0" style="padding:8px 0">▶</button></div>`;
+  if (M.phase === "pond") {
+    const ok = M.found.length >= MC.pond.length && M.food >= 3;
+    h = `<div class="fbar"><div class="log">🔬 <b>Let's explore!</b> <small>うごいて いきものを みつけよう。🦠 Bacteria を 3 こ たべよう。👾 Virus に きを つけて</small>
+      <div>${MC.pond.map(x => M.found.includes(x[0]) ? `<button class="mini" data-hear="${x[0]}">${MPIC[x[0]]} ${esc(x[1])}</button>` : `<span class="mini">❓</span>`).join(" ")}</div></div></div>${pad}
+      ${M.friends.length ? `<div class="fbar"><div class="log">🤝 <b>My friends!</b> ${M.friends.map(k => `${MPIC[k]} ${esc(MPOND[k][1])}<small>（${esc(hira(FRIEND[k][1]))}）</small>`).join("　")}</div></div>` : ""}
+      ${ok ? `<button class="big" id="inside">🔍 Look inside me! ▶<br><small>じぶんの からだ（さいぼう）の なかを みよう</small></button>` : ""}`;
+  } else if (M.phase === "learn") { const x = MC.cell[M.learn];
+    h = `<div class="fbar"><div class="log">${MPIC[x[0]]} <b style="font-size:1.2em">${esc(x[1])}</b>　<small>${esc(hira(x[2]))}</small><br>${esc(x[3])} <button class="mini" id="rl">🔊</button><br><small>${esc(hira(x[4]))}</small></div></div>
+      <button class="big" id="lnext" ${F.busy ? "disabled" : ""}>Next ▶<br><small>つぎ（${M.learn + 1}/${MC.cell.length}）</small></button>`;
+  } else if (M.phase === "quiz") { const q = M.quiz[M.qi];
+    h = `<div class="fbar"><div class="log">❓ <b>What is this?</b> <small>ひかって いるのは なに？</small></div></div>
+      <div class="hand" style="grid-template-columns:repeat(3,1fr)">${q.ch.map(k => `<button data-cq="${k}" ${F.busy ? "disabled" : ""}><span class="em">${MPIC[k]}</span><b>${esc(MCELL[k][1])}</b></button>`).join("")}</div>`;
+  } else if (M.phase === "end") h = `<div class="q"><b>🌍 The world is saved!</b><br>にんげんに もどれた！ せかいは すくわれた。<br>Thank you for saving the world!<br>おしまい。あそんで くれて ありがとう！</div><button class="big" id="again">もう いちど<br><small>Play again</small></button>`;
+  else h = `<div class="fbar"><div class="log">🫧 …</div></div>`;
+  $panel.innerHTML = h;
+  $panel.onpointerdown = e => { const t = e.target.closest("[data-mv]"); if (!t) return; ac(); M.dir = t.dataset.mv.split(",").map(Number); };
+  $panel.onpointerup = $panel.onpointerleave = $panel.onpointercancel = () => { M.dir = [0, 0]; };
+  $panel.onclick = async e => {
+    const t = e.target.closest("button"); if (!t || t.disabled) return; ac();
+    if (t.dataset.hear) { const x = MPOND[t.dataset.hear]; return say(ex(x[3])); }
+    if (t.id === "inside") return microInside();
+    if (t.id === "rl") return say(ex(MC.cell[M.learn][3]));
+    if (t.id === "lnext") { M.learn++; return microLearn(); }
+    if (t.dataset.cq) return microAnswer(t.dataset.cq);
+    if (t.id === "again") { newFight(0); return startRound(); }
+  };
+}
+async function microInside() {
+  const F = fight, M = F.micro; M.phase = "learn"; M.learn = 0; F.busy = true; microPanel();
+  banner("Look inside me!", "なかまと いっしょに、じぶんの さいぼうの なかを みよう"); await say(ex("Look inside me!")); banner("Cell", "さいぼう：いきものを つくる ちいさな へや"); await say(ex("Cell"));
+  return microLearn();
+}
+async function microLearn() {
+  const F = fight, M = F.micro; if (fight !== F) return;
+  if (M.learn >= MC.cell.length) {   // クイズへ
+    const keys = MC.cell.map(x => x[0]); M.quiz = keys.filter(k => k !== "dna").sort(() => rnd() - .5).concat(["dna"]).map(k => ({ k, ch: [k, ...keys.filter(z => z !== k).sort(() => rnd() - .5).reduce((a, z) => a.length < 2 && ![k, ...a].some(y => String(CELLPOS[y]) === String(CELLPOS[z])) ? a.concat(z) : a, [])].sort(() => rnd() - .5) }));
+    M.qi = 0; M.phase = "quiz"; return microQuiz();
+  }
+  const x = MC.cell[M.learn]; M.hl = x[0]; F.busy = true; microPanel(); say(ex(x[1])); await factCard(x, 2400); if (fight !== F) return; await say(ex(x[3])); F.busy = false; microPanel();
+}
+async function microQuiz() {
+  const F = fight, M = F.micro; if (fight !== F) return;
+  if (M.qi >= M.quiz.length) return microEnd();
+  M.hl = M.quiz[M.qi].k; F.busy = false; microPanel(); hud(); say(ex("What is this?"));
+}
+async function microAnswer(k) {
+  const F = fight, M = F.micro, q = M.quiz[M.qi]; if (F.busy) return; F.busy = true; microPanel(); await say(ex(MCELL[k][1])); if (fight !== F) return;
+  if (k !== q.k) { SFX.ng(); banner(MCELL[k][1], "ちがうよ。もう いちど"); F.busy = false; return microPanel(); }
+  SFX.ok(); banner(MCELL[k][1] + "!", MCELL[k][2]); M.qi++; hud(); await wait(400);
+  if (k === "dna") { banner("You found the DNA!", "いのちの せっけいずを みつけた！"); await say(ex("You found the DNA!")); }
+  return microQuiz();
+}
+async function microEnd() {
+  const F = fight, M = F.micro; M.phase = "change"; F.busy = true; microPanel();
+  banner("Change back!", "にんげんに もどれ！"); await say(ex("Change back!")); if (fight !== F) return;
+  wrap.style.transition = "filter .4s"; wrap.style.filter = "brightness(3)"; await wait(600);
+  scene = { noEnemy: true }; curBg = bgNight; Object.assign(player.P, G); wrap.style.filter = ""; await wait(300); wrap.style.transition = "";
+  banner("You are human again!", "にんげんに もどれた！"); await say(ex("You are human again!")); if (fight !== F) return;
+  if (M.friends.length) { banner("Thank you, friend!", "なかまたち、ありがとう！ また けんびきょうで あおうね 🔬"); await say(ex("Thank you, friend!")); if (fight !== F) return; }
+  for (let i = 0; i < 16; i++) setTimeout(() => spark(10 + rnd() * 108, 6 + rnd() * 30, 10, [9, 12, 13, 26, 30, 31]), i * 160);
+  M.phase = "end"; F.busy = false; microPanel(); SFX.bell();
+  banner("The world is saved!", "せかいは すくわれた！"); await say(ex("The world is saved!")); if (fight !== F) return;
+  await say(ex("Thank you for saving the world!")); if (fight !== F) return; banner("The end!", "おしまい"); await say(ex("The end!")); if (fight === F) say(ex("Thank you for playing!"));
+}
+
+// ================= ロボットで たたかう（宇宙の ラスボス）=================
+const MECH = [{ id: "beam", en: "Blazing Beam", ja: "もえさかる びーむ（blazing＝めらめら もえる）", t: "s" }, { id: "saber", en: "Shining Saber", ja: "かがやく けん（shining＝かがやく）", t: "m" },
+  { id: "rocket", en: "Flying Fist", ja: "とんでいく こぶし（fist＝にぎった て）", t: "m" }, { id: "missile", en: "Meteor Missiles", ja: "りゅうせいの みさいる（meteor＝ながれぼし）", t: "m" },
+  { id: "mega", en: "Cosmic Cannon", ja: "うちゅうの たいほう（cosmic＝うちゅうの）", t: "b" }, { id: "nova", en: "Solar Storm", ja: "たいようの あらし（solar＝たいようの、storm＝あらし）", t: "b" }];
+MECH.forEach(m => MTIER[m.id] = m.t);
+function cutin(en, ja, emo) {
+  const d = document.createElement("div"); d.className = "cutin"; d.innerHTML = `<span>${emo}</span><b>${esc(en)}!<small>${esc(ja)}</small></b>`;
+  wrap.appendChild(d); setTimeout(() => d.remove(), 1300);
+}
+const addFx = (ms, draw) => fx.push({ until: performance.now() + ms, t0: performance.now(), draw });
+function beamLine(a, b, w, core) { seg(ch, a, b, w, 26); if (core) seg(ch, a, b, Math.max(.6, w * .45), 12); }
+function robotPts() { const r = scene.robot, x0 = Math.round(r.x - ROBO_AT.ox * RS), y0 = Math.round(r.y - ROBO_AT.oy * RS), P2 = k => [x0 + ROBO_AT[k][0] * RS, y0 + bob(r) + ROBO_AT[k][1] * RS]; return { visor: P2("eye"), core: P2("core"), fist: P2("fist"), sh: P2("sh") }; }
+function burst(q, big) { const o = { r: 1 }; tween(o, "r", big ? 14 : 8, 380); addFx(420, now => { const n = big ? 16 : 10; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + o.r * .1; px(ch, q[0] + Math.cos(a) * o.r, q[1] + Math.sin(a) * o.r, i % 2 ? 32 : 9); px(ch, q[0] + Math.cos(a) * o.r * .6, q[1] + Math.sin(a) * o.r * .6, 13); } if (o.r < 5) disc(ch, q[0], q[1], 3, 12); }); }
+const blast = (q, n = 18) => { burst(q, n > 18); spark(q[0], q[1], n, [9, 12, 13, 30]); SFX.hit(); wrap.classList.remove("shake"); void wrap.offsetWidth; wrap.classList.add("shake"); };
+async function mechAttack(id, hit, onImpact) {
+  const r = scene.robot, R0 = robotPts(), tg = fkA(enemy).chest, aim = hit ? tg : [tg[0] + 4, tg[1] - 22];
+  const m = MECH.find(x => x.id === id);
+  if (m.t === "b") { cutin(m.en, m.ja, id === "mega" ? "🔆" : "🌟"); say(ex(m.en)); await wait(1100); } else { banner(m.en + "!", m.ja); say(ex(m.en)); }
+  if (!hit) runSeq(enemy, seqOf(LEAN));
+  if (id === "beam") {
+    r.boost = 1; await tween(r, "y", Math.max(ROBO_AT.oy * RS + 3, Math.min(GROUND - 4, aim[1] + ROBO_AT.oy * RS - ROBO_AT.fist[1] * RS)), 220); r.boost = 0;   // うつ 高さに よこへ うごく
+    const F0 = robotPts().fist, gy = F0[1];
+    for (let n = 0; n < 5; n++) setTimeout(() => { SFX.whoosh(); const o = { x: F0[0] + 4 };
+      addFx(300, () => { seg(ch, [o.x, gy], [o.x + 6, gy], .9, 26); seg(ch, [o.x + 2, gy], [o.x + 6, gy], .5, 12); disc(ch, F0[0] + 3, gy, (o.x - F0[0]) < 12 ? 1.6 : 0, 13); });
+      tween(o, "x", hit ? aim[0] : W + 8, 260).then(() => { if (hit) burst([aim[0], gy]); }); }, n * 90);
+    await wait(260 + 2 * 90); onImpact(aim); await wait(2 * 90 + 200);
+    await tween(r, "y", GROUND - 8, 260);
+  } else if (id === "saber") {
+    const x0 = r.x; r.arm = 160; r.saber = -40; r.boost = 1; SFX.jump(); await tween(r, "x", tg[0] - 42, 220); r.boost = 0; SFX.whoosh();
+    await Promise.all([tween(r, "arm", 60, 220), tween(r, "saber", 130, 220)]); onImpact(aim); await wait(200);
+    r.saber = null; r.arm = null; r.boost = 1; await tween(r, "x", x0, 260); r.boost = 0;
+  } else if (id === "rocket") {
+    r.noFist = 1; const p0 = R0.fist.slice(), o = { k: 0 }; SFX.jump();
+    addFx(420, () => { const q = lerp(p0, aim, o.k); disc(ch, q[0], q[1], 4, 24); disc(ch, q[0] - 5, q[1], 2.2, 13); disc(ch, q[0] - 8, q[1], 1.3, 9); });
+    await tween(o, "k", 1, 400); onImpact(aim); await wait(200); r.noFist = 0;
+  } else if (id === "missile") {
+    for (let n = 0; n < 6; n++) setTimeout(() => { SFX.whoosh(); const o = { k: 0 }, up = 14 + n * 4, t2 = [aim[0] + (n % 3 - 1) * 4, aim[1] + (n % 2) * 5];
+      addFx(460, () => { const k = o.k, x = R0.sh[0] + (t2[0] - R0.sh[0]) * k, y = R0.sh[1] + (t2[1] - R0.sh[1]) * k - Math.sin(k * Math.PI) * up; disc(ch, x, y, 1.6, 24); px(ch, x - 2, y, 13); });
+      tween(o, "k", 1, 440).then(() => spark(t2[0], t2[1], 8, [9, 13, 12])); }, n * 110);
+    await wait(440 + 5 * 110); onImpact(aim); await wait(200);
+  } else if (id === "mega") {
+    say(ex("Charge!")); await tween(r, "charge", 1, 700);
+    SFX.hit(); addFx(800, now => { const w = 3.2 + Math.sin(now / 30) * .8; seg(ch, R0.core, [hit ? W + 4 : aim[0] + 30, hit ? aim[1] : aim[1] - 4], w, 9); seg(ch, R0.core, [W + 4, hit ? aim[1] : aim[1] - 4], w * .5, 12); });
+    await wait(200); onImpact(aim); await wait(600); r.charge = 0;
+  } else if (id === "nova") {
+    const o = { rr: 1, k: 0 }, p0 = [R0.fist[0], R0.fist[1] - 14]; r.arm = 170;
+    addFx(1600, now => { const q = lerp(p0, aim, o.k); disc(ch, q[0], q[1], o.rr, 9); disc(ch, q[0], q[1], o.rr * .6, 12); if ((now / 50 | 0) % 2) disc(ch, q[0], q[1], o.rr * .3, 30); });
+    await tween(o, "rr", 9, 800); SFX.whoosh(); await tween(o, "k", 1, 350); onImpact(aim); o.rr = 0; r.arm = null; await wait(300);
+  }
+}
+async function robotReact(kind) {
+  const r = scene.robot;
+  if (kind === "shield") { say(ex("Shield!")); addFx(700, now => { const c = robotPts().core; for (let a = -60; a <= 60; a += 6) { const ra = a * Math.PI / 180; px(ch, c[0] + 22 + Math.cos(ra) * 6 - 6, c[1] + Math.sin(ra) * 26, (now / 60 | 0) % 2 ? 26 : 12); } }); }
+  const home = r.hover ? GROUND - 8 : GROUND + 1;
+  if (kind === "dodge") { const x0 = r.x; r.boost = 1; await Promise.all([tween(r, "x", x0 - 14, 200), tween(r, "y", home - 4, 200)]); await wait(300); await Promise.all([tween(r, "x", x0, 300), tween(r, "y", home, 300)]); r.boost = 0; }
+  if (kind === "hurt") { r.blink = performance.now() + 700; const x0 = r.x; await tween(r, "x", x0 - 6, 120); await tween(r, "x", x0, 300); }
+}
+
+// ================= 料理バトル（おなかが すいた ウーパールーパー）=================
+const ING = Object.fromEntries(DATA.ing.map(i => [i.id, i])), DISH = DATA.dish;
+function drawAxo(a) {
+  // ウーパールーパー（左むき）。a.mouth＝口を あける、a.full＝おなか いっぱい
+  const x = a.x, y = a.y - 2 + Math.sin(performance.now() / 300) * .8, body = 30, dark = 31;
+  seg(ch, [x + 14, y - 9], [x + 30, y - 12 + Math.sin(performance.now() / 200) * 2], 3.2, body);           // しっぽ
+  seg(ch, [x + 4, y - 9], [x + 16, y - 9], 7, body);                                                       // どう
+  disc(ch, x + 2, y - 1, 2, body); disc(ch, x + 13, y - 1, 2, body);                                       // あし
+  disc(ch, x - 8, y - 15, 11, body);                                                                       // あたま
+  for (const s of [-1, 1]) for (let k = 0; k < 3; k++) {                                                   // エラ（ふさふさ）
+    const bx = x - 4 + s * 0, by = y - 15 + s * 0, ang = (-150 + k * 30 + (s > 0 ? 180 : 0)) * Math.PI / 180;
+    const ex2 = x - 6 + Math.cos(ang) * 15, ey = y - 18 + Math.sin(ang) * 12 * (s > 0 ? -1 : 1);
+    seg(ch, [x - 6, y - 17], [ex2, ey], 1.6, dark); disc(ch, ex2, ey, 1.8, dark);
+  }
+  disc(ch, x - 8, y - 15, 10, body);
+  if (a.full) { for (const e of [-14, -5]) { px(ch, x + e - 1, y - 18, 1); px(ch, x + e, y - 19, 1); px(ch, x + e + 1, y - 18, 1); } }      // にっこり 目
+  else { disc(ch, x - 14, y - 18, 1.4, 1); disc(ch, x - 5, y - 18, 1.4, 1); px(ch, x - 14, y - 19, 12); px(ch, x - 5, y - 19, 12); }
+  if (a.mouth) disc(ch, x - 10, y - 11, 3.2, 8); else for (let i = -14; i <= -6; i++) px(ch, x + i, y - 11 + (Math.abs(i + 10) < 2 ? 1 : 0), 1);
+  disc(ch, x - 17, y - 13, 1.6, dark); disc(ch, x - 1, y - 13, 1.6, dark);                                 // ほっぺ
+}
+function throwFood(emo, from, to, ms = 600) {
+  return new Promise(res => {
+    const d = document.createElement("div"); d.className = "flyfood"; d.textContent = emo; wrap.appendChild(d);
+    const r = cv.getBoundingClientRect(), wr = wrap.getBoundingClientRect(), t0 = performance.now();
+    const f = () => { const u = Math.min(1, (performance.now() - t0) / ms), x = from[0] + (to[0] - from[0]) * u, y = from[1] + (to[1] - from[1]) * u - Math.sin(u * Math.PI) * 22;
+      d.style.left = (x / W * r.width) + "px"; d.style.top = (y / H * r.height + r.top - wr.top) + "px"; d.style.transform = `translate(-50%,-50%) rotate(${u * 540}deg)`;
+      if (u < 1) requestAnimationFrame(f); else { d.remove(); res(); } };
+    f(); SFX.whoosh();
+  });
+}
+function dealHand(keep = []) {
+  const hand = keep.slice(), ids = Object.keys(ING);
+  if (!DISH.some(dd => dd.need.every(n => hand.includes(n)))) { const dd = DISH[Math.floor(rnd() * DISH.length)]; for (const n of dd.need) if (!hand.includes(n) && hand.length < 6) hand.push(n); }
+  while (hand.length < 6) { const n = ids[Math.floor(rnd() * ids.length)]; if (!hand.includes(n)) hand.push(n); }
+  return shuffle(hand);
+}
+async function toKitchen() { const F = fight;
+  // ロボットから おりる → おなかが すいた ウーパールーパー
+  const r = scene.robot || { x: 30, y: GROUND + 1, pilot: 1 };
+  scene = { robot: r, hidePlayer: true, noEnemy: true }; hud();
+  r.pilot = 0; r.back = true; scene.hidePlayer = false; player.base = -10; await tween(player, "base", 0, 400); if (gone(F)) return;
+  r.flame = 1; await tween(r, "y", -80, 900); if (gone(F)) return; scene = { noEnemy: true, axo: { x: 140, y: GROUND + 1 } };
+  await tween(scene.axo, "x", 96, 1200); if (gone(F)) return;
+  banner("Axolotl!", "うーぱーるーぱー"); await say(ex("A hungry axolotl appeared!")); if (gone(F)) return;
+  scene.axo.mouth = 1; banner("I'm hungry!", "おなかが すいた！"); await say(ex("I'm hungry!")); if (gone(F)) return; scene.axo.mouth = 0;
+  banner("Cooking battle!", "りょうり ばとる"); await say(ex("Cooking battle!")); if (gone(F)) return;
+}
+function cookPanel() {
+  const F = fight, C = F.cook, dis = F.busy || F.over ? "disabled" : "";
+  hud();
+  const log = `<div class="fbar"><div class="log">${F.log || "ざいりょうを えらんで（3 こ）、Cook! で りょうりを つくって なげよう。<br>📖 Recipes で つくりかたが 見られるよ。"}</div></div>`;
+  if (F.over === "win") { $panel.innerHTML = log + `<div class="q"><b>😋 I'm full!</b><br>うーぱーるーぱーは おなか いっぱい！ …あれ？ ようすが へん…</div><button class="big" id="gulp">Next! ▶<br><small>つぎへ</small></button>`; }
+  else if (F.over === "lose") { $panel.innerHTML = log + `<button class="big" id="retryc">Try again!<br><small>もう いちど</small></button>`; }
+  else if (C.view === "recipes") {
+    $panel.innerHTML = log + `<div class="recipes">${DISH.map(dd => `<div>${dd.emo} <b>${esc(dd.en)}</b>（${esc(hira(dd.ja))}）＝ ${dd.need.map(n => `${ING[n].emo} ${esc(ING[n].en)}`).join(" ＋ ")}</div>`).join("")}</div><button class="back" id="bk">← もどる</button>`;
+  } else {
+    $panel.innerHTML = log + `<div class="pot">${C.pot.length ? C.pot.map((n, i) => `<button data-out="${i}" ${dis}><span class="em">${ING[n].emo}</span><b>${esc(ING[n].en)}</b><small>${esc(hira(ING[n].ja))}</small></button>`).join("") : `<span class="ph">🍲 ここに ざいりょうを いれてね</span>`}</div>
+      <div class="hand">${C.hand.map(n => `<button data-in="${n}" class="${C.pot.includes(n) ? "in" : ""}" ${dis}><span class="em">${ING[n].emo}</span><b>${esc(ING[n].en)}</b><small>${esc(hira(ING[n].ja))}</small></button>`).join("")}</div>
+      <div class="cookbtn"><button id="cook" ${dis || (C.pot.length < 3 ? "disabled" : "")}>🍳 Cook!<small>つくって なげる</small></button><button class="rb" id="rec" ${dis}>📖 Recipes<small>つくりかた</small></button></div>`;
+  }
+  $panel.onclick = async e => {
+    const t = e.target.closest("button"); if (!t || t.disabled) return; ac();
+    if (t.id === "again") { newFight(0); return startRound(); }
+    if (t.id === "gulp") { if (F.leaving) return; F.leaving = true; F.busy = true;  F.busy = true; cookPanel(); await toBelly(); if (gone(F)) return; newFight(ROSTER[who].length + 1, { hp: MAXHP, items: F.items }, "puppet"); fight.log = ""; return startRound(); }
+    if (t.id === "retryc") { startCooking({ hp: MAXHP, items: F.items }); return; }
+    if (t.id === "rec") { C.view = "recipes"; return cookPanel(); }
+    if (t.id === "bk") { C.view = "main"; return cookPanel(); }
+    if (t.dataset.in) { const n = t.dataset.in; if (C.pot.includes(n)) C.pot = C.pot.filter(x => x !== n); else if (C.pot.length < 3) C.pot.push(n); say(ING[n].au); return cookPanel(); }
+    if (t.dataset.out) { C.pot.splice(+t.dataset.out, 1); return cookPanel(); }
+    if (t.id === "cook") return cookTurn();
+  };
+}
+function startCooking(keep) {
+  fight = { stage: ROSTER[who].length, foe: "axo", hp: keep.hp, ehp: 60, emax: 60, items: keep.items, buff: {}, xray: 0, busy: false, view: "main", log: "", over: false, intent: null,
+    cook: { hand: dealHand(), pot: [], view: "main" } };
+  curBg = bgSpace; if (!scene.axo) scene = { noEnemy: true, axo: { x: 96, y: GROUND + 1 } }; scene.axo.full = 0; player.down = false; Object.assign(player.P, G);
+  cookPanel(); say(ex("Choose the ingredients!"));
+}
+async function cookTurn() {
+  const F = fight, C = F.cook, A = scene.axo; F.busy = true; cookPanel();
+  const pot = C.pot.slice(), dish = DISH.find(dd => dd.need.length === pot.length && dd.need.every(n => pot.includes(n)));
+  const from = fkA(player).ffist, mouth = [A.x - 10, A.y - 13];
+  let log = [];
+  runSeq(player, seqOf([{ d: 160, fs: -60, fe: 60, t: -10 }, { d: 160, fs: 120, fe: 0, t: 15 }]));
+  if (dish) { banner(dish.en + "!", dish.ja); SFX.ok(); await say(dish.mau); say(ex("Throw it!")); }
+  else { banner("Oops!", "こげちゃった"); await say(ex("Oops! It's burnt!")); }
+  A.mouth = 1; await throwFood(dish ? dish.emo : "🔥", from, mouth); 
+  const dmg = dish ? dish.need.length * 5 + (dish.need.length === 3 ? 2 : 0) : 2;
+  F.ehp = Math.max(0, F.ehp - dmg); hud(); popAt({ ...enemy, home: A.x + 10, base: 0, P: G, style: "nam", dir: -1 }, "-" + dmg, "dmg"); spark(mouth[0], mouth[1], 10, [9, 12, 30]);
+  await wait(300); A.mouth = 0; if (dish) await say(ex("Yum!"));
+  log.push(dish ? `${dish.emo} <b>${esc(dish.en)}</b>（${esc(hira(dish.ja))}）を つくって なげた！ おなかが ${dmg} ふくれた。` : `🔥 レシピに ない くみあわせ… こげちゃった。`);
+  C.hand = dealHand(C.hand.filter(n => !pot.includes(n))); C.pot = [];
+  if (F.ehp <= 0) {
+    F.over = "win"; A.full = 1; F.log = log.join("<br>"); F.busy = false; cookPanel();
+    for (let i = 0; i < 6; i++) setTimeout(() => spark(A.x - 8 + (rnd() - .5) * 20, A.y - 30 - rnd() * 10, 4, [30, 12]), i * 200);
+    banner("I'm full!", "おなか いっぱい！"); await say(ex("I'm full! Thank you!")); return;
+  }
+  // ウーパールーパーも なげかえす
+  await wait(400); const back = DISH[Math.floor(rnd() * DISH.length)];
+  banner(back.en + "!", back.ja); await say(ex("Here it comes!")); say(back.au);
+  await throwFood(back.emo, mouth, fkA(player).head, 650);
+  const hurt = 3; F.hp = Math.max(0, F.hp - hurt); hud(); popAt(player, "-" + hurt, "me"); runSeq(player, seqOf(HURT)); SFX.hit();
+  log.push(`うーぱーるーぱーが ${back.emo} <b>${esc(back.en)}</b>（${esc(hira(back.ja))}）を なげてきた！ ${hurt} ダメージ`);
+  F.log = log.join("<br>"); F.busy = false;
+  if (F.hp <= 0) { F.over = "lose"; banner("K.O.", "まけちゃった"); say(ex("Try again!")); }
+  cookPanel();
+}
+window.addEventListener("resize", () => { if (fight) showIntent(); });
+
+setTimeout(() => setWho(who), 50);
+</script>
+</body>
+</html>
