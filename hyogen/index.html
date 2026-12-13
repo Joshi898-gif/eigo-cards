@@ -30,6 +30,7 @@ h1{font-size:26px;margin:6px 0 2px;text-align:center}
 .card .tx{padding:8px 12px 10px}
 .card .en{font-size:19px;font-weight:800;color:#1d3f72}
 .card .ja{font-size:15px;color:#555}
+.setb{display:inline-block;font-size:12px;background:#7cc4ff;color:#0b3a66;border-radius:8px;padding:0 6px;margin-right:6px;vertical-align:middle;font-family:sans-serif}
 .card .lv{font-size:13px;color:#e0a100;margin-top:2px}
 .card .lv.new{color:#e2557a;font-weight:700}
 /* まんが */
@@ -135,14 +136,14 @@ function komaHTML(c, pi, opt) {
     const bx = Math.max(lo + 30, Math.min(hi - 30, h[0]));
     const ty = Math.max(h[1] - 5, 95);
     tails += `<path d="M${bx - 11},70 L${h[0]},${ty} L${bx + 11},70 Z" fill="#fff" stroke="#3a3a3a" stroke-width="2.5" stroke-linejoin="round"/>`;
-    const hidden = opt.hideKey && s.key;
-    bubs += `<div class="bub ${side}${hidden ? ' hide' : ''}" data-a="${s.a}">${hidden ? '？？？' : '<span class="t">' + enHTML(s.en, s.key ? c.key : '') + '</span><span class="snd">🔊</span>'}</div>`;
+    const hidden = opt.hideKey && s.key && s.k === opt.hideK;
+    bubs += `<div class="bub ${side}${hidden ? ' hide' : ''}" data-a="${s.a}">${hidden ? '？？？' : '<span class="t">' + enHTML(s.en, s.key ? c.keys[s.k] : '') + '</span><span class="snd">🔊</span>'}</div>`;
     const showJa = !opt.jaOnlyKey || s.key;
     if (showJa) caps += `<div><span class="who" style="background:${COL[s.who]}"></span>${rb(s.ja)}</div>`;
   });
   const svg = d.svg.replace('</svg>', tails + '</svg>');
   return `<div class="koma" data-p="${pi}"><div class="pic">${svg}${bubs}<div class="num">${pi + 1}</div></div>` +
-    `<div class="cap${opt.hideKey && p.say.some((s) => s.key) ? ' hint' : ''}">${caps || '&nbsp;'}</div></div>`;
+    `<div class="cap${opt.hideKey && p.say.some((s) => s.key && s.k === opt.hideK) ? ' hint' : ''}">${caps || '&nbsp;'}</div></div>`;
 }
 function bindBubbles(root) {
   root.onclick = (e) => {
@@ -192,7 +193,7 @@ function home() {
   <div class="grid">`;
   C.forEach((c, i) => {
     const d = drawPanel(c.panels.find((p) => p.say.some((s) => s.key)));
-    h += `<button class="card" data-i="${i}"><div class="th">${d.svg}</div><div class="tx"><div class="en">${esc(c.key)}</div><div class="ja">${rb(c.ja)}</div>${stars(c.id)}</div></button>`;
+    h += `<button class="card" data-i="${i}"><div class="th">${d.svg}</div><div class="tx"><div class="en">${c.set ? '<span class="setb">セット</span>' : ''}${esc(c.title)}</div><div class="ja">${rb(c.ja)}</div>${stars(c.id)}</div></button>`;
   });
   h += '</div>';
   app.innerHTML = h;
@@ -207,10 +208,10 @@ function show(i) {
   const c = C[i]; markSeen(c.id);
   location.hash = c.id;
   let h = `<div class="top"><button class="back" id="bk">← いちらん</button></div>
-  <div class="head"><span class="en">${esc(c.key)}</span><span class="ja">${rb(c.ja)}</span></div>
+  <div class="head"><span class="en">${esc(c.title)}</span><span class="ja">${rb(c.ja)}</span></div>
   <div class="bar"><button class="btn blue" id="pa">▶ ぜんぶ きく</button><button class="btn gray${slow ? ' on' : ''}" id="sl">🐢 ゆっくり</button></div>
   <div class="comic">${c.panels.map((_, pi) => komaHTML(c, pi)).join('')}</div>
-  <div class="note">💡 <b>${esc(c.key)}</b><br>${rb(c.note)}</div>
+  <div class="note">💡 <b>${c.keys.map(esc).join('<br>')}</b><br>${rb(c.note)}</div>
   <div class="bar">
     <button class="btn gray" id="pv" ${i ? '' : 'disabled'}>← まえ</button>
     <button class="btn" id="qt">✏️ クイズ</button>
@@ -248,10 +249,12 @@ function quizStep() {
   stopAll();
   if (!Q.list.length) return quizDone();
   const id = Q.list[0], c = C.find((x) => x.id === id);
-  const others = shuffle(C.filter((x) => x.id !== id)).slice(0, 2).map((x) => x.key);
-  const opts = shuffle([c.key, ...others]);
+  const ki = Math.floor(Math.random() * c.keys.length), ans = c.keys[ki];
+  // セットの ときは 同じ セットの 表現を まぜて、つかいわけを れんしゅう
+  const pool = [...shuffle(c.keys.filter((k) => k !== ans)), ...shuffle(C.filter((x) => x.id !== id).flatMap((x) => x.keys))];
+  const opts = shuffle([ans, ...pool.slice(0, 2)]);
   let h = `<div class="top"><button class="back" id="bk">← やめる</button><span class="prog">${Q.n + 1} もんめ</span></div>
-  <div class="quiz"><div class="comic">${c.panels.map((_, pi) => komaHTML(c, pi, { hideKey: true, jaOnlyKey: false })).join('')}</div></div>
+  <div class="quiz"><div class="comic">${c.panels.map((_, pi) => komaHTML(c, pi, { hideKey: true, hideK: ki })).join('')}</div></div>
   <div class="q">？？？ に はいる ことばは どれ？</div>
   <div class="choices">${opts.map((o) => `<button class="ch" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>
   <div class="result" id="rs"></div>
@@ -265,8 +268,8 @@ function quizStep() {
   const t0 = Date.now();
   app.querySelectorAll('.ch').forEach((b) => b.onclick = () => {
     if (answered || Date.now() - t0 < 400) return; answered = true;
-    const ok = b.dataset.o === c.key;
-    app.querySelectorAll('.ch').forEach((x) => { if (x.dataset.o === c.key) x.classList.add('ok'); });
+    const ok = b.dataset.o === ans;
+    app.querySelectorAll('.ch').forEach((x) => { if (x.dataset.o === ans) x.classList.add('ok'); });
     if (!ok) b.classList.add('ng');
     const rs = document.getElementById('rs');
     rs.textContent = ok ? '⭕ せいかい！' : '❌ ざんねん'; rs.className = 'result ' + (ok ? 'ok' : 'ng');
@@ -284,8 +287,8 @@ function quizStep() {
     if (!ok) { Q.again[id] = 1; Q.list.splice(Math.min(2, Q.list.length), 0, id); }
     // こたえを みせて よむ
     const kb = comic.querySelector('.bub.hide');
-    const p = c.panels.find((pp) => pp.say.some((s) => s.key)); const s = p.say.find((ss) => ss.key);
-    kb.classList.remove('hide'); kb.innerHTML = '<span class="t">' + enHTML(s.en, c.key) + '</span><span class="snd">🔊</span>';
+    const p = c.panels.find((pp) => pp.say.some((s) => s.key && s.k === ki)); const s = p.say.find((ss) => ss.key && ss.k === ki);
+    kb.classList.remove('hide'); kb.innerHTML = '<span class="t">' + enHTML(s.en, ans) + '</span><span class="snd">🔊</span>';
     play(s.a, kb);
     document.getElementById('nb').style.visibility = 'visible';
     document.getElementById('nx').onclick = quizStep;

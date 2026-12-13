@@ -1,7 +1,11 @@
 window.COMICS = [
 {
 "id": "starving",
-"key": "I'm starving!",
+"keys": [
+"I'm starving!"
+],
+"title": "I'm starving!",
+"set": false,
 "ja": "おなかぺこぺこ！",
 "note": "とても おなかが すいた ときに {言|い}うよ。hungry より もっと つよい {言|い}い{方|かた}。",
 "panels": [
@@ -19,6 +23,7 @@ window.COMICS = [
 "en": "I played all day!",
 "ja": "{一日中|いちにちじゅう} {遊|あそ}んだよ！",
 "key": false,
+"k": -1,
 "a": "l_starving_1_1"
 }
 ]
@@ -36,6 +41,7 @@ window.COMICS = [
 "en": "Mom, what's for dinner?",
 "ja": "ママ、ばんごはん なあに？",
 "key": false,
+"k": -1,
 "a": "l_starving_2_1"
 }
 ]
@@ -53,6 +59,7 @@ window.COMICS = [
 "en": "It's not ready yet.",
 "ja": "まだ できて いないのよ。",
 "key": false,
+"k": -1,
 "a": "l_starving_3_1"
 }
 ]
@@ -69,6 +76,7 @@ window.COMICS = [
 "en": "But I'm starving!",
 "ja": "でも おなかぺこぺこ！",
 "key": true,
+"k": 0,
 "a": "l_starving_4_1"
 }
 ]
@@ -77,7 +85,11 @@ window.COMICS = [
 },
 {
 "id": "watchout",
-"key": "Watch out!",
+"keys": [
+"Watch out!"
+],
+"title": "Watch out!",
+"set": false,
 "ja": "あぶない！",
 "note": "あぶない ことが おきそうな とき、すぐに {言|い}うよ。",
 "panels": [
@@ -93,6 +105,7 @@ window.COMICS = [
 "en": "This book is fun.",
 "ja": "この {本|ほん}、おもしろい。",
 "key": false,
+"k": -1,
 "a": "l_watchout_1_1"
 }
 ]
@@ -111,6 +124,7 @@ window.COMICS = [
 "en": "Watch out!",
 "ja": "あぶない！",
 "key": true,
+"k": 0,
 "a": "l_watchout_2_1"
 }
 ]
@@ -128,6 +142,7 @@ window.COMICS = [
 "en": "Whoa!",
 "ja": "うわっ！",
 "key": false,
+"k": -1,
 "a": "l_watchout_3_1"
 }
 ]
@@ -144,6 +159,7 @@ window.COMICS = [
 "en": "Thank you!",
 "ja": "ありがとう！",
 "key": false,
+"k": -1,
 "a": "l_watchout_4_1"
 }
 ]
@@ -152,7 +168,11 @@ window.COMICS = [
 },
 {
 "id": "blessyou",
-"key": "Bless you!",
+"keys": [
+"Bless you!"
+],
+"title": "Bless you!",
+"set": false,
 "ja": "おだいじに！",
 "note": "だれかが くしゃみを したら {言|い}うよ。{言|い}われたら Thank you. と こたえよう。",
 "panels": [
@@ -168,6 +188,7 @@ window.COMICS = [
 "en": "It's so cold.",
 "ja": "すごく さむい。",
 "key": false,
+"k": -1,
 "a": "l_blessyou_1_1"
 }
 ]
@@ -185,6 +206,7 @@ window.COMICS = [
 "en": "Achoo!",
 "ja": "ハクション！",
 "key": false,
+"k": -1,
 "a": "l_blessyou_2_1"
 }
 ]
@@ -202,6 +224,7 @@ window.COMICS = [
 "en": "Bless you!",
 "ja": "おだいじに！",
 "key": true,
+"k": 0,
 "a": "l_blessyou_3_1"
 }
 ]
@@ -219,6 +242,7 @@ window.COMICS = [
 "en": "Thank you, Mom.",
 "ja": "ありがとう、ママ。",
 "key": false,
+"k": -1,
 "a": "l_blessyou_4_1"
 }
 ]
@@ -227,7 +251,11 @@ window.COMICS = [
 },
 {
 "id": "myturn",
-"key": "It's my turn.",
+"keys": [
+"It's my turn."
+],
+"title": "It's my turn.",
+"set": false,
 "ja": "わたしの {番|ばん}だよ。",
 "note": "じゅんばんで あそぶ とき「つぎは わたし」と {言|い}うよ。",
 "panels": [
@@ -243,6 +271,7 @@ window.COMICS = [
 "en": "Wheee!",
 "ja": "わーい！",
 "key": false,
+"k": -1,
 "a": "l_myturn_1_1"
 }
 ]
@@ -260,6 +289,7 @@ window.COMICS = [
 "en": "Can I swing, too?",
 "ja": "わたしも のって いい？",
 "key": false,
+"k": -1,
 "a": "l_myturn_2_1"
 }
 ]
@@ -277,6 +307,7 @@ window.COMICS = [
 "en": "One more time!",
 "ja": "あと 1{回|かい}！",
 "key": false,
+"k": -1,
 "a": "l_myturn_3_1"
 }
 ]
@@ -294,6 +325,7 @@ window.COMICS = [
 "en": "Hey! It's my turn!",
 "ja": "ちょっと！つぎは わたしの {番|ばん}だよ！",
 "key": true,
+"k": 0,
 "a": "l_myturn_4_1"
 }
 ]
@@ -302,7 +334,11 @@ window.COMICS = [
 },
 {
 "id": "taketime",
-"key": "Take your time.",
+"keys": [
+"Take your time."
+],
+"title": "Take your time.",
+"set": false,
 "ja": "ゆっくりで いいよ。",
 "note": "あわてて いる {人|ひと}に「いそがなくて いいよ」と やさしく {言|い}うよ。",
 "panels": [
@@ -318,6 +354,7 @@ window.COMICS = [
 "en": "Let's go to the park.",
 "ja": "{公園|こうえん}に {行|い}こう。",
 "key": false,
+"k": -1,
 "a": "l_taketime_1_1"
 }
 ]
@@ -335,6 +372,7 @@ window.COMICS = [
 "en": "Wait! My shoes!",
 "ja": "まって！くつが！",
 "key": false,
+"k": -1,
 "a": "l_taketime_2_1"
 }
 ]
@@ -353,6 +391,7 @@ window.COMICS = [
 "en": "It's OK. Take your time.",
 "ja": "だいじょうぶ。ゆっくりで いいよ。",
 "key": true,
+"k": 0,
 "a": "l_taketime_3_1"
 }
 ]
@@ -370,6 +409,7 @@ window.COMICS = [
 "en": "Ready!",
 "ja": "じゅんび できた！",
 "key": false,
+"k": -1,
 "a": "l_taketime_4_1"
 }
 ]
@@ -378,7 +418,11 @@ window.COMICS = [
 },
 {
 "id": "goodjob",
-"key": "Good job!",
+"keys": [
+"Good job!"
+],
+"title": "Good job!",
+"set": false,
 "ja": "よく できたね！",
 "note": "がんばった {人|ひと}を ほめる ときに {言|い}うよ。",
 "panels": [
@@ -394,6 +438,7 @@ window.COMICS = [
 "en": "I'll make a tall tower.",
 "ja": "{高|たか}い タワーを {作|つく}るよ。",
 "key": false,
+"k": -1,
 "a": "l_goodjob_1_1"
 }
 ]
@@ -411,6 +456,7 @@ window.COMICS = [
 "en": "Slowly, slowly...",
 "ja": "そうっと、そうっと…",
 "key": false,
+"k": -1,
 "a": "l_goodjob_2_1"
 }
 ]
@@ -428,6 +474,7 @@ window.COMICS = [
 "en": "Done!",
 "ja": "できた！",
 "key": false,
+"k": -1,
 "a": "l_goodjob_3_1"
 }
 ]
@@ -445,6 +492,7 @@ window.COMICS = [
 "en": "Wow! Good job!",
 "ja": "わあ！よく できたね！",
 "key": true,
+"k": 0,
 "a": "l_goodjob_4_1"
 }
 ]
@@ -453,7 +501,11 @@ window.COMICS = [
 },
 {
 "id": "hurryup",
-"key": "Hurry up!",
+"keys": [
+"Hurry up!"
+],
+"title": "Hurry up!",
+"set": false,
 "ja": "いそいで！",
 "note": "{早|はや}く して ほしい ときに {言|い}うよ。",
 "panels": [
@@ -471,6 +523,7 @@ window.COMICS = [
 "en": "I'm eating...",
 "ja": "{食|た}べてるよ…",
 "key": false,
+"k": -1,
 "a": "l_hurryup_1_1"
 }
 ]
@@ -489,6 +542,7 @@ window.COMICS = [
 "en": "The bus is coming!",
 "ja": "バスが {来|く}るよ！",
 "key": false,
+"k": -1,
 "a": "l_hurryup_2_1"
 }
 ]
@@ -506,6 +560,7 @@ window.COMICS = [
 "en": "Hurry up!",
 "ja": "いそいで！",
 "key": true,
+"k": 0,
 "a": "l_hurryup_3_1"
 }
 ]
@@ -523,6 +578,7 @@ window.COMICS = [
 "en": "Wait for me!",
 "ja": "まって〜！",
 "key": false,
+"k": -1,
 "a": "l_hurryup_4_1"
 }
 ]
@@ -531,7 +587,11 @@ window.COMICS = [
 },
 {
 "id": "imfull",
-"key": "I'm full.",
+"keys": [
+"I'm full."
+],
+"title": "I'm full.",
+"set": false,
 "ja": "おなかいっぱい。",
 "note": "もう {食|た}べられない ときに {言|い}うよ。",
 "panels": [
@@ -548,6 +608,7 @@ window.COMICS = [
 "en": "Yummy!",
 "ja": "おいしい！",
 "key": false,
+"k": -1,
 "a": "l_imfull_1_1"
 }
 ]
@@ -566,6 +627,7 @@ window.COMICS = [
 "en": "One more, please.",
 "ja": "もう 1まい ください。",
 "key": false,
+"k": -1,
 "a": "l_imfull_2_1"
 }
 ]
@@ -584,6 +646,7 @@ window.COMICS = [
 "en": "Do you want some cake?",
 "ja": "ケーキも {食|た}べる？",
 "key": false,
+"k": -1,
 "a": "l_imfull_3_1"
 }
 ]
@@ -602,6 +665,7 @@ window.COMICS = [
 "en": "No, thank you. I'm full.",
 "ja": "ううん、いらない。おなかいっぱい。",
 "key": true,
+"k": 0,
 "a": "l_imfull_4_1"
 }
 ]
@@ -610,7 +674,11 @@ window.COMICS = [
 },
 {
 "id": "hereyougo",
-"key": "Here you go.",
+"keys": [
+"Here you go."
+],
+"title": "Here you go.",
+"set": false,
 "ja": "はい、どうぞ。",
 "note": "ものを わたす ときに {言|い}うよ。",
 "panels": [
@@ -627,6 +695,7 @@ window.COMICS = [
 "en": "Oh no! My pencil broke.",
 "ja": "あっ！えんぴつが おれた。",
 "key": false,
+"k": -1,
 "a": "l_hereyougo_1_1"
 }
 ]
@@ -644,6 +713,7 @@ window.COMICS = [
 "en": "Do you need one?",
 "ja": "これ、いる？",
 "key": false,
+"k": -1,
 "a": "l_hereyougo_2_1"
 }
 ]
@@ -661,6 +731,7 @@ window.COMICS = [
 "en": "Here you go.",
 "ja": "はい、どうぞ。",
 "key": true,
+"k": 0,
 "a": "l_hereyougo_3_1"
 }
 ]
@@ -679,6 +750,7 @@ window.COMICS = [
 "en": "Thanks a lot!",
 "ja": "ほんとに ありがとう！",
 "key": false,
+"k": -1,
 "a": "l_hereyougo_4_1"
 }
 ]
@@ -687,7 +759,11 @@ window.COMICS = [
 },
 {
 "id": "noway",
-"key": "No way!",
+"keys": [
+"No way!"
+],
+"title": "No way!",
+"set": false,
 "ja": "うそでしょ！",
 "note": "しんじられない くらい びっくり した ときに {言|い}うよ。うれしい ときも つかえる。",
 "panels": [
@@ -703,6 +779,7 @@ window.COMICS = [
 "en": "I have a surprise for you.",
 "ja": "びっくりする ものが あるよ。",
 "key": false,
+"k": -1,
 "a": "l_noway_1_1"
 }
 ]
@@ -720,6 +797,7 @@ window.COMICS = [
 "en": "What is it?",
 "ja": "なあに？",
 "key": false,
+"k": -1,
 "a": "l_noway_2_1"
 }
 ]
@@ -737,6 +815,7 @@ window.COMICS = [
 "en": "A puppy!",
 "ja": "{子犬|こいぬ}だよ！",
 "key": false,
+"k": -1,
 "a": "l_noway_3_1"
 }
 ]
@@ -754,6 +833,7 @@ window.COMICS = [
 "en": "No way!",
 "ja": "うそでしょ！",
 "key": true,
+"k": 0,
 "a": "l_noway_4_1"
 }
 ]
@@ -762,7 +842,11 @@ window.COMICS = [
 },
 {
 "id": "giveitatry",
-"key": "Give it a try.",
+"keys": [
+"Give it a try."
+],
+"title": "Give it a try.",
+"set": false,
 "ja": "やって ごらん。",
 "note": "こわがって いる {人|ひと}に「ためして みて」と せなかを おすよ。",
 "panels": [
@@ -778,6 +862,7 @@ window.COMICS = [
 "en": "I can't ride a bike.",
 "ja": "{自転車|じてんしゃ}に のれない。",
 "key": false,
+"k": -1,
 "a": "l_giveitatry_1_1"
 }
 ]
@@ -795,6 +880,7 @@ window.COMICS = [
 "en": "Give it a try.",
 "ja": "やって ごらん。",
 "key": true,
+"k": 0,
 "a": "l_giveitatry_2_1"
 }
 ]
@@ -813,6 +899,7 @@ window.COMICS = [
 "en": "I'm scared!",
 "ja": "こわいよ！",
 "key": false,
+"k": -1,
 "a": "l_giveitatry_3_1"
 }
 ]
@@ -831,6 +918,7 @@ window.COMICS = [
 "en": "Look! I'm riding!",
 "ja": "{見|み}て！のれてる！",
 "key": false,
+"k": -1,
 "a": "l_giveitatry_4_1"
 }
 ]
@@ -839,7 +927,11 @@ window.COMICS = [
 },
 {
 "id": "nevermind",
-"key": "Never mind.",
+"keys": [
+"Never mind."
+],
+"title": "Never mind.",
+"set": false,
 "ja": "やっぱり いいや。",
 "note": "さっき たのんだ ことが いらなく なった ときに {言|い}うよ。",
 "panels": [
@@ -855,6 +947,7 @@ window.COMICS = [
 "en": "Where is my red pen?",
 "ja": "わたしの {赤|あか}い ペン、どこ？",
 "key": false,
+"k": -1,
 "a": "l_nevermind_1_1"
 }
 ]
@@ -872,6 +965,7 @@ window.COMICS = [
 "en": "Hmm... I don't know.",
 "ja": "うーん…{知|し}らないよ。",
 "key": false,
+"k": -1,
 "a": "l_nevermind_2_1"
 }
 ]
@@ -890,6 +984,7 @@ window.COMICS = [
 "en": "Oh, it's in my pocket!",
 "ja": "あ、ポケットに あった！",
 "key": false,
+"k": -1,
 "a": "l_nevermind_3_1"
 }
 ]
@@ -907,6 +1002,7 @@ window.COMICS = [
 "en": "Sorry. Never mind!",
 "ja": "ごめん。やっぱり いいや！",
 "key": true,
+"k": 0,
 "a": "l_nevermind_4_1"
 }
 ]
@@ -915,7 +1011,11 @@ window.COMICS = [
 },
 {
 "id": "cantwait",
-"key": "I can't wait!",
+"keys": [
+"I can't wait!"
+],
+"title": "I can't wait!",
+"set": false,
 "ja": "{楽|たの}しみで まちきれない！",
 "note": "{楽|たの}しみな ことが あって、{早|はや}く その {日|ひ}に なって ほしい ときに {言|い}うよ。",
 "panels": [
@@ -931,6 +1031,7 @@ window.COMICS = [
 "en": "Tomorrow, we're going to the zoo.",
 "ja": "あした、{動物園|どうぶつえん}に {行|い}くよ。",
 "key": false,
+"k": -1,
 "a": "l_cantwait_1_1"
 }
 ]
@@ -948,6 +1049,7 @@ window.COMICS = [
 "en": "The zoo! Yay!",
 "ja": "{動物園|どうぶつえん}！やったー！",
 "key": false,
+"k": -1,
 "a": "l_cantwait_2_1"
 }
 ]
@@ -964,6 +1066,7 @@ window.COMICS = [
 "en": "I can't sleep.",
 "ja": "ねむれない。",
 "key": false,
+"k": -1,
 "a": "l_cantwait_3_1"
 }
 ]
@@ -981,6 +1084,7 @@ window.COMICS = [
 "en": "I can't wait!",
 "ja": "{楽|たの}しみで まちきれない！",
 "key": true,
+"k": 0,
 "a": "l_cantwait_4_1"
 }
 ]
@@ -989,7 +1093,11 @@ window.COMICS = [
 },
 {
 "id": "cheerup",
-"key": "Cheer up!",
+"keys": [
+"Cheer up!"
+],
+"title": "Cheer up!",
+"set": false,
 "ja": "{元気|げんき} {出|だ}して！",
 "note": "かなしんで いる {人|ひと}を はげます ときに {言|い}うよ。",
 "panels": [
@@ -1004,6 +1112,7 @@ window.COMICS = [
 "en": "Ice cream!",
 "ja": "アイスだ！",
 "key": false,
+"k": -1,
 "a": "l_cheerup_1_1"
 }
 ]
@@ -1020,6 +1129,7 @@ window.COMICS = [
 "en": "Oh no!",
 "ja": "あーっ！",
 "key": false,
+"k": -1,
 "a": "l_cheerup_2_1"
 }
 ]
@@ -1036,6 +1146,7 @@ window.COMICS = [
 "en": "My ice cream...",
 "ja": "ぼくの アイス…",
 "key": false,
+"k": -1,
 "a": "l_cheerup_3_1"
 }
 ]
@@ -1053,6 +1164,7 @@ window.COMICS = [
 "en": "Cheer up! Let's share.",
 "ja": "{元気|げんき} {出|だ}して！はんぶんこ しよう。",
 "key": true,
+"k": 0,
 "a": "l_cheerup_4_1"
 }
 ]
@@ -1061,7 +1173,11 @@ window.COMICS = [
 },
 {
 "id": "helpyourself",
-"key": "Help yourself.",
+"keys": [
+"Help yourself."
+],
+"title": "Help yourself.",
+"set": false,
 "ja": "すきに {取|と}ってね。",
 "note": "「えんりょ しないで、{自分|じぶん}で {取|と}って {食|た}べてね」と すすめる ときに {言|い}うよ。",
 "panels": [
@@ -1078,6 +1194,7 @@ window.COMICS = [
 "en": "I made cookies.",
 "ja": "クッキーを {作|つく}ったよ。",
 "key": false,
+"k": -1,
 "a": "l_helpyourself_1_1"
 }
 ]
@@ -1096,6 +1213,7 @@ window.COMICS = [
 "en": "Can we have some?",
 "ja": "{食|た}べても いい？",
 "key": false,
+"k": -1,
 "a": "l_helpyourself_2_1"
 }
 ]
@@ -1114,6 +1232,7 @@ window.COMICS = [
 "en": "Sure! Help yourself.",
 "ja": "もちろん！すきに {取|と}ってね。",
 "key": true,
+"k": 0,
 "a": "l_helpyourself_3_1"
 }
 ]
@@ -1132,6 +1251,7 @@ window.COMICS = [
 "en": "Yummy!",
 "ja": "おいしい！",
 "key": false,
+"k": -1,
 "a": "l_helpyourself_4_1"
 }
 ]
@@ -1140,7 +1260,11 @@ window.COMICS = [
 },
 {
 "id": "catsanddogs",
-"key": "It's raining cats and dogs.",
+"keys": [
+"It's raining cats and dogs."
+],
+"title": "It's raining cats and dogs.",
+"set": false,
 "ja": "{雨|あめ}が ざあざあ ふってるよ。",
 "note": "すごい {大雨|おおあめ}の ことを こう {言|い}うよ。ほんとうに ねこと {犬|いぬ}が ふる わけじゃ ないよ。",
 "panels": [
@@ -1156,6 +1280,7 @@ window.COMICS = [
 "en": "Let's play outside!",
 "ja": "{外|そと}で {遊|あそ}ぼう！",
 "key": false,
+"k": -1,
 "a": "l_catsanddogs_1_1"
 }
 ]
@@ -1173,6 +1298,7 @@ window.COMICS = [
 "en": "Look. It's raining cats and dogs.",
 "ja": "{見|み}て。{雨|あめ}が ざあざあ ふってるよ。",
 "key": true,
+"k": 0,
 "a": "l_catsanddogs_2_1"
 }
 ]
@@ -1189,6 +1315,7 @@ window.COMICS = [
 "en": "Cats and dogs?!",
 "ja": "ねこと {犬|いぬ}が ふってるの？！",
 "key": false,
+"k": -1,
 "a": "l_catsanddogs_3_1"
 }
 ]
@@ -1207,6 +1334,7 @@ window.COMICS = [
 "en": "No! It means very heavy rain.",
 "ja": "ちがうわ！すごい {大雨|おおあめ}って いう いみよ。",
 "key": false,
+"k": -1,
 "a": "l_catsanddogs_4_1"
 }
 ]
@@ -1215,7 +1343,11 @@ window.COMICS = [
 },
 {
 "id": "sleeptight",
-"key": "Sleep tight.",
+"keys": [
+"Sleep tight."
+],
+"title": "Sleep tight.",
+"set": false,
 "ja": "ぐっすり ねてね。",
 "note": "ねる {前|まえ}に「おやすみ」と いっしょに {言|い}うよ。",
 "panels": [
@@ -1231,6 +1363,7 @@ window.COMICS = [
 "en": "I'm sleepy.",
 "ja": "ねむい。",
 "key": false,
+"k": -1,
 "a": "l_sleeptight_1_1"
 }
 ]
@@ -1248,6 +1381,7 @@ window.COMICS = [
 "en": "The end.",
 "ja": "おしまい。",
 "key": false,
+"k": -1,
 "a": "l_sleeptight_2_1"
 }
 ]
@@ -1265,6 +1399,7 @@ window.COMICS = [
 "en": "Good night. Sleep tight.",
 "ja": "おやすみ。ぐっすり ねてね。",
 "key": true,
+"k": 0,
 "a": "l_sleeptight_3_1"
 }
 ]
@@ -1282,6 +1417,7 @@ window.COMICS = [
 "en": "Good night, Mom...",
 "ja": "おやすみ、ママ…",
 "key": false,
+"k": -1,
 "a": "l_sleeptight_4_1"
 }
 ]
@@ -1290,7 +1426,11 @@ window.COMICS = [
 },
 {
 "id": "whatswrong",
-"key": "What's wrong?",
+"keys": [
+"What's wrong?"
+],
+"title": "What's wrong?",
+"set": false,
 "ja": "どうしたの？",
 "note": "かなしそうな {人|ひと}や こまって いる {人|ひと}に {聞|き}くよ。",
 "panels": [
@@ -1306,6 +1446,7 @@ window.COMICS = [
 "en": "Oh, no...",
 "ja": "はあ…",
 "key": false,
+"k": -1,
 "a": "l_whatswrong_1_1"
 }
 ]
@@ -1323,6 +1464,7 @@ window.COMICS = [
 "en": "What's wrong?",
 "ja": "どうしたの？",
 "key": true,
+"k": 0,
 "a": "l_whatswrong_2_1"
 }
 ]
@@ -1340,6 +1482,7 @@ window.COMICS = [
 "en": "I lost my cap.",
 "ja": "ぼうしを なくしちゃった。",
 "key": false,
+"k": -1,
 "a": "l_whatswrong_3_1"
 }
 ]
@@ -1357,6 +1500,7 @@ window.COMICS = [
 "en": "Look! The dog has it!",
 "ja": "{見|み}て！{犬|いぬ}が かぶってる！",
 "key": false,
+"k": -1,
 "a": "l_whatswrong_4_1"
 }
 ]
@@ -1365,7 +1509,11 @@ window.COMICS = [
 },
 {
 "id": "metoo",
-"key": "Me too!",
+"keys": [
+"Me too!"
+],
+"title": "Me too!",
+"set": false,
 "ja": "わたしも！",
 "note": "「{同|おな}じだよ」と {言|い}いたい ときに つかうよ。{男の子|おとこのこ}も {女の子|おんなのこ}も Me too!",
 "panels": [
@@ -1381,6 +1529,7 @@ window.COMICS = [
 "en": "I like strawberries.",
 "ja": "いちごが すき。",
 "key": false,
+"k": -1,
 "a": "l_metoo_1_1"
 }
 ]
@@ -1397,6 +1546,7 @@ window.COMICS = [
 "en": "Me too!",
 "ja": "ぼくも！",
 "key": true,
+"k": 0,
 "a": "l_metoo_2_1"
 }
 ]
@@ -1413,6 +1563,7 @@ window.COMICS = [
 "en": "I like spiders, too.",
 "ja": "クモも すき。",
 "key": false,
+"k": -1,
 "a": "l_metoo_3_1"
 }
 ]
@@ -1430,6 +1581,7 @@ window.COMICS = [
 "en": "Not me!",
 "ja": "ぼくは すきじゃない！",
 "key": false,
+"k": -1,
 "a": "l_metoo_4_1"
 }
 ]
@@ -1438,7 +1590,11 @@ window.COMICS = [
 },
 {
 "id": "oops",
-"key": "Oops!",
+"keys": [
+"Oops!"
+],
+"title": "Oops!",
+"set": false,
 "ja": "おっと！",
 "note": "ちょっと しっぱい した ときに {言|い}うよ。",
 "panels": [
@@ -1454,6 +1610,7 @@ window.COMICS = [
 "en": "Here's some juice, Dad.",
 "ja": "パパ、ジュースだよ。",
 "key": false,
+"k": -1,
 "a": "l_oops_1_1"
 }
 ]
@@ -1471,6 +1628,7 @@ window.COMICS = [
 "en": "Oops!",
 "ja": "おっと！",
 "key": true,
+"k": 0,
 "a": "l_oops_2_1"
 }
 ]
@@ -1487,6 +1645,7 @@ window.COMICS = [
 "en": "Whoa!",
 "ja": "うわっ！",
 "key": false,
+"k": -1,
 "a": "l_oops_3_1"
 }
 ]
@@ -1503,6 +1662,7 @@ window.COMICS = [
 "en": "Sorry, Dad!",
 "ja": "ごめんね、パパ！",
 "key": false,
+"k": -1,
 "a": "l_oops_4_1"
 }
 ]
@@ -1511,7 +1671,11 @@ window.COMICS = [
 },
 {
 "id": "shuffle",
-"key": "I'll shuffle the cards.",
+"keys": [
+"I'll shuffle the cards."
+],
+"title": "I'll shuffle the cards.",
+"set": false,
 "ja": "カードを {切|き}るね。",
 "note": "トランプを よく まぜる ことを shuffle と {言|い}うよ。{日本語|にほんご}では「カードを {切|き}る」。",
 "panels": [
@@ -1527,6 +1691,7 @@ window.COMICS = [
 "en": "Let's play cards!",
 "ja": "トランプ しよう！",
 "key": false,
+"k": -1,
 "a": "l_shuffle_1_1"
 }
 ]
@@ -1544,6 +1709,7 @@ window.COMICS = [
 "en": "OK! I'll shuffle the cards.",
 "ja": "いいよ！カードを {切|き}るね。",
 "key": true,
+"k": 0,
 "a": "l_shuffle_2_1"
 }
 ]
@@ -1562,6 +1728,7 @@ window.COMICS = [
 "en": "Wow, you're so fast!",
 "ja": "わあ、はやーい！",
 "key": false,
+"k": -1,
 "a": "l_shuffle_3_1"
 }
 ]
@@ -1578,6 +1745,7 @@ window.COMICS = [
 "en": "All mixed up!",
 "ja": "よく まざったよ！",
 "key": false,
+"k": -1,
 "a": "l_shuffle_4_1"
 }
 ]
@@ -1586,7 +1754,11 @@ window.COMICS = [
 },
 {
 "id": "deal",
-"key": "I'll deal the cards.",
+"keys": [
+"I'll deal the cards."
+],
+"title": "I'll deal the cards.",
+"set": false,
 "ja": "カードを {配|くば}るね。",
 "note": "みんなに カードを 1まいずつ わける ことを deal と {言|い}うよ。",
 "panels": [
@@ -1603,6 +1775,7 @@ window.COMICS = [
 "en": "I'm ready!",
 "ja": "じゅんび できたよ！",
 "key": false,
+"k": -1,
 "a": "l_deal_1_1"
 }
 ]
@@ -1621,6 +1794,7 @@ window.COMICS = [
 "en": "I'll deal the cards.",
 "ja": "カードを {配|くば}るね。",
 "key": true,
+"k": 0,
 "a": "l_deal_2_1"
 }
 ]
@@ -1640,6 +1814,7 @@ window.COMICS = [
 "en": "One for you, one for me.",
 "ja": "きみに 1まい、わたしに 1まい。",
 "key": false,
+"k": -1,
 "a": "l_deal_3_1"
 }
 ]
@@ -1656,6 +1831,7 @@ window.COMICS = [
 "en": "I have lots of cards!",
 "ja": "カードが いっぱい！",
 "key": false,
+"k": -1,
 "a": "l_deal_4_1"
 }
 ]
@@ -1664,7 +1840,11 @@ window.COMICS = [
 },
 {
 "id": "pairdown",
-"key": "I'll put this pair down.",
+"keys": [
+"I'll put this pair down."
+],
+"title": "I'll put this pair down.",
+"set": false,
 "ja": "この ペアを すてるね。",
 "note": "{同|おな}じ {数字|すうじ}が 2まい そろったら「ペア」。ババぬきでは ペアを {出|だ}して すてるよ。",
 "panels": [
@@ -1681,6 +1861,7 @@ window.COMICS = [
 "en": "Look! Two sevens!",
 "ja": "{見|み}て！7が 2まい！",
 "key": false,
+"k": -1,
 "a": "l_pairdown_1_1"
 }
 ]
@@ -1699,6 +1880,7 @@ window.COMICS = [
 "en": "I'll put this pair down.",
 "ja": "この ペアを すてるね。",
 "key": true,
+"k": 0,
 "a": "l_pairdown_2_1"
 }
 ]
@@ -1717,6 +1899,7 @@ window.COMICS = [
 "en": "I have a pair, too!",
 "ja": "わたしも ペアが ある！",
 "key": false,
+"k": -1,
 "a": "l_pairdown_3_1"
 }
 ]
@@ -1735,6 +1918,7 @@ window.COMICS = [
 "en": "Now we have fewer cards!",
 "ja": "カードが へったね！",
 "key": false,
+"k": -1,
 "a": "l_pairdown_4_1"
 }
 ]
@@ -1743,7 +1927,11 @@ window.COMICS = [
 },
 {
 "id": "discard",
-"key": "Discard your pairs.",
+"keys": [
+"Discard your pairs."
+],
+"title": "Discard your pairs.",
+"set": false,
 "ja": "ペアを すててね。",
 "note": "ほかの {人|ひと}に「ペアを すてて」と {言|い}う ときの {言|い}い{方|かた}。discard は「すてる」。",
 "panels": [
@@ -1761,6 +1949,7 @@ window.COMICS = [
 "en": "Everyone, look at your cards.",
 "ja": "みんな、カードを {見|み}てね。",
 "key": false,
+"k": -1,
 "a": "l_discard_1_1"
 }
 ]
@@ -1779,6 +1968,7 @@ window.COMICS = [
 "en": "Discard your pairs.",
 "ja": "ペアを すててね。",
 "key": true,
+"k": 0,
 "a": "l_discard_2_1"
 }
 ]
@@ -1798,6 +1988,7 @@ window.COMICS = [
 "en": "Here's my pair.",
 "ja": "わたしの ペア、すてるよ。",
 "key": false,
+"k": -1,
 "a": "l_discard_3_1"
 }
 ]
@@ -1818,7 +2009,266 @@ window.COMICS = [
 "en": "I don't have any pairs...",
 "ja": "ぼく、ペアが ない…",
 "key": false,
+"k": -1,
 "a": "l_discard_4_1"
+}
+]
+}
+]
+},
+{
+"id": "messy",
+"keys": [
+"You'll make the room messy."
+],
+"title": "You'll make the room messy.",
+"set": false,
+"ja": "お{部屋|へや}が {散|ち}らかっちゃうよ。",
+"note": "「そんな ことを したら お{部屋|へや}が {散|ち}らかっちゃうよ」と {言|い}う ときに つかうよ。messy は「ちらかった」。",
+"panels": [
+{
+"bg": "room",
+"els": [
+"toybox:80:265",
+"g:150:happy:point:flip",
+"m:250:smile:stand:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "Can I take out all my toys?",
+"ja": "おもちゃ ぜんぶ {出|だ}して いい？",
+"key": false,
+"k": -1,
+"a": "l_messy_1_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"toybox:80:265",
+"g:140:surprised:stand",
+"m:240:angry:wave:flip"
+],
+"say": [
+{
+"who": "m",
+"en": "No, you'll make the room messy.",
+"ja": "だめ、お{部屋|へや}が {散|ち}らかっちゃうよ。",
+"key": true,
+"k": 0,
+"a": "l_messy_2_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"toybox:80:265",
+"g:160:sad:stand"
+],
+"say": [
+{
+"who": "g",
+"en": "Okay...",
+"ja": "わかった…",
+"key": false,
+"k": -1,
+"a": "l_messy_3_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"d:170:laugh:cheer",
+"mess:160:262",
+"g:60:surprised:point"
+],
+"say": [
+{
+"who": "g",
+"en": "Dad! The room is messy!",
+"ja": "パパ！お{部屋|へや}が {散|ち}らかってる！",
+"key": false,
+"k": -1,
+"a": "l_messy_4_1"
+}
+]
+}
+]
+},
+{
+"id": "pickup",
+"keys": [
+"Do you want me to pick you up?"
+],
+"title": "Do you want me to pick you up?",
+"set": false,
+"ja": "{抱|だ}っこ して ほしい？",
+"note": "{子|こ}どもを {抱|だ}っこ する ときに {聞|き}くよ。pick up は「{持ち上げる|もちあげる}」。",
+"panels": [
+{
+"bg": "park",
+"els": [
+"tree:40:265",
+"d:200:smile:walk:flip",
+"g:110:tired:walk:flip",
+"sweat:135:150"
+],
+"say": [
+{
+"who": "g",
+"en": "My legs are so tired...",
+"ja": "{足|あし}が つかれた…",
+"key": false,
+"k": -1,
+"a": "l_pickup_1_1"
+}
+]
+},
+{
+"bg": "park",
+"els": [
+"tree:40:265",
+"g:100:tired:stand",
+"d:220:smile:point:flip"
+],
+"say": [
+{
+"who": "d",
+"en": "Do you want me to pick you up?",
+"ja": "{抱|だ}っこ して ほしい？",
+"key": true,
+"k": 0,
+"a": "l_pickup_2_1"
+}
+]
+},
+{
+"bg": "park",
+"els": [
+"tree:40:265",
+"g:100:laugh:cheer",
+"d:220:happy:stand:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "Yes, please!",
+"ja": "うん、おねがい！",
+"key": false,
+"k": -1,
+"a": "l_pickup_3_1"
+}
+]
+},
+{
+"bg": "park",
+"els": [
+"tree:40:265",
+"d:150:laugh:carry",
+"g:196:laugh:carried",
+"sparkle:250:150"
+],
+"say": [
+{
+"who": "g",
+"en": "Wow! I'm so tall!",
+"ja": "わあ！たかーい！",
+"key": false,
+"k": -1,
+"a": "l_pickup_4_1"
+}
+]
+}
+]
+},
+{
+"id": "goback",
+"keys": [
+"Let's go back home.",
+"Come back here!",
+"Come back home."
+],
+"title": "Go back / Come back",
+"set": true,
+"ja": "{帰る|かえる}・{戻|もど}る",
+"note": "go back は「（いま いる ところから）{戻|もど}る」。come back は「（{話|はな}して いる {人|ひと}の ところへ）{帰|かえ}って くる・{戻|もど}って くる」。{外|そと}に いる ときは Let's go back home.、{家|いえ}に いる {人|ひと}は Come back home.、はなれて いく {子|こ}には Come back here!",
+"panels": [
+{
+"bg": "park",
+"els": [
+"sun:275:150",
+"m:100:smile:point",
+"g:190:happy:stand:flip",
+"b:260:happy:stand:flip"
+],
+"say": [
+{
+"who": "m",
+"en": "It's getting late. Let's go back home.",
+"ja": "おそく なって きたね。おうちに {戻|もど}ろう。",
+"key": true,
+"k": 0,
+"a": "l_goback_1_1"
+}
+]
+},
+{
+"bg": "park",
+"els": [
+"m:80:angry:point",
+"b:250:laugh:run",
+"ball:300:255",
+"speed:200:225"
+],
+"say": [
+{
+"who": "m",
+"en": "Come back here!",
+"ja": "{戻|もど}って おいで！",
+"key": true,
+"k": 1,
+"a": "l_goback_2_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"window:70:110",
+"d:200:smile:give:phone"
+],
+"say": [
+{
+"who": "d",
+"en": "Where are you? Come back home soon.",
+"ja": "どこに いるの？{早|はや}く {帰|かえ}って おいで。",
+"key": true,
+"k": 2,
+"a": "l_goback_3_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"door:50:265",
+"d:270:happy:wave:flip",
+"m:110:smile:stand",
+"g:170:laugh:cheer",
+"b:220:happy:stand:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "We're home!",
+"ja": "ただいま！",
+"key": false,
+"k": -1,
+"a": "l_goback_4_1"
 }
 ]
 }

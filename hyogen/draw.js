@@ -9,7 +9,7 @@ const PEOPLE = {
   m: { s: 1.28, dress: '#5cb85c', hair: '#8a5a3b', kind: 'mom' },
   d: { s: 1.32, shirt: '#f0a030', pants: '#5a5f6a', hair: '#3b2a1a', kind: 'dad' },
 };
-const ITEMS = ['book','tissue','pizza','cake','pencil','present','icecream','cookie','redpen','strawberry','spider','juice','deck','fan','fan7','none'];
+const ITEMS = ['book','tissue','pizza','cake','pencil','present','icecream','cookie','redpen','strawberry','spider','juice','phone','deck','fan','fan7','none'];
 // トランプ 1 まい（中心 x,y）。f='back' は うら、それ以外は 数字（赤いハート）
 function card(x, y, rot, f) {
   const body = f === 'back'
@@ -108,6 +108,7 @@ function item(n) {
     case 'cookie': return `<circle cx="0" cy="-4" r="9" fill="#d9a066" stroke="${O}" stroke-width="1.8"/><circle cx="-3" cy="-6" r="1.6" fill="#5b3a1e"/><circle cx="3" cy="-2" r="1.6" fill="#5b3a1e"/><circle cx="2" cy="-8" r="1.4" fill="#5b3a1e"/>`;
     case 'strawberry': return `<path d="M0,10 Q-11,0 -9,-7 Q0,-11 9,-7 Q11,0 0,10 Z" fill="#e53935" stroke="${O}" stroke-width="1.8"/><path d="M-6,-8 l6,-5 l6,5 l-6,2 Z" fill="#43a047"/><circle cx="-3" cy="-2" r="1" fill="#ffe082"/><circle cx="3" cy="1" r="1" fill="#ffe082"/>`;
     case 'spider': return `<line x1="0" y1="0" x2="0" y2="18" stroke="#888" stroke-width="1.2"/><g transform="translate(0,26)">${[-1, 1].map((sg) => [-6, -2, 2, 6].map((yy) => `<path d="M0,0 L${sg * 9},${yy - 3} L${sg * 13},${yy + 4}" fill="none" stroke="#222" stroke-width="2"/>`).join('')).join('')}<circle cx="0" cy="0" r="7" fill="#222"/><circle cx="-2.5" cy="-2" r="1.6" fill="#fff"/><circle cx="2.5" cy="-2" r="1.6" fill="#fff"/></g>`;
+    case 'phone': return `<rect x="-6" y="-11" width="12" height="21" rx="3" fill="#37474f" stroke="${O}" stroke-width="1.6"/><rect x="-4" y="-8" width="8" height="13" rx="1" fill="#90caf9"/>`;
     case 'deck': return [0, 1, 2, 3].map((i) => card(-i * 0.8, -4 - i * 1.6, 0, 'back')).join('');
     case 'fan': return [-30, -10, 10, 30].map((a, i) => `<g transform="rotate(${a})">${card(0, -16, 0, ['3', '5', '9', 'K'][i])}</g>`).join('');
     case 'fan7': return [-30, -10, 10, 30].map((a, i) => `<g transform="rotate(${a})">${card(0, -16, 0, ['7', '2', '7', 'Q'][i])}</g>`).join('');
@@ -121,6 +122,7 @@ const POSE = { // 右手, 左手（ローカル座標）
   point: [[42, -66], [-18, -40]], give: [[36, -58], [-18, -40]], hold: [[12, -52], [-12, -52]],
   run: [[30, -54], [-26, -46]], walk: [[22, -44], [-20, -42]], sit: [[20, -42], [-20, -42]],
   cry: [[8, -88], [-8, -88]], duck: [[14, -114], [-14, -114]], trip: [[30, -88], [-22, -92]],
+  carry: [[18, -50], [-18, -50]], carried: [[22, -56], [-14, -60]],
   shrug: [[28, -66], [-28, -66]], ride: [[34, -52], [30, -55]],
 };
 function person(who, x, f, pose, extra) {
@@ -138,6 +140,7 @@ function person(who, x, f, pose, extra) {
   let dy = 0;
   if (pose === 'sit' || pose === 'duck') dy = 9;
   if (pose === 'ride') dy = -18;
+  if (pose === 'carried') dy = -52;
   const rootY = G + dy * s;
   let g = '';
   const isDress = p.kind === 'girl' || p.kind === 'mom';
@@ -150,6 +153,7 @@ function person(who, x, f, pose, extra) {
   if (pose === 'walk') { L = [-13, -3]; R = [12, -3]; }
   if (pose === 'sit' || pose === 'duck') { L = [-10, -13]; R = [10, -13]; }
   if (pose === 'ride') { L = [2, -8]; R = [14, -16]; }
+  if (pose === 'carried') { L = [-12, -10]; R = [10, -8]; }
   if (pose === 'trip') { L = [-22, -14]; R = [8, -3]; }
   const hipY = hem - 2;
   g += limb(-7, hipY, L[0], L[1], legCol, lw) + limb(7, hipY, R[0], R[1], legCol, lw);
@@ -195,6 +199,7 @@ function headTop(who, x, pose) {
   let dy = 0;
   if (pose === 'sit' || pose === 'duck') dy = 9;
   if (pose === 'ride') dy = -18;
+  if (pose === 'carried') dy = -52;
   if (pose === 'trip') return [x + 50 * p.s, G - 108 * p.s];
   return [x, G + dy * p.s - 120 * p.s];
 }
@@ -232,6 +237,9 @@ function background(name) {
       Array.from({ length: 26 }, (_, i) => `<circle cx="${(i * 53) % 320 + 6}" cy="${(i * 37) % 200 + 8}" r="${2 + (i % 3)}" fill="#fff" stroke="#c4d3e3" stroke-width=".8"/>`).join('');
     default: return rect(0, H, '#f4f4f4');
   }
+}
+function teddy() {
+  return `${circ(-9, -26, 5, '#a1774f', 1.5)}${circ(9, -26, 5, '#a1774f', 1.5)}${circ(0, -18, 11, '#c49a6c', 1.8)}<ellipse cx="0" cy="2" rx="12" ry="11" fill="#c49a6c" stroke="#3a3a3a" stroke-width="1.8"/><circle cx="-4" cy="-20" r="1.6" fill="#3a3a3a"/><circle cx="4" cy="-20" r="1.6" fill="#3a3a3a"/><ellipse cx="0" cy="-14" rx="3" ry="2.2" fill="#3a3a3a"/>`;
 }
 function cloud(x, y, s) {
   return `<g transform="translate(${x},${y}) scale(${s})" fill="#fff"><circle cx="-18" cy="4" r="13"/><circle cx="0" cy="-4" r="17"/><circle cx="20" cy="4" r="13"/><rect x="-18" y="4" width="38" height="13"/></g>`;
@@ -296,6 +304,8 @@ function prop(n, x, y, a) {
     case 'flycards': return g(`${card(0, 0, -20, 'back')}${card(34, 8, 15, 'back')}${card(70, 2, -10, 'back')}<path d="M-14,-12 h-16 M-12,-2 h-20 M-14,8 h-16" stroke="${O}" stroke-width="2" stroke-linecap="round" opacity=".5"/>`);
     case 'cardpile': return g(`${card(-10, -4, -12, '7')}${card(8, -4, 10, '7')}${a === '2' ? card(-36, -4, -8, '4') + card(-22, -2, 14, '4') : ''}`);
     case 'decktable': return g([0, 1, 2, 3, 4].map((i) => card(0, -4 - i * 1.6, 90, 'back')).join(''));
+    case 'toybox': return g(`<rect x="-34" y="-40" width="68" height="40" rx="3" fill="#ffb74d" stroke="${O}" stroke-width="2"/><rect x="-34" y="-40" width="68" height="8" fill="#ffa726" stroke="${O}" stroke-width="2"/>${circ(-14, -48, 10, '#ff5252')}<rect x="2" y="-58" width="18" height="18" fill="#42a5f5" stroke="${O}" stroke-width="2"/><g transform="translate(-24,-62)">${teddy()}</g>`);
+    case 'mess': return g(`<rect x="-120" y="-14" width="20" height="14" fill="#ef5350" stroke="${O}" stroke-width="2" transform="rotate(-15 -110 -7)"/><rect x="-60" y="-12" width="18" height="12" fill="#66bb6a" stroke="${O}" stroke-width="2" transform="rotate(20 -51 -6)"/>${circ(-84, -10, 9, '#ffca28')}<rect x="40" y="-16" width="20" height="16" fill="#42a5f5" stroke="${O}" stroke-width="2" transform="rotate(10 50 -8)"/><g transform="translate(90,-2) rotate(-70)">${teddy()}</g>${card(-20, -6, 70, 'back')}${card(10, -4, -30, '7')}<path d="M70,-4 l14,-2 l-2,6 Z" fill="#ab47bc" stroke="${O}" stroke-width="1.5"/><g transform="translate(-140,-8) rotate(-20)"><rect x="-10" y="-6" width="20" height="12" rx="2" fill="#3f7fd9" stroke="${O}" stroke-width="1.6"/></g>`);
     case 'bench': return g(`<rect x="-60" y="-32" width="120" height="8" rx="3" fill="#a0703c" stroke="${O}" stroke-width="2"/><rect x="-60" y="-62" width="120" height="8" rx="3" fill="#a0703c" stroke="${O}" stroke-width="2"/><line x1="-50" y1="-62" x2="-50" y2="0" stroke="${O}" stroke-width="4"/><line x1="50" y1="-62" x2="50" y2="0" stroke="${O}" stroke-width="4"/>`);
     default: return '';
   }
