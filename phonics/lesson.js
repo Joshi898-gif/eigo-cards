@@ -198,19 +198,31 @@ let wi = 0;
 const wordCard = document.getElementById("wordCard");
 const nextWord = document.querySelector("#s2 [data-next]");
 const demoBtn = document.getElementById("demoBtn"), wordBtn = document.getElementById("wordBtn");
-// 音が 最後まで鳴ったら「つぎへ」を押せる（とちゅうで 別の音にしたときは、その音が おわってから）
+// 12/13 保護者の指定：音は さいしょに 出さない。文字だけ見せて 子どもに 言わせる →「きく」で 音と絵 →「つぎへ」
+let shown = false;
 const okNext = ok => { if (ok) nextWord.disabled = false; };
+function reveal() {   // きく：音を鳴らして 同時に 絵・発音記号・意味を出す
+  const w = LESSON.intro[wi];
+  if (!shown) {
+    shown = true;
+    wordCard.innerHTML = wordHtml(w);
+    wordCard.classList.remove("pop"); void wordCard.offsetWidth; wordCard.classList.add("pop");
+    demoBtn.style.display = ""; wordBtn.textContent = `🔊 ${w}`;
+  }
+  return play(wf(w)).then(okNext);
+}
 demoBtn.onclick = () => play(df(LESSON.intro[wi])).then(okNext);
-wordBtn.onclick = () => play(wf(LESSON.intro[wi])).then(okNext);
-wordCard.onclick = () => play(df(LESSON.intro[wi])).then(okNext);
+wordBtn.onclick = reveal;
+wordCard.onclick = () => { if (shown) play(wf(LESSON.intro[wi])); };
 function drawWord() {
   const w = LESSON.intro[wi];
+  shown = false;
   demoBtn.textContent = `🔊 ${LESSON.label.replace(" ", "/")} … ${w}`;
-  wordBtn.textContent = `🔊 ${w}`;
-  wordCard.innerHTML = wordHtml(w);
+  demoBtn.style.display = "none";
+  wordBtn.textContent = "🔊 きく";
+  wordCard.innerHTML = `<div class="word only">${highlight(w)}</div>`;   // 文字だけ
   wordCard.classList.remove("pop"); void wordCard.offsetWidth; wordCard.classList.add("pop");
   nextWord.disabled = true;
-  play(df(w)).then(okNext);
 }
 enter.s2 = () => { wi = 0; drawWord(); };
 
@@ -597,6 +609,7 @@ document.getElementById("pLines").innerHTML = REV
     `目安：文字を見てすぐ音が言える・「つなぐ」で 7 問中 5 問以上できる・聞いた音の文字が書ける、なら次のグループへ。`
   : `${LESSON.note}<br>` +
     `音は、文字の名前（エー、ビー）ではなく、音（${LESSON.hold ? "のばして" : "短く"}）で言います。子どもと一緒に、まねして言ってください。<br>` +
+    `「たんごを きく」：はじめは 文字だけ出ます。子どもに 先に 言わせてから「きく」を押すと、音と絵が出ます。<br>` +
     (READ_N ? `「つなぐ」：絵も音も出さずに、ならった文字だけの単語が出ます。子どもが 1 音ずつ言って つないで読みます（文字にさわると その音だけ出ます）。読めたら「こたえ」で 音と絵が出ます。よめたかどうかを押してください。<br>` : "") +
     `「ききわけ」でまちがえた単語は、${LESSON.mode === "start" ? "最初の音" : "その音のところ"}をゆっくり聞かせてください。やらない日は右下の「とばす」で飛ばせます。<br>` +
     `「かく」では、紙（ノート）とえんぴつを用意してください。番号の順に、点から書きはじめます。<br>` +
