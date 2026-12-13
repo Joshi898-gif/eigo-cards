@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>英語表現メモリー</title>
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","BIZ UDPGothic","Yu Gothic",sans-serif;background:#fff8ec;color:#333;line-height:1.5}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+rt{font-size:.55em;color:#666}
+#app{max-width:980px;margin:0 auto;padding:10px 12px 60px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.top a,.back{color:#2b6cb0;text-decoration:none;font-weight:700;background:none;border:0;padding:6px 2px;font-size:16px}
+h1{font-size:26px;margin:6px 0 2px;text-align:center}
+.sub{text-align:center;color:#777;margin:0 0 12px;font-size:15px}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 14px}
+.btn{border:0;border-radius:14px;padding:12px 18px;font-size:18px;font-weight:700;background:#ffcd4f;color:#4a3500;box-shadow:0 3px 0 #d9a300}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #d9a300}
+.btn.blue{background:#7cc4ff;color:#0b3a66;box-shadow:0 3px 0 #3d8fd6}
+.btn.gray{background:#e6e1d8;color:#555;box-shadow:0 3px 0 #bdb6a8}
+.btn.on{background:#8bd17c;color:#123d0b;box-shadow:0 3px 0 #4f9a41}
+.btn[disabled]{opacity:.45}
+/* 一覧 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08);border:0;padding:0;text-align:left;display:flex;flex-direction:column}
+.card .th{aspect-ratio:320/200;overflow:hidden;position:relative}
+.card .th svg{width:100%;height:auto;display:block;margin-top:-22%}
+.card .tx{padding:8px 12px 10px}
+.card .en{font-size:19px;font-weight:800;color:#1d3f72}
+.card .ja{font-size:15px;color:#555}
+.card .lv{font-size:13px;color:#e0a100;margin-top:2px}
+.card .lv.new{color:#e2557a;font-weight:700}
+/* まんが */
+.comic{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media (max-width:620px){.comic{grid-template-columns:1fr}}
+.quiz .comic{grid-template-columns:repeat(2,1fr);gap:8px;max-width:600px;margin:0 auto}
+.bub .t{display:block}
+.koma{background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);overflow:hidden;transition:box-shadow .2s}
+.koma.playing{box-shadow:0 0 0 4px #ffcd4f,0 2px 8px rgba(0,0,0,.1)}
+.pic{position:relative;container-type:inline-size;aspect-ratio:320/280;border-bottom:3px solid #333;overflow:hidden}
+.pic svg{position:absolute;inset:0;width:100%;height:100%}
+.num{position:absolute;left:6px;bottom:6px;background:#333;color:#fff;border-radius:50%;width:9cqw;height:9cqw;max-width:30px;max-height:30px;display:flex;align-items:center;justify-content:center;font-size:min(5cqw,17px);font-weight:800;opacity:.8}
+.bub{position:absolute;top:3%;width:64%;min-height:26%;background:#fff;border:2.5px solid #3a3a3a;border-radius:22px;padding:2.2cqw 3cqw;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center;font-size:6.3cqw;font-weight:800;line-height:1.25;color:#222;font-family:"Arial Rounded MT Bold","Helvetica Neue",Arial,sans-serif;cursor:pointer}
+.bub.l{left:3%}.bub.r{right:3%}
+.bub .w{border-radius:6px;padding:0 .08em;margin:0 .06em}
+.bub .w:active,.bub .w.on{background:#cfe8ff}
+.bub .k{background:linear-gradient(transparent 55%,#ffe066 55%)}
+.bub .snd{position:absolute;right:2cqw;bottom:1cqw;font-size:4cqw;opacity:.55}
+.bub.on{border-color:#e0a100;box-shadow:0 0 0 2px #ffcd4f}
+.bub.hide{color:#e0a100;letter-spacing:.2em}
+.cap{padding:8px 12px 10px;font-size:18px;line-height:2}
+.quiz .cap{font-size:15px;padding:4px 8px 6px}
+.cap .who{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.cap.hint{background:#fff6cf}
+.note{background:#fff;border-radius:14px;padding:12px 16px;margin:14px 0;font-size:18px;line-height:2;border-left:6px solid #ffcd4f}
+.note b{color:#1d3f72;font-family:Arial,sans-serif}
+.head{display:flex;align-items:baseline;justify-content:center;gap:12px;flex-wrap:wrap;margin:4px 0 4px}
+.head .en{font-size:28px;font-weight:900;color:#1d3f72;font-family:"Arial Rounded MT Bold",Arial,sans-serif}
+.head .ja{font-size:19px;color:#555}
+/* クイズ */
+.q{text-align:center;font-size:19px;margin:10px 0 6px;line-height:2}
+.choices{display:grid;gap:10px;max-width:560px;margin:8px auto}
+.ch{border:3px solid #cfd8e3;background:#fff;border-radius:14px;padding:14px;font-size:22px;font-weight:800;color:#1d3f72;font-family:"Arial Rounded MT Bold",Arial,sans-serif}
+.ch.ok{border-color:#4caf50;background:#e8f7e8}
+.ch.ng{border-color:#e57373;background:#fdecec}
+.result{text-align:center;font-size:26px;font-weight:900;margin:8px 0;min-height:1.4em}
+.result.ok{color:#2e9d3a}.result.ng{color:#d64545}
+.prog{text-align:center;color:#888;font-size:15px}
+.done{text-align:center;font-size:24px;margin:30px 0;line-height:2}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="data.js"></script>
+<script src="draw.js"></script>
+<script>
+'use strict';
+const C = window.COMICS;
+const COL = { g: '#ff7aa8', b: '#4a90e2', m: '#5cb85c', d: '#f0a030' };
+const DAY = 864e5, INT = [0, 1, 3, 7, 14, 30, 60]; // 日
+const STORE = 'hyogen-memory-v1';
+let rec = {};
+try { rec = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { rec = {}; }
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(rec)); } catch (e) {} };
+let slow = localStorage.getItem(STORE + '-slow') === '1';
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const rb = (s) => esc(s).replace(/\{([^|{}]+)\|([^{}]+)\}/g, '<ruby>$1<rt>$2</rt></ruby>');
+const wkey = (w) => w.toLowerCase().replace(/[^a-z0-9]/g, '_');
+const app = document.getElementById('app');
+
+// ---------- 音 ----------
+const player = new Audio();
+let curEl = null, onEnd = null, seq = 0;
+function stopAudio() { player.pause(); if (curEl) curEl.classList.remove('on'); curEl = null; onEnd = null; }
+player.onended = () => { const f = onEnd; if (curEl) curEl.classList.remove('on'); curEl = null; onEnd = null; if (f) f(); };
+player.onerror = () => { const f = onEnd; stopAudio(); if (f) f(); };
+function play(name, el, then) {
+  stopAudio();
+  player.src = 'audio/' + encodeURIComponent(name) + '.mp3';
+  player.playbackRate = slow ? 0.75 : 1;
+  player.defaultPlaybackRate = player.playbackRate;
+  curEl = el || null; if (curEl) curEl.classList.add('on');
+  onEnd = then || null;
+  const p = player.play(); if (p && p.catch) p.catch(() => {});
+}
+function stopAll() { seq++; stopAudio(); document.querySelectorAll('.koma.playing').forEach((k) => k.classList.remove('playing')); }
+
+// ---------- まんがの 1 コマ ----------
+function enHTML(en, key) {
+  const toks = en.match(/[A-Za-z]+(?:'[A-Za-z]+)?|[^A-Za-z]+/g) || [];
+  const kw = key ? (key.match(/[A-Za-z]+(?:'[A-Za-z]+)?/g) || []).map((w) => w.toLowerCase()) : [];
+  const wi = []; toks.forEach((t, i) => { if (/^[A-Za-z]/.test(t)) wi.push(i); });
+  const mark = new Set();
+  if (kw.length) for (let s = 0; s + kw.length <= wi.length; s++) {
+    if (kw.every((w, j) => toks[wi[s + j]].toLowerCase() === w)) { for (let j = 0; j < kw.length; j++) mark.add(wi[s + j]); for (let i = wi[s]; i <= wi[s + kw.length - 1]; i++) mark.add(i); break; }
+  }
+  return toks.map((t, i) => {
+    const k = mark.has(i) ? ' k' : '';
+    if (/^[A-Za-z]/.test(t)) return `<span class="w${k}" data-w="${wkey(t)}">${esc(t)}</span>`;
+    return k ? `<span class="k">${esc(t)}</span>` : esc(t);
+  }).join('');
+}
+function komaHTML(c, pi, opt) {
+  opt = opt || {};
+  const p = c.panels[pi];
+  const d = drawPanel(p);
+  let tails = '', bubs = '', caps = '';
+  p.say.forEach((s, si) => {
+    const h = d.heads[s.who] || [160, 150];
+    const side = p.say.length > 1 ? (si === 0 ? 'l' : 'r') : (h[0] < 160 ? 'l' : 'r');
+    const lo = side === 'l' ? 10 : 106, hi = lo + 204;
+    const bx = Math.max(lo + 30, Math.min(hi - 30, h[0]));
+    const ty = Math.max(h[1] - 5, 95);
+    tails += `<path d="M${bx - 11},70 L${h[0]},${ty} L${bx + 11},70 Z" fill="#fff" stroke="#3a3a3a" stroke-width="2.5" stroke-linejoin="round"/>`;
+    const hidden = opt.hideKey && s.key;
+    bubs += `<div class="bub ${side}${hidden ? ' hide' : ''}" data-a="${s.a}">${hidden ? '？？？' : '<span class="t">' + enHTML(s.en, s.key ? c.key : '') + '</span><span class="snd">🔊</span>'}</div>`;
+    const showJa = !opt.jaOnlyKey || s.key;
+    if (showJa) caps += `<div><span class="who" style="background:${COL[s.who]}"></span>${rb(s.ja)}</div>`;
+  });
+  const svg = d.svg.replace('</svg>', tails + '</svg>');
+  return `<div class="koma" data-p="${pi}"><div class="pic">${svg}${bubs}<div class="num">${pi + 1}</div></div>` +
+    `<div class="cap${opt.hideKey && p.say.some((s) => s.key) ? ' hint' : ''}">${caps || '&nbsp;'}</div></div>`;
+}
+function bindBubbles(root) {
+  root.onclick = (e) => {
+    const b = e.target.closest('.bub'); if (!b || b.classList.contains('hide')) return;
+    stopAll();
+    const w = e.target.closest('.w');
+    if (w) play('w_' + w.dataset.w, w); else play(b.dataset.a, b);
+  };
+}
+function playAll(root, c) {
+  stopAll(); const my = ++seq;
+  const komas = [...root.querySelectorAll('.koma')];
+  const step = (pi, si) => {
+    if (my !== seq) return;
+    komas.forEach((k) => k.classList.remove('playing'));
+    if (pi >= c.panels.length) return;
+    const p = c.panels[pi];
+    if (si >= p.say.length) return step(pi + 1, 0);
+    komas[pi].classList.add('playing');
+    komas[pi].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    const b = komas[pi].querySelectorAll('.bub')[si];
+    play(p.say[si].a, b, () => setTimeout(() => step(pi, si + 1), 450));
+  };
+  step(0, 0);
+}
+
+// ---------- 記録 ----------
+const R = (id) => rec[id] || null;
+function markSeen(id) { if (!rec[id]) { rec[id] = { box: 0, due: Date.now(), seen: Date.now(), log: [] }; save(); } }
+function dueList() { const now = Date.now(); return C.filter((c) => rec[c.id] && rec[c.id].due <= now); }
+function stars(id) {
+  const r = R(id); if (!r) return '<div class="lv new">NEW</div>';
+  const n = Math.min(r.box, 5); return `<div class="lv">${'★'.repeat(n)}${'☆'.repeat(5 - n)}</div>`;
+}
+
+// ---------- 画面: いちらん ----------
+function home() {
+  stopAll(); location.hash = '';
+  const due = dueList().length, seen = C.filter((c) => rec[c.id]).length;
+  let h = `<div class="top"><a href="../">← えいごカード</a></div>
+  <h1>💬 <ruby>英語<rt>えいご</rt>表現<rt>ひょうげん</rt></ruby>メモリー</h1>
+  <p class="sub">まんがを よんで、つかえる ことばを おぼえよう</p>
+  <div class="bar">
+    <button class="btn" id="qz" ${seen ? '' : 'disabled'}>✏️ クイズ ${due ? `（${due}）` : ''}</button>
+  </div>
+  ${seen ? '' : '<p class="sub">まず まんがを 1つ よんでね。よんだ まんがが クイズに でるよ。</p>'}
+  <div class="grid">`;
+  C.forEach((c, i) => {
+    const d = drawPanel(c.panels.find((p) => p.say.some((s) => s.key)));
+    h += `<button class="card" data-i="${i}"><div class="th">${d.svg}</div><div class="tx"><div class="en">${esc(c.key)}</div><div class="ja">${rb(c.ja)}</div>${stars(c.id)}</div></button>`;
+  });
+  h += '</div>';
+  app.innerHTML = h;
+  app.querySelectorAll('.card').forEach((b) => b.onclick = () => show(+b.dataset.i));
+  const q = document.getElementById('qz'); if (q) q.onclick = () => quiz();
+  window.scrollTo(0, 0);
+}
+
+// ---------- 画面: まんが ----------
+function show(i) {
+  stopAll();
+  const c = C[i]; markSeen(c.id);
+  location.hash = c.id;
+  let h = `<div class="top"><button class="back" id="bk">← いちらん</button></div>
+  <div class="head"><span class="en">${esc(c.key)}</span><span class="ja">${rb(c.ja)}</span></div>
+  <div class="bar"><button class="btn blue" id="pa">▶ ぜんぶ きく</button><button class="btn gray${slow ? ' on' : ''}" id="sl">🐢 ゆっくり</button></div>
+  <div class="comic">${c.panels.map((_, pi) => komaHTML(c, pi)).join('')}</div>
+  <div class="note">💡 <b>${esc(c.key)}</b><br>${rb(c.note)}</div>
+  <div class="bar">
+    <button class="btn gray" id="pv" ${i ? '' : 'disabled'}>← まえ</button>
+    <button class="btn" id="qt">✏️ クイズ</button>
+    <button class="btn gray" id="nx" ${i < C.length - 1 ? '' : 'disabled'}>つぎ →</button>
+  </div>
+  <p class="sub">ふきだしを おすと きこえるよ。たんごを おすと その ことばだけ きこえるよ。</p>`;
+  app.innerHTML = h;
+  const comic = app.querySelector('.comic');
+  bindBubbles(comic);
+  document.getElementById('bk').onclick = home;
+  document.getElementById('pa').onclick = () => playAll(comic, c);
+  document.getElementById('sl').onclick = (e) => { slow = !slow; localStorage.setItem(STORE + '-slow', slow ? '1' : '0'); e.currentTarget.classList.toggle('on', slow); player.playbackRate = slow ? 0.75 : 1; };
+  document.getElementById('pv').onclick = () => show(i - 1);
+  document.getElementById('nx').onclick = () => show(i + 1);
+  document.getElementById('qt').onclick = () => quiz([c.id]);
+  window.scrollTo(0, 0);
+}
+
+// ---------- 画面: クイズ ----------
+let Q = null;
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function quiz(only) {
+  stopAll();
+  let ids;
+  if (only) ids = only;
+  else {
+    ids = dueList().map((c) => c.id);
+    if (!ids.length) ids = shuffle(C.filter((c) => rec[c.id]).map((c) => c.id)).slice(0, 5);
+    ids = shuffle(ids).slice(0, 10);
+  }
+  Q = { list: ids, n: 0, ok: 0, total: ids.length, again: {} };
+  quizStep();
+}
+function quizStep() {
+  stopAll();
+  if (!Q.list.length) return quizDone();
+  const id = Q.list[0], c = C.find((x) => x.id === id);
+  const others = shuffle(C.filter((x) => x.id !== id)).slice(0, 2).map((x) => x.key);
+  const opts = shuffle([c.key, ...others]);
+  let h = `<div class="top"><button class="back" id="bk">← やめる</button><span class="prog">${Q.n + 1} もんめ</span></div>
+  <div class="quiz"><div class="comic">${c.panels.map((_, pi) => komaHTML(c, pi, { hideKey: true, jaOnlyKey: false })).join('')}</div></div>
+  <div class="q">？？？ に はいる ことばは どれ？</div>
+  <div class="choices">${opts.map((o) => `<button class="ch" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+  <div class="result" id="rs"></div>
+  <div class="bar" id="nb" style="visibility:hidden"><button class="btn blue" id="nx">つぎへ →</button></div>`;
+  app.innerHTML = h;
+  window.scrollTo(0, 0);
+  const comic = app.querySelector('.comic');
+  bindBubbles(comic);
+  document.getElementById('bk').onclick = home;
+  let answered = false;
+  const t0 = Date.now();
+  app.querySelectorAll('.ch').forEach((b) => b.onclick = () => {
+    if (answered || Date.now() - t0 < 400) return; answered = true;
+    const ok = b.dataset.o === c.key;
+    app.querySelectorAll('.ch').forEach((x) => { if (x.dataset.o === c.key) x.classList.add('ok'); });
+    if (!ok) b.classList.add('ng');
+    const rs = document.getElementById('rs');
+    rs.textContent = ok ? '⭕ せいかい！' : '❌ ざんねん'; rs.className = 'result ' + (ok ? 'ok' : 'ng');
+    // 記録
+    markSeen(id); const r = rec[id];
+    const first = !Q.again[id];
+    if (first) {
+      if (ok) { r.box = Math.min(r.box + 1, INT.length - 1); r.due = Date.now() + INT[r.box] * DAY; }
+      else { r.box = 0; r.due = Date.now() + 10 * 60e3; }
+      r.log.push([Date.now(), ok ? 1 : 0]); if (r.log.length > 50) r.log.shift();
+      save();
+    }
+    Q.list.shift(); Q.n++;
+    if (ok && first) Q.ok++;
+    if (!ok) { Q.again[id] = 1; Q.list.splice(Math.min(2, Q.list.length), 0, id); }
+    // こたえを みせて よむ
+    const kb = comic.querySelector('.bub.hide');
+    const p = c.panels.find((pp) => pp.say.some((s) => s.key)); const s = p.say.find((ss) => ss.key);
+    kb.classList.remove('hide'); kb.innerHTML = '<span class="t">' + enHTML(s.en, c.key) + '</span><span class="snd">🔊</span>';
+    play(s.a, kb);
+    document.getElementById('nb').style.visibility = 'visible';
+    document.getElementById('nx').onclick = quizStep;
+  });
+}
+function quizDone() {
+  app.innerHTML = `<div class="done">🎉 おわり！<br>${Q.total} もんの うち ${Q.ok} もん せいかい</div>
+  <div class="bar"><button class="btn" id="hm">いちらんへ</button></div>`;
+  document.getElementById('hm').onclick = home;
+}
+
+// はじめ
+const hid = location.hash.slice(1);
+const hi = C.findIndex((c) => c.id === hid);
+if (hi >= 0) show(hi); else home();
+</script>
+</body>
+</html>
