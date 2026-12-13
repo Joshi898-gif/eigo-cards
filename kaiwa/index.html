@@ -93,7 +93,8 @@ const CARDS=[
 ["おうち","抱っこしてほしい？","Do you want me to pick you up?"],
 ["帰る・戻る","（外にいて）家に戻ろう","Let's go back home."],
 ["帰る・戻る","（家にいる人が）帰っておいで","Come back home."],
-["帰る・戻る","（離れていく子に）戻っておいで！","Come back here!"]
+["帰る・戻る","（離れていく子に）戻っておいで！","Come back here!"],
+["あそび","あなたは粘土の中に何か隠したね","You hid something in the clay."]
 ].map(([cat,ja,en],id)=>({id,cat,ja,en}));
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
