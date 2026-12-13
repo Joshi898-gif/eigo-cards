@@ -198,26 +198,35 @@ let wi = 0;
 const wordCard = document.getElementById("wordCard");
 const nextWord = document.querySelector("#s2 [data-next]");
 const demoBtn = document.getElementById("demoBtn"), wordBtn = document.getElementById("wordBtn");
-// 12/13 保護者の指定：音は さいしょに 出さない。文字だけ見せて 子どもに 言わせる →「きく」で 音と絵 →「つぎへ」
-let shown = false;
-const okNext = ok => { if (ok) nextWord.disabled = false; };
+// 12/13 保護者の指定：音は さいしょに 出さない。文字だけ見せて 子どもに 言わせる →「きく」で 音と絵
+// → 子どもが「🔊 sun」を 2 回 押して（そのたび 自分でも 言う）→「つぎへ」が 押せる。
+// 連打よけ：押してから 2 秒は 押しても 反応しない（数にも 入れない）
+const SAY_N = 2, COOL = 2000;
+let shown = false, said = 0, lastPress = 0;
+function sunLabel(w) { wordBtn.textContent = said < SAY_N ? `🔊 ${w}　あと ${SAY_N - said}` : `🔊 ${w}`; }
 function reveal() {   // きく：音を鳴らして 同時に 絵・発音記号・意味を出す
   const w = LESSON.intro[wi];
-  if (!shown) {
-    shown = true;
-    wordCard.innerHTML = wordHtml(w);
-    wordCard.classList.remove("pop"); void wordCard.offsetWidth; wordCard.classList.add("pop");
-    wordBtn.textContent = `🔊 ${w}`;   // 「s … sun」ボタンは 出さない（12/13 保護者の指定）
-  }
-  return play(wf(w)).then(okNext);
+  shown = true; said = 0; lastPress = Date.now();
+  wordCard.innerHTML = wordHtml(w);
+  wordCard.classList.remove("pop"); void wordCard.offsetWidth; wordCard.classList.add("pop");
+  sunLabel(w);
+  play(wf(w));
 }
-demoBtn.onclick = () => play(df(LESSON.intro[wi])).then(okNext);
-wordBtn.onclick = reveal;
-wordCard.onclick = () => { if (shown) play(wf(LESSON.intro[wi])); };
+function saySun() {   // 「🔊 sun」：2 回で つぎへ
+  const w = LESSON.intro[wi], now = Date.now();
+  if (now - lastPress < COOL) return;
+  lastPress = now;
+  const r = wi;
+  if (said < SAY_N) said++;
+  sunLabel(w);
+  wordBtn.classList.remove("wiggle"); void wordBtn.offsetWidth; wordBtn.classList.add("wiggle");
+  play(wf(w)).then(ok => { if (ok && wi === r && said >= SAY_N) nextWord.disabled = false; });
+}
+wordBtn.onclick = () => { if (!shown) reveal(); else saySun(); };
+wordCard.onclick = () => { if (shown) saySun(); };
 function drawWord() {
   const w = LESSON.intro[wi];
-  shown = false;
-  demoBtn.textContent = `🔊 ${LESSON.label.replace(" ", "/")} … ${w}`;
+  shown = false; said = 0;
   demoBtn.style.display = "none";   // 「s … sun」ボタンは 使わない
   wordBtn.textContent = "🔊 きく";
   wordCard.innerHTML = `<div class="word only">${highlight(w)}</div>`;   // 文字だけ
@@ -609,7 +618,7 @@ document.getElementById("pLines").innerHTML = REV
     `目安：文字を見てすぐ音が言える・「つなぐ」で 7 問中 5 問以上できる・聞いた音の文字が書ける、なら次のグループへ。`
   : `${LESSON.note}<br>` +
     `音は、文字の名前（エー、ビー）ではなく、音（${LESSON.hold ? "のばして" : "短く"}）で言います。子どもと一緒に、まねして言ってください。<br>` +
-    `「たんごを きく」：はじめは 文字だけ出ます。子どもに 先に 言わせてから「きく」を押すと、音と絵が出ます。<br>` +
+    `「たんごを きく」：はじめは 文字だけ出ます。子どもに 先に 言わせてから「きく」を押すと、音と絵が出ます。そのあと 子どもが 単語のボタンを 2 回 押して（そのたび 自分でも 言う）、やっと「つぎへ」が押せます。押してから 2 秒は 押しても 反応しません。<br>` +
     (READ_N ? `「つなぐ」：絵も音も出さずに、ならった文字だけの単語が出ます。子どもが 1 音ずつ言って つないで読みます（文字にさわると その音だけ出ます）。読めたら「こたえ」で 音と絵が出ます。よめたかどうかを押してください。<br>` : "") +
     `「ききわけ」でまちがえた単語は、${LESSON.mode === "start" ? "最初の音" : "その音のところ"}をゆっくり聞かせてください。やらない日は右下の「とばす」で飛ばせます。<br>` +
     `「かく」では、紙（ノート）とえんぴつを用意してください。番号の順に、点から書きはじめます。<br>` +
