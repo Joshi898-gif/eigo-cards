@@ -60,7 +60,7 @@
   .tiles { display: flex; gap: 14px; }
   .tile { font-family: "Comic Sans MS", "Chalkboard SE", "Comic Neue", sans-serif; font-size: 72px; color: #333; background: #fff; border-radius: 22px; box-shadow: 0 6px 0 #ecd6b8; min-width: 96px; padding: 4px 18px; text-align: center; cursor: pointer; }
   .tile.on { background: #ffe0d0; }
-  #bAns { padding: 6px 30px; } #bAns .pic { display: none; } #bAns .word { font-size: 44px; }
+  #bAns { padding: 6px 30px; } #bAns .pic { font-size: min(13vh, 22vw); line-height: 1.1; }   /* つなぐ：こたえで 絵を見せる */ #bAns .word { font-size: 44px; }
   .opt { font-size: min(15vh, 18vw); background: #fff; border-radius: 30px; box-shadow: 0 6px 0 #ecd6b8; padding: 6px 24px; cursor: pointer; line-height: 1.2; }
   .opt.num { font-family: "Comic Sans MS", "Chalkboard SE", "Comic Neue", sans-serif; color: #4a7ac0; font-weight: bold; }
   .tcard { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: .7em; height: .95em; background: #fff; border: .03em solid #444; border-radius: .08em; color: #222; font-family: Georgia, serif; line-height: 1; vertical-align: middle; }
@@ -126,7 +126,9 @@
   <div class="mark" id="bMark"></div>
   <div class="btnrow">
     <button class="soft" id="bAgain"></button>
-    <button class="next" id="bNext" disabled>つぎへ ▶</button>
+    <button class="next" id="bNext" disabled style="display:none">つぎへ ▶</button>
+    <button class="next" id="bOk" style="display:none">💮 よめた</button>
+    <button class="soft" id="bNg" style="display:none">🤔 むずかしい</button>
   </div>
   <button class="skip" id="skipBlend">とばす ⏭</button>
 </section>
@@ -215,10 +217,10 @@
   <table id="logTable"></table>
 </div>
 
-<script src="lessons.js?v=202612120939"></script>
-<script src="letters.js?v=202612120939"></script>
-<script src="common.js?v=202612120939"></script>
-<script src="lesson.js?v=202612120939"></script>
-<script src="rokuon.js?v=202612120939"></script>
+<script src="lessons.js?v=202612130945"></script>
+<script src="letters.js?v=202612130945"></script>
+<script src="common.js?v=202612130945"></script>
+<script src="lesson.js?v=202612130945"></script>
+<script src="rokuon.js?v=202612130945"></script>
 </body>
 </html>

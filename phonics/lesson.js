@@ -30,9 +30,10 @@ document.title = LABEL;
 
 const HAS_REV = REV || LI > 0;
 const NAMES = { sR: "ふくしゅう", s1: "きょうの おと", s2: "たんごを きく", sB: "つなぐ", s3: "ききわけ", s4: "かく", sD: "きいて かく", sT: "ことば", s5: "おわり" };
+const READ_N = DATA.blend.filter(b => b.parts.every(p => LEARNED.has(p[1]))).length;   // ならった音だけで 読める単語の数
 const HAS_DICT = !REV && LI >= 5;   // 6 日目（n）から、ならった音だけの単語を 聞いて 紙に書く
 const STEPS = REV ? ["sR", "sB", "s3", "s4", "sT", "s5"]
-                  : (HAS_REV ? ["sR"] : []).concat(["s1", "s2", "sB", "s3", "s4"], HAS_DICT ? ["sD"] : [], ["s5"]);
+                  : (HAS_REV ? ["sR"] : []).concat(["s1", "s2"], READ_N ? ["sB"] : [], ["s3", "s4"], HAS_DICT ? ["sD"] : [], ["s5"]);
 let startedAt = Date.now();
 let quizState = "やっていない", quizWrong = [], quizRight = 0, quizCount = 0;
 let blendState = "やっていない", blendRight = 0, blendCount = 0;
@@ -185,11 +186,11 @@ const bigS = document.getElementById("bigS");
 bigS.textContent = LESSON.label;
 document.getElementById("bigSub").textContent = LESSON.sub || "";
 const next1 = document.querySelector("#s1 [data-next]");
-let s1Seen = false;   // 2 回目からは 音の終わりを 待たせない
-enter.s1 = async () => { next1.disabled = !s1Seen; await play(SND_LONG); next1.disabled = false; s1Seen = true; };
+// 音が おわるまで「つぎへ」は押せない（12/13 保護者の指定。何回目でも）
+enter.s1 = async () => { next1.disabled = true; if (await play(SND_LONG)) next1.disabled = false; };
 bigS.onclick = async () => {
   bigS.classList.remove("wiggle"); void bigS.offsetWidth; bigS.classList.add("wiggle");
-  await play(SND_LONG); next1.disabled = false;
+  if (await play(SND_LONG)) next1.disabled = false;
 };
 
 // ---- 2 たんごを きく ----
@@ -197,8 +198,8 @@ let wi = 0;
 const wordCard = document.getElementById("wordCard");
 const nextWord = document.querySelector("#s2 [data-next]");
 const demoBtn = document.getElementById("demoBtn"), wordBtn = document.getElementById("wordBtn");
-const heardWords = new Set();
-const okNext = () => { heardWords.add(LESSON.intro[wi]); nextWord.disabled = false; };
+// 音が 最後まで鳴ったら「つぎへ」を押せる（とちゅうで 別の音にしたときは、その音が おわってから）
+const okNext = ok => { if (ok) nextWord.disabled = false; };
 demoBtn.onclick = () => play(df(LESSON.intro[wi])).then(okNext);
 wordBtn.onclick = () => play(wf(LESSON.intro[wi])).then(okNext);
 wordCard.onclick = () => play(df(LESSON.intro[wi])).then(okNext);
@@ -208,13 +209,13 @@ function drawWord() {
   wordBtn.textContent = `🔊 ${w}`;
   wordCard.innerHTML = wordHtml(w);
   wordCard.classList.remove("pop"); void wordCard.offsetWidth; wordCard.classList.add("pop");
-  nextWord.disabled = !heardWords.has(w);
-  play(df(w)).then(ok => { if (ok) okNext(); });
+  nextWord.disabled = true;
+  play(df(w)).then(okNext);
 }
 enter.s2 = () => { wi = 0; drawWord(); };
 
-// ---- つなぐ：① 耳で つなぐ（s・u・n → 絵を えらぶ）② よむ（ならった音だけの単語を、1 音ずつ さわって読む）----
-// Jolly Phonics・英国の手引き（Letters and Sounds）にならい、耳は 1 日目から、文字で よむのは 6 音め（n）から。
+// ---- つなぐ：絵も音も出さずに 単語だけ見せる → 子どもが 1 音ずつ言って つないで 読む →「こたえ」で 音 → 絵 ----
+// （12/13 保護者の指定。区切った音を聞かせるやり方は 音が不自然なので やめた）。文字にさわると その音だけ出る（ヒント）。
 const BL = DATA.blend.map(b => ({ w: b.w, parts: b.parts, ids: b.parts.map(p => p[1]) }));
 const TODAY = new Set(REV ? GL.map(l => l.id) : [LESSON.id]);
 const hasToday = b => b.ids.some(i => TODAY.has(i));
@@ -222,98 +223,61 @@ function pick(list, n) {   // きょうの音が入った単語を先に
   const a = shuffle(list.slice());
   return a.filter(hasToday).concat(a.filter(b => !hasToday(b))).slice(0, n);
 }
-const readable = (REV || LI >= 5) ? BL.filter(b => b.ids.every(i => LEARNED.has(i))) : [];
+const readable = BL.filter(b => b.ids.every(i => LEARNED.has(i)));   // ならった音だけで 読める単語
 let rounds = [], ri = 0, roundDone = false;
 const bTitle = document.getElementById("bTitle"), bPics = document.getElementById("bPics"), bTiles = document.getElementById("bTiles");
 const bAns = document.getElementById("bAns"), bMark = document.getElementById("bMark");
 const bAgain = document.getElementById("bAgain"), bNext = document.getElementById("bNext");
+const bOk = document.getElementById("bOk"), bNg = document.getElementById("bNg"), skipB = document.getElementById("skipBlend");
 enter.sB = () => {
-  const reads = pick(readable, 5);
-  const ears = pick(BL.filter(b => !reads.includes(b)), 2);
-  rounds = ears.map(b => ({ kind: "ear", b })).concat(reads.map(b => ({ kind: "read", b })));
+  rounds = pick(readable, 5).map(b => ({ b }));
+  if (!rounds.length) { blendState = ""; goNext("sB"); return; }   // 読める単語が まだ ない日
   ri = 0; blendRight = 0; blendCount = 0; blendState = "とちゅう";
-  pre(rounds.map(r => ["b_" + WD[r.b.w].file, wf(r.b.w)]));
+  pre(rounds.map(r => [wf(r.b.w), r.b.ids.map(i => "s_" + i)]));
   drawRound();
 };
 function drawRound() {
   const r = rounds[ri], b = r.b;
-  roundDone = false; bNext.disabled = true; bMark.textContent = "";
+  roundDone = false; bMark.textContent = "";
   bPics.innerHTML = ""; bTiles.innerHTML = ""; bAns.style.display = "none";
-  if (r.kind === "ear") {
-    bTitle.textContent = "👂 きいて つなごう。どれかな？";
-    bAgain.textContent = "🔊 もういちど";
-    const others = shuffle(BL.filter(x => x.w !== b.w && WD[x.w].pic !== WD[b.w].pic && x.ids[0] !== b.ids[0])).slice(0, 2);
-    shuffle([b, ...others]).forEach(x => {
-      const o = document.createElement("div");
-      o.className = "opt" + (isNum(WD[x.w].pic) ? " num" : "");
-      o.innerHTML = picHtml(WD[x.w].pic);
-      o.onclick = async () => {
-        if (roundDone) { play(wf(x.w)); return; }
-        const ok = x.w === b.w;
-        logAnswer(LABEL, "つなぐ（耳）", b.parts.map(p => p[0]).join("-"), x.w, b.w);
-        if (ok) {
-          roundDone = true; blendCount++; if (bMark.textContent !== "🤔") blendRight++;
-          o.classList.add("ok"); bMark.textContent = "💮";
-          bAns.innerHTML = wordHtml(b.w); bAns.style.display = "";
-          bNext.disabled = false;
-          // 耳の問題は、正解したら 少しして 自動で つぎへ（ききわけ と同じ）
-          play(wf(b.w)).then(async ok => { if (!ok) return; await wait(900); if (rounds[ri] === r && roundDone && document.getElementById("sB").classList.contains("show")) bNext.onclick(); });
-        } else {
-          o.classList.add("ng"); bMark.textContent = "🤔";
-          play("b_" + WD[b.w].file);
-        }
-      };
-      bPics.appendChild(o);
-    });
-    bAgain.onclick = () => play("b_" + WD[b.w].file);
-    setTimeout(() => { if (rounds[ri] === r && !roundDone && document.getElementById("sB").classList.contains("show")) play("b_" + WD[b.w].file); }, 300);
-  } else {
-    // 読んだら、絵を 3 つから えらんで 答え合わせ（ヒントを聞いたら 正解に 数えない）
-    bTitle.textContent = "📖 よんで、えを えらぼう（もじを さわると おとが でるよ）";
-    bAgain.textContent = "🔊 ヒント";
-    let hinted = false;
-    b.parts.forEach(([g, id]) => {
-      const t = document.createElement("div");
-      t.className = "tile"; t.textContent = g;
-      t.onclick = () => { t.classList.add("on"); play("s_" + id); };
-      bTiles.appendChild(t);
-    });
-    readChoices(b).forEach(x => {
-      const o = document.createElement("div");
-      o.className = "opt" + (isNum(WD[x.w].pic) ? " num" : "");
-      o.innerHTML = picHtml(WD[x.w].pic);
-      o.onclick = () => {
-        if (roundDone) { play(wf(x.w)); return; }
-        logAnswer(LABEL, "つなぐ（よむ）", b.w, x.w, b.w);
-        if (x.w === b.w) {
-          roundDone = true; blendCount++; if (!hinted && bMark.textContent !== "🤔") blendRight++;
-          o.classList.add("ok"); bMark.textContent = "💮";
-          bAns.innerHTML = wordHtml(b.w); bAns.style.display = "";
-          bNext.disabled = false; play("b_" + WD[b.w].file, wf(b.w));
-        } else {
-          o.classList.add("ng"); bMark.textContent = "🤔"; play(wf(x.w));
-        }
-      };
-      bPics.appendChild(o);
-    });
-    bAgain.onclick = () => { hinted = true; play("b_" + WD[b.w].file); };
-  }
+  bTitle.textContent = "📖 よんで みよう（1 おとずつ いって、つなげてね）";
+  bAgain.textContent = "🔊 こたえ"; bAgain.style.display = "";
+  bNext.style.display = "none"; bOk.style.display = "none"; bNg.style.display = "none";
+  skipB.style.visibility = "";
+  b.parts.forEach(([g, id]) => {
+    const t = document.createElement("div");
+    t.className = "tile"; t.textContent = g;
+    t.onclick = () => { t.classList.add("on"); play("s_" + id); };   // ヒント：その文字の音だけ
+    bTiles.appendChild(t);
+  });
+  // こたえ：単語の音を聞かせてから 絵を見せる
+  bAgain.onclick = async () => {
+    if (!roundDone) {
+      roundDone = true;
+      bAgain.style.display = "none";   // こたえの あとは「よめた」「むずかしい」だけ（絵を さわると もういちど 鳴る）
+      const ok = await play(wf(b.w));
+      if (rounds[ri] !== r) return;
+      bAns.innerHTML = wordHtml(b.w); bAns.style.display = "";
+      bAns.onclick = () => play(wf(b.w));
+      bOk.style.display = ""; bNg.style.display = "";
+      skipB.style.visibility = "hidden";   // こたえの あいだは「とばす」を かくす（低い画面で「むずかしい」に かぶるため）
+      if (!ok) return;
+    } else play(wf(b.w));
+  };
 }
-// よむ の まちがいの絵：同じ音で はじまる語（pin・pan・pen）を先に。絵は 3 つとも ちがうものに
-function readChoices(b) {
-  const score = x => (x.ids[0] === b.ids[0] ? 2 : 0) + (x.ids[x.ids.length - 1] === b.ids[b.ids.length - 1] ? 1 : 0) + (x.ids.length === b.ids.length ? 1 : 0);
-  const pool = shuffle(BL.filter(x => x.w !== b.w)).sort((p, q) => score(q) - score(p));
-  const out = [b];
-  for (const x of pool) { if (out.length === 3) break; if (!out.some(y => WD[y.w].pic === WD[x.w].pic)) out.push(x); }
-  return shuffle(out);
-}
-bNext.onclick = () => {
+// よめたかどうかは おうちの人が押す（記録に残す）
+function blendAnswer(ok) {
+  const b = rounds[ri].b;
+  logAnswer(LABEL, "つなぐ（よむ）", b.w, ok ? "よめた" : "むずかしい", "よめた");
+  blendCount++; if (ok) blendRight++;
   if (ri < rounds.length - 1) { ri++; drawRound(); return; }
-  blendState = `${blendRight}/${blendCount}`;
+  blendState = `よめた ${blendRight}/${blendCount}`;
   goNext("sB");
-};
+}
+bOk.onclick = () => blendAnswer(true);
+bNg.onclick = () => blendAnswer(false);
 document.getElementById("skipBlend").onclick = () => {
-  blendState = blendCount ? `とちゅうで とばした（${blendRight}/${blendCount}）` : "とばした";
+  blendState = blendCount ? `とちゅうで とばした（よめた ${blendRight}/${blendCount}）` : "とばした";
   goNext("sB");
 };
 
@@ -362,10 +326,22 @@ function drawQuiz() {
 // ふくしゅうの日の まちがいの選択肢：その単語に 文字も音も 入っていない音
 const othersFor = (w, l) => { const atStart = GL.every(x => x.mode === "start");
   return GL.filter(x => x !== l && !hasLetters(w, x) && !heard(w, x, atStart) && x.label !== l.label); };
+// ⭕ と ❌ を まぜる：同じ答えが 3 つ続かない・前半にも後半にも ⭕ と ❌ が入る（ただの でたらめだと ⭕⭕⭕❌❌❌ のように かたよって見える）
+function mixedOrder(yes, no) {
+  let best = null;
+  for (let k = 0; k < 200; k++) {
+    const a = shuffle(yes.concat(no)), h = Math.floor(a.length / 2);
+    const run = a.some((x, i) => i >= 2 && x.yes === a[i - 1].yes && x.yes === a[i - 2].yes);
+    const half = [a.slice(0, h), a.slice(h)].every(p => p.some(x => x.yes) && p.some(x => !x.yes));
+    if (!run && half) return a;
+    best = a;
+  }
+  return best;
+}
 enter.s3 = () => {
   order = REV
     ? shuffle(GL.map(l => { const ws = shuffle(yesAll(l)); return { w: ws.find(w => othersFor(w, l).length >= 2) || ws[0], l }; }))
-    : shuffle([...new Set(LESSON.yes)].map(w => ({ w, yes: true })).concat(LESSON.no.map(w => ({ w, yes: false }))));
+    : mixedOrder([...new Set(LESSON.yes)].map(w => ({ w, yes: true })), LESSON.no.map(w => ({ w, yes: false })));
   qi = 0; quizRight = 0; quizCount = 0; quizWrong = []; quizState = "とちゅう"; quizGen++;
   drawQuiz();
 };
@@ -614,14 +590,14 @@ document.getElementById("pTitle").textContent = `おうちの人へ（${LABEL}�
 document.getElementById("pLines").innerHTML = REV
   ? `グループ ${REV} の 6 音（${GL.map(l => l.label).join("・")}）をまとめて復習する日です。<br>` +
     `「ふくしゅう」：文字を見せて、子どもに先に音を言わせてから、さわって答え合わせをします。<br>` +
-    `「つなぐ」：区切った音（s・u・n）を聞いて絵を選びます。そのあと、ならった文字だけの単語を、文字にさわって 1 音ずつ言い、つないで読んで、絵を 3 つから選びます（「ヒント」を聞いたら正解に数えません）。<br>` +
+    `「つなぐ」：絵も音も出さずに 単語だけ出ます。子どもが 1 音ずつ言って つないで読みます（文字にさわると その音だけ出ます）。読めたら「こたえ」で 音と絵が出ます。よめたかどうかを押してください。<br>` +
     `「ききわけ」：単語を聞いて、どの音かを 3 つから選びます。<br>` +
     `「かく」：音だけを聞いて、紙に文字を書きます。「こたえ」で文字が出ます。<br>` +
     `「ことば」：the や I のように、音どおりに読めない ことばを 2 つ、そのまま おぼえます。そのあと、ならった音だけで読める 短い句を 2 つ読みます。子どもが読んでから「こたえ」を押してください。<br>` +
     `目安：文字を見てすぐ音が言える・「つなぐ」で 7 問中 5 問以上できる・聞いた音の文字が書ける、なら次のグループへ。`
   : `${LESSON.note}<br>` +
     `音は、文字の名前（エー、ビー）ではなく、音（${LESSON.hold ? "のばして" : "短く"}）で言います。子どもと一緒に、まねして言ってください。<br>` +
-    `「つなぐ」：区切った音（s・u・n）を聞いて、つないだ単語の絵を選びます。6 日目（n）からは、ならった文字だけの単語を、文字にさわって 1 音ずつ言い、つないで読んで、絵を 3 つから選びます（「ヒント」を聞いたら正解に数えません）。<br>` +
+    (READ_N ? `「つなぐ」：絵も音も出さずに、ならった文字だけの単語が出ます。子どもが 1 音ずつ言って つないで読みます（文字にさわると その音だけ出ます）。読めたら「こたえ」で 音と絵が出ます。よめたかどうかを押してください。<br>` : "") +
     `「ききわけ」でまちがえた単語は、${LESSON.mode === "start" ? "最初の音" : "その音のところ"}をゆっくり聞かせてください。やらない日は右下の「とばす」で飛ばせます。<br>` +
     `「かく」では、紙（ノート）とえんぴつを用意してください。番号の順に、点から書きはじめます。<br>` +
     (HAS_REV ? `「ふくしゅう」では、文字を見せて、子どもに先に音を言わせてから、さわって答え合わせをします。前の 3 音と、もっと前の音（まちがいの多い音・しばらく出ていない音）から 3 つが出ます。<br>` : "") +
