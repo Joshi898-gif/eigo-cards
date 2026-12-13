@@ -95,7 +95,10 @@ let cat='すべて',order=[],i=0,shown=false,enFirst=false;
 const view=()=>cat==='すべて'?CARDS:cat==='苦手'?CARDS.filter(c=>NG.has(key(c))):CARDS.filter(c=>c.cat===cat);
 const cats=()=>{const m=new Map();CARDS.forEach(c=>m.set(c.cat,(m.get(c.cat)||0)+1));return [...m]};
 const cur=()=>CARDS[order[i]];
-function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;const v=speechSynthesis.getVoices().find(v=>/^en[-_]US/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+const fnv=s=>{let h=0x811c9dc5;for(const x of new TextEncoder().encode(s)){h^=x;h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
+const player=new Audio();
+function say(t){try{speechSynthesis.cancel()}catch(e){}player.pause();player.src='audio/'+fnv(t)+'.mp3';player.currentTime=0;player.play().catch(()=>robot(t))}
+function robot(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;const v=speechSynthesis.getVoices().find(v=>/^en[-_]US/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 function renderCard(){
   const c=cur();
   if(!c){$('front').textContent=cat==='苦手'?'苦手のカードはまだありません。カードの下や一覧のチェックで入れられます':'カードがありません';$('front').className='';$('back').textContent='';$('hint').textContent='';$('cat').textContent='';$('num').textContent='';$('ngCur').checked=false;$('ngCur').disabled=true;return}
