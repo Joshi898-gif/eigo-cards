@@ -207,7 +207,7 @@ function reveal() {   // きく：音を鳴らして 同時に 絵・発音記�
     shown = true;
     wordCard.innerHTML = wordHtml(w);
     wordCard.classList.remove("pop"); void wordCard.offsetWidth; wordCard.classList.add("pop");
-    demoBtn.style.display = ""; wordBtn.textContent = `🔊 ${w}`;
+    wordBtn.textContent = `🔊 ${w}`;   // 「s … sun」ボタンは 出さない（12/13 保護者の指定）
   }
   return play(wf(w)).then(okNext);
 }
@@ -218,7 +218,7 @@ function drawWord() {
   const w = LESSON.intro[wi];
   shown = false;
   demoBtn.textContent = `🔊 ${LESSON.label.replace(" ", "/")} … ${w}`;
-  demoBtn.style.display = "none";
+  demoBtn.style.display = "none";   // 「s … sun」ボタンは 使わない
   wordBtn.textContent = "🔊 きく";
   wordCard.innerHTML = `<div class="word only">${highlight(w)}</div>`;   // 文字だけ
   wordCard.classList.remove("pop"); void wordCard.offsetWidth; wordCard.classList.add("pop");
