@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>おやこ かいわカード</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15151a);--ink:light-dark(#1d1d22,#f2f2f5);--mute:light-dark(#6b6b75,#a4a4ae);--line:light-dark(#e6e6ea,#2c2c34);--red:#e8452c;--sun:#ffd23f;--card:light-dark(#fff,#1f1f26);--soft:light-dark(#fff3ef,#2a1c19)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--red);color:#fff;padding:10px 16px 18px}
+header div{max-width:720px;margin:auto}
+header a{color:#fff;font-size:14px;text-decoration:none;display:inline-block;padding:6px 0}
+h1{font-size:26px;line-height:1.05;margin:4px 0 0;font-weight:800}
+main{max-width:720px;margin:auto;padding:14px 16px 60px}
+button{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:0;padding:0 16px;cursor:pointer;font-weight:800}
+button:focus-visible,#card:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.chip{flex:none;background:var(--soft);color:var(--ink);font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip b{opacity:.55;margin-inline-start:4px;font-weight:500}
+#card{background:var(--card);border:2px solid var(--line);border-radius:22px;min-height:46vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:28px 20px;cursor:pointer;user-select:none;position:relative}
+#card .cat{position:absolute;top:12px;left:16px;font-size:13px;color:var(--mute)}
+#card .num{position:absolute;top:12px;right:16px;font-size:13px;color:var(--mute)}
+#front{font-size:clamp(24px,6vw,34px);font-weight:800;line-height:1.35}
+#back{font-size:clamp(24px,6.4vw,36px);font-weight:900;line-height:1.25;color:var(--red);margin-top:18px;min-height:1.3em}
+.en{font-family:Nunito,system-ui,sans-serif}
+#hint{font-size:13px;color:var(--mute);margin-top:16px}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.row button{flex:1}
+.pri{background:var(--red);color:#fff}
+.sec{background:var(--soft);color:var(--ink)}
+.sun{background:var(--sun);color:#1d1d22}
+h2{font-size:20px;margin:30px 0 8px}
+ul{list-style:none;padding:0;margin:0}
+li{border-bottom:1px solid var(--line);padding:10px 0;cursor:pointer}
+li span{display:block}
+li .e{font-family:Nunito,system-ui,sans-serif;font-weight:700;color:var(--red)}
+li .c{font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header><div><a href="../">← えいごカード</a><h1>おやこ かいわカード</h1></div></header>
+<main>
+<div class="chips" id="chips"></div>
+<div id="card" role="button" tabindex="0" aria-live="polite">
+<span class="cat" id="cat"></span><span class="num" id="num"></span>
+<div id="front"></div>
+<div id="back"></div>
+<div id="hint"></div>
+</div>
+<div class="row">
+<button class="sec" id="prev">← まえ</button>
+<button class="sun" id="say">もういちど聞く</button>
+<button class="pri" id="next">つぎ →</button>
+</div>
+<div class="row"><button class="sec" id="shuf">シャッフル</button><button class="sec" id="mode">英語 → 日本語 にする</button></div>
+<h2>カードの一覧</h2>
+<ul id="list"></ul>
+</main>
+<script>
+{
+const CARDS=[
+["トランプ","ばば抜きしよう！","Let's play Old Maid!"],
+["トランプ","カードを切るね／配るね","I'll shuffle / deal the cards."],
+["トランプ","誰の番？／あなたの番","Whose turn is it? / It's your turn."],
+["トランプ","ペアがあるよ！","I have a pair!"],
+["トランプ","ペアを捨てるね／ペアを捨ててね","I'll put this pair down. / Discard your pairs."],
+["トランプ","ばばを引いちゃった！","I got the Joker!"],
+["トランプ","カードがなくなった！／勝った！","I'm out of cards! / I won!"],
+["トランプ","あなたが最後のばばだね！","You're the Old Maid!"],
+["あそび","風船から手を離して！","Let go of the balloon! / Let the balloon go!"],
+["あそび","風船が部屋中をビューンと飛び回った！","The balloon zoomed around the room!"],
+["トランプ","赤と黒、どっちにする？","Which color do you want, red or black?"],
+["トランプ","4 枚を表にして並べてね","Lay out four cards face up."],
+["トランプ","1 つ上か 1 つ下が出せる","One higher or one lower."],
+["トランプ","出せない／私も","I can't play anything. / Me neither."],
+["トランプ","惜しい！／もう 1 回勝負！","So close! / Rematch!"],
+["トランプ","じゃんけんで先攻を決めよう！","Let's do rock-paper-scissors to see who goes first!"]
+].map(([cat,ja,en],id)=>({id,cat,ja,en}));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cat='すべて',order=[],i=0,shown=false,enFirst=false;
+const view=()=>cat==='すべて'?CARDS:CARDS.filter(c=>c.cat===cat);
+const cats=()=>{const m=new Map();CARDS.forEach(c=>m.set(c.cat,(m.get(c.cat)||0)+1));return [...m]};
+const cur=()=>CARDS[order[i]];
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;const v=speechSynthesis.getVoices().find(v=>/^en[-_]US/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function renderCard(){
+  const c=cur();if(!c)return;
+  $('front').textContent=enFirst?c.en:c.ja;$('front').className=enFirst?'en':'';
+  $('back').textContent=shown?(enFirst?c.ja:c.en):'';$('back').className=enFirst?'':'en';
+  $('hint').textContent=shown?'':(enFirst?'タップすると日本語':'タップすると英語');
+  $('cat').textContent=c.cat;$('num').textContent=`${i+1} / ${order.length}`;
+}
+function render(){
+  order=view().map(c=>c.id);i=0;shown=false;
+  $('chips').innerHTML=[['すべて',CARDS.length],...cats()].map(([n,k])=>`<button class="chip" aria-pressed="${n===cat}" data-c="${esc(n)}">${esc(n)}<b>${k}</b></button>`).join('');
+  $('list').innerHTML=view().map(c=>`<li data-i="${c.id}"><span>${esc(c.ja)}</span><span class="e">${esc(c.en)}</span><span class="c">${esc(c.cat)}</span></li>`).join('');
+  renderCard();
+}
+function flip(){const c=cur();if(!c)return;shown=!shown;renderCard();if(shown&&!enFirst)say(c.en);if(enFirst&&!shown)say(c.en)}
+function go(d){i=(i+d+order.length)%order.length;shown=false;renderCard();if(enFirst)say(cur().en)}
+$('card').onclick=flip;
+$('card').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}};
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
+$('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);
+$('say').onclick=()=>say(cur().en);
+$('shuf').onclick=()=>{for(let k=order.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[order[k],order[j]]=[order[j],order[k]]}i=0;shown=false;renderCard()};
+$('mode').onclick=()=>{enFirst=!enFirst;$('mode').textContent=enFirst?'日本語 → 英語 にする':'英語 → 日本語 にする';shown=false;renderCard();if(enFirst)say(cur().en)};
+$('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;render()};
+$('list').onclick=e=>{const l=e.target.closest('li');if(!l)return;const k=order.indexOf(+l.dataset.i);if(k<0)return;i=k;shown=true;renderCard();say(cur().en);$('card').scrollIntoView({behavior:'smooth',block:'center'})};
+try{speechSynthesis.getVoices()}catch(e){}
+render();
+}
+</script>
+</body>
+</html>
