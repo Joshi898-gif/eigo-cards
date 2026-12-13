@@ -86,7 +86,9 @@ const CARDS=[
 ["トランプ","1 つ上か 1 つ下が出せる","One higher or one lower."],
 ["トランプ","出せない／私も","I can't play anything. / Me neither."],
 ["トランプ","惜しい！／もう 1 回勝負！","So close! / Rematch!"],
-["トランプ","じゃんけんで先攻を決めよう！","Let's do rock-paper-scissors to see who goes first!"]
+["トランプ","じゃんけんで先攻を決めよう！","Let's do rock-paper-scissors to see who goes first!"],
+["きょうだい","妹にいじわるしないで","Don't be mean to your little sister."],
+["きょうだい","妹をからかわないで","Don't tease your sister."]
 ].map(([cat,ja,en],id)=>({id,cat,ja,en}));
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
