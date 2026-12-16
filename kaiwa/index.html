@@ -95,7 +95,10 @@ const CARDS=[
 ["帰る・戻る","（家にいる人が）帰っておいで","Come back home."],
 ["帰る・戻る","（離れていく子に）戻っておいで！","Come back here!"],
 ["あそび","あなたは粘土の中に何か隠したね","You hid something in the clay."],
-["トランプ","トランプしよう！","Let's play cards!"]
+["トランプ","トランプしよう！","Let's play cards!"],
+["お願いを断るとき","どうかやらないで","Please don't do it."],
+["お願いを断るとき","いいえ、やります","No, I'll do it."],
+["おうち","靴を靴箱に入れてね","Put your shoes in the shoe cabinet."]
 ].map(([cat,ja,en],id)=>({id,cat,ja,en}));
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
