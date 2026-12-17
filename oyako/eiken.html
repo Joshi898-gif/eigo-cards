@@ -233,11 +233,11 @@ function kako(g){
       for(let i=0;i<n;i++)key[code+(st+i)]=ds[i]&&ds[i]!=='0'?+ds[i]:0;save();
       inp.nextElementSibling.textContent=ds.filter(x=>x!=='0').length+' / '+n+(raw.length>ds.length?'（'+(G.letters?'A〜D・':'')+'1〜'+mx+' 以外は とばしました）':'');
       const [a2,t2]=keyCount(G,key);const ka=document.getElementById('kall');if(ka)ka.textContent='いま '+a2+' / '+t2+' もん 入って います。ぜんぶ 入ると 子どもが「まるつけ」を おせます。';
-      document.getElementById('kst').textContent=a2===t2?'✅ 正しい こたえ 入力ずみ':'正しい こたえ '+a2+' / '+t2};
-    inp.addEventListener('input',set);inp.addEventListener('change',()=>{set();   // 画面を 作りなおすと つぎに 押した 欄や ボタンが きかないので、マークの 色だけ かえる
+      document.getElementById('kst').textContent=a2===t2?'✅ 正しい こたえ 入力ずみ':'正しい こたえ '+a2+' / '+t2;return ds.length};
+    inp.addEventListener('input',set);inp.addEventListener('change',()=>{const typed=set();   // 画面を 作りなおすと つぎに 押した 欄や ボタンが きかないので、マークの 色だけ かえる
       const code=inp.dataset.code,st=+inp.dataset.st,n=+inp.dataset.n;let dg='',got=0;
       for(let i=0;i<n;i++){const id=code+(st+i),k=key[id];dg+=k?lab(G,k):'0';if(k)got++;app.querySelectorAll('.mk[data-id="'+id+'"]').forEach(b=>b.classList.toggle('on',+b.dataset.c===k))}
-      inp.value=got?dg.replace(/0+$/,''):''})   // うしろの 0（まだの 分）は 出さない。つづきを 打てるように
+      inp.value=got?dg.slice(0,Math.max(dg.replace(/0+$/,'').length,typed)):''})   // うしろの 0（まだの 分）は 出さない。つづきを 打てるように。自分で 打った 0（とばし）は のこす
    });
   app.querySelectorAll('[data-w]').forEach(b=>b.onchange=()=>{rec.w[b.dataset.w]=b.checked?1:0;save()});
   const on=(id,f)=>{const el=document.getElementById(id);if(el)el.onclick=f};
