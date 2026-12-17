@@ -749,10 +749,11 @@ function showPart(en) {
   hlFixed = PARTKEY[en]; const p = PART[en]; bubble(PARTKEY[en], p.en, p.ja);
   document.querySelectorAll(".pt").forEach(x => x.classList.toggle("now", x.dataset.p === en));
 }
-// クイズ用：さわった所から 答えの部位が 6 点より近ければ ⭕（手・こぶし・手くびは 1 点しか はなれていない ため）
+// クイズ用：答えの部位が、いちばん近い部位と ほぼ同じ近さ（差 2.5 点まで）なら ⭕（手・こぶし・手くびは 1 点しか はなれていない ため。むねと おなかは 5 点 はなれているので ✕ のまま）
 function nearPart(ev, en) {
-  const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * W, y = (ev.clientY - r.top) / r.height * H, q = fkA(player)[PARTKEY[en]];
-  return Math.hypot(q[0] - x, q[1] - y) <= 6;
+  const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * W, y = (ev.clientY - r.top) / r.height * H, p = fkA(player), d = k => Math.hypot(p[k][0] - x, p[k][1] - y);
+  const best = Math.min(...Object.values(PARTKEY).map(d)), my = d(PARTKEY[en]);
+  return my <= 6 && my - best <= 2.5;
 }
 function partAt(ev) {
   const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * W, y = (ev.clientY - r.top) / r.height * H;
@@ -1059,6 +1060,7 @@ async function takeHit(kind, react, log) {
   if (react === "dodge") { text = `💨 Nice dodge! ${name}を よけた！`; await say(ex("Nice dodge!")); }
   else if (react === "defend") { text = `🛡 Blocked! ${name}を まもった。${dmg} ダメージ だけ。`; await say(ex("Blocked!")); }
   else text = `${esc(STYLE[F.foe].name)}の ${name}！ ${dmg} ダメージ${react === "dodgefail" ? "（よけきれなかった）" : ""}`;
+  if (fight !== F) return;   // とちゅうで 新しい 試合に なっていたら、前の 試合の 続きは しない
   log.push(text);
   if (F.hp <= 0) {
     if (F.items.ambulance > 0) {

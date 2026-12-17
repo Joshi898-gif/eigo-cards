@@ -191,7 +191,7 @@ function kako(g){
   const part=(code,label,secs)=>{let s='<div class="h">'+label+'</div>',no=0;
     secs.forEach(sec=>{const st=no+1;let digits='',got=0;for(let i=0;i<sec[1];i++){const k=key[code+(st+i)];digits+=k?lab(G,k):'0';if(k)got++}
       s+='<div class="box"><div class="row"><span class="small">'+sec[0]+'</span>'+
-        (ph==='key'?'<input class="kin" inputmode="'+(G.letters?'text':'numeric')+'" autocomplete="off" data-code="'+code+'" data-st="'+st+'" data-n="'+sec[1]+'" data-max="'+sec[2]+'" value="'+(got?digits:'')+'" placeholder="'+sec[1]+' もんの '+(G.letters?'記号':'番号')+'を つづけて" style="width:16em;letter-spacing:2px"><span class="small kc">'+got+' / '+sec[1]+'</span>':'')+
+        (ph==='key'?'<input class="kin" inputmode="'+(G.letters?'text':'numeric')+'" autocomplete="off" data-code="'+code+'" data-st="'+st+'" data-n="'+sec[1]+'" data-max="'+sec[2]+'" value="'+(got?digits.replace(/0+$/,''):'')+'" placeholder="'+sec[1]+' もんの '+(G.letters?'記号':'番号')+'を つづけて" style="width:16em;letter-spacing:2px"><span class="small kc">'+got+' / '+sec[1]+'</span>':'')+
         '</div><div class="sheet">';
       for(let i=0;i<sec[1];i++){no++;const id=code+no,a=rec.a[id],k=key[id];let res='';
         if(ph==='res'&&k){score[code][1]++;if(a===k){score[code][0]++;res='<span style="color:var(--ok)">○</span>'}else res='<span style="color:var(--ng)">×</span>'}
@@ -237,7 +237,8 @@ function kako(g){
     inp.addEventListener('input',set);inp.addEventListener('change',()=>{set();   // 画面を 作りなおすと つぎに 押した 欄や ボタンが きかないので、マークの 色だけ かえる
       const code=inp.dataset.code,st=+inp.dataset.st,n=+inp.dataset.n;let dg='',got=0;
       for(let i=0;i<n;i++){const id=code+(st+i),k=key[id];dg+=k?lab(G,k):'0';if(k)got++;app.querySelectorAll('.mk[data-id="'+id+'"]').forEach(b=>b.classList.toggle('on',+b.dataset.c===k))}
-      inp.value=got?dg:''})});
+      inp.value=got?dg.replace(/0+$/,''):''})   // うしろの 0（まだの 分）は 出さない。つづきを 打てるように
+   });
   app.querySelectorAll('[data-w]').forEach(b=>b.onchange=()=>{rec.w[b.dataset.w]=b.checked?1:0;save()});
   const on=(id,f)=>{const el=document.getElementById(id);if(el)el.onclick=f};
   on('bk',home);
@@ -341,7 +342,7 @@ openDb().then(home);
 // ブラウザの「もどる」で復元された古い画面や、別のタブで記録が進んだあとの画面は、読みなおす（古い記録で上書きしないため）
 {let stale=false;
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-addEventListener('storage',e=>{if([KEY].includes(e.key))stale=true});
+addEventListener('storage',e=>{if([KEY].includes(e.key)){if(document.hidden)stale=true;else location.reload()}});
 document.addEventListener('visibilitychange',()=>{if(stale&&!document.hidden)location.reload()})}
 </script>
 </body>
