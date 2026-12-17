@@ -749,6 +749,11 @@ function showPart(en) {
   hlFixed = PARTKEY[en]; const p = PART[en]; bubble(PARTKEY[en], p.en, p.ja);
   document.querySelectorAll(".pt").forEach(x => x.classList.toggle("now", x.dataset.p === en));
 }
+// クイズ用：さわった所から 答えの部位が 6 点より近ければ ⭕（手・こぶし・手くびは 1 点しか はなれていない ため）
+function nearPart(ev, en) {
+  const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * W, y = (ev.clientY - r.top) / r.height * H, q = fkA(player)[PARTKEY[en]];
+  return Math.hypot(q[0] - x, q[1] - y) <= 6;
+}
 function partAt(ev) {
   const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * W, y = (ev.clientY - r.top) / r.height * H;
   const p = fkA(player); let best = null, bd = 1e9;
@@ -759,7 +764,7 @@ cv.addEventListener("click", ev => {
   ac();
   const en = partAt(ev);
   if (mode === "body" && en) { showPart(en); say(PART[en].au); }
-  else if (mode === "quiz" && quiz && quiz.cur && quiz.cur.type === "touch") quizTouch(en);
+  else if (mode === "quiz" && quiz && quiz.cur && quiz.cur.type === "touch") quizTouch(nearPart(ev, quiz.cur.part.en) ? quiz.cur.part.en : en);
   else if (mode === "moves" && !busy) { const r = cv.getBoundingClientRect(); if ((ev.clientX - r.left) / r.width * W > fkA(enemy).hip[0] - 8) { SFX.hit(); runSeq(enemy, HURT.map(h => Object.assign({}, G, h))); } }
 });
 
@@ -1015,6 +1020,7 @@ async function doTurn(act, mid) {
     else { banner(mv.en + "!", mv.ja); say(mv.au); if (!hit) runSeq(enemy, seqOf(LEAN)); await play(mid, { miss: !hit, onHit }); }
     if (!hit) { log.push(`💨 ${esc(mv.en)} は よけられた… Miss!`); await say(ex("Miss!")); }
     else { log.push(`${crit ? "💥 Critical hit! " : ""}${esc(mv.en)}！ ${dmg} ダメージ${guarded ? "（ガードされて はんぶん）" : intent === "guard" ? "（大わざで ガードを やぶった！）" : ""}`); if (crit) await say(ex("Critical hit!")); }
+    if (fight !== F) return;   // とちゅうで 新しい 試合に なっていたら、前の 試合の つづきは しない
     if (F.ehp <= 0) return win(log);
     if (intent === "punch" || intent === "kick" || intent === "big") { await wait(200); await takeHit(intent, null, log); }
   } else if (intent === "guard") {
@@ -1594,13 +1600,15 @@ function microLoop(F) {
     M.me.x = Math.max(6, Math.min(380, M.me.x + M.dir[0] * M.speed)); M.me.y = Math.max(10, Math.min(70, M.me.y + M.dir[1] * M.speed));
     if (M.dir[0] || M.dir[1] || !M.trail.length) { M.trail.unshift({ x: M.me.x, y: M.me.y }); M.trail.length = Math.min(M.trail.length, 60); }
     M.cam = Math.max(0, Math.min(384 - W, M.me.x - 50));
-    for (const o of M.objs) { if (o.gone || Math.hypot(o.x - M.me.x, o.y - M.me.y) > 9) continue; if (o.k === "virus" && M.found.includes("virus") && performance.now() < (M.blink || 0) + 1200) continue; microTouch(o); break; }   // あたった あと すこしの あいだは ういるすを すりぬける
+    for (const o of M.objs) { const far = Math.hypot(o.x - M.me.x, o.y - M.me.y); if (!o.gone && o.k === "virus" && !M.found.includes("virus") && far > 9 && far < 28) { microTouch(o, true); break; }   // ういるすは 近くに 来ただけで「みつけた」（さわらなくて よい）
+      if (o.gone || far > 9) continue; if (o.k === "virus" && M.found.includes("virus") && performance.now() < (M.blink || 0) + 1200) continue; microTouch(o); break; }   // あたった あと すこしの あいだは ういるすを すりぬける
   }, 33);
 }
-async function microTouch(o) {
+async function microTouch(o, seen) {
   const F = fight, M = F.micro; F.busy = true; M.dir = [0, 0]; microPanel();
   const x = MPOND[o.k], first = !M.found.includes(o.k);
   if (first) { M.found.push(o.k); SFX.ok(); say(ex(x[1])); await factCard(x, 2600); await say(ex(x[3])); if (fight !== F) return; }
+  if (seen) { hud(); F.busy = false; microPanel(); return; }
   if (first && FRIEND[o.k]) {   // なかまに なる
     const f = FRIEND[o.k]; M.friends.push(o.k); o.gone = 1; SFX.bell(); banner("Let's be friends!", "なかまに なろう！"); await say(ex("Let's be friends!"));
     banner("I will join you!", `${hira(x[2])}が なかまに なった！`); await say(ex("I will join you!")); banner(f[0], f[1]); await say(ex(f[0]));

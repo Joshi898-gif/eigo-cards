@@ -375,7 +375,7 @@ function showTiles(st){
   chk.onclick=()=>{locked=true;const got=picked.map(i=>st.parts[i]).join(st.sent?' ':''),ok=got===st.en;
     ans.classList.add(ok?'right':'wrong');result(st,ok,got,st.sent?'語順':'つづり','かく');
     const ft=document.getElementById('ft');
-    if(ok){ft.innerHTML='';setTimeout(advance,1000)}
+    if(ok){ft.innerHTML='';const r0=R,i0=R.i;setTimeout(()=>{if(R===r0&&R.i===i0&&document.getElementById('quit'))advance()},1000)}
     else{bank.innerHTML='<div class="reveal"><div class="small">ただしくは</div><div class="e en">'+esc(st.en)+'</div></div>';say(true);
       ft.innerHTML='<button class="btn" id="nx">つぎへ</button>';document.getElementById('nx').onclick=advance}}}
 

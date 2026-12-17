@@ -97,7 +97,7 @@ function allAudio() {
   for (const l of DATA.lessons) {
     out.add("s_" + l.id); out.add("l_" + l.id);
     for (const s of (l.sets || [l])) {
-      s.intro.forEach(w => { out.add("d_" + l.id + "_" + f(w)); out.add("w_" + f(w)); });
+      s.intro.forEach(w => out.add("w_" + f(w)));
       s.yes.concat(s.no).forEach(w => out.add("w_" + f(w)));
     }
   }

@@ -82,13 +82,13 @@ function home(){
 // 1 回ぶんの 10 問をえらぶ。前にまちがえた問題を 3 問まで先に入れる
 function pick(id){
   const all=pool(id), by=new Map(all.map(q=>[keyOf(q),q]));
-  const miss=shuffle(Object.keys(DB.miss[id]||{}).filter(k=>by.has(k))).slice(0,3).map(k=>by.get(k));
+  const miss=shuffle([...new Set(Object.values(DB.miss).flatMap(m=>Object.keys(m||{})))].filter(k=>by.has(k))).slice(0,3).map(k=>by.get(k));
   const used=new Set(miss.map(keyOf));
   const rest=shuffle(all.filter(q=>!used.has(keyOf(q))));
   return shuffle(miss.concat(rest.slice(0,N-miss.length)));
 }
 function start(id){
-  G={id,qs:pick(id),i:0,ok:0,first:true,again:[],t0:Date.now(),inp:'',lock:false};
+  G={id,qs:pick(id),i:0,ok:0,first:true,again:[],t0:Date.now(),off:0,inp:'',lock:false};
   show();
 }
 function show(){
@@ -112,7 +112,7 @@ function answer(){
   DB.miss[G.id]=DB.miss[G.id]||{};
   if(right){
     box.className='box ok';msg.className='msg ok';msg.textContent='⭕ せいかい！';
-    if(!retry){G.ok++;delete DB.miss[G.id][k]}
+    if(!retry){G.ok++;for(const m of Object.values(DB.miss))if(m)delete m[k]}
   }else{
     box.className='box ng';msg.className='msg ng';msg.textContent='こたえは '+q[3];
     DB.miss[G.id][k]=1;
@@ -122,7 +122,7 @@ function answer(){
   const g=G;setTimeout(()=>{if(G!==g)return;G.i++;if(G.i>=G.qs.length)finish();else show()},right?550:1700);
 }
 function finish(){
-  const ms=Date.now()-G.t0, id=G.id, score=G.ok, b=DB.best[id];
+  const ms=Date.now()-G.t0-G.off, id=G.id, score=G.ok, b=DB.best[id];
   const isNew=!b||score>b.score||(score===b.score&&ms<b.ms);
   if(isNew){DB.best[id]={score,ms};save()}
   const face=score===N?'🏆':score>=8?'🌟':score>=5?'😊':'💪';
@@ -132,6 +132,8 @@ function finish(){
   <div><button class="again" data-m="${id}">もういちど</button><button class="home">おわる</button></div></div>`;
   G=null;
 }
+// 画面が かくれていた 時間は「びょう」に 入れない
+let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else if(hidAt){if(G)G.off+=Date.now()-Math.max(hidAt,G.t0);hidAt=0}});
 app.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.m)start(b.dataset.m);

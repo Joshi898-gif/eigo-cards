@@ -88,9 +88,10 @@ function highlight(w) {
   if (REV) return w;
   const lw = w.toLowerCase();
   const mark = (i, n) => w.slice(0, i) + "<b>" + w.substr(i, n) + "</b>" + w.slice(i + n);
-  if (LESSON.id === "ck") { const m = lw.match(/ck|c|k/); return m ? mark(m.index, m[0].length) : w; }
+  if (LESSON.id === "ck") { const m = lw.match(/ck|k|c(?!h)/); return m ? mark(m.index, m[0].length) : w; }
   for (const t of LESSON.label.split(" ")) {
     if (LESSON.mode === "start" && lw.startsWith(t)) return mark(0, t.length);
+    if (LESSON.mode === "start") continue;         // はじめの音の日は、はじめの文字だけ（circus の おわりの s を赤くしない）
     const i = lw.indexOf(t);                       // 母音の日の cat なども、まん中を赤く
     if (i >= 0) return mark(i, t.length);
   }
@@ -540,7 +541,7 @@ if (HAS_DICT) {
       dwTiles.appendChild(t);
     });
     dwShow.style.display = "none"; dwJudge.style.display = "";
-    play("b_" + WD[b.w].file, wf(b.w));
+    play(wf(b.w));
   };
   const judge = ok => {
     const b = dw[dj];
@@ -615,7 +616,7 @@ document.getElementById("pLines").innerHTML = REV
     `「ききわけ」：単語を聞いて、どの音かを 3 つから選びます。<br>` +
     `「かく」：音だけを聞いて、紙に文字を書きます。「こたえ」で文字が出ます。<br>` +
     `「ことば」：the や I のように、音どおりに読めない ことばを 2 つ、そのまま おぼえます。そのあと、ならった音だけで読める 短い句を 2 つ読みます。子どもが読んでから「こたえ」を押してください。<br>` +
-    `目安：文字を見てすぐ音が言える・「つなぐ」で 7 問中 5 問以上できる・聞いた音の文字が書ける、なら次のグループへ。`
+    `目安：文字を見てすぐ音が言える・「つなぐ」で 5 問中 4 問以上できる・聞いた音の文字が書ける、なら次のグループへ。`
   : `${LESSON.note}<br>` +
     `音は、文字の名前（エー、ビー）ではなく、音（${LESSON.hold ? "のばして" : "短く"}）で言います。子どもと一緒に、まねして言ってください。<br>` +
     `「たんごを きく」：はじめは 文字だけ出ます。子どもに 先に 言わせてから「きく」を押すと、音と絵が出ます。そのあと 子どもが 単語のボタンを 2 回 押して（そのたび 自分でも 言う）、やっと「つぎへ」が押せます。押してから 2 秒は 押しても 反応しません。<br>` +
@@ -640,6 +641,6 @@ document.getElementById("csvBtn").onclick = () => {
     rows.map(r => [r.time, r.name, r.lesson, r.part, r.question, r.answer, r.correct, r.result]), "フォニックス記録");
 };
 // その日に使う音声を、はじめに取っておく
-pre(REV ? "" : SND_LONG, LESSON.intro.map(w => [df(w), wf(w)]), [...(LESSON.yes || []), ...(LESSON.no || [])].map(wf),
+pre(REV ? "" : SND_LONG, LESSON.intro.map(wf), [...(LESSON.yes || []), ...(LESSON.no || [])].map(wf),
     DATA.lessons.slice(0, LI + 1).map(l => ["l_" + l.id, "s_" + l.id]), REV ? GL.flatMap(l => yesAll(l).map(wf)) : []);
 show("s0");

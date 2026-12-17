@@ -118,7 +118,7 @@ const CATNO=new Map(cats(CARDS).map(([n],k)=>[n,k+1]));
 const cname=n=>CATNO.has(n)?`${CATNO.get(n)}. ${n}`:n;
 const fnv=s=>{let h=0x811c9dc5;for(const x of new TextEncoder().encode(s)){h^=x;h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
 const player=new Audio();
-function say(t){try{speechSynthesis.cancel()}catch(e){}player.pause();player.src='audio/'+fnv(t)+'.mp3';player.currentTime=0;player.play().catch(()=>robot(t))}
+function say(t){try{speechSynthesis.cancel()}catch(e){}player.pause();player.src='audio/'+fnv(t)+'.mp3';player.currentTime=0;player.play().catch(e=>{if(e.name!=='AbortError')robot(t)})}
 function robot(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;const v=speechSynthesis.getVoices().find(v=>/^en[-_]US/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 function renderCard(){
   const c=cur();
@@ -137,14 +137,14 @@ function render(keep){
   renderCard();
 }
 function flip(){const c=cur();if(!c)return;shown=!shown;renderCard();if(shown&&!enFirst)say(c.en);if(enFirst&&!shown)say(c.en)}
-function go(d){i=(i+d+order.length)%order.length;shown=false;renderCard();if(enFirst)say(cur().en)}
+function go(d){if(!order.length)return;i=(i+d+order.length)%order.length;shown=false;renderCard();if(enFirst)say(cur().en)}
 $('card').onclick=flip;
 $('card').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}};
 document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
 $('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);
-$('say').onclick=()=>say(cur().en);
+$('say').onclick=()=>{if(cur())say(cur().en)};
 $('shuf').onclick=()=>{for(let k=order.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[order[k],order[j]]=[order[j],order[k]]}i=0;shown=false;renderCard()};
-$('mode').onclick=()=>{enFirst=!enFirst;$('mode').textContent=enFirst?'日本語 → 英語 にする':'英語 → 日本語 にする';shown=false;renderCard();if(enFirst)say(cur().en)};
+$('mode').onclick=()=>{enFirst=!enFirst;$('mode').textContent=enFirst?'日本語 → 英語 にする':'英語 → 日本語 にする';shown=false;renderCard();if(enFirst&&cur())say(cur().en)};
 $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;render()};
 function counts(){const b=$('chips').querySelector('.chip.ng b');if(b)b.textContent=live().filter(c=>NG.has(key(c))).length}
 function toggleHD(c){setHD(c,!isHD(c));render(true)}

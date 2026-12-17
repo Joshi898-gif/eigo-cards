@@ -55,7 +55,7 @@
     rec = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: 32000 }, mime ? { mimeType: mime } : {}));
     seq = 0; ending = false; starting = false;
     const info = { id: sid, child: childName(), lesson: LABEL, lessonId: LESSON.id, review: REV,
-                   steps: STEPS.map(s => NAMES[s]), start: d.toISOString(), mime: rec.mimeType };
+                   steps: STEPS.map(s => NAMES[s]), start: d.toISOString(), recAt: now(), mime: rec.mimeType };
     queue(() => post("/rec/start", JSON.stringify(info)));
     rec.ondataavailable = e => {
       if (!e.data || !e.data.size) return;
@@ -129,6 +129,11 @@
     _show(id);
     if (id === "s5") finishTimer = setTimeout(() => { finishTimer = null; finish("finish"); }, 4000);   // おわりの画面の あとの声も少し入れる
   };
+  // 単語だけの画面が 出た時（子どもは ここから「きく」「こたえ」までに 読む）
+  const _drawWord = drawWord;
+  drawWord = function () { _drawWord(); ev({ type: "item", part: NAMES.s2, word: LESSON.intro[wi] }); };
+  const _drawRound = drawRound;
+  drawRound = function () { _drawRound(); ev({ type: "item", part: NAMES.sB, word: rounds[ri].b.w }); };
   const _logAnswer = logAnswer;
   logAnswer = function (lesson, part, question, answer, correct) {
     ev({ type: "answer", part, question, answer, correct, ok: answer === correct });

@@ -711,7 +711,7 @@ window.COMICS = [
 {
 "who": "g",
 "en": "Do you need one?",
-"ja": "これ、いる？",
+"ja": "{1本|いっぽん}、いる？",
 "key": false,
 "k": -1,
 "a": "l_hereyougo_2_1"

@@ -180,8 +180,9 @@ function stars(id) {
 }
 
 // ---------- 画面: いちらん ----------
+let curI = -1;   // いま 見ている まんが（-1 は いちらん）
 function home() {
-  stopAll(); location.hash = '';
+  stopAll(); curI = -1; if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   const due = dueList().length, seen = C.filter((c) => rec[c.id]).length;
   let h = `<div class="top"><a href="../">← えいごカード</a></div>
   <h1>💬 <ruby>英語<rt>えいご</rt>表現<rt>ひょうげん</rt></ruby>メモリー</h1>
@@ -206,7 +207,7 @@ function home() {
 function show(i) {
   stopAll();
   const c = C[i]; markSeen(c.id);
-  location.hash = c.id;
+  curI = i; location.hash = c.id;
   let h = `<div class="top"><button class="back" id="bk">← いちらん</button></div>
   <div class="head"><span class="en">${esc(c.title)}</span><span class="ja">${rb(c.ja)}</span></div>
   <div class="bar"><button class="btn blue" id="pa">▶ ぜんぶ きく</button><button class="btn gray${slow ? ' on' : ''}" id="sl">🐢 ゆっくり</button></div>
@@ -277,7 +278,8 @@ function quizStep() {
     markSeen(id); const r = rec[id];
     const first = !Q.again[id];
     if (first) {
-      if (ok) { r.box = Math.min(r.box + 1, INT.length - 1); r.due = Date.now() + INT[r.box] * DAY; }
+      // 出す日が まだの ときの 正解では すすめない（同じ日に くり返して 60 日先に ならないように）。つぎの 日は 朝から 出す
+      if (ok) { if (r.due <= Date.now()) { r.box = Math.min(r.box + 1, INT.length - 1); r.due = new Date().setHours(0, 0, 0, 0) + INT[r.box] * DAY; } }
       else { r.box = 0; r.due = Date.now() + 10 * 60e3; }
       r.log.push([Date.now(), ok ? 1 : 0]); if (r.log.length > 50) r.log.shift();
       save();
@@ -299,6 +301,12 @@ function quizDone() {
   <div class="bar"><button class="btn" id="hm">いちらんへ</button></div>`;
   document.getElementById('hm').onclick = home;
 }
+
+// ブラウザの「もどる」：アドレスに 画面を 合わせる
+addEventListener('hashchange', () => {
+  const i = C.findIndex((c) => c.id === location.hash.slice(1));
+  if (i >= 0) { if (i !== curI) show(i); } else if (curI >= 0) home();
+});
 
 // はじめ
 const hid = location.hash.slice(1);

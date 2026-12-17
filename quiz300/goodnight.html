@@ -384,6 +384,7 @@ async function startRound(){
   // wait (at most 2.5 s) until this word's sound is ready, so the photos, the word and the clock all start together
   const x=await Promise.race([loadWord(r.w),new Promise(res=>setTimeout(()=>res(undefined),2500))]);   // undefined = still loading
   if(G!==g||!$("#s-play").classList.contains("on"))return;
+  if(document.hidden){G.done=true;G.live=false;G.paused=true;return}   // the screen went away between questions: wait for "つづける" instead of letting words escape unseen
   const a=$("#arena");a.innerHTML="";
   $("#prog").textContent=`${G.i+1}/${G.rounds.length}`;
   const aw=a.clientWidth,ah=a.clientHeight;
