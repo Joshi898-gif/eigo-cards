@@ -10,9 +10,10 @@
   header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 12px 18px; }
   html { touch-action: manipulation; }
   h1 { margin: 0; font-size: 26px; color: #6a4a2a; }
-  .who { display: flex; gap: 10px; align-items: center; font-size: 18px; color: #8a7050; }
+  .who { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 18px; color: #8a7050; }
   .who button { white-space: nowrap; font-size: 20px; padding: 8px 18px; border-radius: 20px; border: 2px solid #f2c08a; background: #fff; color: #6a4a2a; }
   .who button.on { background: #e0603a; color: #fff; border-color: #e0603a; }
+  .who #rename { font-size: 15px; padding: 8px 12px; border-color: #e6d6c0; color: #8a7050; }
   .groups { padding: 4px 18px 30px; }
   .group { margin: 14px 0; }
   .gname { font-size: 15px; color: #a08868; margin: 0 0 6px 4px; }
@@ -37,18 +38,18 @@
 <div class="groups" id="groups"></div>
 <div class="links">
   <a href="check.html">おうちの人へ：音の確認</a>
-  <button id="rename">なまえを かえる</button>
   <button id="dl">おうちの人へ：きろくを Excel に</button>
   <button id="offline">おうちの人へ：電波が なくても 使えるように する</button>
 </div>
-<script src="lessons.js?v=202612171806"></script>
-<script src="common.js?v=202612171806"></script>
+<script src="lessons.js?v=202612171812"></script>
+<script src="common.js?v=202612171812"></script>
 <script>
 const who = document.getElementById("who");
 function drawWho() {
   const names = getNames(), cur = getChild();
-  who.innerHTML = "だれ？ " + names.map((n, i) => `<button data-i="${i}" class="${i === cur ? "on" : ""}">${escHtml(n)}</button>`).join("");
-  who.querySelectorAll("button").forEach(b => b.onclick = () => { setChild(+b.dataset.i); drawWho(); drawGroups(); });
+  who.innerHTML = "だれ？ " + names.map((n, i) => `<button data-i="${i}" class="${i === cur ? "on" : ""}">${escHtml(n)}</button>`).join("") + `<button id="rename">✏️ なまえを かえる</button>`;
+  document.getElementById("rename").onclick = rename;
+  who.querySelectorAll("button[data-i]").forEach(b => b.onclick = () => { setChild(+b.dataset.i); drawWho(); drawGroups(); });
 }
 function drawGroups() {
   const done = getDone();
@@ -75,15 +76,14 @@ function drawGroups() {
     box.appendChild(div);
   }
 }
-document.getElementById("rename").onclick = () => {
-  const names = getNames();
-  for (let i = 0; i < 3; i++) {
-    const v = prompt(`${i + 1} 人目の なまえ`, names[i]);
-    if (v === null) break;
-    if (v.trim()) names[i] = v.trim();
-  }
+// えらんでいる子の なまえだけ かえる（12/17 保護者の指定。前は 3 人とも 入れないと いけなかった）
+function rename() {
+  const names = getNames(), i = getChild();
+  const v = prompt(`「${names[i]}」の あたらしい なまえ`, names[i]);
+  if (v === null || !v.trim()) return;
+  names[i] = v.trim();
   setNames(names); drawWho();
-};
+}
 document.getElementById("dl").onclick = downloadHistory;
 // パソコンのサーバー（http）で開いたときは 電波なしの仕組みを使わないので、ボタンを出さない
 if (location.protocol !== "https:") document.getElementById("offline").style.display = "none";
