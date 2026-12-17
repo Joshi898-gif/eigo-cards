@@ -4438,5 +4438,14 @@
  },
  "billboard": {
   "generated": true
+ },
+ "pebble": {
+  "generated": true
+ },
+ "traffic jam": {
+  "generated": true
+ },
+ "shoe cabinet": {
+  "generated": true
  }
 }
