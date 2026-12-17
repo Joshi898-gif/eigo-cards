@@ -143,10 +143,10 @@
   <div class="who"><button data-w="nam">🥊 Calamity<small>Muay Thai（むえたい）</small></button><button data-w="go">💪 Dynamo<small>Pro wrestling（ぷろれす）</small></button></div>
   <div class="tabs"><button data-m="moves" class="on">🥊 Moves<small>わざ</small></button><button data-m="body">🧍 Body<small>からだ</small></button><button data-m="quiz">⭐ Quiz<small>くいず</small></button><button data-m="fight">🔔 Fight<small>たたかう</small></button></div>
   <div id="panel"></div>
-  <div class="help">Calamity（カラミティ）が ムエタイの わざを、Dynamo（ダイナモ）が プロレスの わざを 見せてくれます（上で えらぶ）。わざを 押すと、英語の 名前と「どこで 打つか」を 読みあげます。<br>
-    「からだ」では キャラクターの からだを 押すと、その ところの 英語を 読みます。わざの 全体の 一覧は ムエタイの技一覧.md（3 つの サイトから）。</div>
+  <div class="help">Calamity（からみてぃ）は むえたいの わざ、Dynamo（だいなも）は ぷろれすの わざを みせて くれるよ（うえで えらぶ）。わざを おすと、えいごの なまえと「どこで うつか」を よみあげるよ。<br>
+    「からだ」では、からだを おすと、その ところの えいごを よむよ。</div>
 </main>
-<script src="data.js?v=20261213c"></script>
+<script src="data.js?v=20261217a"></script>
 <script>
 // ================= 音（英語の声＝mp3、効果音＝ブラウザで 合成）=================
 const voice = new Audio(); let vDone = null;
@@ -722,7 +722,7 @@ async function doMove(mv, withSentence = true) {
 function movesPanel() {
   const list = DATA.moves.filter(m => m.cat === cat);
   $panel.innerHTML = `<div class="cats">${DATA.cats.filter(c => c.who === who).map(c => `<button data-c="${c.id}" class="${c.id === cat ? "on" : ""}">${esc(CATEN[c.id] || c.id)} <small>${esc(hira(c.ja))}</small></button>`).join("")}</div>
-    <div class="info" id="info"><div class="t">わざを 押してね。${esc(myName())}が やってみせるよ！</div></div>
+    <div class="info" id="info"><div class="t">わざを おしてね。${esc(myName())}が やってみせるよ！</div></div>
     <div class="moves">${list.map(m => `<button class="mv" data-id="${m.id}"><b>${esc(m.en)}</b><span>${esc(hira(m.ja))}</span>${m.thai ? `<i>${esc(m.thai)}</i>` : ""}</button>`).join("")}</div>`;
   $panel.onclick = e => {
     const c = e.target.closest("[data-c]"); if (c) { cat = c.dataset.c; return movesPanel(); }
@@ -730,15 +730,15 @@ function movesPanel() {
     const b = e.target.closest(".mv"); if (!b) return;
     const mv = DATA.moves.find(m => m.id === b.dataset.id), pt = PART[mv.part];
     document.querySelectorAll(".mv").forEach(x => x.classList.toggle("now", x === b));
-    document.getElementById("info").innerHTML = `<div class="t"><b>${esc(mv.en)}</b>　${esc(hira(mv.ja))}${mv.thai ? `（タイ語：${esc(mv.thai)}）` : ""}<br>
+    document.getElementById("info").innerHTML = `<div class="t"><b>${esc(mv.en)}</b>　${esc(hira(mv.ja))}${mv.thai ? `（たいご：${esc(mv.thai)}）` : ""}<br>
       つかう ところ：<b style="font-size:16px;color:#63e6be">${esc(pt.en)}</b>（${esc(hira(pt.ja))}）　「${esc(mv.say)}」</div>
-      <button class="snd" data-a="${mv.au}">🔊 なまえ</button><button class="snd" data-a="${mv.sau}">🔊 文</button>`;
+      <button class="snd" data-a="${mv.au}">🔊 なまえ</button><button class="snd" data-a="${mv.sau}">🔊 ぶん</button>`;
     doMove(mv);
   };
 }
 // --- からだ ---
 function bodyPanel() {
-  $panel.innerHTML = `<div class="info"><div class="t">${esc(myName())}の からだを 押してみよう！ 下の ボタンでも いいよ。</div><button class="snd" id="all">🔊 ぜんぶ</button></div>
+  $panel.innerHTML = `<div class="info"><div class="t">${esc(myName())}の からだを おしてみよう！ したの ぼたんでも いいよ。</div><button class="snd" id="all">🔊 ぜんぶ</button></div>
     <div class="parts">${DATA.parts.map(p => `<button class="pt" data-p="${p.en}"><b>${esc(p.en)}</b>${esc(hira(p.ja))}</button>`).join("")}</div>`;
   $panel.onclick = async e => {
     if (e.target.id === "all") { for (const p of DATA.parts) { if (mode !== "body") return; showPart(p.en); await say(p.au); await wait(250); } return; }
@@ -773,7 +773,7 @@ cv.addEventListener("click", ev => {
 let quiz = null;
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function quizPanel() {
-  $panel.innerHTML = `<div class="info"><div class="t">10 もん！「からだを さわる」と「わざの 名前」の 2 しゅるい。</div></div><button class="big" id="go">🔔 FIGHT!</button>`;
+  $panel.innerHTML = `<div class="info"><div class="t">10 もん！「からだを さわる」と「わざの なまえ」の 2 しゅるい。</div></div><button class="big" id="go">🔔 FIGHT!</button>`;
   $panel.onclick = e => { if (e.target.id === "go") startQuiz(); };
 }
 function startQuiz() {
@@ -800,7 +800,7 @@ async function nextQ() {
     say(q.part.touch);
   } else {
     const opts = shuffle([q.mv, ...shuffle(myMoves().filter(m => m.id !== q.mv.id && m.id !== "guard")).slice(0, 2)]);
-    $panel.innerHTML = bar() + `<div class="q">この わざは なに？ <button class="snd" id="rep">▶ もう いちど 見る</button></div>
+    $panel.innerHTML = bar() + `<div class="q">この わざは なに？ <button class="snd" id="rep">▶ もう いちど みる</button></div>
       <div class="ch">${opts.map(o => `<button data-id="${o.id}">${esc(o.en)}</button>`).join("")}</div>`;
     say(DATA.extra["Which move is this?"]);
     let first = true;   // さいしょの 動きが おわるまでは 押しても 待つ（前の 問題の onclick を のこさない）
@@ -839,7 +839,7 @@ const FOE = {
     names: { punch: ["🍎 Forbidden Fruit!", "きんだんの かじつ"], kick: ["🐍 Serpent Strike!", "へびの いちげき"], big: ["🔥 Fiery Furnace!", "もえさかる かまど"], guard: ["🌑 Shadow Shield!", "やみの まく（がーど）"] } },
   boss: { hp: 50, dmg: { punch: 4, kick: 6, big: 10 }, w: { punch: 30, kick: 25, big: 25, guard: 20 }, hide: .3, big: "spinheel" },
 };
-const INTENT = { punch: ["👊 Punch!", "パンチ", "Here comes a punch!"], kick: ["🦵 Kick!", "キック", "Here comes a kick!"], big: ["💥 Big attack!", "大わざ", "Here comes a big attack!"],
+const INTENT = { punch: ["👊 Punch!", "パンチ", "Here comes a punch!"], kick: ["🦵 Kick!", "キック", "Here comes a kick!"], big: ["💥 Big attack!", "おおわざ", "Here comes a big attack!"],
   guard: ["🛡 Guard!", "ガード", "He is guarding!"], hide: ["❓ ???", "なにを するかな？", "What will he do?"] };
 const ITEM = Object.fromEntries(DATA.items.map(i => [i.id, i]));
 const MAXHP = 30;
@@ -910,7 +910,7 @@ function fightPanel() {
   hud(); showIntent();
   const F = fight, dis = F.busy || F.over ? "disabled" : "";
   const nItems = Object.values(F.items).reduce((a, b) => a + b, 0);
-  const bar = `<div class="fbar"><div class="log">${F.log || `${esc(STYLE[F.foe].name)}${NAME_JA[F.foe] ? `<small>（${esc(NAME_JA[F.foe].replace(/^[^（]*（|）$/g, ""))}）</small>` : ""}が つぎに なにを するか 見て、えらんでね。<br>Attack＝こうげき　Defend＝まもる　Dodge＝よける`}</div>
+  const bar = `<div class="fbar"><div class="log">${F.log || `${esc(STYLE[F.foe].name)}${NAME_JA[F.foe] ? `<small>（${esc(NAME_JA[F.foe].replace(/^[^（]*（|）$/g, ""))}）</small>` : ""}が つぎに なにを するか みて、えらんでね。<br>Attack＝こうげき　Defend＝まもる　Dodge＝よける`}</div>
     <button id="itm" ${dis}>🎒 Items ${nItems}</button></div>`;
   if (F.over === "win" && F.foe === "puppet") {
     $panel.innerHTML = bar + `<div class="q"><b>✨ Knockout!</b><br>…あれ？ なにかが ひかって いる…</div><button class="big" id="seal">Next! ▶<br><small>つぎへ</small></button>`;
@@ -926,7 +926,7 @@ function fightPanel() {
   } else if (F.view === "items") {
     const ids = Object.keys(F.items).filter(k => F.items[k] > 0);
     $panel.innerHTML = bar + `<div class="ilist">${ids.length ? ids.map(k => { const it = ITEM[k];
-      return `<button data-it="${k}" ${dis || (k === "ambulance" ? "disabled" : "")}><div><b>${esc(it.en)}</b>　${esc(hira(it.ja))}<div class="e">${esc(it.eff)}${k === "ambulance" ? "（たおれた ときに 自動で つかう）" : ""}</div></div><span class="n">×${F.items[k]}</span></button>`; }).join("") : `<div class="q">アイテムが ないよ。かつと もらえる！</div>`}</div>
+      return `<button data-it="${k}" ${dis || (k === "ambulance" ? "disabled" : "")}><div><b>${esc(it.en)}</b>　${esc(hira(it.ja))}<div class="e">${esc(it.eff)}${k === "ambulance" ? "（たおれた ときに かってに つかわれる）" : ""}</div></div><span class="n">×${F.items[k]}</span></button>`; }).join("") : `<div class="q">アイテムが ないよ。かつと もらえる！</div>`}</div>
       <button class="back" id="bk">← もどる</button>`;
   } else {
     $panel.innerHTML = bar + `<div class="acts"><button class="a" data-act="attack" ${dis}>⚔ Attack<small>こうげき</small></button><button class="d" data-act="defend" ${dis}>🛡 Defend<small>まもる</small></button><button class="v" data-act="dodge" ${dis}>💨 Dodge<small>よける</small></button></div>`;
@@ -970,9 +970,9 @@ async function useItem(k) {
   let msg = "";
   const heal = { bandage: 5, icepack: 8, medicine: 12, firstaid: 20 }[k];
   if (heal) { const h = Math.min(MAXHP - F.hp, heal); F.hp += h; popAt(player, "+" + h, "heal"); msg = `たいりょくが ${h} ふえた！`; }
-  if (k === "vitamins") { F.buff.sure = 1; msg = "つぎの わざは かならず 当たる！"; }
+  if (k === "vitamins") { F.buff.sure = 1; msg = "つぎの わざは かならず あたる！"; }
   if (k === "adrenaline") { F.buff.power = 2; msg = "つぎの わざは ダメージ 2 ばい！"; }
-  if (k === "xray") { F.xray = 3; F.hidden = false; msg = "あいての わざが 3 ターン 見える！"; }
+  if (k === "xray") { F.xray = 3; F.hidden = false; msg = "あいての わざが 3 ターン みえる！"; }
   SFX.ok(); for (let i = 0; i < 3; i++) setTimeout(() => spark(fkA(player).chest[0] + (rnd() - .5) * 12, fkA(player).chest[1] + (rnd() - .5) * 12, 5, [15, 12, 14]), i * 120);
   F.log = `🎒 <b>${esc(it.en)}</b>（${esc(hira(it.ja))}）　${msg}`; hud(); fightPanel(); banner(it.en, it.ja);
   await say(it.au); if (fight === F) say(it.sau);
@@ -997,6 +997,8 @@ async function doTurn(act, mid) {
   if (act === "attack" && mid === "pose") {
     F.buff.power = 2; banner("Flex!", "つぎの わざ 2 ばい"); say(DATA.moves.find(m => m.id === "pose").au); await play("pose");
     log.push("💪 つぎの わざは 2 ばい！");
+    if (fight !== F) return;
+    if (intent === "punch" || intent === "kick" || intent === "big") { await wait(200); await takeHit(intent, null, log); }   // ちからこぶの あいだも 敵は こうげきして くる
   } else if (act === "attack") {
     const mv = DATA.moves.find(m => m.id === mid) || MECH.find(m => m.id === mid) || BIBLE.find(m => m.id === mid), t = TIER[MTIER[mid]];
     const hit = rnd() < hitChance(mid), guarded = intent === "guard" && MTIER[mid] !== "b";
@@ -1020,7 +1022,7 @@ async function doTurn(act, mid) {
     else if (F.foe === "puppet") await bibleAttack(mid, hit, q => onHit({ q }));
     else { banner(mv.en + "!", mv.ja); say(mv.au); if (!hit) runSeq(enemy, seqOf(LEAN)); await play(mid, { miss: !hit, onHit }); }
     if (!hit) { log.push(`💨 ${esc(mv.en)} は よけられた… Miss!`); await say(ex("Miss!")); }
-    else { log.push(`${crit ? "💥 Critical hit! " : ""}${esc(mv.en)}！ ${dmg} ダメージ${guarded ? "（ガードされて はんぶん）" : intent === "guard" ? "（大わざで ガードを やぶった！）" : ""}`); if (crit) await say(ex("Critical hit!")); }
+    else { log.push(`${crit ? "💥 Critical hit! " : ""}${esc(mv.en)}！ ${dmg} ダメージ${guarded ? "（ガードされて はんぶん）" : intent === "guard" ? "（おおわざで ガードを やぶった！）" : ""}`); if (crit) await say(ex("Critical hit!")); }
     if (fight !== F) return;   // とちゅうで 新しい 試合に なっていたら、前の 試合の つづきは しない
     if (F.ehp <= 0) return win(log);
     if (intent === "punch" || intent === "kick" || intent === "big") { await wait(200); await takeHit(intent, null, log); }
@@ -1032,7 +1034,7 @@ async function doTurn(act, mid) {
   } else {
     const ok = rnd() < ({ punch: .75, kick: .65, big: .8 })[intent];
     await takeHit(intent, ok ? "dodge" : "dodgefail", log);
-    if (ok) { F.buff.counter = 1; log.push("つぎの わざは 当たりやすく、1.5 ばい！"); }
+    if (ok) { F.buff.counter = 1; log.push("つぎの わざは あたりやすく、1.5 ばい！"); }
   }
   if (!fight || fight !== F) return;
   if (F.hp <= 0) return;
@@ -1045,7 +1047,7 @@ async function takeHit(kind, react, log) {
   let dmg = base, anim = null, text;
   if (react === "defend") { dmg = Math.ceil(base * (kind === "big" ? .5 : .3)); anim = kind === "kick" ? ANIM.check.slice(0, 1).map(k => Object.assign({}, k, { block: 0, inc: 0, hit: 0, d: 200 })).concat([{ d: 400, fh: 80, fk: 110, t: -4 }]) : GUARD; }
   if (react === "dodge") { dmg = 0; anim = LEAN; }
-  const nmP = FOE[F.foe].names, name = nmP ? nmP[kind][0].replace(/^\S+ /, "").replace("!", "") : { punch: "パンチ", kick: "キック", big: "大わざ" }[kind];
+  const nmP = FOE[F.foe].names, name = nmP ? nmP[kind][0].replace(/^\S+ /, "").replace("!", "") : { punch: "パンチ", kick: "キック", big: "おおわざ" }[kind];
   if (scene.mech) { anim = null; if (react === "defend") robotReact("shield"); if (react === "dodge") robotReact("dodge"); }
   await enemyAttack(kind, { anim, onHit: () => {
     if (!dmg) { SFX.whoosh(); popAt(player, "Dodge!", "miss"); return; }
@@ -1227,7 +1229,7 @@ function dancePanel() {
   const F = fight, D2 = F.dance; hud();
   const slots = D2.seq.map((id, i) => { const done = D2.phase === "play" && i < D2.pos, showing = D2.phase === "watch" && i === D2.show;
     return `<span style="display:inline-block;min-width:54px;margin:2px;padding:4px;border-radius:8px;border:3px solid ${showing ? "#ffd43b" : done ? "#51cf66" : "#495057"};background:#212547;text-align:center">${(D2.phase === "watch" && i <= D2.show) || done ? DM[id].emo : "❓"}</span>`; }).join("");
-  const msg = D2.phase === "watch" ? "👀 Watch me! シンデレラの だんすを よく 見てね。" : D2.phase === "play" ? `🎵 Your turn! おなじ じゅんばんで おしてね（${D2.pos + 1} こめ）` : "";
+  const msg = D2.phase === "watch" ? "👀 Watch me! シンデレラの だんすを よく みてね。" : D2.phase === "play" ? `🎵 Your turn! おなじ じゅんばんで おしてね（${D2.pos + 1} こめ）` : "";
   if (F.over === "win") { $panel.innerHTML = `<div class="q"><b>👑 You win the dance battle!</b><br>だんす ばとるに かった！ しんでれらと なかよしに なった。</div><button class="big" id="storego">Next! ▶<br><small>つぎへ</small></button>`; }
   else if (F.over === "lose") { $panel.innerHTML = `<div class="q">❤️ が なくなっちゃった…</div><button class="big" id="dretry">Try again!<br><small>もう いちど</small></button>`; }
   else $panel.innerHTML = `<div class="fbar"><div class="log">${msg}<div>${slots}</div></div></div>
@@ -1802,7 +1804,7 @@ async function toKitchen() { const F = fight;
 function cookPanel() {
   const F = fight, C = F.cook, dis = F.busy || F.over ? "disabled" : "";
   hud();
-  const log = `<div class="fbar"><div class="log">${F.log || "ざいりょうを えらんで（3 こ）、Cook! で りょうりを つくって なげよう。<br>📖 Recipes で つくりかたが 見られるよ。"}</div></div>`;
+  const log = `<div class="fbar"><div class="log">${F.log || "ざいりょうを えらんで（3 こ）、Cook! で りょうりを つくって なげよう。<br>📖 Recipes で つくりかたが みられるよ。"}</div></div>`;
   if (F.over === "win") { $panel.innerHTML = log + `<div class="q"><b>😋 I'm full!</b><br>うーぱーるーぱーは おなか いっぱい！ …あれ？ ようすが へん…</div><button class="big" id="gulp">Next! ▶<br><small>つぎへ</small></button>`; }
   else if (F.over === "lose") { $panel.innerHTML = log + `<button class="big" id="retryc">Try again!<br><small>もう いちど</small></button>`; }
   else if (C.view === "recipes") {
@@ -1863,5 +1865,7 @@ window.addEventListener("resize", () => { if (fight) showIntent(); });
 
 setTimeout(() => setWho(who), 50);
 </script>
+<script>/* ホーム画面の アイコンから 開いた ときは、トップを home.html の わくの 中で 開く（× の ある 小さな ブラウザを 出さない） */
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href="../"]');if(a&&window.top===window&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches)){e.preventDefault();location.href="home.html";}});</script>
 </body>
 </html>

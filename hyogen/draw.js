@@ -6,7 +6,7 @@ const SKIN = '#ffd9b8';
 const PEOPLE = {
   g: { s: 1.0, dress: '#ff7aa8', hair: '#7a4a2a', kind: 'girl' },
   b: { s: 1.0, shirt: '#4a90e2', pants: '#2e5c8a', hair: '#2d2d2d', kind: 'boy' },
-  m: { s: 1.28, dress: '#5cb85c', hair: '#8a5a3b', kind: 'mom' },
+  m: { s: 1.28, dress: '#5cb85c', skirt: '#f3e3c3', hair: '#6b4226', kind: 'mom' },
   d: { s: 1.32, shirt: '#f0a030', pants: '#5a5f6a', hair: '#3b2a1a', kind: 'dad' },
 };
 const ITEMS = ['book','tissue','pizza','cake','pencil','present','icecream','cookie','redpen','strawberry','spider','juice','phone','deck','fan','fan7','none'];
@@ -35,7 +35,7 @@ function face(f) {
   const big = (x) => `<circle cx="${x}" cy="${ey}" r="5" fill="#fff" stroke="${O}" stroke-width="1.6"/><circle cx="${x}" cy="${ey + 0.5}" r="2.3" fill="${O}"/>`;
   const line = (x) => `<line x1="${x - 4}" y1="${ey}" x2="${x + 4}" y2="${ey}" stroke="${O}" stroke-width="2.2" stroke-linecap="round"/>`;
   const blush = `<ellipse cx="-14" cy="-84" rx="4.5" ry="2.6" fill="#ff9aa8" opacity=".7"/><ellipse cx="14" cy="-84" rx="4.5" ry="2.6" fill="#ff9aa8" opacity=".7"/>`;
-  const brows = (a) => `<path d="M-13,${-101 + a} L-5,${-101 - a}" stroke="${O}" stroke-width="2" stroke-linecap="round"/><path d="M13,${-101 + a} L5,${-101 - a}" stroke="${O}" stroke-width="2" stroke-linecap="round"/>`;
+  const brows = (a) => `<path d="M-13,${-101 - a} L-5,${-101 + a}" stroke="${O}" stroke-width="2" stroke-linecap="round"/><path d="M13,${-101 - a} L5,${-101 + a}" stroke="${O}" stroke-width="2" stroke-linecap="round"/>`;
   const m = {
     smile: `<path d="M-6,${my - 1} Q0,${my + 5} 6,${my - 1}" fill="none" stroke="${O}" stroke-width="2.2" stroke-linecap="round"/>`,
     open: `<path d="M-7,${my - 2} Q0,${my + 9} 7,${my - 2} Z" fill="#c0392b" stroke="${O}" stroke-width="1.8"/>`,
@@ -53,7 +53,7 @@ function face(f) {
     case 'sad': return dot(-9) + dot(9) + brows(-3) + m.frown;
     case 'cry': return arcDn(-9) + arcDn(9) + brows(-3) + m.open +
       `<path d="M-10,-89 q-3,10 -1,20" stroke="#5aa9ff" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M10,-89 q3,10 1,20" stroke="#5aa9ff" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
-    case 'surprised': return big(-9) + big(9) + brows(2).replace(/-101/g, '-104') + m.o;
+    case 'surprised': return big(-9) + big(9) + brows(-2) + m.o;
     case 'angry': return dot(-9) + dot(9) + brows(3) + m.frown +
       `<path d="M16,-112 l5,0 m-2.5,-2.5 l0,5 M20,-116 l4,4" stroke="#e74c3c" stroke-width="2.4" stroke-linecap="round"/>`;
     case 'tired': return line(-9) + line(9) + m.wavy;
@@ -71,7 +71,7 @@ function face(f) {
 function hairBack(p) {
   const c = p.hair;
   if (p.kind === 'girl') return circ(-30, -97, 10, c) + circ(30, -97, 10, c);
-  if (p.kind === 'mom') return `<path d="M-27,-95 Q-31,-126 0,-122 Q31,-126 27,-95 L31,-56 Q0,-49 -31,-56 Z" fill="${c}" stroke="${O}" stroke-width="2"/>`;
+  if (p.kind === 'mom') return `<path d="M0,-123 C-25,-123 -33,-106 -32,-88 C-32,-76 -35,-68 -30,-62 C-25,-57 -15,-58 -12,-62 L12,-62 C15,-58 25,-57 30,-62 C35,-68 32,-76 32,-88 C33,-106 25,-123 0,-123 Z" fill="${c}" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>`;
   return '';
 }
 function hairFront(p) {
@@ -79,7 +79,10 @@ function hairFront(p) {
   if (p.kind === 'girl') return `<path d="M-25,-91 Q-27,-122 0,-119 Q27,-122 25,-91 Q19,-104 7,-103 Q0,-110 -7,-103 Q-19,-104 -25,-91 Z" fill="${c}" stroke="${O}" stroke-width="2"/>` +
     `<path d="M-23,-108 l-8,-6 l2,10 Z M23,-108 l8,-6 l-2,10 Z" fill="#ff4f8b" stroke="${O}" stroke-width="1.5"/>`;
   if (p.kind === 'boy') return `<path d="M-25,-89 Q-28,-121 0,-120 Q28,-121 25,-89 L21,-100 L15,-94 L9,-104 L1,-97 L-7,-104 L-14,-96 L-20,-102 Z" fill="${c}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`;
-  if (p.kind === 'mom') return `<path d="M-25,-91 Q-24,-121 0,-119 Q24,-121 25,-91 Q12,-108 -8,-105 Q-18,-101 -25,-91 Z" fill="${c}" stroke="${O}" stroke-width="2"/>`;
+  if (p.kind === 'mom') return `<path d="M-9,-118 C-22,-116 -29,-104 -26,-86 C-25,-97 -18,-105 -8,-110 C4,-106 23,-106 26,-86 C29,-104 20,-119 2,-119 Z" fill="${c}"/>` +
+    `<path d="M-26,-86 C-25,-97 -18,-105 -8,-110 C4,-106 23,-106 26,-86 M-8,-110 Q-8,-115 -5,-119" fill="none" stroke="${O}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<path d="M-11,-94.5 l-2.8,-0.8 M11,-94.5 l2.8,-0.8" stroke="${O}" stroke-width="1.8" stroke-linecap="round"/>` +
+    `<circle cx="-24" cy="-77" r="2.4" fill="#ffd34d" stroke="${O}" stroke-width="1.2"/><circle cx="24" cy="-77" r="2.4" fill="#ffd34d" stroke="${O}" stroke-width="1.2"/>`;
   if (p.kind === 'dad') return `<path d="M-25,-92 Q-26,-122 0,-121 Q26,-122 25,-92 Q21,-107 0,-108 Q-21,-107 -25,-92 Z" fill="${c}" stroke="${O}" stroke-width="2"/>` +
     `<path d="M-8,-85 Q-4,-88 0,-85 Q4,-88 8,-85 Q4,-82 0,-84 Q-4,-82 -8,-85 Z" fill="${c}"/>`;
   return '';
@@ -90,6 +93,7 @@ function head(p, f) {
   s += circ(0, -92, 25, SKIN);
   s += hairFront(p);
   s += face(f);
+  if (p.kind === 'mom') return `<g transform="translate(0,-67) scale(0.86) translate(0,67)">${s}</g>`;
   return s;
 }
 
@@ -144,7 +148,7 @@ function person(who, x, f, pose, extra) {
   const rootY = G + dy * s;
   let g = '';
   const isDress = p.kind === 'girl' || p.kind === 'mom';
-  const hem = isDress ? -30 : (p.kind === 'boy' ? -30 : -38);
+  const hem = p.kind === 'mom' ? (pose === 'sit' || pose === 'duck' || pose === 'carried' ? -24 : -17) : isDress ? -30 : (p.kind === 'boy' ? -30 : -38);
   const legCol = p.kind === 'dad' ? p.pants : SKIN;
   const lw = p.kind === 'dad' ? 9 : 6;
   // 足
@@ -164,7 +168,12 @@ function person(who, x, f, pose, extra) {
     g = `<rect x="-24" y="-34" width="48" height="7" fill="#a0703c" stroke="${O}" stroke-width="2"/><rect x="-22" y="-80" width="8" height="48" fill="#a0703c" stroke="${O}" stroke-width="2"/><line x1="-20" y1="-27" x2="-20" y2="-9" stroke="${O}" stroke-width="4"/><line x1="20" y1="-27" x2="20" y2="-9" stroke="${O}" stroke-width="4"/>` + g;
   }
   // からだ
-  if (isDress) {
+  if (p.kind === 'mom') {
+    g += `<path d="M-11,-45 L11,-45 Q17,${(hem - 45) / 2} 21,${hem} Q0,${hem + 5} -21,${hem} Q-17,${(hem - 45) / 2} -11,-45 Z" fill="${p.skirt}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>` +
+         `<path d="M-6,-38 L-9,${hem - 2} M6,-38 L9,${hem - 2}" stroke="#d8c094" stroke-width="1.6" stroke-linecap="round"/>` +
+         `<path d="M-13,-66 Q0,-70 13,-66 L11,-43 L-11,-43 Z" fill="${p.dress}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>` +
+         `<path d="M-6,-67 L0,-59 L6,-67 Z" fill="${SKIN}" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>`;
+  } else if (isDress) {
     g += `<path d="M-12,-67 L12,-67 L21,${hem} L-21,${hem} Z" fill="${p.dress}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>` +
          `<path d="M-6,-67 L0,-61 L6,-67" fill="none" stroke="#fff" stroke-width="2"/>`;
   } else {
@@ -174,7 +183,7 @@ function person(who, x, f, pose, extra) {
   // 腕
   let [hr, hl] = POSE[pose] || POSE.stand;
   if (pose === 'hold' && it === 'none') { hr = [9, -56]; hl = [-9, -58]; }
-  const arm = isDress ? SKIN : SKIN;
+  const arm = p.kind === 'mom' ? p.dress : SKIN;
   g += limb(-12, -62, hl[0], hl[1], arm, 5) + limb(12, -62, hr[0], hr[1], arm, 5);
   // 頭
   let hg = head(p, f);
@@ -201,7 +210,7 @@ function headTop(who, x, pose) {
   if (pose === 'ride') dy = -18;
   if (pose === 'carried') dy = -52;
   if (pose === 'trip') return [x + 50 * p.s, G - 108 * p.s];
-  return [x, G + dy * p.s - 120 * p.s];
+  return [x, G + dy * p.s - (p.kind === 'mom' ? 115 : 120) * p.s];
 }
 
 // ---------- 犬 ----------

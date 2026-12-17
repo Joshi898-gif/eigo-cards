@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>英語表現メモリー</title>
+<title>4-Panel Comics</title>
 <style>
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -185,7 +185,7 @@ function home() {
   stopAll(); curI = -1; if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   const due = dueList().length, seen = C.filter((c) => rec[c.id]).length;
   let h = `<div class="top"><a href="../">← えいごカード</a></div>
-  <h1>💬 <ruby>英語<rt>えいご</rt>表現<rt>ひょうげん</rt></ruby>メモリー</h1>
+  <h1>💬 4-Panel Comics</h1>
   <p class="sub">まんがを よんで、つかえる ことばを おぼえよう</p>
   <div class="bar">
     <button class="btn" id="qz" ${seen ? '' : 'disabled'}>✏️ クイズ ${due ? `（${due}）` : ''}</button>
@@ -318,5 +318,7 @@ addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 addEventListener('storage',e=>{if([STORE].includes(e.key)){if(document.hidden)stale=true;else location.reload()}});
 document.addEventListener('visibilitychange',()=>{if(stale&&!document.hidden)location.reload()})}
 </script>
+<script>/* ホーム画面の アイコンから 開いた ときは、トップを home.html の わくの 中で 開く（× の ある 小さな ブラウザを 出さない） */
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href="../"]');if(a&&window.top===window&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches)){e.preventDefault();location.href="home.html";}});</script>
 </body>
 </html>
