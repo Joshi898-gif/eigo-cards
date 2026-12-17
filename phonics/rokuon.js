@@ -39,7 +39,8 @@
   function flushEvents() {
     if (!events.length) return;
     const list = events; events = [];
-    queue(() => post(`/rec/event?id=${sid}`, JSON.stringify(list)));
+    const id = sid;   // 送るのは あと。「はじめから」で sid が かわる前の番号で送る
+    queue(() => post(`/rec/event?id=${id}`, JSON.stringify(list)));
   }
 
   async function start() {
@@ -74,8 +75,9 @@
     ev({ type: "end", reason });
     const r = rec, id = sid;
     r.onstop = () => {
+      const ms = now();   // 「はじめから」で 時計が 0 にもどる前に はかる
       flushEvents();
-      queue(() => post("/rec/end", JSON.stringify({ id, reason, ms: now() })));
+      queue(() => post("/rec/end", JSON.stringify({ id, reason, ms })));
       stream.getTracks().forEach(t => t.stop());
       rec = null; paint();
       if (restart) { restart = false; start(); }   // 「はじめから」：前の録音を しめてから 新しく はじめる

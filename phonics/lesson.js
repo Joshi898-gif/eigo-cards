@@ -91,7 +91,7 @@ function highlight(w) {
   if (LESSON.id === "ck") { const m = lw.match(/ck|k|c(?!h)/); return m ? mark(m.index, m[0].length) : w; }
   for (const t of LESSON.label.split(" ")) {
     if (LESSON.mode === "start" && lw.startsWith(t)) return mark(0, t.length);
-    if (LESSON.mode === "start") continue;         // はじめの音の日は、はじめの文字だけ（circus の おわりの s を赤くしない）
+    if (lw === "circus" && t === "s") continue;    // はじめの s の音は c の文字。おわりの s を赤くしない
     const i = lw.indexOf(t);                       // 母音の日の cat なども、まん中を赤く
     if (i >= 0) return mark(i, t.length);
   }
