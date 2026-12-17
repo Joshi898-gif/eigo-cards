@@ -461,6 +461,11 @@ $("#resetBtn").onclick=()=>{const u=DB.users.find(u=>u.id===DB.active);if(!confi
   $("#loading").remove();go("home");if(!DB.picked)openSheet(true);
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
 })();
+// ブラウザの「もどる」で復元された古い画面や、別のタブで記録が進んだあとの画面は、読みなおす（古い記録で上書きしないため）
+{let stale=false;
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+addEventListener('storage',e=>{if([KEY].includes(e.key))stale=true});
+document.addEventListener('visibilitychange',()=>{if(stale&&!document.hidden)location.reload()})}
 </script>
 </body>
 </html>

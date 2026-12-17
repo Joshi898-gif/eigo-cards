@@ -155,6 +155,11 @@ $('list').onclick=e=>{const h=e.target.closest('[data-h]');if(h){toggleHD(CARDS[
 try{speechSynthesis.getVoices()}catch(e){}
 render();
 }
+// ブラウザの「もどる」で復元された古い画面や、別のタブで記録が進んだあとの画面は、読みなおす（古い記録で上書きしないため）
+{let stale=false;
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+addEventListener('storage',e=>{if(['oyako-kaiwa-ng-v1','oyako-kaiwa-hide-v1'].includes(e.key))stale=true});
+document.addEventListener('visibilitychange',()=>{if(stale&&!document.hidden)location.reload()})}
 </script>
 </body>
 </html>

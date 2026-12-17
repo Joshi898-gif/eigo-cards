@@ -511,6 +511,11 @@ $("#stReset").onclick=()=>{const a=3+Math.floor(Math.random()*6),b=4+Math.floor(
 $("#btnGo").onclick=startGame;$("#btnAgain").onclick=startGame;$("#btnHome").onclick=()=>go("start");
 document.addEventListener("contextmenu",e=>{if(e.target.closest(".arena"))e.preventDefault()});
 renderStart();
+// ブラウザの「もどる」で復元された古い画面や、別のタブで記録が進んだあとの画面は、読みなおす（古い記録で上書きしないため）
+{let stale=false;
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+addEventListener('storage',e=>{if([KEY].includes(e.key))stale=true});
+document.addEventListener('visibilitychange',()=>{if(stale&&!document.hidden)location.reload()})}
 </script>
 </body>
 </html>
