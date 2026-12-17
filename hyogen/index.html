@@ -69,6 +69,17 @@ h1{font-size:26px;margin:6px 0 2px;text-align:center}
 .result{text-align:center;font-size:26px;font-weight:900;margin:8px 0;min-height:1.4em}
 .result.ok{color:#2e9d3a}.result.ng{color:#d64545}
 .prog{text-align:center;color:#888;font-size:15px}
+/* すすみぐあい */
+.prg{background:#fff;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:12px 16px;margin:0 auto 14px;max-width:560px}
+.prg .big{font-size:18px;font-weight:800;color:#1d3f72;text-align:center;margin-bottom:8px}
+.prg .big b{font-size:28px;color:#2e9d3a}
+.pb{display:flex;height:16px;border-radius:99px;background:#e9e4da;overflow:hidden}
+.pb i{display:block;height:100%;transition:width .3s}
+.pb .g,.leg .g{background:#5fbf57}.pb .s,.leg .s{background:#7cc4ff}.leg .z{background:#d6cfc2}
+.leg{display:flex;justify-content:center;gap:4px 16px;flex-wrap:wrap;font-size:15px;color:#555;margin-top:8px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px}
+.bdg{position:absolute;right:8px;top:8px;background:#5fbf57;color:#fff;font-size:14px;font-weight:800;border-radius:99px;padding:2px 10px}
+.qpb{flex:1;min-width:90px;height:12px}
 .done{text-align:center;font-size:24px;margin:30px 0;line-height:2}
 </style>
 </head>
@@ -179,6 +190,17 @@ function stars(id) {
   const n = Math.min(r.box, 5); return `<div class="lv">${'★'.repeat(n)}${'☆'.repeat(5 - n)}</div>`;
 }
 
+// すすみぐあい：3 つの 日に せいかい（★3 つ）で「おぼえた」。まちがえると ★ は 0 に もどる
+const GOT = 3;
+const state = (id) => (!rec[id] ? 0 : rec[id].box >= GOT ? 2 : 1);   // 0 まだ 1 れんしゅうちゅう 2 おぼえた
+function progHTML() {
+  const n = [0, 0, 0]; C.forEach((c) => n[state(c.id)]++);
+  const w = (x) => (x / C.length * 100).toFixed(1);
+  return `<div class="prg"><div class="big">おぼえた <b>${n[2]}</b> / ${C.length}</div>
+  <div class="pb"><i class="g" style="width:${w(n[2])}%"></i><i class="s" style="width:${w(n[1])}%"></i></div>
+  <div class="leg"><span><i class="g"></i>おぼえた ${n[2]}</span><span><i class="s"></i>れんしゅうちゅう ${n[1]}</span><span><i class="z"></i>まだ ${n[0]}</span></div></div>`;
+}
+
 // ---------- 画面: いちらん ----------
 let curI = -1;   // いま 見ている まんが（-1 は いちらん）
 function home() {
@@ -190,11 +212,12 @@ function home() {
   <div class="bar">
     <button class="btn" id="qz" ${seen ? '' : 'disabled'}>✏️ クイズ ${due ? `（${due}）` : ''}</button>
   </div>
-  ${seen ? '' : '<p class="sub">まず まんがを 1つ よんでね。よんだ まんがが クイズに でるよ。</p>'}
+  ${progHTML()}
+  ${seen ? '<p class="sub">★が 3つで「おぼえた」。べつの 日に せいかい すると ★が ふえるよ。</p>' : '<p class="sub">まず まんがを 1つ よんでね。よんだ まんがが クイズに でるよ。</p>'}
   <div class="grid">`;
   C.forEach((c, i) => {
     const d = drawPanel(c.panels.find((p) => p.say.some((s) => s.key)));
-    h += `<button class="card" data-i="${i}"><div class="th">${d.svg}</div><div class="tx"><div class="en">${c.set ? '<span class="setb">セット</span>' : ''}${esc(c.title)}</div><div class="ja">${rb(c.ja)}</div>${stars(c.id)}</div></button>`;
+    h += `<button class="card" data-i="${i}"><div class="th">${d.svg}${state(c.id) === 2 ? '<span class="bdg">✓ おぼえた</span>' : ''}</div><div class="tx"><div class="en">${c.set ? '<span class="setb">セット</span>' : ''}${esc(c.title)}</div><div class="ja">${rb(c.ja)}</div>${stars(c.id)}</div></button>`;
   });
   h += '</div>';
   app.innerHTML = h;
@@ -254,7 +277,7 @@ function quizStep() {
   // セットの ときは 同じ セットの 表現を まぜて、つかいわけを れんしゅう
   const pool = [...shuffle(c.keys.filter((k) => k !== ans)), ...shuffle(C.filter((x) => x.id !== id).flatMap((x) => x.keys))];
   const opts = shuffle([ans, ...pool.slice(0, 2)]);
-  let h = `<div class="top"><button class="back" id="bk">← やめる</button><span class="prog">${Q.n + 1} もんめ</span></div>
+  let h = `<div class="top"><button class="back" id="bk">← やめる</button><div class="pb qpb"><i class="g" style="width:${(Q.total - Q.list.length) / Q.total * 100}%"></i></div><span class="prog">のこり ${Q.list.length} もん</span></div>
   <div class="quiz"><div class="comic">${c.panels.map((_, pi) => komaHTML(c, pi, { hideKey: true, hideK: ki })).join('')}</div></div>
   <div class="q">？？？ に はいる ことばは どれ？</div>
   <div class="choices">${opts.map((o) => `<button class="ch" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>
@@ -298,6 +321,7 @@ function quizStep() {
 }
 function quizDone() {
   app.innerHTML = `<div class="done">🎉 おわり！<br>${Q.total} もんの うち ${Q.ok} もん せいかい</div>
+  ${progHTML()}
   <div class="bar"><button class="btn" id="hm">いちらんへ</button></div>`;
   document.getElementById('hm').onclick = home;
 }
