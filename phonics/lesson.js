@@ -76,7 +76,6 @@ addEventListener("pagehide", stopAll);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const SND_LONG = "l_" + LESSON.id;
 const wf = w => "w_" + WD[w].file;
-const df = w => "d_" + LESSON.id + "_" + WD[w].file;
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const isNum = p => /^[0-9]+$/.test(p);
 // "card:Q♥" はトランプの形に描く。それ以外は絵文字のまま
@@ -198,7 +197,7 @@ bigS.onclick = async () => {
 let wi = 0;
 const wordCard = document.getElementById("wordCard");
 const nextWord = document.querySelector("#s2 [data-next]");
-const demoBtn = document.getElementById("demoBtn"), wordBtn = document.getElementById("wordBtn");
+const wordBtn = document.getElementById("wordBtn");
 // 12/13 保護者の指定：音は さいしょに 出さない。文字だけ見せて 子どもに 言わせる →「きく」で 音と絵
 // → 子どもが「🔊 sun」を 2 回 押して（そのたび 自分でも 言う）→「つぎへ」が 押せる。
 // 連打よけ：押してから 2 秒は 押しても 反応しない（数にも 入れない）
@@ -228,7 +227,6 @@ wordCard.onclick = () => { if (shown) saySun(); };
 function drawWord() {
   const w = LESSON.intro[wi];
   shown = false; said = 0;
-  demoBtn.style.display = "none";   // 「s … sun」ボタンは 使わない
   wordBtn.textContent = "🔊 きく";
   wordCard.innerHTML = `<div class="word only">${highlight(w)}</div>`;   // 文字だけ
   wordCard.classList.remove("pop"); void wordCard.offsetWidth; wordCard.classList.add("pop");
