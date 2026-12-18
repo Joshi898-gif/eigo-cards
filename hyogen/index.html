@@ -45,6 +45,8 @@ h1{font-size:26px;margin:6px 0 2px;text-align:center}
 .num{position:absolute;left:6px;bottom:6px;background:#333;color:#fff;border-radius:50%;width:9cqw;height:9cqw;max-width:30px;max-height:30px;display:flex;align-items:center;justify-content:center;font-size:min(5cqw,17px);font-weight:800;opacity:.8}
 .bub{position:absolute;top:3%;width:64%;min-height:26%;background:#fff;border:2.5px solid #3a3a3a;border-radius:22px;padding:2.2cqw 3cqw;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center;font-size:6.3cqw;font-weight:800;line-height:1.25;color:#222;font-family:"Arial Rounded MT Bold","Helvetica Neue",Arial,sans-serif;cursor:pointer}
 .bub.l{left:3%}.bub.r{right:3%}
+.bub.two{width:46%;font-size:5.6cqw;padding:2cqw 2.2cqw}   /* 1 コマに ふきだしが 2 つ */
+.bub.long{width:88%}   /* 長い 文は よこに 広げて、顔に かぶらないように */
 .bub .w{border-radius:6px;padding:0 .08em;margin:0 .06em}
 .bub .w:active,.bub .w.on{background:#cfe8ff}
 .bub .k{background:linear-gradient(transparent 55%,#ffe066 55%)}
@@ -85,12 +87,12 @@ h1{font-size:26px;margin:6px 0 2px;text-align:center}
 </head>
 <body>
 <div id="app"></div>
-<script src="data.js?v=20261218"></script>
-<script src="draw.js?v=20261218"></script>
+<script src="data.js?v=20261218b"></script>
+<script src="draw.js?v=20261218b"></script>
 <script>
 'use strict';
 const C = window.COMICS;
-const COL = { g: '#ff7aa8', b: '#4a90e2', m: '#5cb85c', d: '#f0a030' };
+const COL = { g: '#ff7aa8', b: '#4a90e2', m: '#5cb85c', d: '#f0a030', s: '#f2b600' };
 const DAY = 864e5, INT = [0, 1, 3, 7, 14, 30, 60]; // 日
 const STORE = 'hyogen-memory-v1';
 let rec = {};
@@ -143,12 +145,14 @@ function komaHTML(c, pi, opt) {
   p.say.forEach((s, si) => {
     const h = d.heads[s.who] || [160, 150];
     const side = p.say.length > 1 ? (si === 0 ? 'l' : 'r') : (h[0] < 160 ? 'l' : 'r');
-    const lo = side === 'l' ? 10 : 106, hi = lo + 204;
+    const two = p.say.length > 1, long = !two && s.en.length > 34;
+    const bw = two ? 147 : long ? 282 : 204;
+    const lo = side === 'l' ? 10 : 310 - bw, hi = lo + bw;
     const bx = Math.max(lo + 30, Math.min(hi - 30, h[0]));
     const ty = Math.max(h[1] - 5, 95);
     tails += `<path d="M${bx - 11},70 L${h[0]},${ty} L${bx + 11},70 Z" fill="#fff" stroke="#3a3a3a" stroke-width="2.5" stroke-linejoin="round"/>`;
     const hidden = opt.hideKey && s.key && s.k === opt.hideK;
-    bubs += `<div class="bub ${side}${hidden ? ' hide' : ''}" data-a="${s.a}">${hidden ? '？？？' : '<span class="t">' + enHTML(s.en, s.key ? c.keys[s.k] : '') + '</span><span class="snd">🔊</span>'}</div>`;
+    bubs += `<div class="bub ${side}${two ? ' two' : long ? ' long' : ''}${hidden ? ' hide' : ''}" data-a="${s.a}">${hidden ? '？？？' : '<span class="t">' + enHTML(s.en, s.key ? c.keys[s.k] : '') + '</span><span class="snd">🔊</span>'}</div>`;
     const showJa = !opt.jaOnlyKey || s.key;
     if (showJa) caps += `<div><span class="who" style="background:${COL[s.who]}"></span>${rb(s.ja)}</div>`;
   });

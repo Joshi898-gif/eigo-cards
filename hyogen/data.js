@@ -1774,5 +1774,1427 @@ window.COMICS = [
 ]
 }
 ]
+},
+{
+"id": "oldmaid",
+"keys": [
+"Let's play Old Maid!",
+"I got the Joker!",
+"You're the Old Maid!"
+],
+"title": "Old Maid",
+"set": true,
+"ja": "ばばぬき",
+"note": "Old Maid は「ばばぬき」。ジョーカーを ひいたら I got the Joker!、さいごまで ジョーカーを もって いた {人|ひと}に You're the Old Maid! と {言|い}うよ。",
+"panels": [
+{
+"bg": "room",
+"els": [
+"b:90:happy:cheer",
+"g:230:smile:hold:deck:flip"
+],
+"say": [
+{
+"who": "b",
+"en": "Let's play Old Maid!",
+"ja": "ばばぬき しよう！",
+"key": true,
+"k": 0,
+"a": "l_oldmaid_1_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"table:160:265",
+"g:80:smile:give:fan",
+"b:240:smile:point:flip"
+],
+"say": [
+{
+"who": "b",
+"en": "I'll take this one.",
+"ja": "この カードに するね。",
+"key": false,
+"k": -1,
+"a": "l_oldmaid_2_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"table:160:265",
+"g:80:laugh:stand",
+"b:230:surprised:give:joker:flip",
+"sweat:255:150"
+],
+"say": [
+{
+"who": "b",
+"en": "Oh no! I got the Joker!",
+"ja": "ああ！ジョーカーを ひいちゃった！",
+"key": true,
+"k": 1,
+"a": "l_oldmaid_3_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"table:160:265",
+"g:80:laugh:cheer",
+"b:230:sad:give:joker:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "You're the Old Maid!",
+"ja": "あなたが さいごの ばばだね！",
+"key": true,
+"k": 2,
+"a": "l_oldmaid_4_1"
+}
+]
+}
+]
+},
+{
+"id": "whoseturn",
+"keys": [
+"Whose turn is it?",
+"It's your turn.",
+"I have a pair!"
+],
+"title": "Whose turn is it?",
+"set": true,
+"ja": "だれの {番|ばん}？",
+"note": "じゅんばんが わからなく なったら Whose turn is it? と {聞|き}くよ。あいての {番|ばん}なら It's your turn.、{同|おな}じ {数字|すうじ}が 2まい そろったら I have a pair!",
+"panels": [
+{
+"bg": "room",
+"els": [
+"table:160:265",
+"g:80:worried:give:fan",
+"b:240:smile:give:fan:flip",
+"question:80:110"
+],
+"say": [
+{
+"who": "g",
+"en": "Whose turn is it?",
+"ja": "だれの {番|ばん}？",
+"key": true,
+"k": 0,
+"a": "l_whoseturn_1_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"table:160:265",
+"g:80:smile:give:fan",
+"b:240:happy:point:flip"
+],
+"say": [
+{
+"who": "b",
+"en": "It's your turn.",
+"ja": "きみの {番|ばん}だよ。",
+"key": true,
+"k": 1,
+"a": "l_whoseturn_2_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"table:160:265",
+"g:90:smile:point",
+"b:240:smile:give:fan:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "OK. I'll take one.",
+"ja": "よし、1まい ひくね。",
+"key": false,
+"k": -1,
+"a": "l_whoseturn_3_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"table:160:265",
+"cardpile:160:203",
+"g:80:laugh:cheer",
+"b:240:surprised:give:fan:flip",
+"sparkle:150:110"
+],
+"say": [
+{
+"who": "g",
+"en": "Yes! I have a pair!",
+"ja": "やった！ペアが ある！",
+"key": true,
+"k": 2,
+"a": "l_whoseturn_4_1"
+}
+]
+}
+]
+},
+{
+"id": "iwon",
+"keys": [
+"I'm out of cards!",
+"I won!",
+"So close!",
+"Rematch!"
+],
+"title": "I won! / Rematch!",
+"set": true,
+"ja": "かった！・もう 1{回|かい}！",
+"note": "カードが ぜんぶ なくなったら I'm out of cards!、かったら I won! と {言|い}うよ。おしかった ときは So close!、もう 1{回|かい} やりたい ときは Rematch!",
+"panels": [
+{
+"bg": "room",
+"els": [
+"table:160:265",
+"cardpile:160:203:2",
+"g:80:happy:shrug",
+"b:240:surprised:give:fan:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "I'm out of cards!",
+"ja": "カードが なくなった！",
+"key": true,
+"k": 0,
+"a": "l_iwon_1_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"table:160:265",
+"cardpile:160:203:2",
+"g:80:laugh:cheer",
+"b:240:sad:give:fan:flip",
+"sparkle:140:110"
+],
+"say": [
+{
+"who": "g",
+"en": "I won!",
+"ja": "かった！",
+"key": true,
+"k": 1,
+"a": "l_iwon_2_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"table:160:265",
+"cardpile:160:203:2",
+"g:80:smile:stand",
+"b:240:worried:give:card1:flip"
+],
+"say": [
+{
+"who": "b",
+"en": "So close!",
+"ja": "おしい！",
+"key": true,
+"k": 2,
+"a": "l_iwon_3_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"table:160:265",
+"decktable:160:203",
+"g:80:happy:stand",
+"b:240:angry:point:flip"
+],
+"say": [
+{
+"who": "b",
+"en": "Rematch!",
+"ja": "もう 1{回|かい} しょうぶ！",
+"key": true,
+"k": 3,
+"a": "l_iwon_4_1"
+}
+]
+}
+]
+},
+{
+"id": "speed",
+"keys": [
+"Which color do you want, red or black?",
+"Lay out four cards face up.",
+"One higher or one lower.",
+"I can't play anything.",
+"Me neither."
+],
+"title": "Speed",
+"set": true,
+"ja": "スピード（トランプ）",
+"note": "トランプの「スピード」で つかう {言|い}い{方|かた}。face up は「おもてを {上|うえ}に して」。{出|だ}せる カードが ない ときは I can't play anything.、「わたしも（{出|だ}せない）」は Me neither.",
+"panels": [
+{
+"bg": "room",
+"els": [
+"table:160:265",
+"redblack:160:203",
+"g:80:smile:point",
+"b:240:happy:stand:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "Which color do you want, red or black?",
+"ja": "{赤|あか}と くろ、どっちに する？",
+"key": true,
+"k": 0,
+"a": "l_speed_1_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"table:160:265",
+"cards4:160:203",
+"g:80:happy:point",
+"b:240:smile:stand:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "Lay out four cards face up.",
+"ja": "4まいを おもてに して ならべてね。",
+"key": true,
+"k": 1,
+"a": "l_speed_2_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"table:160:265",
+"cards4:160:203",
+"g:80:smile:stand",
+"b:240:happy:give:card1:flip"
+],
+"say": [
+{
+"who": "b",
+"en": "You can play one higher or one lower.",
+"ja": "1つ {上|うえ}か 1つ {下|した}が {出|だ}せるよ。",
+"key": true,
+"k": 2,
+"a": "l_speed_3_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"table:160:265",
+"cards4:160:203",
+"g:80:worried:give:fan",
+"b:240:worried:shrug:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "I can't play anything.",
+"ja": "{出|だ}せない。",
+"key": true,
+"k": 3,
+"a": "l_speed_4_1"
+},
+{
+"who": "b",
+"en": "Me neither.",
+"ja": "ぼくも。",
+"key": true,
+"k": 4,
+"a": "l_speed_4_2"
+}
+]
+}
+]
+},
+{
+"id": "whogoesfirst",
+"keys": [
+"Let's do rock-paper-scissors to see who goes first!"
+],
+"title": "Let's do rock-paper-scissors to see who goes first!",
+"set": false,
+"ja": "じゃんけんで どっちが {先|さき}か きめよう！",
+"note": "rock-paper-scissors は「じゃんけん」。rock は いし（グー）、paper は {紙|かみ}（パー）、scissors は はさみ（チョキ）。",
+"panels": [
+{
+"bg": "room",
+"els": [
+"table:160:265",
+"decktable:160:203",
+"b:80:happy:cheer",
+"g:240:smile:stand:flip"
+],
+"say": [
+{
+"who": "b",
+"en": "I want to go first!",
+"ja": "ぼくが {先|さき}に やりたい！",
+"key": false,
+"k": -1,
+"a": "l_whogoesfirst_1_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"table:160:265",
+"decktable:160:203",
+"b:80:surprised:stand",
+"g:240:angry:point:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "No, I want to go first!",
+"ja": "だめ、わたしが {先|さき}！",
+"key": false,
+"k": -1,
+"a": "l_whogoesfirst_2_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"table:160:265",
+"decktable:160:203",
+"b:80:smile:stand",
+"g:240:happy:wave:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "Let's do rock-paper-scissors to see who goes first!",
+"ja": "じゃんけんで どっちが {先|さき}か きめよう！",
+"key": true,
+"k": 0,
+"a": "l_whogoesfirst_3_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"b:90:surprised:give:paper",
+"g:230:laugh:give:scissors:flip",
+"sparkle:160:110"
+],
+"say": [
+{
+"who": "g",
+"en": "Rock, paper, scissors! I go first!",
+"ja": "じゃんけん ぽん！わたしが {先|さき}！",
+"key": false,
+"k": -1,
+"a": "l_whogoesfirst_4_1"
+}
+]
+}
+]
+},
+{
+"id": "balloon",
+"keys": [
+"Let go of the balloon!",
+"Let the balloon go!",
+"The balloon zoomed around the room!"
+],
+"title": "Let go of the balloon!",
+"set": true,
+"ja": "ふうせんを はなして！",
+"note": "let go of ～ も let ～ go も「～から {手|て}を はなす」。zoom は「ビューンと とぶ」。",
+"panels": [
+{
+"bg": "room",
+"els": [
+"b:110:happy:give:balloon",
+"g:240:smile:stand:flip"
+],
+"say": [
+{
+"who": "b",
+"en": "Look! A big balloon!",
+"ja": "{見|み}て！{大|おお}きい ふうせん！",
+"key": false,
+"k": -1,
+"a": "l_balloon_1_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"b:110:smile:give:balloon",
+"g:240:happy:point:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "Let go of the balloon!",
+"ja": "ふうせんから {手|て}を はなして！",
+"key": true,
+"k": 0,
+"a": "l_balloon_2_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"b:110:worried:give:balloon",
+"g:240:laugh:cheer:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "Let the balloon go!",
+"ja": "ふうせんを はなして！",
+"key": true,
+"k": 1,
+"a": "l_balloon_3_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"zoomballoon:165:95",
+"b:90:surprised:give",
+"g:240:laugh:cheer:flip"
+],
+"say": [
+{
+"who": "b",
+"en": "The balloon zoomed around the room!",
+"ja": "ふうせんが へやじゅうを ビューンと とびまわった！",
+"key": true,
+"k": 2,
+"a": "l_balloon_4_1"
+}
+]
+}
+]
+},
+{
+"id": "clay",
+"keys": [
+"You hid something in the clay."
+],
+"title": "You hid something in the clay.",
+"set": false,
+"ja": "ねんどの {中|なか}に なにか かくしたね。",
+"note": "hid は hide（かくす）の「～した」の かたち。clay は「ねんど」。",
+"panels": [
+{
+"bg": "room",
+"els": [
+"table:160:265",
+"marble:120:197",
+"g:180:happy:give:clay:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "Hee hee...",
+"ja": "えへへ…",
+"key": false,
+"k": -1,
+"a": "l_clay_1_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"g:100:laugh:give:clay",
+"m:240:smile:stand:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "This is for you, Mom.",
+"ja": "ママ、これ あげる。",
+"key": false,
+"k": -1,
+"a": "l_clay_2_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"g:90:laugh:stand",
+"m:230:surprised:hold:clay:flip",
+"question:230:60"
+],
+"say": [
+{
+"who": "m",
+"en": "Hmm? It's hard here.",
+"ja": "あれ？ここ、かたいよ。",
+"key": false,
+"k": -1,
+"a": "l_clay_3_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"g:90:laugh:cheer",
+"m:230:laugh:give:clay:flip",
+"marble:165:160",
+"sparkle:165:130"
+],
+"say": [
+{
+"who": "m",
+"en": "You hid something in the clay.",
+"ja": "ねんどの {中|なか}に なにか かくしたね。",
+"key": true,
+"k": 0,
+"a": "l_clay_4_1"
+}
+]
+}
+]
+},
+{
+"id": "forreal",
+"keys": [
+"This is a serious game!",
+"No holding back!",
+"This is for real!",
+"I'm playing for real!"
+],
+"title": "This is for real!",
+"set": true,
+"ja": "ほんきの しょうぶ",
+"note": "ゲームで ほんきを {出|だ}す ときの {言|い}い{方|かた}。hold back は「{力|ちから}を おさえる」、for real は「ほんきで」。",
+"panels": [
+{
+"bg": "room",
+"els": [
+"table:160:265",
+"decktable:160:203",
+"d:70:smile:point",
+"g:250:smile:stand:flip"
+],
+"say": [
+{
+"who": "d",
+"en": "This is a serious game!",
+"ja": "これは しんけんしょうぶだよ！",
+"key": true,
+"k": 0,
+"a": "l_forreal_1_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"table:160:265",
+"decktable:160:203",
+"d:70:surprised:stand",
+"g:250:angry:point:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "No holding back!",
+"ja": "てかげん なしだよ！",
+"key": true,
+"k": 1,
+"a": "l_forreal_2_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"table:160:265",
+"d:70:angry:give:fan",
+"g:250:surprised:give:fan:flip"
+],
+"say": [
+{
+"who": "d",
+"en": "This is for real!",
+"ja": "ほんきの しょうぶだよ！",
+"key": true,
+"k": 2,
+"a": "l_forreal_3_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"table:160:265",
+"d:70:worried:give:fan",
+"g:250:laugh:cheer:flip",
+"sweat:95:95",
+"sparkle:200:110"
+],
+"say": [
+{
+"who": "g",
+"en": "I'm playing for real!",
+"ja": "ほんきで やるよ！",
+"key": true,
+"k": 3,
+"a": "l_forreal_4_1"
+}
+]
+}
+]
+},
+{
+"id": "timeyou",
+"keys": [
+"I'll time you.",
+"Let's see how many minutes it takes!",
+"One minute has passed.",
+"Two minutes have passed."
+],
+"title": "I'll time you.",
+"set": true,
+"ja": "{時間|じかん}を はかるよ",
+"note": "time は「{時間|じかん}を はかる」と いう うごきの ことばにも なるよ。pass は「（{時間|じかん}が）たつ」。1ぷんは has、2ふんからは have を つかうよ。",
+"panels": [
+{
+"bg": "room",
+"els": [
+"table:120:265",
+"puzzle:120:203",
+"g:60:smile:stand",
+"d:250:smile:give:stopwatch:flip"
+],
+"say": [
+{
+"who": "d",
+"en": "I'll time you.",
+"ja": "{時間|じかん}を はかって あげる。",
+"key": true,
+"k": 0,
+"a": "l_timeyou_1_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"table:120:265",
+"puzzle:120:203",
+"g:60:happy:point",
+"d:250:happy:give:stopwatch:flip"
+],
+"say": [
+{
+"who": "d",
+"en": "Let's see how many minutes it takes!",
+"ja": "なんぷんで できるかな！",
+"key": true,
+"k": 1,
+"a": "l_timeyou_2_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"table:120:265",
+"puzzle:120:203:half",
+"g:60:worried:point",
+"d:250:smile:stand:flip",
+"timer:250:60:1"
+],
+"say": [
+{
+"who": "d",
+"en": "One minute has passed.",
+"ja": "1ぷん たったよ。",
+"key": true,
+"k": 2,
+"a": "l_timeyou_3_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"table:120:265",
+"puzzle:120:203:done",
+"g:60:laugh:cheer",
+"d:250:laugh:stand:flip",
+"timer:250:60:2"
+],
+"say": [
+{
+"who": "d",
+"en": "Two minutes have passed.",
+"ja": "2ふん たったよ。",
+"key": true,
+"k": 3,
+"a": "l_timeyou_4_1"
+}
+]
+}
+]
+},
+{
+"id": "fingertips",
+"keys": [
+"She pushes the pieces together with her fingertips."
+],
+"title": "She pushes the pieces together with her fingertips.",
+"set": false,
+"ja": "ゆびさきで ピースを おして はめて いるよ。",
+"note": "fingertips は「ゆびの {先|さき}」。push ～ together は「おして くっつける」。パズルの ピースは piece。",
+"panels": [
+{
+"bg": "room",
+"els": [
+"table:120:265",
+"puzzle:120:203",
+"s:60:smile:give:piece"
+],
+"say": [
+{
+"who": "s",
+"en": "This piece goes here.",
+"ja": "この ピースは ここ。",
+"key": false,
+"k": -1,
+"a": "l_fingertips_1_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"table:120:265",
+"puzzle:120:203:half",
+"s:60:worried:point"
+],
+"say": [
+{
+"who": "s",
+"en": "It doesn't fit...",
+"ja": "はまらない…",
+"key": false,
+"k": -1,
+"a": "l_fingertips_2_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"table:120:265",
+"puzzle:120:203:half",
+"s:60:smile:point",
+"m:270:smile:point:flip",
+"g:185:smile:stand:flip"
+],
+"say": [
+{
+"who": "m",
+"en": "She pushes the pieces together with her fingertips.",
+"ja": "ゆびさきで ピースを おして はめて いるよ。",
+"key": true,
+"k": 0,
+"a": "l_fingertips_3_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"table:120:265",
+"puzzle:120:203:done",
+"s:60:laugh:cheer",
+"m:270:laugh:stand:flip",
+"g:185:happy:cheer:flip",
+"sparkle:120:150"
+],
+"say": [
+{
+"who": "s",
+"en": "It fits!",
+"ja": "はまった！",
+"key": false,
+"k": -1,
+"a": "l_fingertips_4_1"
+}
+]
+}
+]
+},
+{
+"id": "sister",
+"keys": [
+"Don't tease your sister.",
+"Don't be mean to your little sister."
+],
+"title": "Don't tease your sister.",
+"set": true,
+"ja": "いもうとに やさしく",
+"note": "tease は「からかう」、be mean to ～ は「～に いじわるを する」。little sister は「いもうと」。",
+"panels": [
+{
+"bg": "room",
+"els": [
+"s:100:cry:cheer",
+"b:220:laugh:wave:teddy:flip"
+],
+"say": [
+{
+"who": "s",
+"en": "Give it back!",
+"ja": "かえして！",
+"key": false,
+"k": -1,
+"a": "l_sister_1_1"
+},
+{
+"who": "b",
+"en": "Come and get it!",
+"ja": "とって ごらん！",
+"key": false,
+"k": -1,
+"a": "l_sister_1_2"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"m:70:worried:point",
+"b:180:laugh:wave:teddy",
+"s:265:cry:cheer:flip"
+],
+"say": [
+{
+"who": "m",
+"en": "Don't tease your sister.",
+"ja": "いもうとを からかわないで。",
+"key": true,
+"k": 0,
+"a": "l_sister_2_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"m:70:worried:stand",
+"b:180:smile:wave:teddy",
+"s:265:cry:cry:flip"
+],
+"say": [
+{
+"who": "b",
+"en": "It's just a joke.",
+"ja": "じょうだんだよ。",
+"key": false,
+"k": -1,
+"a": "l_sister_3_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"m:70:angry:point",
+"b:180:surprised:give:teddy",
+"s:265:sad:stand:flip"
+],
+"say": [
+{
+"who": "m",
+"en": "Don't be mean to your little sister.",
+"ja": "いもうとに いじわる しないで。",
+"key": true,
+"k": 1,
+"a": "l_sister_4_1"
+}
+]
+}
+]
+},
+{
+"id": "dontdoit",
+"keys": [
+"Please don't do it.",
+"No, I'll do it."
+],
+"title": "Please don't do it.",
+"set": true,
+"ja": "おねがいを ことわる とき",
+"note": "やめて ほしい ときは Please don't do it.、それでも やる ときは No, I'll do it. と {言|い}うよ。",
+"panels": [
+{
+"bg": "room",
+"els": [
+"blocks:200:265:5",
+"g:110:laugh:cheer"
+],
+"say": [
+{
+"who": "g",
+"en": "Look at my tower!",
+"ja": "{見|み}て！わたしの タワー！",
+"key": false,
+"k": -1,
+"a": "l_dontdoit_1_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"blocks:150:265:5",
+"g:60:surprised:stand",
+"b:250:laugh:point:flip"
+],
+"say": [
+{
+"who": "b",
+"en": "I'm going to knock it down.",
+"ja": "たおしちゃおうかな。",
+"key": false,
+"k": -1,
+"a": "l_dontdoit_2_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"blocks:150:265:5",
+"g:60:worried:shrug",
+"b:250:laugh:point:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "Please don't do it.",
+"ja": "おねがい、やらないで。",
+"key": true,
+"k": 0,
+"a": "l_dontdoit_3_1"
+},
+{
+"who": "b",
+"en": "No, I'll do it.",
+"ja": "いや、やるよ。",
+"key": true,
+"k": 1,
+"a": "l_dontdoit_3_2"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"mess:170:262",
+"g:60:cry:cry",
+"b:260:surprised:stand:flip",
+"sweat:285:150"
+],
+"say": [
+{
+"who": "b",
+"en": "Oops. I'm sorry...",
+"ja": "あっ。ごめんね…",
+"key": false,
+"k": -1,
+"a": "l_dontdoit_4_1"
+}
+]
+}
+]
+},
+{
+"id": "shoecabinet",
+"keys": [
+"Put your shoes in the shoe cabinet."
+],
+"title": "Put your shoes in the shoe cabinet.",
+"set": false,
+"ja": "くつを くつばこに {入|い}れてね。",
+"note": "shoe cabinet は「くつばこ」。put ～ in … は「～を …に {入|い}れる」。",
+"panels": [
+{
+"bg": "room",
+"els": [
+"door:270:265",
+"g:140:laugh:run:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "I'm home!",
+"ja": "ただいま！",
+"key": false,
+"k": -1,
+"a": "l_shoecabinet_1_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"door:270:265",
+"shoecabinet:200:265",
+"shoes:120:262",
+"m:60:surprised:stand"
+],
+"say": [
+{
+"who": "m",
+"en": "Oh, your shoes!",
+"ja": "あら、くつが！",
+"key": false,
+"k": -1,
+"a": "l_shoecabinet_2_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"door:270:265",
+"shoecabinet:200:265",
+"shoes:120:262",
+"m:60:smile:point",
+"g:150:surprised:stand:flip"
+],
+"say": [
+{
+"who": "m",
+"en": "Put your shoes in the shoe cabinet.",
+"ja": "くつを くつばこに {入|い}れてね。",
+"key": true,
+"k": 0,
+"a": "l_shoecabinet_3_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"door:270:265",
+"shoecabinet:200:265:full",
+"m:60:happy:stand",
+"g:130:laugh:cheer"
+],
+"say": [
+{
+"who": "g",
+"en": "All done!",
+"ja": "できたよ！",
+"key": false,
+"k": -1,
+"a": "l_shoecabinet_4_1"
+}
+]
+}
+]
+},
+{
+"id": "standingup",
+"keys": [
+"Don't eat standing up."
+],
+"title": "Don't eat standing up.",
+"set": false,
+"ja": "たって {食|た}べないで。",
+"note": "standing up は「たった まま」。すわって {食|た}べようね。",
+"panels": [
+{
+"bg": "kitchen",
+"els": [
+"table:230:265",
+"plate:230:205",
+"b:100:happy:walk:cookie"
+],
+"say": [
+{
+"who": "b",
+"en": "Yummy!",
+"ja": "おいしい！",
+"key": false,
+"k": -1,
+"a": "l_standingup_1_1"
+}
+]
+},
+{
+"bg": "kitchen",
+"els": [
+"table:240:265",
+"plate:240:205",
+"b:150:surprised:walk:cookie",
+"m:60:angry:point"
+],
+"say": [
+{
+"who": "m",
+"en": "Don't eat standing up.",
+"ja": "たって {食|た}べないで。",
+"key": true,
+"k": 0,
+"a": "l_standingup_2_1"
+}
+]
+},
+{
+"bg": "kitchen",
+"els": [
+"table:240:265",
+"plate:240:205",
+"b:150:sad:stand",
+"m:60:smile:stand"
+],
+"say": [
+{
+"who": "b",
+"en": "Sorry, Mom.",
+"ja": "ごめんなさい、ママ。",
+"key": false,
+"k": -1,
+"a": "l_standingup_3_1"
+}
+]
+},
+{
+"bg": "kitchen",
+"els": [
+"table:200:265",
+"cookies:200:205",
+"b:130:happy:sit:cookie",
+"m:270:happy:stand:flip"
+],
+"say": [
+{
+"who": "b",
+"en": "I'll sit down and eat.",
+"ja": "すわって {食|た}べるね。",
+"key": false,
+"k": -1,
+"a": "l_standingup_4_1"
+}
+]
+}
+]
+},
+{
+"id": "temperature",
+"keys": [
+"Let's check your temperature with the thermometer.",
+"Put it under your arm."
+],
+"title": "Let's check your temperature.",
+"set": true,
+"ja": "ねつを はかろう",
+"note": "temperature は「たいおん」、thermometer は「たいおんけい」。under your arm は「うでの {下|した}」＝わきの {下|した}。",
+"panels": [
+{
+"bg": "room",
+"els": [
+"g:110:tired:stand",
+"blush:110:181",
+"sweat:140:150",
+"m:240:worried:stand:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "I don't feel well...",
+"ja": "ぐあいが わるい…",
+"key": false,
+"k": -1,
+"a": "l_temperature_1_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"g:100:tired:stand",
+"blush:100:181",
+"m:230:smile:give:thermo:flip"
+],
+"say": [
+{
+"who": "m",
+"en": "Let's check your temperature with the thermometer.",
+"ja": "たいおんけいで ねつを はかろうね。",
+"key": true,
+"k": 0,
+"a": "l_temperature_2_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"g:110:tired:underarm:thermo",
+"blush:110:181",
+"beep:135:150",
+"m:240:smile:point:flip"
+],
+"say": [
+{
+"who": "m",
+"en": "Put it under your arm.",
+"ja": "わきに はさんでね。",
+"key": true,
+"k": 1,
+"a": "l_temperature_3_1"
+}
+]
+},
+{
+"bg": "night",
+"els": [
+"bed:140:265",
+"g:140:sleepy:bed",
+"m:265:worried:give:thermo:flip"
+],
+"say": [
+{
+"who": "m",
+"en": "You have a fever. Get some rest.",
+"ja": "ねつが あるね。ゆっくり {休|やす}もうね。",
+"key": false,
+"k": -1,
+"a": "l_temperature_4_1"
+}
+]
+}
+]
+},
+{
+"id": "treadmill",
+"keys": [
+"They don't have treadmills at this store."
+],
+"title": "They don't have treadmills at this store.",
+"set": false,
+"ja": "この みせには ランニングマシーンは ないよ。",
+"note": "treadmill は「ランニングマシーン」（{英語|えいご}では running machine より treadmill と {言|い}う ことが {多|おお}いよ）。They don't have ～ は「（その みせには）～が ない」。",
+"panels": [
+{
+"bg": "outside",
+"els": [
+"g:100:happy:cheer",
+"thinktread:235:150"
+],
+"say": [
+{
+"who": "g",
+"en": "I want to run on a treadmill!",
+"ja": "ランニングマシーンで はしりたい！",
+"key": false,
+"k": -1,
+"a": "l_treadmill_1_1"
+}
+]
+},
+{
+"bg": "store",
+"els": [
+"g:110:surprised:shrug",
+"d:230:smile:stand:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "Where are the treadmills?",
+"ja": "ランニングマシーンは どこ？",
+"key": false,
+"k": -1,
+"a": "l_treadmill_2_1"
+}
+]
+},
+{
+"bg": "store",
+"els": [
+"g:100:sad:stand",
+"d:220:worried:shrug:flip"
+],
+"say": [
+{
+"who": "d",
+"en": "They don't have treadmills at this store.",
+"ja": "この みせには ランニングマシーンは ないよ。",
+"key": true,
+"k": 0,
+"a": "l_treadmill_3_1"
+}
+]
+},
+{
+"bg": "park",
+"els": [
+"tree:40:265",
+"g:150:laugh:run",
+"speed:80:225",
+"d:260:happy:cheer:flip"
+],
+"say": [
+{
+"who": "d",
+"en": "Let's run in the park instead!",
+"ja": "かわりに {公園|こうえん}で はしろう！",
+"key": false,
+"k": -1,
+"a": "l_treadmill_4_1"
+}
+]
+}
+]
 }
 ];

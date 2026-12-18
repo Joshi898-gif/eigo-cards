@@ -8,13 +8,17 @@ const PEOPLE = {
   b: { s: 1.0, shirt: '#4a90e2', pants: '#2e5c8a', hair: '#2d2d2d', kind: 'boy' },
   m: { s: 1.28, dress: '#5cb85c', skirt: '#f3e3c3', hair: '#6b4226', kind: 'mom' },
   d: { s: 1.32, shirt: '#f0a030', pants: '#5a5f6a', hair: '#3b2a1a', kind: 'dad' },
+  s: { s: 0.8, dress: '#ffc928', hair: '#7a4a2a', kind: 'girl' },   // 妹
 };
-const ITEMS = ['book','tissue','pizza','cake','pencil','present','icecream','cookie','redpen','strawberry','spider','juice','phone','deck','fan','fan7','none'];
+const ITEMS = ['book','tissue','pizza','cake','pencil','present','icecream','cookie','redpen','strawberry','spider','juice','phone','deck','fan','fan7','balloon','joker','card1','thermo','stopwatch','clay','piece','teddy','rock','paper','scissors','none'];
 // トランプ 1 まい（中心 x,y）。f='back' は うら、それ以外は 数字（赤いハート）
 function card(x, y, rot, f) {
-  const body = f === 'back'
-    ? `<rect x="-8" y="-11" width="16" height="22" rx="2.5" fill="#fff" stroke="#3a3a3a" stroke-width="1.5"/><rect x="-5.5" y="-8.5" width="11" height="17" rx="1.5" fill="#4a7fd9"/><path d="M-5.5,-3 L5.5,3 M-5.5,3 L5.5,-3" stroke="#9cc0ff" stroke-width="1"/>`
-    : `<rect x="-8" y="-11" width="16" height="22" rx="2.5" fill="#fff" stroke="#3a3a3a" stroke-width="1.5"/><text x="0" y="-1" font-size="9" font-weight="900" text-anchor="middle" fill="#d32f2f" font-family="sans-serif">${f}</text><path d="M0,8 C-6,3 -3,-1 0,2 C3,-1 6,3 0,8 Z" fill="#d32f2f"/>`;
+  const base = `<rect x="-8" y="-11" width="16" height="22" rx="2.5" fill="#fff" stroke="#3a3a3a" stroke-width="1.5"/>`;
+  let body;
+  if (f === 'back') body = base + `<rect x="-5.5" y="-8.5" width="11" height="17" rx="1.5" fill="#4a7fd9"/><path d="M-5.5,-3 L5.5,3 M-5.5,3 L5.5,-3" stroke="#9cc0ff" stroke-width="1"/>`;
+  else if (f === 'JK') body = base + `<text x="0" y="-2" font-size="8" font-weight="900" text-anchor="middle" fill="#7b1fa2" font-family="sans-serif">J</text><path d="M0,-0.5 l1.5,3 3.3,.5 -2.4,2.3 .6,3.3 -3,-1.6 -3,1.6 .6,-3.3 -2.4,-2.3 3.3,-.5 Z" fill="#7b1fa2"/>`;
+  else if (f[0] === 'b') body = base + `<text x="0" y="-1" font-size="9" font-weight="900" text-anchor="middle" fill="#222" font-family="sans-serif">${f.slice(1)}</text><path d="M0,1 C7,6 4,10 0,7 C-4,10 -7,6 0,1 Z M-1.6,9.5 L0,6 L1.6,9.5 Z" fill="#222"/>`;
+  else body = base + `<text x="0" y="-1" font-size="9" font-weight="900" text-anchor="middle" fill="#d32f2f" font-family="sans-serif">${f}</text><path d="M0,8 C-6,3 -3,-1 0,2 C3,-1 6,3 0,8 Z" fill="#d32f2f"/>`;
   return `<g transform="translate(${x},${y}) rotate(${rot || 0})">${body}</g>`;
 }
 
@@ -115,6 +119,17 @@ function item(n) {
     case 'phone': return `<rect x="-6" y="-11" width="12" height="21" rx="3" fill="#37474f" stroke="${O}" stroke-width="1.6"/><rect x="-4" y="-8" width="8" height="13" rx="1" fill="#90caf9"/>`;
     case 'deck': return [0, 1, 2, 3].map((i) => card(-i * 0.8, -4 - i * 1.6, 0, 'back')).join('');
     case 'fan': return [-30, -10, 10, 30].map((a, i) => `<g transform="rotate(${a})">${card(0, -16, 0, ['3', '5', '9', 'K'][i])}</g>`).join('');
+    case 'balloon': return balloon(0, 0);
+    case 'joker': return `<g transform="scale(1.6)">${card(0, -8, 8, 'JK')}</g>`;
+    case 'card1': return `<g transform="scale(1.5)">${card(0, -8, 8, '7')}</g>`;
+    case 'thermo': return `<g transform="rotate(20)"><rect x="-4.5" y="-24" width="9" height="30" rx="4.5" fill="#fff" stroke="${O}" stroke-width="1.8"/><rect x="-2.5" y="-19" width="5" height="10" rx="1" fill="#a5d6a7" stroke="${O}" stroke-width="1"/><rect x="-1.6" y="6" width="3.2" height="9" rx="1.6" fill="#b0bec5" stroke="${O}" stroke-width="1.2"/></g>`;
+    case 'stopwatch': return stopwatch(0, -12, 0.55, '');
+    case 'clay': return `<path d="M-15,-3 Q-18,-18 -3,-19 Q13,-24 16,-9 Q20,4 3,5 Q-12,7 -15,-3 Z" fill="#8bc34a" stroke="${O}" stroke-width="2"/><path d="M-7,-12 q4,-3 8,0" stroke="#6a9a35" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+    case 'piece': return piece(0, -8, '#42a5f5', 1.2);
+    case 'teddy': return `<g transform="translate(0,-14)">${teddy()}</g>`;
+    case 'rock': return circ(0, -3, 8, SKIN, 1.8) + `<path d="M-5,-5 h10 M-5,-1 h10" stroke="${O}" stroke-width="1.2" opacity=".5"/>`;
+    case 'paper': return [-34, -17, 0, 17, 34].map((a) => `<line x1="0" y1="0" x2="0" y2="-15" stroke="${O}" stroke-width="6.5" stroke-linecap="round" transform="rotate(${a})"/><line x1="0" y1="0" x2="0" y2="-15" stroke="${SKIN}" stroke-width="4" stroke-linecap="round" transform="rotate(${a})"/>`).join('') + circ(0, 0, 6.5, SKIN, 1.6);
+    case 'scissors': return [-16, 16].map((a) => `<line x1="0" y1="0" x2="0" y2="-17" stroke="${O}" stroke-width="6.5" stroke-linecap="round" transform="rotate(${a})"/><line x1="0" y1="0" x2="0" y2="-17" stroke="${SKIN}" stroke-width="4" stroke-linecap="round" transform="rotate(${a})"/>`).join('') + circ(0, 0, 6.5, SKIN, 1.6);
     case 'fan7': return [-30, -10, 10, 30].map((a, i) => `<g transform="rotate(${a})">${card(0, -16, 0, ['7', '2', '7', 'Q'][i])}</g>`).join('');
     default: return '';
   }
@@ -128,6 +143,7 @@ const POSE = { // 右手, 左手（ローカル座標）
   cry: [[8, -88], [-8, -88]], duck: [[14, -114], [-14, -114]], trip: [[30, -88], [-22, -92]],
   carry: [[18, -50], [-18, -50]], carried: [[22, -56], [-14, -60]],
   shrug: [[28, -66], [-28, -66]], ride: [[34, -52], [30, -55]],
+  underarm: [[9, -50], [-18, -40]],   // わきに はさむ
 };
 function person(who, x, f, pose, extra) {
   const p = PEOPLE[who];
@@ -192,7 +208,7 @@ function person(who, x, f, pose, extra) {
   // もちもの
   if (it && it !== 'none') {
     const at = pose === 'hold' ? [0, -52] : hr;
-    g += `<g transform="translate(${at[0]},${at[1]})">${item(it)}</g>`;
+    g += `<g transform="translate(${at[0]},${at[1]})${flip ? ' scale(-1,1)' : ''}">${item(it)}</g>`;   // 左右を かえした 人でも 文字は 読める むきに
   }
   if (wet) { // ジュースを かぶった
     g += `<g transform="translate(0,-121) rotate(180)"><path d="M-10,-12 L10,-12 L7,10 L-7,10 Z" fill="#fff" fill-opacity=".7" stroke="${O}" stroke-width="2"/></g>` +
@@ -237,6 +253,12 @@ function background(name) {
       `<rect x="16" y="28" width="70" height="44" rx="4" fill="#ffe7b3" stroke="#d8b77a" stroke-width="2"/><line x1="51" y1="28" x2="51" y2="72" stroke="#d8b77a" stroke-width="2"/>`;
     case 'room': return rect(0, H, '#fde8ef') + rect(215, 65, '#d9b38c') + `<path d="M0,215 H${W}" stroke="#bf946a" stroke-width="3"/>` +
       [40, 120, 200, 280].map((xx) => `<circle cx="${xx}" cy="60" r="3" fill="#f7c6d6"/><circle cx="${xx + 40}" cy="140" r="3" fill="#f7c6d6"/>`).join('');
+    case 'store': return rect(0, H, '#eef3f8') + rect(215, 65, '#cfd4da') + `<path d="M0,215 H${W}" stroke="#aab2bb" stroke-width="3"/>` +
+      [10, 170].map((sx) => `<rect x="${sx}" y="70" width="140" height="145" fill="#fff" stroke="#8d99a6" stroke-width="3"/><line x1="${sx}" y1="118" x2="${sx + 140}" y2="118" stroke="#8d99a6" stroke-width="3"/><line x1="${sx}" y1="166" x2="${sx + 140}" y2="166" stroke="#8d99a6" stroke-width="3"/>` +
+        [0, 1, 2].map((row) => [0, 1, 2, 3].map((i) => (row + i + (sx > 100 ? 1 : 0)) % 3 === 0
+          ? `<circle cx="${sx + 20 + i * 33}" cy="${105 + row * 48}" r="11" fill="${['#ff8a65', '#4fc3f7', '#aed581', '#ffd54f'][(i + row) % 4]}" stroke="#3a3a3a" stroke-width="1.6"/>`
+          : `<rect x="${sx + 9 + i * 33}" y="${92 + row * 48}" width="22" height="24" rx="2" fill="${['#ffd54f', '#ff8a65', '#4fc3f7', '#aed581'][(i + row) % 4]}" stroke="#3a3a3a" stroke-width="1.6"/>`).join('')).join('')).join('') +
+      `<rect x="100" y="18" width="120" height="34" rx="6" fill="#ef5350" stroke="#3a3a3a" stroke-width="2"/><text x="160" y="42" font-size="20" font-weight="900" text-anchor="middle" fill="#fff" font-family="sans-serif">SPORTS</text>`;
     case 'school': return rect(0, H, '#eaf4e3') + rect(215, 65, '#cfb08a') + `<path d="M0,215 H${W}" stroke="#b08e66" stroke-width="3"/>` +
       `<rect x="250" y="40" width="58" height="40" fill="#2f5d46" stroke="#8a6a44" stroke-width="4"/><path d="M258,52 h20 M258,62 h34" stroke="#fff" stroke-width="2" opacity=".7"/>`;
     case 'night': return rect(0, H, '#2f3b6b') + rect(215, 65, '#4a4f7a') +
@@ -246,6 +268,19 @@ function background(name) {
       Array.from({ length: 26 }, (_, i) => `<circle cx="${(i * 53) % 320 + 6}" cy="${(i * 37) % 200 + 8}" r="${2 + (i % 3)}" fill="#fff" stroke="#c4d3e3" stroke-width=".8"/>`).join('');
     default: return rect(0, H, '#f4f4f4');
   }
+}
+function balloon(x, y, col) {
+  return `<g transform="translate(${x},${y})"><path d="M0,0 Q5,-13 0,-25" stroke="${O}" stroke-width="1.6" fill="none"/><ellipse cx="0" cy="-43" rx="15" ry="18" fill="${col || '#ff5252'}" stroke="${O}" stroke-width="2"/><path d="M-3,-25 L3,-25 L0,-29 Z" fill="${col || '#ff5252'}" stroke="${O}" stroke-width="1.5"/><ellipse cx="-5" cy="-50" rx="3" ry="5" fill="#fff" opacity=".6"/></g>`;
+}
+function stopwatch(x, y, sc, txt) {
+  return `<g transform="translate(${x},${y}) scale(${sc})"><rect x="-5" y="-31" width="10" height="9" rx="2" fill="#90a4ae" stroke="${O}" stroke-width="2"/><circle r="22" fill="#fff" stroke="${O}" stroke-width="3"/><circle r="17" fill="#e3f2fd"/>` +
+    (txt ? `<text x="0" y="6" font-size="15" font-weight="900" text-anchor="middle" fill="#d32f2f" font-family="sans-serif">${txt}</text>` : `<line x1="0" y1="0" x2="0" y2="-13" stroke="#d32f2f" stroke-width="3" stroke-linecap="round"/><circle r="2.5" fill="${O}"/>`) + '</g>';
+}
+function piece(x, y, col, sc) {
+  return `<g transform="translate(${x},${y}) scale(${sc || 1})"><path d="M-7,-7 H-2.5 A3,3 0 1 1 2.5,-7 H7 V-2.5 A3,3 0 1 1 7,2.5 V7 H-7 Z" fill="${col}" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/></g>`;
+}
+function treadmill() {
+  return `<rect x="-44" y="-12" width="88" height="12" rx="6" fill="#555" stroke="${O}" stroke-width="2.5"/><rect x="-36" y="-9" width="64" height="5" rx="2.5" fill="#9e9e9e"/><line x1="30" y1="-12" x2="40" y2="-66" stroke="${O}" stroke-width="6" stroke-linecap="round"/><rect x="24" y="-80" width="32" height="15" rx="4" fill="#90caf9" stroke="${O}" stroke-width="2.5"/><line x1="24" y1="-62" x2="2" y2="-56" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`;
 }
 function teddy() {
   return `${circ(-9, -26, 5, '#a1774f', 1.5)}${circ(9, -26, 5, '#a1774f', 1.5)}${circ(0, -18, 11, '#c49a6c', 1.8)}<ellipse cx="0" cy="2" rx="12" ry="11" fill="#c49a6c" stroke="#3a3a3a" stroke-width="1.8"/><circle cx="-4" cy="-20" r="1.6" fill="#3a3a3a"/><circle cx="4" cy="-20" r="1.6" fill="#3a3a3a"/><ellipse cx="0" cy="-14" rx="3" ry="2.2" fill="#3a3a3a"/>`;
@@ -315,6 +350,25 @@ function prop(n, x, y, a) {
     case 'decktable': return g([0, 1, 2, 3, 4].map((i) => card(0, -4 - i * 1.6, 90, 'back')).join(''));
     case 'toybox': return g(`<rect x="-34" y="-40" width="68" height="40" rx="3" fill="#ffb74d" stroke="${O}" stroke-width="2"/><rect x="-34" y="-40" width="68" height="8" fill="#ffa726" stroke="${O}" stroke-width="2"/>${circ(-14, -48, 10, '#ff5252')}<rect x="2" y="-58" width="18" height="18" fill="#42a5f5" stroke="${O}" stroke-width="2"/><g transform="translate(-24,-62)">${teddy()}</g>`);
     case 'mess': return g(`<rect x="-120" y="-14" width="20" height="14" fill="#ef5350" stroke="${O}" stroke-width="2" transform="rotate(-15 -110 -7)"/><rect x="-60" y="-12" width="18" height="12" fill="#66bb6a" stroke="${O}" stroke-width="2" transform="rotate(20 -51 -6)"/>${circ(-84, -10, 9, '#ffca28')}<rect x="40" y="-16" width="20" height="16" fill="#42a5f5" stroke="${O}" stroke-width="2" transform="rotate(10 50 -8)"/><g transform="translate(90,-2) rotate(-70)">${teddy()}</g>${card(-20, -6, 70, 'back')}${card(10, -4, -30, '7')}<path d="M70,-4 l14,-2 l-2,6 Z" fill="#ab47bc" stroke="${O}" stroke-width="1.5"/><g transform="translate(-140,-8) rotate(-20)"><rect x="-10" y="-6" width="20" height="12" rx="2" fill="#3f7fd9" stroke="${O}" stroke-width="1.6"/></g>`);
+    case 'balloon': return balloon(x, y, a === 'blue' ? '#42a5f5' : null);
+    case 'zoomballoon': return g(`<path d="M-130,30 C-90,-70 -40,70 0,-10 C25,-60 60,30 95,-35" stroke="#7a7a7a" stroke-width="2.6" stroke-dasharray="7 6" fill="none" stroke-linecap="round"/><g transform="translate(108,-48) rotate(55)"><ellipse cx="0" cy="0" rx="10" ry="13" fill="#ff5252" stroke="${O}" stroke-width="2"/><path d="M-3,13 L3,13 L0,18 Z" fill="#ff5252" stroke="${O}" stroke-width="1.5"/><path d="M-5,22 l-2,7 M0,23 l0,8 M5,22 l2,7" stroke="#7cc4ff" stroke-width="2" stroke-linecap="round"/></g>`);
+    case 'shoecabinet': return g(`<rect x="-42" y="-78" width="84" height="78" rx="3" fill="#c49a6c" stroke="${O}" stroke-width="2.5"/><rect x="-36" y="-72" width="72" height="30" fill="#8d6e4b" stroke="${O}" stroke-width="1.8"/><rect x="-36" y="-36" width="72" height="30" fill="#8d6e4b" stroke="${O}" stroke-width="1.8"/><g transform="translate(-16,-43) scale(.55)"><path d="M-22,0 q0,-10 10,-10 q8,0 10,6 l0,4 Z M2,0 q0,-10 10,-10 q8,0 10,6 l0,4 Z" fill="#3f7fd9" stroke="${O}" stroke-width="2.5"/></g>` +
+      (a === 'full' ? `<g transform="translate(12,-7) scale(.6)"><path d="M-22,0 q0,-10 10,-10 q8,0 10,6 l0,4 Z M2,0 q0,-10 10,-10 q8,0 10,6 l0,4 Z" fill="#e0457b" stroke="${O}" stroke-width="2.5"/></g>` : ''));
+    case 'puzzle': {
+      const cols = ['#ef5350', '#42a5f5', '#ffca28', '#66bb6a', '#ab47bc', '#ff7043'];
+      const n = a === 'done' ? 6 : a === 'half' ? 4 : 2;
+      return g(`<rect x="-30" y="-24" width="60" height="24" rx="2" fill="#fff" stroke="${O}" stroke-width="2" transform="skewX(-12)"/>` +
+        Array.from({ length: n }, (_, i) => `<rect x="${-25 + (i % 3) * 17 - (i < 3 ? -3 : 0)}" y="${i < 3 ? -22 : -11}" width="16" height="10" fill="${cols[i]}" stroke="${O}" stroke-width="1.3"/>`).join('') +
+        (a === 'done' ? '' : piece(44, -8, cols[5], 0.9) + piece(-46, -7, cols[4], 0.9)));
+    }
+    case 'timer': return stopwatch(x, y, 1.25, (a || '0') + ':00');
+    case 'beep': return g(`<text x="0" y="0" font-size="18" font-weight="900" fill="#29b6f6" stroke="#fff" stroke-width="4" paint-order="stroke" transform="rotate(-10)" font-family="sans-serif">BEEP!</text>`);
+    case 'cards4': return g([-33, -11, 11, 33].map((cx, i) => `<g transform="translate(${cx},-10) scale(1.25)">${card(0, 0, 0, ['3', 'b8', '5', 'bK'][i])}</g>`).join(''));
+    case 'redblack': return g(`<g transform="translate(-16,-10) scale(1.3)">${card(0, 0, -6, 'A')}</g><g transform="translate(16,-10) scale(1.3)">${card(0, 0, 6, 'bA')}</g>`);
+    case 'marble': return g(`${circ(0, 0, 7, '#29b6f6', 1.8)}<circle cx="-2" cy="-2" r="2" fill="#fff" opacity=".8"/>`);
+    case 'blush': return g(`<ellipse cx="-13" cy="0" rx="7" ry="4" fill="#ff5a5a" opacity=".55"/><ellipse cx="13" cy="0" rx="7" ry="4" fill="#ff5a5a" opacity=".55"/>`);
+    case 'treadmill': return g(treadmill());
+    case 'thinktread': return g(`<circle cx="-50" cy="56" r="5" fill="#fff" stroke="${O}" stroke-width="1.8"/><circle cx="-38" cy="42" r="8" fill="#fff" stroke="${O}" stroke-width="1.8"/><ellipse cx="0" cy="0" rx="54" ry="38" fill="#fff" stroke="${O}" stroke-width="2"/><g transform="translate(-4,26) scale(.62)">${treadmill()}</g>`);
     case 'bench': return g(`<rect x="-60" y="-32" width="120" height="8" rx="3" fill="#a0703c" stroke="${O}" stroke-width="2"/><rect x="-60" y="-62" width="120" height="8" rx="3" fill="#a0703c" stroke="${O}" stroke-width="2"/><line x1="-50" y1="-62" x2="-50" y2="0" stroke="${O}" stroke-width="4"/><line x1="50" y1="-62" x2="50" y2="0" stroke="${O}" stroke-width="4"/>`);
     default: return '';
   }
