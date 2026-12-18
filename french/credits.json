@@ -3661,5 +3661,53 @@
  },
  "le détective (m)": {
   "generated": true
+ },
+ "le scientifique (m)": {
+  "generated": true
+ },
+ "le passager (m)": {
+  "generated": true
+ },
+ "le patient (m)": {
+  "generated": true
+ },
+ "le voisin (m)": {
+  "generated": true
+ },
+ "le touriste (m)": {
+  "generated": true
+ },
+ "le soldat (m)": {
+  "generated": true
+ },
+ "la fourrure (f)": {
+  "generated": true
+ },
+ "le rat (m)": {
+  "generated": true
+ },
+ "la colline (f)": {
+  "generated": true
+ },
+ "la terre (f)": {
+  "generated": true
+ },
+ "le sentier (m)": {
+  "generated": true
+ },
+ "la clinique (f)": {
+  "generated": true
+ },
+ "la prison (f)": {
+  "generated": true
+ },
+ "le congélateur (m)": {
+  "generated": true
+ },
+ "le garage (m)": {
+  "generated": true
+ },
+ "le journal intime (m)": {
+  "generated": true
  }
 }

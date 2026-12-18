@@ -4351,5 +4351,53 @@
  },
  "inside out": {
   "generated": true
+ },
+ "scientist": {
+  "generated": true
+ },
+ "passenger": {
+  "generated": true
+ },
+ "patient": {
+  "generated": true
+ },
+ "neighbor": {
+  "generated": true
+ },
+ "tourist": {
+  "generated": true
+ },
+ "soldier": {
+  "generated": true
+ },
+ "fur": {
+  "generated": true
+ },
+ "rat": {
+  "generated": true
+ },
+ "hill": {
+  "generated": true
+ },
+ "soil": {
+  "generated": true
+ },
+ "path": {
+  "generated": true
+ },
+ "clinic": {
+  "generated": true
+ },
+ "prison": {
+  "generated": true
+ },
+ "freezer": {
+  "generated": true
+ },
+ "garage": {
+  "generated": true
+ },
+ "diary": {
+  "generated": true
  }
 }
