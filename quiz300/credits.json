@@ -2339,9 +2339,6 @@
  "fishing": {
   "generated": true
  },
- "lab": {
-  "generated": true
- },
  "Bible": {
   "generated": true
  },
@@ -4398,6 +4395,9 @@
   "generated": true
  },
  "diary": {
+  "generated": true
+ },
+ "laboratory": {
   "generated": true
  }
 }

@@ -2345,9 +2345,6 @@
  "la pêche (f)": {
   "generated": true
  },
- "le laboratoire (m)": {
-  "generated": true
- },
  "la Bible (f)": {
   "generated": true
  },
@@ -3708,6 +3705,9 @@
   "generated": true
  },
  "le journal intime (m)": {
+  "generated": true
+ },
+ "le laboratoire (m)": {
   "generated": true
  }
 }
