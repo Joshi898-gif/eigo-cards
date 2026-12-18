@@ -98,7 +98,19 @@ const CARDS=[
 ["トランプ","トランプしよう！","Let's play cards!"],
 ["お願いを断るとき","どうかやらないで","Please don't do it."],
 ["お願いを断るとき","いいえ、やります","No, I'll do it."],
-["おうち","靴を靴箱に入れてね","Put your shoes in the shoe cabinet."]
+["おうち","靴を靴箱に入れてね","Put your shoes in the shoe cabinet."],
+["あそび","手加減なしだよ！","No holding back!"],
+["あそび","これは真剣勝負だよ！","This is a serious game!"],
+["あそび","本気の勝負だよ！","This is for real!"],
+["あそび","本気でやるよ！","I'm playing for real!"],
+["あそび","指先でパーツを押してはめています","She pushes the pieces together with her fingertips."],
+["あそび","時間を測ってあげる","I'll time you."],
+["あそび","何分で完成するかな！","Let's see how many minutes it takes!"],
+["あそび","2分たったよ","Two minutes have passed."],
+["あそび","1分たったよ","One minute has passed."],
+["おうち","立って食べないで","Don't eat standing up."],
+["からだ","体温計で熱を測ろうね","Let's check your temperature with the thermometer."],
+["からだ","脇にはさんでね","Put it under your arm."]
 ].map(([cat,ja,en],id)=>({id,cat,ja,en}));
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
