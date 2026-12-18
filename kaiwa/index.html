@@ -110,7 +110,8 @@ const CARDS=[
 ["あそび","1分たったよ","One minute has passed."],
 ["おうち","立って食べないで","Don't eat standing up."],
 ["からだ","体温計で熱を測ろうね","Let's check your temperature with the thermometer."],
-["からだ","脇にはさんでね","Put it under your arm."]
+["からだ","脇にはさんでね","Put it under your arm."],
+["おみせ","この店には、ランニングマシーンはないよ","They don't have treadmills at this store."]
 ].map(([cat,ja,en],id)=>({id,cat,ja,en}));
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
