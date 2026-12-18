@@ -721,7 +721,7 @@ window.COMICS = [
 "bg": "night",
 "els": [
 "bed:160:265",
-"g:160:happy:bed"
+"g:160:smile:bed"
 ],
 "say": [
 {
@@ -1106,7 +1106,7 @@ window.COMICS = [
 "say": [
 {
 "who": "b",
-"en": "Oh, no...",
+"en": "Oh no...",
 "ja": "はあ…",
 "key": false,
 "k": -1,
@@ -1701,7 +1701,7 @@ window.COMICS = [
 {
 "bg": "park",
 "els": [
-"sun:275:150",
+"sun:292:105",
 "m:100:smile:point",
 "g:190:happy:stand:flip",
 "b:260:happy:stand:flip"
