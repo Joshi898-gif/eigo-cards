@@ -6,6 +6,7 @@ window.COMICS = [
 ],
 "title": "I'm starving!",
 "set": false,
+"nomix": false,
 "ja": "おなかぺこぺこ！",
 "note": "とても おなかが すいた ときに {言|い}うよ。hungry より もっと つよい {言|い}い{方|かた}。",
 "panels": [
@@ -90,6 +91,7 @@ window.COMICS = [
 ],
 "title": "Watch out!",
 "set": false,
+"nomix": false,
 "ja": "あぶない！",
 "note": "あぶない ことが おきそうな とき、すぐに {言|い}うよ。",
 "panels": [
@@ -173,6 +175,7 @@ window.COMICS = [
 ],
 "title": "It's my turn.",
 "set": false,
+"nomix": false,
 "ja": "わたしの {番|ばん}だよ。",
 "note": "じゅんばんで あそぶ とき「つぎは わたし」と {言|い}うよ。",
 "panels": [
@@ -256,6 +259,7 @@ window.COMICS = [
 ],
 "title": "Take your time.",
 "set": false,
+"nomix": false,
 "ja": "ゆっくりで いいよ。",
 "note": "あわてて いる {人|ひと}に「いそがなくて いいよ」と やさしく {言|い}うよ。",
 "panels": [
@@ -340,6 +344,7 @@ window.COMICS = [
 ],
 "title": "I'm full.",
 "set": false,
+"nomix": false,
 "ja": "おなかいっぱい。",
 "note": "もう {食|た}べられない ときに {言|い}うよ。",
 "panels": [
@@ -427,6 +432,7 @@ window.COMICS = [
 ],
 "title": "No way!",
 "set": false,
+"nomix": false,
 "ja": "うそでしょ！",
 "note": "しんじられない くらい びっくり した ときに {言|い}うよ。うれしい ときも つかえる。",
 "panels": [
@@ -510,6 +516,7 @@ window.COMICS = [
 ],
 "title": "Give it a try.",
 "set": false,
+"nomix": false,
 "ja": "やって ごらん。",
 "note": "こわがって いる {人|ひと}に「ためして みて」と せなかを おすよ。",
 "panels": [
@@ -595,6 +602,7 @@ window.COMICS = [
 ],
 "title": "Never mind.",
 "set": false,
+"nomix": false,
 "ja": "やっぱり いいや。",
 "note": "さっき たのんだ ことが いらなく なった ときに {言|い}うよ。",
 "panels": [
@@ -679,6 +687,7 @@ window.COMICS = [
 ],
 "title": "I can't wait!",
 "set": false,
+"nomix": false,
 "ja": "{楽|たの}しみで まちきれない！",
 "note": "{楽|たの}しみな ことが あって、{早|はや}く その {日|ひ}に なって ほしい ときに {言|い}うよ。",
 "panels": [
@@ -761,6 +770,7 @@ window.COMICS = [
 ],
 "title": "Cheer up!",
 "set": false,
+"nomix": false,
 "ja": "{元気|げんき} {出|だ}して！",
 "note": "かなしんで いる {人|ひと}を はげます ときに {言|い}うよ。",
 "panels": [
@@ -841,6 +851,7 @@ window.COMICS = [
 ],
 "title": "Help yourself.",
 "set": false,
+"nomix": false,
 "ja": "すきに {取|と}ってね。",
 "note": "「えんりょ しないで、{自分|じぶん}で {取|と}って {食|た}べてね」と すすめる ときに {言|い}うよ。",
 "panels": [
@@ -928,6 +939,7 @@ window.COMICS = [
 ],
 "title": "It's raining cats and dogs.",
 "set": false,
+"nomix": false,
 "ja": "{雨|あめ}が ざあざあ ふってるよ。",
 "note": "すごい {大雨|おおあめ}の ことを こう {言|い}うよ。ほんとうに ねこと {犬|いぬ}が ふる わけじゃ ないよ。",
 "panels": [
@@ -1011,6 +1023,7 @@ window.COMICS = [
 ],
 "title": "Sleep tight.",
 "set": false,
+"nomix": false,
 "ja": "ぐっすり ねてね。",
 "note": "ねる {前|まえ}に「おやすみ」と いっしょに {言|い}うよ。",
 "panels": [
@@ -1094,6 +1107,7 @@ window.COMICS = [
 ],
 "title": "What's wrong?",
 "set": false,
+"nomix": false,
 "ja": "どうしたの？",
 "note": "かなしそうな {人|ひと}や こまって いる {人|ひと}に {聞|き}くよ。",
 "panels": [
@@ -1177,6 +1191,7 @@ window.COMICS = [
 ],
 "title": "I'll shuffle the cards.",
 "set": false,
+"nomix": false,
 "ja": "カードを {切|き}るね。",
 "note": "トランプを よく まぜる ことを shuffle と {言|い}うよ。{日本語|にほんご}では「カードを {切|き}る」。",
 "panels": [
@@ -1260,6 +1275,7 @@ window.COMICS = [
 ],
 "title": "I'll deal the cards.",
 "set": false,
+"nomix": false,
 "ja": "カードを {配|くば}るね。",
 "note": "みんなに カードを 1まいずつ わける ことを deal と {言|い}うよ。",
 "panels": [
@@ -1346,6 +1362,7 @@ window.COMICS = [
 ],
 "title": "I'll put this pair down.",
 "set": false,
+"nomix": false,
 "ja": "この ペアを すてるね。",
 "note": "{同|おな}じ {数字|すうじ}が 2まい そろったら「ペア」。ババぬきでは ペアを {出|だ}して すてるよ。",
 "panels": [
@@ -1433,6 +1450,7 @@ window.COMICS = [
 ],
 "title": "Discard your pairs.",
 "set": false,
+"nomix": false,
 "ja": "ペアを すててね。",
 "note": "ほかの {人|ひと}に「ペアを すてて」と {言|い}う ときの {言|い}い{方|かた}。discard は「すてる」。",
 "panels": [
@@ -1524,6 +1542,7 @@ window.COMICS = [
 ],
 "title": "You'll make the room messy.",
 "set": false,
+"nomix": false,
 "ja": "お{部屋|へや}が {散|ち}らかっちゃうよ。",
 "note": "「そんな ことを したら お{部屋|へや}が {散|ち}らかっちゃうよ」と {言|い}う ときに つかうよ。messy は「ちらかった」。",
 "panels": [
@@ -1607,6 +1626,7 @@ window.COMICS = [
 ],
 "title": "Do you want me to pick you up?",
 "set": false,
+"nomix": false,
 "ja": "{抱|だ}っこ して ほしい？",
 "note": "{子|こ}どもを {抱|だ}っこ する ときに {聞|き}くよ。pick up は「{持ち上げる|もちあげる}」。",
 "panels": [
@@ -1695,6 +1715,7 @@ window.COMICS = [
 ],
 "title": "Go back / Come back",
 "set": true,
+"nomix": false,
 "ja": "{帰る|かえる}・{戻|もど}る",
 "note": "go back は「（いま いる ところから）{戻|もど}る」。come back は「（{話|はな}して いる {人|ひと}の ところへ）{帰|かえ}って くる・{戻|もど}って くる」。{外|そと}に いる ときは Let's go back home.、{家|いえ}に いる {人|ひと}は Come back home.、はなれて いく {子|こ}には Come back here!",
 "panels": [
@@ -1784,6 +1805,7 @@ window.COMICS = [
 ],
 "title": "Old Maid",
 "set": true,
+"nomix": false,
 "ja": "ばばぬき",
 "note": "Old Maid は「ばばぬき」。ジョーカーを ひいたら I got the Joker!、さいごまで ジョーカーを もって いた {人|ひと}に You're the Old Maid! と {言|い}うよ。",
 "panels": [
@@ -1852,7 +1874,7 @@ window.COMICS = [
 {
 "who": "g",
 "en": "You're the Old Maid!",
-"ja": "あなたが さいごの ばばだね！",
+"ja": "ばばが のこったね！あなたの まけ！",
 "key": true,
 "k": 2,
 "a": "l_oldmaid_4_1"
@@ -1870,6 +1892,7 @@ window.COMICS = [
 ],
 "title": "Whose turn is it?",
 "set": true,
+"nomix": false,
 "ja": "だれの {番|ばん}？",
 "note": "じゅんばんが わからなく なったら Whose turn is it? と {聞|き}くよ。あいての {番|ばん}なら It's your turn.、{同|おな}じ {数字|すうじ}が 2まい そろったら I have a pair!",
 "panels": [
@@ -1941,7 +1964,7 @@ window.COMICS = [
 {
 "who": "g",
 "en": "Yes! I have a pair!",
-"ja": "やった！ペアが ある！",
+"ja": "やった！ペアが できた！",
 "key": true,
 "k": 2,
 "a": "l_whoseturn_4_1"
@@ -1960,6 +1983,7 @@ window.COMICS = [
 ],
 "title": "I won! / Rematch!",
 "set": true,
+"nomix": false,
 "ja": "かった！・もう 1{回|かい}！",
 "note": "カードが ぜんぶ なくなったら I'm out of cards!、かったら I won! と {言|い}うよ。おしかった ときは So close!、もう 1{回|かい} やりたい ときは Rematch!",
 "panels": [
@@ -1969,7 +1993,7 @@ window.COMICS = [
 "table:160:265",
 "cardpile:160:203:2",
 "g:80:happy:shrug",
-"b:240:surprised:give:fan:flip"
+"b:240:surprised:give:card1:flip"
 ],
 "say": [
 {
@@ -1988,7 +2012,7 @@ window.COMICS = [
 "table:160:265",
 "cardpile:160:203:2",
 "g:80:laugh:cheer",
-"b:240:sad:give:fan:flip",
+"b:240:sad:give:card1:flip",
 "sparkle:140:110"
 ],
 "say": [
@@ -2053,6 +2077,7 @@ window.COMICS = [
 ],
 "title": "Speed",
 "set": true,
+"nomix": false,
 "ja": "スピード（トランプ）",
 "note": "トランプの「スピード」で つかう {言|い}い{方|かた}。face up は「おもてを {上|うえ}に して」。{出|だ}せる カードが ない ときは I can't play anything.、「わたしも（{出|だ}せない）」は Me neither.",
 "panels": [
@@ -2149,6 +2174,7 @@ window.COMICS = [
 ],
 "title": "Let's do rock-paper-scissors to see who goes first!",
 "set": false,
+"nomix": false,
 "ja": "じゃんけんで どっちが {先|さき}か きめよう！",
 "note": "rock-paper-scissors は「じゃんけん」。rock は いし（グー）、paper は {紙|かみ}（パー）、scissors は はさみ（チョキ）。",
 "panels": [
@@ -2238,6 +2264,7 @@ window.COMICS = [
 ],
 "title": "Let go of the balloon!",
 "set": true,
+"nomix": true,
 "ja": "ふうせんを はなして！",
 "note": "let go of ～ も let ～ go も「～から {手|て}を はなす」。zoom は「ビューンと とぶ」。",
 "panels": [
@@ -2250,8 +2277,8 @@ window.COMICS = [
 "say": [
 {
 "who": "b",
-"en": "Look! A big balloon!",
-"ja": "{見|み}て！{大|おお}きい ふうせん！",
+"en": "Look! I blew up a balloon!",
+"ja": "{見|み}て！ふうせんを ふくらませたよ！",
 "key": false,
 "k": -1,
 "a": "l_balloon_1_1"
@@ -2319,6 +2346,7 @@ window.COMICS = [
 ],
 "title": "You hid something in the clay.",
 "set": false,
+"nomix": false,
 "ja": "ねんどの {中|なか}に なにか かくしたね。",
 "note": "hid は hide（かくす）の「～した」の かたち。clay は「ねんど」。",
 "panels": [
@@ -2361,14 +2389,14 @@ window.COMICS = [
 "bg": "room",
 "els": [
 "g:90:laugh:stand",
-"m:230:surprised:hold:clay:flip",
-"question:230:60"
+"m:230:surprised:give:clay:flip",
+"question:160:150"
 ],
 "say": [
 {
 "who": "m",
-"en": "Hmm? It's hard here.",
-"ja": "あれ？ここ、かたいよ。",
+"en": "Hmm? There's something hard in here.",
+"ja": "あれ？なにか かたい ものが {入|はい}ってるよ。",
 "key": false,
 "k": -1,
 "a": "l_clay_3_1"
@@ -2406,6 +2434,7 @@ window.COMICS = [
 ],
 "title": "This is for real!",
 "set": true,
+"nomix": true,
 "ja": "ほんきの しょうぶ",
 "note": "ゲームで ほんきを {出|だ}す ときの {言|い}い{方|かた}。hold back は「{力|ちから}を おさえる」、for real は「ほんきで」。",
 "panels": [
@@ -2497,6 +2526,7 @@ window.COMICS = [
 ],
 "title": "I'll time you.",
 "set": true,
+"nomix": false,
 "ja": "{時間|じかん}を はかるよ",
 "note": "time は「{時間|じかん}を はかる」と いう うごきの ことばにも なるよ。pass は「（{時間|じかん}が）たつ」。1ぷんは has、2ふんからは have を つかうよ。",
 "panels": [
@@ -2587,6 +2617,7 @@ window.COMICS = [
 ],
 "title": "She pushes the pieces together with her fingertips.",
 "set": false,
+"nomix": false,
 "ja": "ゆびさきで ピースを おして はめて いるよ。",
 "note": "fingertips は「ゆびの {先|さき}」。push ～ together は「おして くっつける」。パズルの ピースは piece。",
 "panels": [
@@ -2677,6 +2708,7 @@ window.COMICS = [
 ],
 "title": "Don't tease your sister.",
 "set": true,
+"nomix": true,
 "ja": "いもうとに やさしく",
 "note": "tease は「からかう」、be mean to ～ は「～に いじわるを する」。little sister は「いもうと」。",
 "panels": [
@@ -2769,8 +2801,9 @@ window.COMICS = [
 ],
 "title": "Please don't do it.",
 "set": true,
+"nomix": false,
 "ja": "おねがいを ことわる とき",
-"note": "やめて ほしい ときは Please don't do it.、それでも やる ときは No, I'll do it. と {言|い}うよ。",
+"note": "やめて ほしい ときは Please don't do it.、それでも やる ときは No, I'll do it. と {言|い}うよ。No, I'll do it. は「いいよ、わたしが やるから」と {言|い}う ときにも よく つかうよ。",
 "panels": [
 {
 "bg": "room",
@@ -2800,7 +2833,7 @@ window.COMICS = [
 {
 "who": "b",
 "en": "I'm going to knock it down.",
-"ja": "たおしちゃおうかな。",
+"ja": "たおしちゃうぞ。",
 "key": false,
 "k": -1,
 "a": "l_dontdoit_2_1"
@@ -2836,7 +2869,7 @@ window.COMICS = [
 {
 "bg": "room",
 "els": [
-"mess:170:262",
+"blockmess:160:262",
 "g:60:cry:cry",
 "b:260:surprised:stand:flip",
 "sweat:285:150"
@@ -2861,6 +2894,7 @@ window.COMICS = [
 ],
 "title": "Put your shoes in the shoe cabinet.",
 "set": false,
+"nomix": false,
 "ja": "くつを くつばこに {入|い}れてね。",
 "note": "shoe cabinet は「くつばこ」。put ～ in … は「～を …に {入|い}れる」。",
 "panels": [
@@ -2948,6 +2982,7 @@ window.COMICS = [
 ],
 "title": "Don't eat standing up.",
 "set": false,
+"nomix": false,
 "ja": "たって {食|た}べないで。",
 "note": "standing up は「たった まま」。すわって {食|た}べようね。",
 "panels": [
@@ -3012,8 +3047,9 @@ window.COMICS = [
 "els": [
 "table:200:265",
 "cookies:200:205",
-"b:130:happy:sit:cookie",
-"m:270:happy:stand:flip"
+"chair:118:265",
+"b:122:happy:sit:cookie",
+"m:275:happy:stand:flip"
 ],
 "say": [
 {
@@ -3036,6 +3072,7 @@ window.COMICS = [
 ],
 "title": "Let's check your temperature.",
 "set": true,
+"nomix": false,
 "ja": "ねつを はかろう",
 "note": "temperature は「たいおん」、thermometer は「たいおんけい」。under your arm は「うでの {下|した}」＝わきの {下|した}。",
 "panels": [
@@ -3081,7 +3118,6 @@ window.COMICS = [
 "els": [
 "g:110:tired:underarm:thermo",
 "blush:110:181",
-"beep:135:150",
 "m:240:smile:point:flip"
 ],
 "say": [
@@ -3100,7 +3136,8 @@ window.COMICS = [
 "els": [
 "bed:140:265",
 "g:140:sleepy:bed",
-"m:265:worried:give:thermo:flip"
+"m:265:worried:give:thermo:flip",
+"beep:185:150"
 ],
 "say": [
 {
@@ -3122,6 +3159,7 @@ window.COMICS = [
 ],
 "title": "They don't have treadmills at this store.",
 "set": false,
+"nomix": false,
 "ja": "この みせには ランニングマシーンは ないよ。",
 "note": "treadmill は「ランニングマシーン」（{英語|えいご}では running machine より treadmill と {言|い}う ことが {多|おお}いよ）。They don't have ～ は「（その みせには）～が ない」。",
 "panels": [

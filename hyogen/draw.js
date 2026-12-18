@@ -119,7 +119,7 @@ function item(n) {
     case 'phone': return `<rect x="-6" y="-11" width="12" height="21" rx="3" fill="#37474f" stroke="${O}" stroke-width="1.6"/><rect x="-4" y="-8" width="8" height="13" rx="1" fill="#90caf9"/>`;
     case 'deck': return [0, 1, 2, 3].map((i) => card(-i * 0.8, -4 - i * 1.6, 0, 'back')).join('');
     case 'fan': return [-30, -10, 10, 30].map((a, i) => `<g transform="rotate(${a})">${card(0, -16, 0, ['3', '5', '9', 'K'][i])}</g>`).join('');
-    case 'balloon': return balloon(0, 0);
+    case 'balloon': return `<ellipse cx="2" cy="-22" rx="15" ry="18" fill="#ff5252" stroke="${O}" stroke-width="2"/><path d="M-2,-5 L6,-5 L3,1 L1,1 Z" fill="#ff5252" stroke="${O}" stroke-width="1.5"/><ellipse cx="-3" cy="-29" rx="3" ry="5" fill="#fff" opacity=".6"/>`;   // 口を つまんで もつ（ひもは ない）
     case 'joker': return `<g transform="scale(1.6)">${card(0, -8, 8, 'JK')}</g>`;
     case 'card1': return `<g transform="scale(1.5)">${card(0, -8, 8, '7')}</g>`;
     case 'thermo': return `<g transform="rotate(20)"><rect x="-4.5" y="-24" width="9" height="30" rx="4.5" fill="#fff" stroke="${O}" stroke-width="1.8"/><rect x="-2.5" y="-19" width="5" height="10" rx="1" fill="#a5d6a7" stroke="${O}" stroke-width="1"/><rect x="-1.6" y="6" width="3.2" height="9" rx="1.6" fill="#b0bec5" stroke="${O}" stroke-width="1.2"/></g>`;
@@ -363,12 +363,14 @@ function prop(n, x, y, a) {
     }
     case 'timer': return stopwatch(x, y, 1.25, (a || '0') + ':00');
     case 'beep': return g(`<text x="0" y="0" font-size="18" font-weight="900" fill="#29b6f6" stroke="#fff" stroke-width="4" paint-order="stroke" transform="rotate(-10)" font-family="sans-serif">BEEP!</text>`);
-    case 'cards4': return g([-33, -11, 11, 33].map((cx, i) => `<g transform="translate(${cx},-10) scale(1.25)">${card(0, 0, 0, ['3', 'b8', '5', 'bK'][i])}</g>`).join(''));
+    case 'cards4': return g([-33, -11, 11, 33].map((cx, i) => `<g transform="translate(${cx},-10) scale(1.25)">${card(0, 0, 0, ['3', '9', '6', 'K'][i])}</g>`).join(''));   // 6 の となりに 7（1 つ 上）を 出す
     case 'redblack': return g(`<g transform="translate(-16,-10) scale(1.3)">${card(0, 0, -6, 'A')}</g><g transform="translate(16,-10) scale(1.3)">${card(0, 0, 6, 'bA')}</g>`);
     case 'marble': return g(`${circ(0, 0, 7, '#29b6f6', 1.8)}<circle cx="-2" cy="-2" r="2" fill="#fff" opacity=".8"/>`);
     case 'blush': return g(`<ellipse cx="-13" cy="0" rx="7" ry="4" fill="#ff5a5a" opacity=".55"/><ellipse cx="13" cy="0" rx="7" ry="4" fill="#ff5a5a" opacity=".55"/>`);
     case 'treadmill': return g(treadmill());
     case 'thinktread': return g(`<circle cx="-50" cy="56" r="5" fill="#fff" stroke="${O}" stroke-width="1.8"/><circle cx="-38" cy="42" r="8" fill="#fff" stroke="${O}" stroke-width="1.8"/><ellipse cx="0" cy="0" rx="54" ry="38" fill="#fff" stroke="${O}" stroke-width="2"/><g transform="translate(-4,26) scale(.62)">${treadmill()}</g>`);
+    case 'blockmess': return g([[-70, 0, -18, '#ef5350'], [-36, 0, 25, '#42a5f5'], [-4, -18, -40, '#ffca28'], [4, 0, 8, '#66bb6a'], [42, 0, -12, '#ab47bc'], [78, 0, 30, '#ff7043']].map(([bx, by, rt, col]) => `<rect x="-15" y="-20" width="30" height="20" fill="${col}" stroke="${O}" stroke-width="2" transform="translate(${bx},${by}) rotate(${rt} 0 -10)"/>`).join(''));
+    case 'chair': return g(`<rect x="-20" y="-70" width="7" height="70" fill="#a0703c" stroke="${O}" stroke-width="2"/><rect x="-20" y="-30" width="40" height="7" fill="#a0703c" stroke="${O}" stroke-width="2"/><rect x="13" y="-23" width="7" height="23" fill="#a0703c" stroke="${O}" stroke-width="2"/>`);
     case 'bench': return g(`<rect x="-60" y="-32" width="120" height="8" rx="3" fill="#a0703c" stroke="${O}" stroke-width="2"/><rect x="-60" y="-62" width="120" height="8" rx="3" fill="#a0703c" stroke="${O}" stroke-width="2"/><line x1="-50" y1="-62" x2="-50" y2="0" stroke="${O}" stroke-width="4"/><line x1="50" y1="-62" x2="50" y2="0" stroke="${O}" stroke-width="4"/>`);
     default: return '';
   }

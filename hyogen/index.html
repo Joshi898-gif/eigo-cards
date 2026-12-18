@@ -87,8 +87,8 @@ h1{font-size:26px;margin:6px 0 2px;text-align:center}
 </head>
 <body>
 <div id="app"></div>
-<script src="data.js?v=20261218b"></script>
-<script src="draw.js?v=20261218b"></script>
+<script src="data.js?v=20261219"></script>
+<script src="draw.js?v=20261219"></script>
 <script>
 'use strict';
 const C = window.COMICS;
@@ -279,7 +279,8 @@ function quizStep() {
   const id = Q.list[0], c = C.find((x) => x.id === id);
   const ki = Math.floor(Math.random() * c.keys.length), ans = c.keys[ki];
   // セットの ときは 同じ セットの 表現を まぜて、つかいわけを れんしゅう
-  const pool = [...shuffle(c.keys.filter((k) => k !== ans)), ...shuffle(C.filter((x) => x.id !== id).flatMap((x) => x.keys))];
+  const pool = [...(c.nomix ? [] : shuffle(c.keys.filter((k) => k !== ans))),   // nomix：入れかえても 合って しまう セットは、ほかの 話の 文を 出す
+    ...shuffle(C.filter((x) => x.id !== id).flatMap((x) => x.keys))];
   const opts = shuffle([ans, ...pool.slice(0, 2)]);
   let h = `<div class="top"><button class="back" id="bk">← やめる</button><div class="pb qpb"><i class="g" style="width:${(Q.total - Q.list.length) / Q.total * 100}%"></i></div><span class="prog">のこり ${Q.list.length} もん</span></div>
   <div class="quiz"><div class="comic">${c.panels.map((_, pi) => komaHTML(c, pi, { hideKey: true, hideK: ki })).join('')}</div></div>
