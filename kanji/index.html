@@ -273,7 +273,7 @@ function batch(skip,forceNew){
 }
 function skipSet(){const s=new Set();if(!SES)return s;for(let i=Math.max(0,SES.i-3);i<SES.q.length;i++)s.add(SES.q[i].c.id);return s}
 function refill(force){if(!force)return 0;   // 1 回は せっていの まい数（＋出直し）で区切る。自動では足さない（2026-12-12 保護者の指定）
-  const add=batch(skipSet(),force);SES.q.push(...add);return add.length}
+  let add=batch(skipSet(),force);if(!add.length)add=batch(new Set(),force);if(SES.i>=SES.q.length)SES.base=SES.q.length;SES.q.push(...add);return add.length}
 
 /* ---------- 音声 ---------- */
 const player=new Audio();player.preload="auto";let playingBtn=null,seqId=0;
@@ -287,7 +287,7 @@ function playSeq(list){stopPlay();const my=seqId;let i=0;
       player.onerror=()=>{if(btn)btn.classList.remove("playing");setTimeout(step,0)};
       const p=player.play();if(p&&p.catch)p.catch(()=>{if(btn)btn.classList.remove("playing")})}catch(e){}};
   step()}
-const AUDIO_V=5;
+const AUDIO_V=6;
 const aud=(c,k)=>"audio/"+c.a+"_"+k+".mp3?v="+AUDIO_V;
 
 /* ---------- ローマ字（英語で学ぶ人むけ） ---------- */
@@ -331,9 +331,9 @@ $("#toList").onclick=()=>go("list");$("#toSettings").onclick=()=>go("settings");
 $("#startBtn").onclick=()=>startSession(false);
 
 /* ---------- クイズ ---------- */
-function startSession(force){SES={q:[],i:0,n:0,ok:0,toldBacklog:0,retried:new Set()};refill(true);if(!SES.q.length&&!force){if(newList().length){refill(true)}}
+function startSession(force){SES={q:[],i:0,n:0,ok:0,base:0,ans:-1,toldBacklog:0,retried:new Set()};refill(true);if(!SES.q.length&&!force){if(newList().length){refill(true)}}
   go("quiz");if(!SES.q.length){showDone();return}showQ()}
-function updateTop(){$("#count").textContent=`⭕ ${SES.ok}／${SES.n}`;$("#bar").style.width=(SES.n%10)/10*100+"%"}
+function updateTop(){$("#count").textContent=`⭕ ${SES.ok}／${SES.n}`;const tot=SES.q.length-SES.base,k=Math.min(SES.i,SES.q.length)-SES.base+(SES.ans===SES.i?1:0);$("#bar").style.width=(tot>0?Math.min(1,k/tot)*100:0)+"%"}
 function frontHTML(it){
   const c=it.c,s=peek(c.id),st0=stateOf(s);
   const meta=`<div class="qmeta"><span><span class="badge b-${st0}">${boxName(s)}</span> ${GRADE_NAME[c.g]}</span><button class="know" id="knowBtn" title="知っている言葉は、もう出しません">知ってる → 除外</button></div>`;
@@ -365,7 +365,7 @@ function backHTML(it,ok){
   else if(ok===false)res=`<div class="result ng">こたえは「${esc(it.mode==="write"?c.w:c.r)}」。おぼえようね</div>`;
   const syn=c.sy.length?`<div class="sec"><h3>にたことば・はんたいのことば　Related words</h3><div class="syn">${c.sy.map(y=>`<div><b>${esc(y.w)}</b>${hasKanji(y.w)?`（${esc(y.r)}）`:""}${y.opp?'<span class="opp">はんたい</span>':""}<br><span class="en">${esc(y.en)}</span>　<span class="ja">${parts(y.ja)}</span></div>`).join("")}</div></div>`:"";
   let btns;
-  if(ok===false){btns=`<div class="grades" style="grid-template-columns:1fr"><button class="gb g-next" id="nextBtn">つぎへ<small>4問あとと10分後に、もう一度出ます</small></button></div>`}
+  if(ok===false){btns=`<div class="grades" style="grid-template-columns:1fr"><button class="gb g-next" id="nextBtn">つぎへ<small>${retryNote(it)}</small></button></div>`}
   else if(ok===true){btns=`<div class="grades"><button class="gb g-hard" data-k="hard">むずかしい<small>あしたもう一度</small></button><button class="gb g-ok" data-k="ok">できた<small>${it.retry?"あした":nextLabel(c)}</small></button><button class="gb g-know" data-k="know">知ってる<small>もう出さない</small></button></div>`}
   else{btns=`<div class="grades four"><button class="gb g-idk" data-k="idk">わからない<small>すぐ もう一度</small></button><button class="gb g-hard" data-k="hard">むずかしい<small>あした</small></button><button class="gb g-ok" data-k="ok">できた<small>${it.retry?"あした":nextLabel(c)}</small></button><button class="gb g-know" data-k="know">知ってる<small>もう出さない</small></button></div>`}
   return `${res}<div class="back">
@@ -377,6 +377,8 @@ function backHTML(it,ok){
     <div class="sec"><h3>おぼえかた「${esc(c.k)}」　Memory tip</h3><p class="en">${esc(c.te)}</p><p class="ja">${parts(c.tj)}</p></div>
     ${btns}</div>`;
 }
+/* まちがえたあとの あんない。出直しは 1 回だけ。のこりが 4 問より少ないと、すぐ出る */
+function retryNote(it){if(it.retry||SES.retried.has(it.c.id))return"つぎのときに、もう一度出ます";return SES.q.length-1-SES.i>=4?"4問あとと10分後に、もう一度出ます":"あとで、もう一度出ます"}
 function nextLabel(c){const b=Math.min(6,peek(c.id).b+1);return b>=6?"おぼえた！":IV[b]+"日後"}
 function reveal(it,ok){
   const c=it.c;$("#sent").innerHTML=parts(c.s,{rubyTarget:true,reading:c.r});
@@ -385,12 +387,12 @@ function reveal(it,ok){
   $$(".back .sbtn").forEach(b=>b.onclick=()=>play(aud(c,b.dataset.a),b));
   const sb=k=>[aud(c,k),$('.back .sbtn[data-a="'+k+'"]')],rd=S().read;
   if(rd===2)playSeq([sb("w"),sb("s"),sb("e"),sb("c")]);else if(rd===1)play(...sb("w"));else stopPlay();
-  if(ok===false){grade(c,"idk",it.retry);count(false);scheduleRetry(it);$("#nextBtn").onclick=next}
+  if(ok===false){grade(c,"idk",it.retry);scheduleRetry(it);count(false);$("#nextBtn").onclick=next}
   else $$(".gb").forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==="know"){knowIt(it,true);return}grade(c,k,it.retry);count(k!=="idk");if(k==="idk")scheduleRetry(it);next()});
   setTimeout(()=>{const g=$(".grades");if(g&&g.getBoundingClientRect().top>innerHeight)$(".back").scrollIntoView({behavior:"smooth",block:"start"})},60);
 }
 function scheduleRetry(it){if(it.retry||SES.retried.has(it.c.id))return;SES.retried.add(it.c.id);SES.q.splice(Math.min(SES.q.length,SES.i+5),0,{c:it.c,retry:true,mode:it.mode==="flip"?"flip":"choice"})}
-function count(ok){SES.n++;if(ok)SES.ok++;updateTop();if(SES.n%10===0){$("#bar").style.width="100%";toast(`${SES.n}問できたね！ そのちょうし`)}}
+function count(ok){SES.n++;if(ok)SES.ok++;SES.ans=SES.i;updateTop();if(SES.n%10===0)toast(`${SES.n}問できたね！ そのちょうし`)}
 function next(){SES.i++;refill(false);showQ()}
 function knowIt(it,afterReveal){
   const c=it.c,uid=DB.active,prev=P()[c.id]?{...P()[c.id]}:null;setEx(c.id,true);SES.q=SES.q.filter((x,j)=>j<=SES.i||x.c.id!==c.id);
