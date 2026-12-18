@@ -3950,9 +3950,6 @@
  "tired": {
   "generated": true
  },
- "shy": {
-  "generated": true
- },
  "excited": {
   "generated": true
  },
@@ -4362,6 +4359,69 @@
   "generated": true
  },
  "pinky promise": {
+  "generated": true
+ },
+ "ox": {
+  "generated": true
+ },
+ "serpent": {
+  "generated": true
+ },
+ "rattlesnake": {
+  "generated": true
+ },
+ "viper": {
+  "generated": true
+ },
+ "peacock": {
+  "generated": true
+ },
+ "toothpaste": {
+  "generated": true
+ },
+ "thermometer": {
+  "generated": true
+ },
+ "chimney": {
+  "generated": true
+ },
+ "electricity": {
+  "generated": true
+ },
+ "tug of war": {
+  "generated": true
+ },
+ "pentagon": {
+  "generated": true
+ },
+ "hexagon": {
+  "generated": true
+ },
+ "octagon": {
+  "generated": true
+ },
+ "pair": {
+  "generated": true
+ },
+ "phantom": {
+  "generated": true
+ },
+ "buffoon": {
+  "generated": true
+ },
+ "detective": {
+  "generated": true
+ },
+ "frightening": {
+  "generated": true
+ },
+ "embarrassed": {
+  "generated": true
+ },
+ "drowsy": {
+  "generated": true
+ },
+ "inside out": {
   "generated": true
  }
 }
