@@ -41,8 +41,8 @@
   <button id="dl">おうちの人へ：きろくを Excel に</button>
   <button id="offline">おうちの人へ：電波が なくても 使えるように する</button>
 </div>
-<script src="lessons.js?v=202612171812"></script>
-<script src="common.js?v=202612171812"></script>
+<script src="lessons.js?v=202612190832"></script>
+<script src="common.js?v=202612190832"></script>
 <script>
 const who = document.getElementById("who");
 function drawWho() {
@@ -81,8 +81,7 @@ function rename() {
   const names = getNames(), i = getChild();
   const v = prompt(`「${names[i]}」の あたらしい なまえ`, names[i]);
   if (v === null || !v.trim()) return;
-  names[i] = v.trim();
-  setNames(names); drawWho();
+  renameChild(i, v.trim()); drawWho();
 }
 document.getElementById("dl").onclick = downloadHistory;
 // パソコンのサーバー（http）で開いたときは 電波なしの仕組みを使わないので、ボタンを出さない
@@ -100,6 +99,7 @@ document.getElementById("offline").onclick = async e => {
   b.textContent = failed ? `よみこめなかった ものが ${failed} 個 あります。もう一度 押してください` : "✅ 電波が なくても 使えます";
 };
 drawWho(); drawGroups();
+if (location.protocol === "https:") setTimeout(pruneAudio, 4000);   // 使わなくなった 古い音声を 端末から消す
 addEventListener("pageshow", e => { if (e.persisted) { drawWho(); drawGroups(); } });   // もどるボタンで もどったとき ⭐ を新しく
 </script>
 <script>/* ホーム画面の アイコンから 開いた ときは、トップを home.html の わくの 中で 開く（× の ある 小さな ブラウザを 出さない） */

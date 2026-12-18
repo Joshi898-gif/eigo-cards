@@ -17,12 +17,35 @@ function childName() { return getNames()[getChild()]; }
 function getDone() { return JSON.parse(localStorage.getItem("phonics_done_" + getChild()) || "{}"); }
 function setDone(id) { const d = getDone(); d[id] = new Date().toLocaleString("ja-JP"); safeSet("phonics_done_" + getChild(), JSON.stringify(d)); }
 
+// 記録の 1 行が いま えらんでいる子のものか。番号（child）で見分ける（12/19。名前で見分けると、名前をかえたとき 苦手な音が 引きつがれない）。
+// 番号の入っていない 前の記録だけ、名前で見分ける
+function isMine(r) { return typeof r.child === "number" ? r.child === getChild() : r.name === childName(); }
+// i 番目の子の なまえを かえる。その子の 前の記録（phonics_log・phonics_history）の名前も 新しい名前にする
+function renameChild(i, name) {
+  const names = getNames(), old = names[i];
+  if (!name || name === old) return;
+  const shared = names.some((n, k) => k !== i && n === old);   // ほかの子も 同じ名前だった（名前だけでは 見分けられない）
+  try {
+    const rows = JSON.parse(localStorage.getItem("phonics_log") || "[]");
+    for (const r of rows) {
+      if (typeof r.child === "number" ? r.child === i : (!shared && r.name === old)) { r.name = name; r.child = i; }
+    }
+    safeSet("phonics_log", JSON.stringify(rows));
+    if (!shared) {
+      const h = JSON.parse(localStorage.getItem("phonics_history") || "[]");
+      for (const r of h) if (r["名前"] === old) r["名前"] = name;
+      safeSet("phonics_history", JSON.stringify(h));
+    }
+  } catch (e) {}
+  names[i] = name; setNames(names);
+}
+
 // 1 問ごとの記録（端末の中）。新しい 3,000 行だけ残す（ふくしゅうの 苦手えらびには 最近の分で足りる）
 const LOG_MAX = 3000;
 function logAnswer(lesson, part, question, answer, correct) {
   try {
     const rows = JSON.parse(localStorage.getItem("phonics_log") || "[]");
-    rows.push({ time: new Date().toLocaleString("ja-JP"), name: childName(), lesson, part, question, answer, correct,
+    rows.push({ time: new Date().toLocaleString("ja-JP"), name: childName(), child: getChild(), lesson, part, question, answer, correct,
                 result: answer === correct ? "正解" : "まちがい" });
     safeSet("phonics_log", JSON.stringify(rows.slice(-LOG_MAX)));
   } catch (e) {}   // 記録できなくても 画面は進める
@@ -83,6 +106,17 @@ function allDays() {
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
+// 作りなおして 使わなくなった 古い音声を、端末の取りおきから消す（最初のページを開いて 少ししてから。12/19）。
+// 取りおきが まだ無い端末では 何もしない
+async function pruneAudio() {
+  try {
+    if (!("caches" in window) || !(await caches.has("phonics-audio"))) return 0;
+    const keep = new Set(allAudio().map(n => new URL(audioUrl(n), location.href).href));
+    const c = await caches.open("phonics-audio"); let n = 0;
+    for (const req of await c.keys()) if (!keep.has(req.url)) { await c.delete(req); n++; }
+    return n;
+  } catch (e) { return 0; }
+}
 // 音声の場所。?h= は中身の印（作りなおすと変わる → 端末の取りおきが 古い音のまま残らない）
 function audioUrl(n) { const h = DATA.ah && DATA.ah[n]; return "audio/" + n + ".mp3" + (h ? "?h=" + h : ""); }
 // 電波なし用の仕組み（service worker）が この開き方で 使えるか
@@ -126,11 +160,6 @@ async function downloadAll(onProgress) {
     }
   };
   await Promise.all([1, 2, 3, 4, 5, 6].map(worker));
-  // 作りなおして 使わなくなった 古い音声を 取りおきから消す
-  try {
-    const keep = new Set([...urls].filter(u => u.startsWith("audio/")).map(u => new URL(u, location.href).href));
-    const c = await caches.open("phonics-audio");
-    for (const req of await c.keys()) if (!keep.has(req.url)) await c.delete(req);
-  } catch (e) {}
+  await pruneAudio();   // 作りなおして 使わなくなった 古い音声を 取りおきから消す
   return failed;
 }

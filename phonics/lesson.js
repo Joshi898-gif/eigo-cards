@@ -156,7 +156,7 @@ function reviewSet() {
   const seen = JSON.parse(localStorage.getItem("phonics_seen_" + getChild()) || "{}");
   const miss = {};
   for (const r of JSON.parse(localStorage.getItem("phonics_log") || "[]")) {
-    if (r.name !== childName() || r.result !== "まちがい") continue;
+    if (!isMine(r) || r.result !== "まちがい") continue;
     const name = String(r.lesson || "").replace(/ パターン\d+$/, "");
     const l = DATA.lessons.find(x => labelOf(x) === name) || DATA.lessons.find(x => x.label === r.correct);
     if (l) miss[l.id] = (miss[l.id] || 0) + 1;
