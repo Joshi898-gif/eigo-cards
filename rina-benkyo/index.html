@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>理奈のべんきょう</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font-family:"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;background:#F3F6FB;color:#1F2A44;touch-action:manipulation;line-height:1.6}
+  main{max-width:780px;margin:0 auto;padding:14px 16px 40px}
+  button{font:inherit;color:inherit;cursor:pointer}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px}
+  .nav{background:#fff;border:0;border-radius:14px;padding:10px 16px;font-size:17px;color:#55607A;box-shadow:0 2px 8px rgba(31,42,68,.08);text-decoration:none}
+  h1{font-size:28px;margin:10px 0 2px}
+  h2{font-size:22px;margin:22px 0 8px}
+  .sub{color:#55607A;font-size:16px;margin:0 0 12px}
+  .today{background:#fff;border-radius:18px;padding:14px 18px;margin:12px 0;box-shadow:0 4px 14px rgba(31,42,68,.07);display:flex;gap:18px;flex-wrap:wrap;font-size:17px}
+  .today b{font-size:24px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:560px){.grid{grid-template-columns:1fr}}
+  .card{background:#fff;border:0;border-radius:22px;padding:18px;text-align:left;box-shadow:0 6px 18px rgba(31,42,68,.09);display:block;width:100%}
+  .card .ic{font-size:38px;line-height:1}
+  .card .nm{font-size:24px;font-weight:700;margin:6px 0 2px}
+  .card .st{font-size:15px;color:#55607A}
+  .bar{height:12px;background:#E3E9F3;border-radius:6px;overflow:hidden;margin:8px 0 4px}
+  .bar i{display:block;height:100%;background:#2F9E6B;border-radius:6px}
+  .go{display:block;width:100%;margin-top:12px;background:#2B6CE5;color:#fff;border:0;border-radius:16px;padding:14px;font-size:20px;font-weight:700;box-shadow:0 4px 0 #1E4FB0}
+  .go:active{transform:translateY(3px);box-shadow:0 1px 0 #1E4FB0}
+  .go.sec{background:#fff;color:#1F2A44;box-shadow:0 4px 0 #D5DCEA}
+  .go.warm{background:#E8862A;box-shadow:0 4px 0 #B8641A}
+  .card.daily{background:#FFF6E6;margin:12px 0}
+  .unit{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:0;border-radius:16px;padding:14px 16px;margin:8px 0;text-align:left;box-shadow:0 3px 10px rgba(31,42,68,.07);font-size:18px;min-height:64px}
+  .unit .mk{font-size:26px;width:34px;text-align:center;flex:none}
+  .unit .t{flex:1}
+  .unit .a{display:block;font-size:13px;color:#7A859E}
+  .unit .sc{font-size:15px;color:#55607A;white-space:nowrap;text-align:right}
+  .unit.clear{background:#EEF9F2}
+  .pts{background:#fff;border-radius:20px;padding:18px 22px;box-shadow:0 6px 18px rgba(31,42,68,.09);font-size:20px}
+  .pts li{margin:10px 0}
+  .pts b{color:#B8451A}
+  ruby rt{font-size:.5em;color:#55607A}
+  .kz{background:#fff;border-radius:20px;padding:8px 22px 18px;box-shadow:0 6px 18px rgba(31,42,68,.09);font-size:18px;line-height:1.9;margin:12px 0}
+  .kz h3{font-size:21px;margin:20px 0 6px;padding-left:10px;border-left:6px solid #2B6CE5;line-height:1.5}
+  .kz p{margin:6px 0}.kz ul{margin:6px 0;padding-left:1.3em}
+  .kz b{color:#B8451A}.kz .tg{border-bottom-width:2px}
+  .kz table{margin:10px 0;font-size:16px;border:1px solid #D5DCEA;border-radius:0}
+  .kz th,.kz td{border:1px solid #D5DCEA;vertical-align:top}.kz th{font-size:15px}
+  .kz .tw{overflow-x:auto}.kj td:nth-child(-n+2){white-space:nowrap}
+  .kz .ex{background:#F3F6FB;border-radius:14px;padding:10px 16px;margin:10px 0}
+  .kz .ex .eq{font-weight:700}.kz .ex .an{padding-left:1em}
+  .kz .tip{background:#FFF6E6;border-radius:14px;padding:8px 16px;margin:12px 0}
+  .kz .fig{text-align:center;margin:10px 0}.kz svg{width:100%;height:auto;background:#fff}
+  .kz .en{display:block;font-size:13px;color:#55607A}
+  details{background:#fff;border-radius:16px;padding:12px 16px;margin:12px 0;font-size:18px}
+  details summary{cursor:pointer;font-weight:700;min-height:32px}
+  details .kz{box-shadow:none;padding:0}
+  @page{size:A4;margin:13mm 14mm}
+  @media print{body{background:#fff}main{max-width:none;padding:0}.top,.go,.noprint{display:none!important}.kz,.pts{box-shadow:none;padding:0}
+    .pts{padding-left:1.4em;font-size:10pt;margin:2px 0;break-inside:avoid}.pts li{margin:1px 0}h2{font-size:12pt;margin:8px 0 2px;break-after:avoid}h1{margin:0 0 4px}
+    .kz{font-size:10pt;line-height:1.6;margin:4px 0}.kz h3{font-size:12pt;margin:9px 0 3px;break-after:avoid}.kz p,.kz ul{margin:2px 0}.kz table{margin:5px 0}.kz th,.kz td{padding:2px 8px}.kj th,.kj td{padding:6px 8px}.kz .ex,.kz .tip{padding:4px 12px;margin:5px 0}.kz .ex,.kz .fig,.kz tr,.kz .tip{break-inside:avoid}.kz svg{max-height:4.2cm}.lesson{break-before:page}.lesson:first-of-type{break-before:auto}h1{font-size:18pt}.kz table{font-size:9.5pt}}
+  .prog{font-size:16px;color:#55607A}
+  .q{background:#fff;border-radius:22px;padding:22px 20px;margin:12px 0 14px;font-size:26px;font-weight:700;box-shadow:0 6px 18px rgba(31,42,68,.09);line-height:1.9}
+  .q .ask{display:block;font-size:17px;font-weight:500;color:#55607A;margin-top:8px}
+  .tg{color:#C2351F;border-bottom:4px solid #C2351F;padding:0 2px}
+  .ch{display:block;width:100%;background:#fff;border:3px solid #D5DCEA;border-radius:18px;padding:16px 18px;margin:12px 0;font-size:23px;font-weight:700;text-align:left;min-height:76px;line-height:1.7}
+  .ch .no{display:inline-block;width:34px;height:34px;line-height:34px;border-radius:50%;background:#E3E9F3;text-align:center;font-size:17px;margin-right:12px;vertical-align:middle}
+  .ch.ok{border-color:#2F9E6B;background:#E4F6EC}
+  .ch.ng{border-color:#D8453A;background:#FDEBE9}
+  .ch.dim{opacity:.5}
+  .fb{border-radius:18px;padding:14px 18px;margin:14px 0;font-size:19px}
+  .fb.ok{background:#E4F6EC}.fb.ng{background:#FDEBE9}
+  .fb .hd{font-size:23px;font-weight:700;display:block}
+  .end{text-align:center}
+  .end .big{font-size:70px;line-height:1.2}
+  .end .sc{font-size:40px;font-weight:800}
+  .miss{background:#fff;border-radius:16px;padding:12px 16px;margin:8px 0;text-align:left;font-size:17px}
+  .miss b{color:#1E7A4E}
+  table{border-collapse:collapse;width:100%;background:#fff;border-radius:14px;overflow:hidden;font-size:16px}
+  th,td{padding:8px 10px;border-bottom:1px solid #E3E9F3;text-align:left}
+  th{background:#E9EEF7;font-size:14px}
+  td.r,th.r{text-align:right}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row .go{flex:1;min-width:200px}
+  .note{font-size:14px;color:#7A859E}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="data.js?v=20261219c"></script>
+<script src="figs.js?v=20261219c"></script>
+<script>
+'use strict';
+const KEY='rina-benkyo-v1', N=10, PASS=8, PER=3;   // PER: 今日の分で 1 科目から出す数
+const D=window.DATA, app=document.getElementById('app');
+const SUB=Object.fromEntries(D.map(s=>[s.id,s]));
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+const DB=Object.assign({v:1,u:{},q:{},d:{},log:[],h:{}},load());
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// {漢字|よみ} → ふりがな、{ことば} → 太字、[[ことば]] → 読みを聞く所
+const fmt=s=>esc(s).replace(/\{([^|}]+)\|([^}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>').replace(/\{([^}]+)\}/g,'<b>$1</b>').replace(/\[\[(.+?)\]\]/g,'<span class="tg">$1</span>');
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pad=n=>String(n).padStart(2,'0');
+const dkey=(t=new Date())=>t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate());
+const mins=ms=>Math.round(ms/60000);
+const uOf=id=>DB.u[id]||{};
+const QSUB={}, QAREA={}, QUNIT={};D.forEach(s=>s.units.forEach(u=>u.qs.forEach(q=>{QSUB[q.id]=s;QUNIT[q.id]=u;QAREA[q.id]=u.area})));
+// やった分野の きろく：h[日][科目] = [分野…]
+function mark(q){const d=DB.h[dkey()]=DB.h[dkey()]||{}, a=d[QSUB[q.id].id]=d[QSUB[q.id].id]||[];if(!a.includes(QAREA[q.id]))a.push(QAREA[q.id])}
+// クリア：単元の 10 問で 8 問以上、または 今日の分などで 10 問とも正解ずみ
+const isClear=u=>!!uOf(u.id).clear||u.qs.every(q=>{const r=DB.q[q.id];return r&&r.ok>0&&!r.miss});
+const cleared=s=>s.units.filter(isClear).length;
+const nextUnit=s=>s.units.find(u=>!isClear(u));
+const weak=s=>s.units.flatMap(u=>u.qs).filter(q=>(DB.q[q.id]||{}).miss);
+const backLink=/github\.io$/.test(location.hostname)?'<a class="nav" href="../">← えいごカード</a>':'<span></span>';
+let G=null, cur={scr:'home'};
+
+// ---- 今日の分：4 科目から PER 問ずつ（にがて 1 問＋新しい問題を 単元の順に） ----
+function pickDaily(){
+  const ids=[];
+  for(const s of D){
+    const all=s.units.flatMap(u=>u.qs), got=[];
+    const w=all.filter(q=>(DB.q[q.id]||{}).miss).sort((a,b)=>(DB.q[a.id].last||'')<(DB.q[b.id].last||'')?-1:1);
+    const fresh=all.filter(q=>!DB.q[q.id]);
+    if(w.length)got.push(w[0]);
+    for(const q of fresh){if(got.length>=PER)break;got.push(q)}
+    for(const q of w.slice(1)){if(got.length>=PER)break;got.push(q)}
+    if(got.length<PER){   // ぜんぶ やりおえたら、いちばん前に やった問題から
+      const old=all.filter(q=>!got.includes(q)).sort((a,b)=>((DB.q[a.id]||{}).last||'')<((DB.q[b.id]||{}).last||'')?-1:1);
+      for(const q of old){if(got.length>=PER)break;got.push(q)}
+    }
+    ids.push(...got.map(q=>q.id));
+  }
+  return ids;
+}
+function daily(fresh){
+  let t=DB.today;
+  if(fresh||!t||t.k!==dkey()||!t.ids.length){t=DB.today={k:dkey(),ids:pickDaily(),i:0,ok:0,sets:t&&t.k===dkey()?(t.sets||0):0};save()}
+  const by={};D.forEach(s=>s.units.forEach(u=>u.qs.forEach(q=>by[q.id]=q)));
+  const qs=t.ids.map(id=>by[id]).filter(Boolean);
+  if(t.i>=qs.length){t.i=0;t.ok=0}
+  G={sid:null,u:{name:'今日の分'},mode:'daily',qs,total:qs.length,i:t.i,ok:t.ok,miss:[],t0:Date.now(),lock:true,done:false};
+  cur={scr:'quiz'};show();
+}
+function home(){
+  G=null;cur={scr:'home'};
+  let h=`<div class="top">${backLink}<button class="nav" data-go="record">📊 きろく</button></div>
+  <h1>理奈のべんきょう</h1><p class="sub">3 つの中から 1 つ えらぶ。まいにち「今日の分」から。</p>`;
+  const td=DB.today&&DB.today.k===dkey()?DB.today:null, sets=td?td.sets||0:0, mid=td&&td.i>0&&td.i<td.ids.length;
+  h+=`<div class="card daily"><div class="nm">${sets&&!mid?'✅ 今日の分 おわり':'☀️ 今日の分'}</div>
+  <div class="st">4 科目から ${PER} 問ずつ、ぜんぶで ${PER*D.length} 問。5 分くらい。${sets?`今日は ${sets} セット やりました。`:''}</div>
+  <button class="go ${sets&&!mid?'sec':'warm'}" data-daily="${sets&&!mid?'new':'go'}">${mid?`つづきから（${td.i+1} 問目）▶`:sets?'もう 1 セット やる ▶':'今日の分を はじめる ▶'}</button></div>
+  <h2>科目ごとに やる</h2><div class="grid">`;
+  for(const s of D){
+    const c=cleared(s), nx=nextUnit(s), w=weak(s).length;
+    h+=`<div class="card"><div class="ic">${s.icon}</div><div class="nm">${s.name}</div>
+    <div class="bar"><i style="width:${c/s.units.length*100}%"></i></div>
+    <div class="st">★ ${c} / ${s.units.length} 単元${w?`　にがて ${w} 問`:''}</div>
+    <button class="go" data-unit="${nx?nx.id:''}" data-sub="${s.id}">${nx?(c?'つづきから ▶':'はじめる ▶'):'ぜんぶクリア！ もう一度 ▶'}</button>
+    <button class="go sec" data-go="subject" data-sub="${s.id}">単元をえらぶ</button></div>`;
+  }
+  app.innerHTML=h+'</div>';scrollTo(0,0);
+}
+function subject(sid){
+  G=null;cur={scr:'subject',sid};
+  const s=SUB[sid], w=weak(s).length;
+  let h=`<div class="top"><button class="nav" data-go="home">← もどる</button><span class="prog">★ ${cleared(s)} / ${s.units.length}</span></div>
+  <h1>${s.icon} ${s.name}</h1>`;
+  if(w)h+=`<button class="go warm" data-review="${sid}">にがてを ふくしゅう（${w} 問）</button>`;
+  h+=`<button class="go sec" data-book="${sid}">📘 教材を まとめて読む・印刷する</button>`;
+  let area='';
+  for(const u of s.units){
+    if(u.area!==area){area=u.area;h+=`<h2>${esc(area)}</h2>`}
+    const r=uOf(u.id);
+    h+=`<button class="unit${isClear(u)?' clear':''}" data-unit="${u.id}" data-sub="${sid}"><span class="mk">${isClear(u)?'★':r.n||u.qs.some(q=>DB.q[q.id])?'✏️':'・'}</span>
+    <span class="t">${fmt(u.name)}</span><span class="sc">${r.n?`最高 ${r.best} / ${N}<br>${r.n} 回`:''}</span></button>`;
+  }
+  app.innerHTML=h;scrollTo(0,0);
+}
+// ---- 教材：## 見出し / - 箇条書き / | 表 | / ? 例題 / = 解き方 / ! コツ / @図 / ほかは 文 ----
+function lesson(u){
+  let h='', i=0;const K=u.kz||[];
+  const cell=c=>{const m=c.match(/^(.*)<([^<>]+)>$/);return m?fmt(m[1])+`<span class="en">${esc(m[2])}</span>`:fmt(c)};
+  while(i<K.length){
+    const s=K[i], c=s[0];
+    if(s.startsWith('## ')){h+=`<h3>${fmt(s.slice(3))}</h3>`;i++}
+    else if(s.startsWith('- ')){h+='<ul>';while(i<K.length&&K[i].startsWith('- '))h+=`<li>${fmt(K[i++].slice(2))}</li>`;h+='</ul>'}
+    else if(c==='|'){
+      h+='<div class="tw"><table>';let first=true;
+      while(i<K.length&&K[i][0]==='|'){const cs=K[i++].replace(/^\|\s?/,'').replace(/\s?\|$/,'').split(/ ?\| /);const t=first?'th':'td';h+='<tr>'+cs.map(x=>`<${t}>${cell(x.trim())}</${t}>`).join('')+'</tr>';first=false}
+      h+='</table></div>'}
+    else if(s.startsWith('? ')){h+=`<div class="ex"><div class="eq">例題　${fmt(s.slice(2))}</div>`;i++;while(i<K.length&&K[i].startsWith('= '))h+=`<div class="an">→ ${fmt(K[i++].slice(2))}</div>`;h+='</div>'}
+    else if(s.startsWith('! ')){h+=`<div class="tip">💡 ${fmt(s.slice(2))}</div>`;i++}
+    else if(c==='@'){h+=`<div class="fig">${window.FIGS[s.slice(1)]||''}</div>`;i++}
+    else{h+=`<p>${fmt(s)}</p>`;i++}
+  }
+  return `<div class="kz${/^k\d/.test(u.id)?' kj':''}">${h}</div>`;
+}
+// 1 科目の教材を ぜんぶ 並べる（まとめて読む・印刷）
+function book(sid){
+  G=null;cur={scr:'book',sid};const s=SUB[sid];
+  app.innerHTML=`<div class="top"><button class="nav" data-go="subject" data-sub="${sid}">← もどる</button><button class="nav" data-print="1">🖨 印刷</button></div>
+  ${s.units.map((u,k)=>`<section class="lesson"><h1>${s.icon} ${k+1}. ${fmt(u.name)}</h1>${lesson(u)}${u.pts.length?`<h2>まとめ</h2><ul class="pts">${u.pts.map(p=>`<li>${fmt(p)}</li>`).join('')}</ul>`:''}</section>`).join('')}`;
+  scrollTo(0,0);
+}
+function findUnit(sid,uid){return SUB[sid].units.find(u=>u.id===uid)}
+function intro(sid,uid){
+  const s=SUB[sid], u=uid?findUnit(sid,uid):s.units[0];
+  G=null;cur={scr:'intro',sid,uid:u.id};
+  app.innerHTML=`<div class="top"><button class="nav" data-go="subject" data-sub="${sid}">← もどる</button><span class="prog">${s.icon} ${s.name}</span><button class="nav" data-print="1">🖨 印刷</button></div>
+  <h1>${fmt(u.name)}</h1><p class="sub noprint">まず ここを読もう。もう知っていたら、すぐ問題へ。</p>
+  <button class="go sec" data-start="1">すぐ問題へ ▶</button>
+  ${lesson(u)}${u.pts.length?`<h2>まとめ</h2><ul class="pts">${u.pts.map(p=>`<li>${fmt(p)}</li>`).join('')}</ul>`:''}
+  <button class="go" data-start="1">問題をはじめる ▶</button>`;
+  scrollTo(0,0);
+}
+function start(sid,u,qs,mode){
+  const list=shuffle(qs.slice()).slice(0,N);
+  G={sid,u,mode,qs:list,total:list.length,i:0,ok:0,miss:[],t0:Date.now(),lock:true,done:false};
+  cur={scr:'quiz'};show();
+}
+function show(){
+  const q=G.qs[G.i], retry=G.i>=G.total;
+  G.ch=shuffle([q.a,...q.x]);G.done=false;G.lock=true;G.qt=Date.now();
+  const g=G;setTimeout(()=>{if(G===g)G.lock=false},400);   // 連打よけ
+  app.innerHTML=`<div class="top"><button class="nav" data-quit="1">✕ やめる</button>
+  <span class="prog">${retry?'もう一度':`${G.i+1} / ${G.total}`}　${esc(G.mode==='review'?'にがての ふくしゅう':G.mode==='daily'?QSUB[q.id].icon+' '+QSUB[q.id].name:G.u.name.replace(/\{([^|}]+)\|[^}]+\}/g,'$1'))}</span></div>
+  <div class="bar"><i style="width:${Math.min(G.i,G.total)/G.total*100}%"></i></div>
+  <div class="q">${fmt(q.q)}${q.k?'<span class="ask">赤い線の ことばの 読みは？</span>':''}</div>
+  ${G.ch.map((c,i)=>`<button class="ch" data-c="${i}"><span class="no">${i+1}</span>${fmt(c)}</button>`).join('')}
+  <div id="fb"></div>`;
+  scrollTo(0,0);
+}
+function answer(i){
+  if(!G||G.lock||G.done)return;
+  G.done=true;
+  const q=G.qs[G.i], right=G.ch[i]===q.a, retry=G.i>=G.total;
+  const r=DB.q[q.id]=DB.q[q.id]||{ok:0,ng:0};
+  const day=DB.d[dkey()]=DB.d[dkey()]||{n:0,ok:0,ms:0};
+  day.ms+=Math.min(Date.now()-G.qt,90000);
+  mark(q);
+  if(!retry){day.n++;if(right){day.ok++;r.ok++}else r.ng++;r.last=dkey()}
+  if(right){if(!retry)G.ok++;if(G.mode==='review'||retry)delete r.miss}
+  else{r.miss=1;if(!retry){G.miss.push(q);if(G.mode!=='daily')G.qs.push(q)}}
+  if(G.mode==='daily'){DB.today.i=G.i+1;DB.today.ok=G.ok}
+  save();
+  document.querySelectorAll('.ch').forEach((b,k)=>{
+    b.disabled=true;
+    if(G.ch[k]===q.a)b.classList.add('ok');else if(k===i)b.classList.add('ng');else b.classList.add('dim');
+  });
+  const last=G.i+1>=G.qs.length;
+  document.getElementById('fb').innerHTML=`<div class="fb ${right?'ok':'ng'}"><span class="hd">${right?'⭕ 正解！':'❌ 答えは「'+fmt(q.a)+'」'}</span>${fmt(q.e)}</div>
+  <button class="go" data-next="1">${last?'けっかを見る ▶':'つぎへ ▶'}</button>${right?'':`<details><summary>📘 教材を見る（${fmt(QUNIT[q.id].name)}）</summary>${lesson(QUNIT[q.id])}</details>`}`;
+  document.querySelector('[data-next]').scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function next(){
+  if(!G||!G.done)return;
+  G.i++;if(G.i>=G.qs.length)finish();else show();
+}
+function finish(){
+  const g=G, ms=Date.now()-g.t0, score=g.ok, total=g.total;
+  let isNew=false, pass=false, nx=null;
+  if(g.mode==='unit'){
+    const r=DB.u[g.u.id]=DB.u[g.u.id]||{best:0,n:0};
+    r.n++;r.last=dkey();isNew=r.n>1&&score>r.best;r.best=Math.max(r.best,score);
+    pass=score>=PASS;if(pass)r.clear=1;
+    const us=SUB[g.sid].units;nx=us[us.indexOf(g.u)+1];
+  }
+  if(g.mode==='daily'){DB.today.sets=(DB.today.sets||0)+1;DB.today.i=total}
+  DB.log.push({t:new Date().toISOString(),s:g.sid||'daily',u:g.mode==='unit'?g.u.id:g.mode,ok:score,n:total,ms});
+  if(DB.log.length>2000)DB.log.splice(0,DB.log.length-2000);
+  save();
+  const face=score===total?'🏆':score>=total*.8?'🌟':score>=total*.5?'😊':'💪';
+  let h=`<div class="end"><div class="big">${face}</div><div class="sc">${score} / ${total}</div>
+  <p class="sub">${g.mode==='unit'?(pass?'クリア ★':`あと ${PASS-score} 問で クリア。もう一度 やってみよう`):g.mode==='daily'?'今日の分 おわり。おつかれさま！':'ふくしゅう おわり'}${isNew?'　🎉 新記録！':''}　${Math.max(1,mins(ms))} 分</p></div>`;
+  if(g.miss.length){
+    h+='<h2>まちがえた問題</h2>'+g.miss.map(q=>`<div class="miss">${fmt(q.q)}<br>→ <b>${fmt(q.a)}</b><br><span class="note">${fmt(q.e)}</span></div>`).join('');
+  }
+  h+='<div class="row">';
+  if(g.mode==='unit'){
+    if(pass&&nx)h+=`<button class="go" data-unit="${nx.id}" data-sub="${g.sid}">つぎの単元へ ▶</button>`;
+    h+=`<button class="go ${pass&&nx?'sec':''}" data-again="${g.u.id}" data-sub="${g.sid}">もう一度</button>`;
+  }else if(g.mode==='review'&&weak(SUB[g.sid]).length)h+=`<button class="go" data-review="${g.sid}">にがてを つづける ▶</button>`;
+  if(g.sid)h+=`<button class="go sec" data-go="subject" data-sub="${g.sid}">単元の一覧</button>`;
+  h+=`<button class="go ${g.sid?'sec':''}" data-go="home">おわる</button></div>`;
+  G=null;cur={scr:'end'};app.innerHTML=h;scrollTo(0,0);
+}
+function review(sid){
+  const w=weak(SUB[sid]);if(!w.length)return subject(sid);
+  start(sid,{name:'にがての ふくしゅう'},w,'review');
+}
+// ---- きろく（おうちの人も見る） ----
+function record(){
+  G=null;cur={scr:'record'};
+  const days=Object.keys(DB.h).sort().reverse();
+  let h=`<div class="top"><button class="nav" data-go="home">← もどる</button></div><h1>📊 きろく</h1>
+  <p class="sub">いつ、どの科目の、どの分野を やったか。勉強した日 ${days.length} 日</p>
+  <table><tr><th>日</th>${D.map(s=>`<th>${s.icon} ${s.name}</th>`).join('')}</tr>`;
+  if(!days.length)h+=`<tr><td colspan="${D.length+1}">まだ きろくが ありません。</td></tr>`;
+  for(const k of days.slice(0,60))h+=`<tr><td>${Number(k.slice(5,7))}/${Number(k.slice(8))}</td>${D.map(s=>`<td>${esc((DB.h[k][s.id]||[]).join('・'))||'—'}</td>`).join('')}</tr>`;
+  h+=`</table><h2>すすみぐあい</h2><table><tr><th>科目</th><th class="r">クリアした単元</th></tr>${D.map(s=>`<tr><td>${s.icon} ${s.name}</td><td class="r">★ ${cleared(s)} / ${s.units.length}</td></tr>`).join('')}</table>
+  <h2>きろくの ほぞん</h2><div class="row"><button class="go" data-csv="1">Excel に出す</button>
+  <button class="go sec" data-backup="1">バックアップを書き出す</button><button class="go sec" data-restore="1">バックアップを読みこむ</button></div>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+  <p class="note">きろくは このタブレットの中にだけ あります。ブラウザのデータを消すと なくなるので、ときどき書き出してください。</p>
+  <p class="note"><button class="nav" data-reset="1">きろくを ぜんぶ消す</button></p>`;
+  app.innerHTML=h;scrollTo(0,0);
+}
+function download(name,text,type){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+}
+function csv(){
+  // 1 行 ＝ 1 日。列は 日付と 4 科目（やった分野）。Excel で そのまま開ける（BOM つき）
+  const cell=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const rows=[['日付',...D.map(s=>s.name)]];
+  for(const k of Object.keys(DB.h).sort())rows.push([k.replace(/-/g,'/'),...D.map(s=>(DB.h[k][s.id]||[]).join('・'))]);
+  download('理奈のべんきょう_きろく_'+dkey()+'.csv','\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv');
+}
+function restore(file){
+  const fr=new FileReader();
+  fr.onload=()=>{try{
+    const o=JSON.parse(fr.result);if(!o||typeof o.u!=='object'||typeof o.q!=='object')throw 0;
+    if(!confirm('今の きろくを、読みこんだ きろくに 入れかえます。よいですか？'))return;
+    for(const k of Object.keys(DB))delete DB[k];
+    Object.assign(DB,{v:1,u:{},q:{},d:{},log:[],h:{}},o);save();record();
+  }catch(e){alert('この ファイルは 読みこめません。')}};
+  fr.readAsText(file);
+}
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.c!==undefined)answer(Number(d.c));
+  else if(d.next)next();
+  else if(d.start){const u=findUnit(cur.sid,cur.uid);start(cur.sid,u,u.qs,'unit')}
+  else if(d.unit!==undefined)intro(d.sub,d.unit);
+  else if(d.again){const u=findUnit(d.sub,d.again);start(d.sub,u,u.qs,'unit')}
+  else if(d.review)review(d.review);
+  else if(d.book)book(d.book);
+  else if(d.print)window.print();
+  else if(d.daily)daily(d.daily==='new');
+  else if(d.quit){if(G.mode==='daily')home();else if(G.i===0&&!G.done||confirm('とちゅうで やめますか？'))subject(G.sid)}
+  else if(d.go==='home')home();
+  else if(d.go==='subject')subject(d.sub);
+  else if(d.go==='record')record();
+  else if(d.csv)csv();
+  else if(d.backup)download('理奈のべんきょう_バックアップ_'+dkey()+'.json',JSON.stringify(DB),'application/json');
+  else if(d.restore)document.getElementById('file').click();
+  else if(d.reset){if(confirm('きろくを ぜんぶ 消します。元には もどせません。よいですか？')&&confirm('ほんとうに 消しますか？')){for(const k of Object.keys(DB))delete DB[k];Object.assign(DB,{v:1,u:{},q:{},d:{},log:[],h:{}});save();record()}}
+});
+app.addEventListener('change',e=>{if(e.target.id==='file'&&e.target.files[0])restore(e.target.files[0])});
+document.addEventListener('keydown',e=>{
+  if(!G)return;
+  if(/^[123]$/.test(e.key))answer(Number(e.key)-1);
+  else if(e.key==='Enter'||e.key===' '){e.preventDefault();next()}
+});
+// #book=rika のように開くと、その科目の教材が出る（PDF づくり用）
+const hb=/^#book=(\w+)$/.exec(location.hash);
+if(hb&&SUB[hb[1]])book(hb[1]);else home();
+</script>
+</body>
+</html>
