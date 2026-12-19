@@ -111,7 +111,14 @@ const CARDS=[
 ["おうち","立って食べないで","Don't eat standing up."],
 ["からだ","体温計で熱を測ろうね","Let's check your temperature with the thermometer."],
 ["からだ","脇にはさんでね","Put it under your arm."],
-["おみせ","この店には、ランニングマシーンはないよ","They don't have treadmills at this store."]
+["おみせ","この店には、ランニングマシーンはないよ","They don't have treadmills at this store."],
+["おうち","ここは寒いね","It's cold in here."],
+["おうち","暖房をつけよう","Let's turn on the heater."],
+["おうち","暖房を弱くしてくれる？","Can you turn down the heat?"],
+["トランプ","だれからやる？","Who goes first?"],
+["トランプ","じゃんけんで決めよう","Let's decide by rock-paper-scissors."],
+["トランプ","カードを出して","Put your card down."],
+["トランプ","のぞいちゃだめ！","No peeking!"]
 ].map(([cat,ja,en],id)=>({id,cat,ja,en}));
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
