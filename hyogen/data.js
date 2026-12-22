@@ -1,6 +1,7 @@
 window.COMICS = [
 {
 "id": "starving",
+"cat": "food",
 "keys": [
 "I'm starving!"
 ],
@@ -86,6 +87,7 @@ window.COMICS = [
 },
 {
 "id": "watchout",
+"cat": "feel",
 "keys": [
 "Watch out!"
 ],
@@ -170,6 +172,7 @@ window.COMICS = [
 },
 {
 "id": "myturn",
+"cat": "play",
 "keys": [
 "It's my turn."
 ],
@@ -254,6 +257,7 @@ window.COMICS = [
 },
 {
 "id": "taketime",
+"cat": "feel",
 "keys": [
 "Take your time."
 ],
@@ -339,6 +343,7 @@ window.COMICS = [
 },
 {
 "id": "imfull",
+"cat": "food",
 "keys": [
 "I'm full."
 ],
@@ -427,6 +432,7 @@ window.COMICS = [
 },
 {
 "id": "noway",
+"cat": "feel",
 "keys": [
 "No way!"
 ],
@@ -511,6 +517,7 @@ window.COMICS = [
 },
 {
 "id": "giveitatry",
+"cat": "play",
 "keys": [
 "Give it a try."
 ],
@@ -597,6 +604,7 @@ window.COMICS = [
 },
 {
 "id": "nevermind",
+"cat": "feel",
 "keys": [
 "Never mind."
 ],
@@ -682,6 +690,7 @@ window.COMICS = [
 },
 {
 "id": "cantwait",
+"cat": "feel",
 "keys": [
 "I can't wait!"
 ],
@@ -765,6 +774,7 @@ window.COMICS = [
 },
 {
 "id": "cheerup",
+"cat": "feel",
 "keys": [
 "Cheer up!"
 ],
@@ -846,6 +856,7 @@ window.COMICS = [
 },
 {
 "id": "helpyourself",
+"cat": "food",
 "keys": [
 "Help yourself."
 ],
@@ -934,6 +945,7 @@ window.COMICS = [
 },
 {
 "id": "catsanddogs",
+"cat": "out",
 "keys": [
 "It's raining cats and dogs."
 ],
@@ -1018,6 +1030,7 @@ window.COMICS = [
 },
 {
 "id": "sleeptight",
+"cat": "home",
 "keys": [
 "Sleep tight."
 ],
@@ -1102,6 +1115,7 @@ window.COMICS = [
 },
 {
 "id": "whatswrong",
+"cat": "feel",
 "keys": [
 "What's wrong?"
 ],
@@ -1186,6 +1200,7 @@ window.COMICS = [
 },
 {
 "id": "shuffle",
+"cat": "cards",
 "keys": [
 "I'll shuffle the cards."
 ],
@@ -1270,6 +1285,7 @@ window.COMICS = [
 },
 {
 "id": "deal",
+"cat": "cards",
 "keys": [
 "I'll deal the cards."
 ],
@@ -1357,6 +1373,7 @@ window.COMICS = [
 },
 {
 "id": "pairdown",
+"cat": "cards",
 "keys": [
 "I'll put this pair down."
 ],
@@ -1445,6 +1462,7 @@ window.COMICS = [
 },
 {
 "id": "discard",
+"cat": "cards",
 "keys": [
 "Discard your pairs."
 ],
@@ -1537,6 +1555,7 @@ window.COMICS = [
 },
 {
 "id": "messy",
+"cat": "home",
 "keys": [
 "You'll make the room messy."
 ],
@@ -1621,6 +1640,7 @@ window.COMICS = [
 },
 {
 "id": "pickup",
+"cat": "home",
 "keys": [
 "Do you want me to pick you up?"
 ],
@@ -1708,6 +1728,7 @@ window.COMICS = [
 },
 {
 "id": "goback",
+"cat": "out",
 "keys": [
 "Let's go back home.",
 "Come back here!",
@@ -1798,6 +1819,7 @@ window.COMICS = [
 },
 {
 "id": "oldmaid",
+"cat": "cards",
 "keys": [
 "Let's play Old Maid!",
 "I got the Joker!",
@@ -1885,6 +1907,7 @@ window.COMICS = [
 },
 {
 "id": "whoseturn",
+"cat": "cards",
 "keys": [
 "Whose turn is it?",
 "It's your turn.",
@@ -1975,6 +1998,7 @@ window.COMICS = [
 },
 {
 "id": "iwon",
+"cat": "cards",
 "keys": [
 "I'm out of cards!",
 "I win!",
@@ -2068,6 +2092,7 @@ window.COMICS = [
 },
 {
 "id": "speed",
+"cat": "cards",
 "keys": [
 "Which color do you want, red or black?",
 "Lay out four cards face up.",
@@ -2169,6 +2194,7 @@ window.COMICS = [
 },
 {
 "id": "whogoesfirst",
+"cat": "play",
 "keys": [
 "Let's do rock-paper-scissors to see who goes first!"
 ],
@@ -2257,6 +2283,7 @@ window.COMICS = [
 },
 {
 "id": "balloon",
+"cat": "play",
 "keys": [
 "Let go of the balloon!",
 "Let the balloon go!",
@@ -2341,6 +2368,7 @@ window.COMICS = [
 },
 {
 "id": "clay",
+"cat": "play",
 "keys": [
 "You hid something in the clay."
 ],
@@ -2426,6 +2454,7 @@ window.COMICS = [
 },
 {
 "id": "forreal",
+"cat": "play",
 "keys": [
 "This is a serious game!",
 "No holding back!",
@@ -2518,6 +2547,7 @@ window.COMICS = [
 },
 {
 "id": "timeyou",
+"cat": "play",
 "keys": [
 "I'll time you.",
 "Let's see how many minutes it takes!",
@@ -2612,6 +2642,7 @@ window.COMICS = [
 },
 {
 "id": "fingertips",
+"cat": "play",
 "keys": [
 "She pushes the pieces together with her fingertips."
 ],
@@ -2702,6 +2733,7 @@ window.COMICS = [
 },
 {
 "id": "sister",
+"cat": "home",
 "keys": [
 "Don't tease your sister.",
 "Don't be mean to your little sister."
@@ -2795,6 +2827,7 @@ window.COMICS = [
 },
 {
 "id": "dontdoit",
+"cat": "home",
 "keys": [
 "Please don't do it.",
 "No, I'll do it."
@@ -2889,6 +2922,7 @@ window.COMICS = [
 },
 {
 "id": "shoecabinet",
+"cat": "home",
 "keys": [
 "Put your shoes in the shoe cabinet."
 ],
@@ -2977,6 +3011,7 @@ window.COMICS = [
 },
 {
 "id": "standingup",
+"cat": "food",
 "keys": [
 "Don't eat standing up."
 ],
@@ -3066,6 +3101,7 @@ window.COMICS = [
 },
 {
 "id": "temperature",
+"cat": "home",
 "keys": [
 "Let's check your temperature with the thermometer.",
 "Put it under your arm."
@@ -3154,6 +3190,7 @@ window.COMICS = [
 },
 {
 "id": "treadmill",
+"cat": "out",
 "keys": [
 "They don't have treadmills at this store."
 ],
@@ -3236,3 +3273,4 @@ window.COMICS = [
 ]
 }
 ];
+window.CATS = [["cards", "🃏 トランプ"], ["play", "🎈 あそび"], ["feel", "😊 きもち"], ["food", "🍚 ごはん"], ["home", "🏠 おうち"], ["out", "🚶 おでかけ"]];

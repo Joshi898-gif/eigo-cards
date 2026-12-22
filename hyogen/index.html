@@ -33,6 +33,13 @@ h1{font-size:26px;margin:6px 0 2px;text-align:center}
 .setb{display:inline-block;font-size:12px;background:#7cc4ff;color:#0b3a66;border-radius:8px;padding:0 6px;margin-right:6px;vertical-align:middle;font-family:sans-serif}
 .card .lv{font-size:13px;color:#e0a100;margin-top:2px}
 .card .lv.new{color:#e2557a;font-weight:700}
+/* カテゴリー */
+.cats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 14px}
+.chip{border:2px solid #d9d2c3;background:#fff;border-radius:99px;padding:8px 14px;font-size:16px;font-weight:800;color:#1d3f72}
+.chip small{font-size:13px;color:#888;font-weight:700;margin-left:4px}
+.chip.on{background:#ffcd4f;border-color:#d9a300;color:#4a3500}.chip.on small{color:#6b5200}
+.sec{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:21px;font-weight:900;color:#1d3f72;margin:20px 4px 8px}
+.sec small{font-size:14px;color:#777;font-weight:700}
 /* まんが */
 .comic{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 @media (max-width:620px){.comic{grid-template-columns:1fr}}
@@ -87,8 +94,8 @@ h1{font-size:26px;margin:6px 0 2px;text-align:center}
 </head>
 <body>
 <div id="app"></div>
-<script src="data.js?v=20261222"></script>
-<script src="draw.js?v=20261222"></script>
+<script src="data.js?v=20261222b"></script>
+<script src="draw.js?v=20261222b"></script>
 <script>
 'use strict';
 const C = window.COMICS;
@@ -205,9 +212,18 @@ function progHTML() {
   <div class="leg"><span><i class="g"></i>おぼえた ${n[2]}</span><span><i class="s"></i>れんしゅうちゅう ${n[1]}</span><span><i class="z"></i>まだ ${n[0]}</span></div></div>`;
 }
 
+// ---------- カテゴリー ----------
+// CATS は [しるし, 名前] の ならび（data.js）。一覧は この 順に 分けて 出す。えらんだ カテゴリーは おぼえて おく
+const CATS = window.CATS || [];
+let cat = localStorage.getItem(STORE + '-cat') || 'all';
+if (!CATS.some((k) => k[0] === cat)) cat = 'all';
+const inCat = (k) => C.map((c, i) => i).filter((i) => C[i].cat === k);
+// いま 一覧に 出ている 順（「まえ・つぎ」も この 順）
+const order = (only) => (only && only !== 'all' ? inCat(only) : CATS.length ? CATS.flatMap((k) => inCat(k[0])) : C.map((c, i) => i));
+
 // ---------- 画面: いちらん ----------
 let curI = -1;   // いま 見ている まんが（-1 は いちらん）
-function home() {
+function home(keep) {
   stopAll(); curI = -1; if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   const due = dueList().length, seen = C.filter((c) => rec[c.id]).length;
   let h = `<div class="top"><a href="../">← えいごカード</a></div>
@@ -218,16 +234,21 @@ function home() {
   </div>
   ${progHTML()}
   ${seen ? '<p class="sub">★が 3つで「おぼえた」。べつの 日に せいかい すると ★が ふえるよ。</p>' : '<p class="sub">まず まんがを 1つ よんでね。よんだ まんがが クイズに でるよ。</p>'}
-  <div class="grid">`;
-  C.forEach((c, i) => {
-    const d = drawPanel(c.panels.find((p) => p.say.some((s) => s.key)));
-    h += `<button class="card" data-i="${i}"><div class="th">${d.svg}${state(c.id) === 2 ? '<span class="bdg">✓ おぼえた</span>' : ''}</div><div class="tx"><div class="en">${c.set ? '<span class="setb">セット</span>' : ''}${esc(c.title)}</div><div class="ja">${rb(c.ja)}</div>${stars(c.id)}</div></button>`;
+  <div class="cats"><button class="chip${cat === 'all' ? ' on' : ''}" data-c="all">ぜんぶ<small>${C.length}</small></button>${CATS.map((k) => `<button class="chip${cat === k[0] ? ' on' : ''}" data-c="${k[0]}">${esc(k[1])}<small>${inCat(k[0]).length}</small></button>`).join('')}</div>`;
+  const card = (i) => {
+    const c = C[i], d = drawPanel(c.panels.find((p) => p.say.some((s) => s.key)));
+    return `<button class="card" data-i="${i}"><div class="th">${d.svg}${state(c.id) === 2 ? '<span class="bdg">✓ おぼえた</span>' : ''}</div><div class="tx"><div class="en">${c.set ? '<span class="setb">セット</span>' : ''}${esc(c.title)}</div><div class="ja">${rb(c.ja)}</div>${stars(c.id)}</div></button>`;
+  };
+  (cat === 'all' ? CATS : CATS.filter((k) => k[0] === cat)).forEach((k) => {
+    const ids = inCat(k[0]), got = ids.filter((i) => state(C[i].id) === 2).length;
+    h += `<div class="sec">${esc(k[1])}<small>おぼえた ${got} / ${ids.length}</small></div><div class="grid">${ids.map(card).join('')}</div>`;
   });
-  h += '</div>';
+  if (!CATS.length) h += `<div class="grid">${C.map((c, i) => card(i)).join('')}</div>`;
   app.innerHTML = h;
   app.querySelectorAll('.card').forEach((b) => b.onclick = () => show(+b.dataset.i));
+  app.querySelectorAll('.chip').forEach((b) => b.onclick = () => { cat = b.dataset.c; localStorage.setItem(STORE + '-cat', cat); home(true); });
   const q = document.getElementById('qz'); if (q) q.onclick = () => quiz();
-  window.scrollTo(0, 0);
+  if (keep !== true) window.scrollTo(0, 0);
 }
 
 // ---------- 画面: まんが ----------
@@ -235,25 +256,28 @@ function show(i) {
   stopAll();
   const c = C[i]; markSeen(c.id);
   curI = i; location.hash = c.id;
+  // 「まえ・つぎ」は 一覧に 出ている 順。えらんだ カテゴリーに ない 話を 開いた ときは ぜんぶの 順
+  let od = order(cat); if (!od.includes(i)) od = order('all');
+  const at = od.indexOf(i), pv = od[at - 1], nx = od[at + 1];
   let h = `<div class="top"><button class="back" id="bk">← いちらん</button></div>
   <div class="head"><span class="en">${esc(c.title)}</span><span class="ja">${rb(c.ja)}</span></div>
   <div class="bar"><button class="btn blue" id="pa">▶ ぜんぶ きく</button><button class="btn gray${slow ? ' on' : ''}" id="sl">🐢 ゆっくり</button></div>
   <div class="comic">${c.panels.map((_, pi) => komaHTML(c, pi)).join('')}</div>
   <div class="note">💡 <b>${c.keys.map(esc).join('<br>')}</b><br>${rb(c.note)}</div>
   <div class="bar">
-    <button class="btn gray" id="pv" ${i ? '' : 'disabled'}>← まえ</button>
+    <button class="btn gray" id="pv" ${pv === undefined ? 'disabled' : ''}>← まえ</button>
     <button class="btn" id="qt">✏️ クイズ</button>
-    <button class="btn gray" id="nx" ${i < C.length - 1 ? '' : 'disabled'}>つぎ →</button>
+    <button class="btn gray" id="nx" ${nx === undefined ? 'disabled' : ''}>つぎ →</button>
   </div>
   <p class="sub">ふきだしを おすと きこえるよ。たんごを おすと その ことばだけ きこえるよ。</p>`;
   app.innerHTML = h;
   const comic = app.querySelector('.comic');
   bindBubbles(comic);
-  document.getElementById('bk').onclick = home;
+  document.getElementById('bk').onclick = () => home();
   document.getElementById('pa').onclick = () => playAll(comic, c);
   document.getElementById('sl').onclick = (e) => { slow = !slow; localStorage.setItem(STORE + '-slow', slow ? '1' : '0'); e.currentTarget.classList.toggle('on', slow); player.playbackRate = slow ? 0.75 : 1; };
-  document.getElementById('pv').onclick = () => show(i - 1);
-  document.getElementById('nx').onclick = () => show(i + 1);
+  document.getElementById('pv').onclick = () => show(pv);
+  document.getElementById('nx').onclick = () => show(nx);
   document.getElementById('qt').onclick = () => quiz([c.id]);
   window.scrollTo(0, 0);
 }
