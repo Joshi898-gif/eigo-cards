@@ -9,8 +9,10 @@ const PEOPLE = {
   m: { s: 1.28, dress: '#5cb85c', skirt: '#f3e3c3', hair: '#6b4226', kind: 'mom' },
   d: { s: 1.32, shirt: '#f0a030', pants: '#5a5f6a', hair: '#3b2a1a', kind: 'dad' },
   s: { s: 0.8, dress: '#ffc928', hair: '#7a4a2a', kind: 'girl' },   // 妹
+  f: { s: 1.0, dress: '#9b7bd4', hair: '#2d2d2d', kind: 'girl' },   // 学校の 友だち
+  o: { s: 1.2, dress: '#9575cd', skirt: '#ece4f5', hair: '#c9c9c9', kind: 'mom' },   // きんじょの おばあさん
 };
-const ITEMS = ['book','tissue','pizza','cake','pencil','present','icecream','cookie','redpen','strawberry','spider','juice','phone','deck','fan','fan7','balloon','joker','card1','thermo','stopwatch','clay','piece','teddy','rock','paper','scissors','none'];
+const ITEMS = ['book','tissue','pizza','cake','pencil','present','icecream','cookie','redpen','strawberry','spider','juice','phone','deck','fan','fan7','balloon','joker','card1','thermo','stopwatch','clay','piece','teddy','rock','paper','scissors','remote','bottle','bottleopen','randoseru','bucket','bucketpour','snowball','swimbag','pajamas','apple','tooth','coin500','four','none'];
 // トランプ 1 まい（中心 x,y）。f='back' は うら、それ以外は 数字（赤いハート）
 function card(x, y, rot, f) {
   const base = `<rect x="-8" y="-11" width="16" height="22" rx="2.5" fill="#fff" stroke="#3a3a3a" stroke-width="1.5"/>`;
@@ -67,6 +69,13 @@ function face(f) {
     case 'scared': return big(-9) + big(9) + brows(-3) + m.wavy +
       `<path d="M-12,-108 v6 M-6,-110 v6 M0,-110 v6" stroke="#6b8cff" stroke-width="2" stroke-linecap="round"/>`;
     case 'sneeze': return `<path d="M-13,-96 l7,3 l-7,3 M13,-96 l-7,3 l7,3" fill="none" stroke="${O}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>` + m.laugh;
+    case 'cold': return dot(-9) + dot(9) + brows(-3) + m.wavy +
+      `<path d="M-12,-108 v6 M-6,-110 v6 M0,-110 v6" stroke="#6b8cff" stroke-width="2" stroke-linecap="round"/>`;
+    case 'strain': return `<path d="M-13,-96 l7,3 l-7,3 M13,-96 l-7,3 l7,3" fill="none" stroke="${O}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<rect x="-7" y="${my - 3}" width="14" height="7" rx="2" fill="#fff" stroke="${O}" stroke-width="1.6"/><path d="M-2.4,${my - 3} v7 M2.4,${my - 3} v7" stroke="${O}" stroke-width="1.2"/>` +
+      `<ellipse cx="-15" cy="-85" rx="5" ry="3" fill="#ff5a5a" opacity=".6"/><ellipse cx="15" cy="-85" rx="5" ry="3" fill="#ff5a5a" opacity=".6"/>`;
+    case 'aah': return dot(-9) + dot(9) + `<ellipse cx="0" cy="${my + 1}" rx="8.5" ry="9" fill="#b03a3a" stroke="${O}" stroke-width="1.8"/><rect x="-5.5" y="${my - 7}" width="11" height="4" rx="1.2" fill="#fff"/><ellipse cx="0" cy="${my + 6}" rx="4.5" ry="2.6" fill="#ff8c8c"/>`;
+    case 'gap': return arcUp(-9) + arcUp(9) + `<path d="M-9,${my - 3} Q0,${my + 11} 9,${my - 3} Z" fill="#b03a3a" stroke="${O}" stroke-width="1.8"/><path d="M-8,${my - 2.4} H-1.8 V${my + 1.6} H-6.6 Z M1.8,${my - 2.4} H8 L6.6,${my + 1.6} H1.8 Z" fill="#fff"/>` + blush;
     default: return dot(-9) + dot(9) + m.smile;
   }
 }
@@ -130,6 +139,19 @@ function item(n) {
     case 'rock': return circ(0, -3, 8, SKIN, 1.8) + `<path d="M-5,-5 h10 M-5,-1 h10" stroke="${O}" stroke-width="1.2" opacity=".5"/>`;
     case 'paper': return [-34, -17, 0, 17, 34].map((a) => `<line x1="0" y1="0" x2="0" y2="-15" stroke="${O}" stroke-width="6.5" stroke-linecap="round" transform="rotate(${a})"/><line x1="0" y1="0" x2="0" y2="-15" stroke="${SKIN}" stroke-width="4" stroke-linecap="round" transform="rotate(${a})"/>`).join('') + circ(0, 0, 6.5, SKIN, 1.6);
     case 'scissors': return [-16, 16].map((a) => `<line x1="0" y1="0" x2="0" y2="-17" stroke="${O}" stroke-width="6.5" stroke-linecap="round" transform="rotate(${a})"/><line x1="0" y1="0" x2="0" y2="-17" stroke="${SKIN}" stroke-width="4" stroke-linecap="round" transform="rotate(${a})"/>`).join('') + circ(0, 0, 6.5, SKIN, 1.6);
+    case 'remote': return `<rect x="-5.5" y="-24" width="11" height="28" rx="3" fill="#eceff1" stroke="${O}" stroke-width="1.8"/><circle cx="0" cy="-18" r="2.4" fill="#e53935"/><rect x="-3" y="-12" width="6" height="3" rx="1" fill="#90a4ae"/><rect x="-3" y="-6" width="6" height="3" rx="1" fill="#90a4ae"/>`;
+    case 'bottle': case 'bottleopen': return `<g transform="translate(0,12) scale(1.25)"><rect x="-8" y="-14" width="16" height="30" rx="4" fill="#b3e5fc" stroke="${O}" stroke-width="1.6"/><rect x="-4" y="-21" width="8" height="8" fill="#b3e5fc" stroke="${O}" stroke-width="1.6"/><rect x="-8" y="-4" width="16" height="9" fill="#66bb6a"/><rect x="-8" y="-14" width="16" height="30" rx="4" fill="none" stroke="${O}" stroke-width="1.6"/>` +
+      (n === 'bottle' ? `<rect x="-5.5" y="-27" width="11" height="7" rx="1.5" fill="#1e88e5" stroke="${O}" stroke-width="1.5"/>` : '') + '</g>';
+    case 'randoseru': return `<rect x="-18" y="-22" width="36" height="40" rx="7" fill="#d32f2f" stroke="${O}" stroke-width="2"/><path d="M-18,-15 Q0,-28 18,-15 L18,4 Q0,11 -18,4 Z" fill="#ef5350" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><rect x="-3.5" y="5" width="7" height="9" rx="1.5" fill="#ffd54f" stroke="${O}" stroke-width="1.5"/><path d="M-12,-22 q0,-7 5,-7 M12,-22 q0,-7 -5,-7" fill="none" stroke="${O}" stroke-width="2"/>`;
+    case 'bucket': return `<path d="M-13,-10 Q0,-30 13,-10" fill="none" stroke="${O}" stroke-width="2"/><path d="M-14,-10 L14,-10 L10,12 L-10,12 Z" fill="#42a5f5" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><ellipse cx="0" cy="-10" rx="14" ry="3.5" fill="#bfe6ff" stroke="${O}" stroke-width="1.6"/>`;
+    case 'bucketpour': return `<path d="M12,-4 Q34,-2 40,26" fill="none" stroke="#1e88e5" stroke-width="12" stroke-linecap="round"/><path d="M12,-4 Q34,-2 40,26" fill="none" stroke="#6ec6ff" stroke-width="8" stroke-linecap="round"/><g transform="rotate(100)"><path d="M-14,-10 L14,-10 L10,12 L-10,12 Z" fill="#42a5f5" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><ellipse cx="0" cy="-10" rx="14" ry="3.5" fill="#bfe6ff" stroke="${O}" stroke-width="1.6"/></g>`;
+    case 'snowball': return `<circle cx="0" cy="-5" r="10" fill="#fff" stroke="${O}" stroke-width="2"/><path d="M-4,-1 q4,3 8,0" stroke="#c4d3e3" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+    case 'swimbag': return `<path d="M-8,6 Q0,-8 8,6" fill="none" stroke="${O}" stroke-width="2.2"/><rect x="-15" y="6" width="30" height="27" rx="5" fill="#b3e5fc" fill-opacity=".85" stroke="${O}" stroke-width="2"/><rect x="-10" y="18" width="20" height="10" rx="2" fill="#ffca28" stroke="${O}" stroke-width="1.3"/><path d="M-9,12 h7 m4,0 h7" stroke="#e91e63" stroke-width="4" stroke-linecap="round"/>`;
+    case 'pajamas': return `<rect x="-17" y="-10" width="34" height="20" rx="3" fill="#90caf9" stroke="${O}" stroke-width="2"/><path d="M-11,-10 v20 M-4,-10 v20 M4,-10 v20 M11,-10 v20" stroke="#fff" stroke-width="2" opacity=".8"/><path d="M-6,-10 L0,-3 L6,-10" fill="#fff" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>`;
+    case 'apple': return `<path d="M0,-12 q-2,-6 3,-8" stroke="#6d4c41" stroke-width="2" fill="none"/><path d="M0,-11 C-13,-17 -15,3 -6,9 Q0,12 6,9 C15,3 13,-17 0,-11 Z" fill="#e53935" stroke="${O}" stroke-width="1.8"/><path d="M3,-17 q7,-5 9,1 q-6,3 -9,-1 Z" fill="#43a047"/>`;
+    case 'tooth': return `<g transform="translate(0,-4) scale(1.15)"><path d="M-7,-9 Q0,-13 7,-9 Q10,-2 6,2 L4,10 L1,3 L-1,3 L-4,10 L-6,2 Q-10,-2 -7,-9 Z" fill="#fff" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/></g>`;
+    case 'coin500': return `<circle cx="0" cy="-5" r="12" fill="#ffd54f" stroke="${O}" stroke-width="2"/><circle cx="0" cy="-5" r="9" fill="none" stroke="#f9a825" stroke-width="1.4"/><text x="0" y="-1.5" font-size="9" font-weight="900" text-anchor="middle" fill="#8d6e00" font-family="sans-serif">500</text>`;
+    case 'four': return [-27, -9, 9, 27].map((a) => `<line x1="0" y1="0" x2="0" y2="-16" stroke="${O}" stroke-width="6.5" stroke-linecap="round" transform="rotate(${a})"/><line x1="0" y1="0" x2="0" y2="-16" stroke="${SKIN}" stroke-width="4" stroke-linecap="round" transform="rotate(${a})"/>`).join('') + circ(0, 1, 6, SKIN, 1.6);
     case 'fan7': return [-30, -10, 10, 30].map((a, i) => `<g transform="rotate(${a})">${card(0, -16, 0, ['7', '2', '7', 'Q'][i])}</g>`).join('');
     default: return '';
   }
@@ -144,12 +166,17 @@ const POSE = { // 右手, 左手（ローカル座標）
   carry: [[18, -50], [-18, -50]], carried: [[22, -56], [-14, -60]],
   shrug: [[28, -66], [-28, -66]], ride: [[34, -52], [30, -55]],
   underarm: [[9, -50], [-18, -40]],   // わきに はさむ
+  mouth: [[12, -70], [-18, -40]],     // 口に 手を あてる
+  pour: [[40, -100], [-18, -40]],     // バケツを 高く 上げる
+  wash: [[40, -84], [34, -76]],       // 手を あらう
 };
 function person(who, x, f, pose, extra) {
   const p = PEOPLE[who];
   const flip = extra.includes('flip');
   const it = extra.find((e) => ITEMS.includes(e));
   const wet = extra.includes('wet');
+  const coat = extra.includes('coat'), wrap = extra.includes('wrap'), longS = extra.includes('long'), rolled = extra.includes('rolled'), towel = extra.includes('towel');
+  const COAT = p.kind === 'boy' ? '#2e7d6b' : '#5c6bc0';
   if (pose === 'bed') { // ふとんの 中: 頭だけ
     const hx = x - 46, hy = G - 63;
     return `<g transform="translate(${hx},${hy + 92 * 0.9}) scale(0.9)">${head(p, f)}</g>` +
@@ -196,11 +223,20 @@ function person(who, x, f, pose, extra) {
     if (p.kind === 'boy') g += `<rect x="-14" y="-44" width="28" height="15" rx="2" fill="${p.pants}" stroke="${O}" stroke-width="2"/><rect x="-15" y="-67" width="30" height="25" rx="5" fill="${p.shirt}" stroke="${O}" stroke-width="2"/>`;
     else g += `<rect x="-15" y="-67" width="30" height="31" rx="5" fill="${p.shirt}" stroke="${O}" stroke-width="2"/><line x1="0" y1="-64" x2="0" y2="-38" stroke="${O}" stroke-width="1.2" opacity=".5"/>`;
   }
+  if (coat) g += `<path d="M-15,-68 L15,-68 L23,${hem + 6} L-23,${hem + 6} Z" fill="${COAT}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><line x1="0" y1="-62" x2="0" y2="${hem + 5}" stroke="${O}" stroke-width="1.4" opacity=".6"/><circle cx="5" cy="-52" r="2" fill="#ffd54f"/><circle cx="5" cy="-41" r="2" fill="#ffd54f"/>`;
+  if (wrap) g += `<path d="M-15,-66 L15,-66 L23,${hem + 5} L-23,${hem + 5} Z" fill="#fff" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><path d="M-15,-57 H15" stroke="#9fd0f5" stroke-width="3"/><path d="M4,-66 L-8,${hem + 5}" stroke="${O}" stroke-width="1.4" opacity=".5"/>`;
   // 腕
   let [hr, hl] = POSE[pose] || POSE.stand;
   if (pose === 'hold' && it === 'none') { hr = [9, -56]; hl = [-9, -58]; }
-  const arm = p.kind === 'mom' ? p.dress : SKIN;
+  const cloth = p.dress || p.shirt;
+  const arm = coat ? COAT : longS ? cloth : p.kind === 'mom' ? p.dress : SKIN;
   g += limb(-12, -62, hl[0], hl[1], arm, 5) + limb(12, -62, hr[0], hr[1], arm, 5);
+  if (rolled) { // そでを ひじまで まくった
+    const mid = (sx, h) => [r(sx + (h[0] - sx) * 0.45), r(-62 + (h[1] + 62) * 0.45)];
+    const a = mid(-12, hl), b = mid(12, hr);
+    g += limb(-12, -62, a[0], a[1], cloth, 6) + limb(12, -62, b[0], b[1], cloth, 6) + circ(a[0], a[1], 4.2, '#fff', 1.6) + circ(b[0], b[1], 4.2, '#fff', 1.6);
+  }
+  if (coat) g += `<path d="M-13,-67 Q0,-59 13,-67" stroke="${O}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M-13,-67 Q0,-59 13,-67" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>`;
   // 頭
   let hg = head(p, f);
   g += hg;
@@ -210,6 +246,8 @@ function person(who, x, f, pose, extra) {
     const at = pose === 'hold' ? [0, -52] : hr;
     g += `<g transform="translate(${at[0]},${at[1]})${flip ? ' scale(-1,1)' : ''}">${item(it)}</g>`;   // 左右を かえした 人でも 文字は 読める むきに
   }
+  if (towel) g += `<path d="M-15,-69 Q0,-58 15,-69 L18,-42 L9,-42 L8,-60 Q0,-55 -8,-60 L-9,-42 L-18,-42 Z" fill="#fff59d" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/><path d="M-17,-47 h8 M9,-47 h8" stroke="#f9a825" stroke-width="2"/>` +
+    `<path d="M-31,-78 q-4,6 0,9 q4,-3 0,-9 Z M31,-84 q-4,6 0,9 q4,-3 0,-9 Z" fill="#7cc4ff" stroke="#3d8fd6" stroke-width="1.2"/>`;
   if (wet) { // ジュースを かぶった
     g += `<g transform="translate(0,-121) rotate(180)"><path d="M-10,-12 L10,-12 L7,10 L-7,10 Z" fill="#fff" fill-opacity=".7" stroke="${O}" stroke-width="2"/></g>` +
       `<path d="M-22,-112 Q-28,-90 -24,-70 M22,-112 Q28,-92 25,-74" stroke="#ffa726" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"/>` +
@@ -266,6 +304,10 @@ function background(name) {
       [[245, 40], [258, 70], [292, 74], [270, 58]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="1.6" fill="#fff"/>`).join('');
     case 'snow': return rect(0, H, '#dfe8f2') + rect(210, 70, '#ffffff') + `<path d="M0,212 Q80,200 160,212 T320,210" stroke="#cfdbe8" stroke-width="3" fill="none"/>` +
       Array.from({ length: 26 }, (_, i) => `<circle cx="${(i * 53) % 320 + 6}" cy="${(i * 37) % 200 + 8}" r="${2 + (i % 3)}" fill="#fff" stroke="#c4d3e3" stroke-width=".8"/>`).join('');
+    case 'bath': return rect(0, H, '#dff3f7') + [50, 84, 118, 152, 186].map((yy) => `<path d="M0,${yy} H${W}" stroke="#c2e3ea" stroke-width="2"/>`).join('') +
+      [40, 80, 120, 160, 200, 240, 280].map((xx) => `<path d="M${xx},0 V215" stroke="#c2e3ea" stroke-width="2"/>`).join('') + rect(215, 65, '#b7d9e2') + `<path d="M0,215 H${W}" stroke="#8fbac6" stroke-width="3"/>`;
+    case 'pool': return rect(0, H, '#cdeeff') + cloud(70, 110, 0.8) + cloud(250, 120, 0.7) + rect(150, 22, '#f3e7c6') + `<path d="M0,150 H${W}" stroke="#d9c79c" stroke-width="3"/>` + rect(172, 108, '#5cc8f2') +
+      `<path d="M0,172 H${W}" stroke="#2f9fd0" stroke-width="3"/>` + [190, 206].map((yy, i) => `<path d="M${i * 20},${yy} q10,-5 20,0 t20,0 M${120 + i * 30},${yy} q10,-5 20,0 t20,0 M${230 - i * 10},${yy} q10,-5 20,0 t20,0" stroke="#d7f3ff" stroke-width="2.5" fill="none" stroke-linecap="round"/>`).join('');
     default: return rect(0, H, '#f4f4f4');
   }
 }
@@ -290,6 +332,55 @@ function cloud(x, y, s) {
 }
 
 // ---------- 部品 ----------
+// かんがえの ふきだし（中身を 入れる）
+function thinkb(inner) {
+  return `<circle cx="-50" cy="52" r="5" fill="#fff" stroke="${O}" stroke-width="1.8"/><circle cx="-38" cy="38" r="8" fill="#fff" stroke="${O}" stroke-width="1.8"/><ellipse cx="0" cy="0" rx="50" ry="36" fill="#fff" stroke="${O}" stroke-width="2"/>` + inner;
+}
+function snowman() {
+  return `<path d="M-22,-44 l-18,-12 m6,-2 l-2,8 M22,-44 l18,-12 m-6,-2 l2,8" stroke="#6d4c41" stroke-width="3.5" fill="none" stroke-linecap="round"/>` +
+    circ(0, -26, 27, '#fff') + circ(0, -68, 19, '#fff') +
+    `<path d="M-14,-84 L14,-84 L11,-104 L-11,-104 Z" fill="#42a5f5" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>` +
+    `<circle cx="-7" cy="-72" r="2.4" fill="${O}"/><circle cx="7" cy="-72" r="2.4" fill="${O}"/><path d="M0,-67 l14,3 l-14,3 Z" fill="#ff8f00" stroke="${O}" stroke-width="1.4"/>` +
+    `<circle cx="0" cy="-36" r="2.6" fill="${O}"/><circle cx="0" cy="-24" r="2.6" fill="${O}"/><circle cx="0" cy="-12" r="2.6" fill="${O}"/>`;
+}
+// ふろおけ。lv = 水の 高さ（0〜1）
+function tub(lv) {
+  const top = -58 + (1 - lv) * 46;
+  return `<path d="M-70,-62 H70 L62,-8 Q60,0 52,0 H-52 Q-60,0 -62,-8 Z" fill="#fff" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>` +
+    `<path d="M${-68 + (top + 62) * 0.15},${top} H${68 - (top + 62) * 0.15} L60,-9 Q59,-3 52,-3 H-52 Q-59,-3 -60,-9 Z" fill="#7fd0f5" opacity=".8"/>` +
+    `<path d="M${-56},${top} q8,-4 16,0 t16,0 t16,0 t16,0 t16,0 t16,0 t16,0" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".9"/>` +
+    `<rect x="-78" y="-70" width="156" height="11" rx="5.5" fill="#f5f5f5" stroke="${O}" stroke-width="2.5"/>`;
+}
+function faucet(run, len, base) {
+  return (run ? `<line x1="0" y1="2" x2="0" y2="${len}" stroke="#1e88e5" stroke-width="9" stroke-linecap="round"/><line x1="0" y1="2" x2="0" y2="${len}" stroke="#6ec6ff" stroke-width="5.5" stroke-linecap="round"/>` : '') +
+    `<path d="M-26,${base} V-18 Q-26,-30 -14,-30 H-10 Q0,-30 0,-20 V-4" fill="none" stroke="${O}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-26,${base} V-18 Q-26,-30 -14,-30 H-10 Q0,-30 0,-20 V-4" fill="none" stroke="#b0bec5" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<path d="M-32,-36 h12" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M-32,-36 h12" stroke="#ef5350" stroke-width="4" stroke-linecap="round"/>`;
+}
+// 口の 中を 大きく 見せる まる。mode: wiggle（1本 ぐらぐら）, 4（4本）, hang（ぬけそう）
+function toothzoom(mode) {
+  const tw = 15, xs = [-32, -16, 0, 16, 32];
+  const wig = (x, y) => `<path d="M${x - 12},${y - 6} q-5,6 0,12 M${x + 12},${y - 6} q5,6 0,12" stroke="#ffee58" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+  let t = '';
+  xs.forEach((x, i) => {
+    let rot = 0, dy = 0, mark = false;
+    if (mode === 'wiggle' && i === 2) { rot = 16; mark = true; }
+    if (mode === 'hang' && i === 2) { rot = 38; dy = 8; mark = true; }
+    if (mode === '4' && i !== 2) { rot = i % 2 ? -15 : 15; mark = true; }
+    t += `<g transform="translate(${x},${-14 + dy}) rotate(${rot})"><rect x="${-tw / 2}" y="-2" width="${tw}" height="21" rx="4.5" fill="#fff" stroke="${O}" stroke-width="1.8"/></g>`;
+    if (mark && mode !== '4') t += wig(x + (rot ? 3 : 0), 0 + dy);
+    if (mark && mode === '4') t += `<path d="M${x - 5},14 q5,6 10,0" stroke="#ffee58" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  });
+  return `<circle r="46" fill="#a83232" stroke="${O}" stroke-width="3"/><path d="M-44,-14 A46,46 0 0 1 44,-14 Z" fill="#ff9aa8"/><path d="M-37,27 A46,46 0 0 0 37,27 Q0,12 -37,27 Z" fill="#ff7f8f"/>` + t +
+    `<circle r="46" fill="none" stroke="${O}" stroke-width="3"/>`;
+}
+function fairy() {
+  return `<ellipse cx="-13" cy="-24" rx="13" ry="8" fill="#e1f5fe" stroke="#81d4fa" stroke-width="1.6" transform="rotate(28 -13 -24)"/><ellipse cx="13" cy="-24" rx="13" ry="8" fill="#e1f5fe" stroke="#81d4fa" stroke-width="1.6" transform="rotate(-28 13 -24)"/>` +
+    `<path d="M-4,-6 l-2,10 M4,-6 l2,10" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>` +
+    `<path d="M-6,-26 L6,-26 L11,-6 L-11,-6 Z" fill="#ce93d8" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>` +
+    `<path d="M6,-22 L20,-32" stroke="${O}" stroke-width="2" stroke-linecap="round"/><path transform="translate(22,-35) scale(.55)" d="M0,-14 L4,-4 L14,0 L4,4 L0,14 L-4,4 L-14,0 L-4,-4 Z" fill="#ffd54f" stroke="#f9a825" stroke-width="2"/>` +
+    circ(0, -35, 10, SKIN, 1.8) + `<path d="M-10,-37 Q-9,-48 0,-47 Q9,-48 10,-37 Q4,-42 0,-41 Q-4,-42 -10,-37 Z" fill="#ffcc80" stroke="${O}" stroke-width="1.4"/>` +
+    `<circle cx="-3.5" cy="-34" r="1.3" fill="${O}"/><circle cx="3.5" cy="-34" r="1.3" fill="${O}"/><path d="M-3,-30 q3,3 6,0" stroke="${O}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;
+}
 function prop(n, x, y, a) {
   const g = (s) => `<g transform="translate(${x},${y})">${s}</g>`;
   switch (n) {
@@ -371,6 +462,53 @@ function prop(n, x, y, a) {
     case 'thinktread': return g(`<circle cx="-50" cy="56" r="5" fill="#fff" stroke="${O}" stroke-width="1.8"/><circle cx="-38" cy="42" r="8" fill="#fff" stroke="${O}" stroke-width="1.8"/><ellipse cx="0" cy="0" rx="54" ry="38" fill="#fff" stroke="${O}" stroke-width="2"/><g transform="translate(-4,26) scale(.62)">${treadmill()}</g>`);
     case 'blockmess': return g([[-70, 0, -18, '#ef5350'], [-36, 0, 25, '#42a5f5'], [-4, -18, -40, '#ffca28'], [4, 0, 8, '#66bb6a'], [42, 0, -12, '#ab47bc'], [78, 0, 30, '#ff7043']].map(([bx, by, rt, col]) => `<rect x="-15" y="-20" width="30" height="20" fill="${col}" stroke="${O}" stroke-width="2" transform="translate(${bx},${by}) rotate(${rt} 0 -10)"/>`).join(''));
     case 'chair': return g(`<rect x="-20" y="-70" width="7" height="70" fill="#a0703c" stroke="${O}" stroke-width="2"/><rect x="-20" y="-30" width="40" height="7" fill="#a0703c" stroke="${O}" stroke-width="2"/><rect x="13" y="-23" width="7" height="23" fill="#a0703c" stroke="${O}" stroke-width="2"/>`);
+    case 'aircon': return g(`<rect x="-46" y="-15" width="92" height="30" rx="6" fill="#fff" stroke="${O}" stroke-width="2.2"/><path d="M-38,7 H38" stroke="#90a4ae" stroke-width="3.5" stroke-linecap="round"/><circle cx="35" cy="-5" r="3" fill="${a ? '#ff7043' : '#b0bec5'}"/>` +
+      (a ? (a === 'on' ? [-28, 0, 28] : [0]).map((wx) => `<path d="M${wx},22 q-6,7 0,14 q6,7 0,14" stroke="#ff8a65" stroke-width="${a === 'on' ? 4 : 3}" fill="none" stroke-linecap="round"/>`).join('') : ''));
+    case 'shiver': return g(`<path d="M-36,-12 l-6,5 l6,5 l-6,5 l6,5 M36,-12 l6,5 l-6,5 l6,5 l-6,5" stroke="#5aa9ff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`);
+    case 'coathook': return g(`<rect x="-34" y="-8" width="68" height="8" rx="3" fill="#a0703c" stroke="${O}" stroke-width="2"/><path d="M0,0 v6" stroke="${O}" stroke-width="3"/>` +
+      `<path d="M-22,10 l-12,34 l10,4 l6,-16 Z M22,10 l12,34 l-10,4 l-6,-16 Z" fill="#5c6bc0" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>` +
+      `<path d="M-15,6 L15,6 L22,66 L-22,66 Z" fill="#5c6bc0" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><line x1="0" y1="12" x2="0" y2="65" stroke="${O}" stroke-width="1.4" opacity=".6"/><circle cx="5" cy="24" r="2" fill="#ffd54f"/><circle cx="5" cy="38" r="2" fill="#ffd54f"/>` +
+      `<path d="M-13,7 Q0,15 13,7" stroke="${O}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M-13,7 Q0,15 13,7" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>`);
+    case 'peek': { const dx = +a || 40; return g(`<path d="M0,0 L${dx},38" stroke="#e53935" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/><path d="M${dx},38 l-10,-3 m10,3 l-3,-10" stroke="#e53935" stroke-width="3" stroke-linecap="round"/>`); }
+    case 'sdesk': return g(`<line x1="-24" y1="-50" x2="-24" y2="0" stroke="#78909c" stroke-width="5"/><line x1="24" y1="-50" x2="24" y2="0" stroke="#78909c" stroke-width="5"/><rect x="-28" y="-50" width="56" height="26" fill="#c9a679" stroke="${O}" stroke-width="2"/><rect x="-33" y="-59" width="66" height="9" rx="2" fill="#e3c79b" stroke="${O}" stroke-width="2"/>`);
+    case 'rows': return g([0, 1].map((i) => `<g transform="translate(${-94 * i},0)"><path d="M-4,0 Q-47,-34 -90,0" stroke="#e53935" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M-90,0 l3,-11 m-3,11 l11,-2" stroke="#e53935" stroke-width="3.5" stroke-linecap="round"/>` +
+      `<circle cx="-47" cy="-19" r="11" fill="#fff" stroke="#e53935" stroke-width="2.5"/><text x="-47" y="-14" font-size="15" font-weight="900" text-anchor="middle" fill="#e53935" font-family="sans-serif">${i + 1}</text></g>`).join(''));
+    case 'tv': return g(`<rect x="-34" y="-34" width="68" height="34" fill="#a0703c" stroke="${O}" stroke-width="2"/><rect x="-52" y="-104" width="104" height="70" rx="5" fill="#263238" stroke="${O}" stroke-width="2.5"/><rect x="-46" y="-98" width="92" height="58" fill="#2f3b6b"/>` +
+      `<g transform="translate(0,-76) scale(.62)" fill="#eceff1"><circle cx="-18" cy="4" r="13"/><circle cx="0" cy="-4" r="17"/><circle cx="20" cy="4" r="13"/><rect x="-18" y="4" width="38" height="13"/></g>` +
+      [[-26, -56], [-10, -50], [6, -57], [22, -50], [-18, -46], [14, -45], [36, -58], [-36, -48]].map(([fx, fy]) => `<circle cx="${fx}" cy="${fy}" r="3" fill="#fff"/>`).join('') +
+      `<circle cx="34" cy="-88" r="6" fill="#fff4b0"/><circle cx="37" cy="-90" r="5.5" fill="#2f3b6b"/>`);
+    case 'thinksnow': return g(thinkb(`<g transform="translate(0,26) scale(.52)">${snowman()}</g>`));
+    case 'snowman': return g(snowman());
+    case 'snowwin': return g(`<rect x="-46" y="-36" width="92" height="72" fill="#16204a" stroke="#c9b48a" stroke-width="5"/>` +
+      (a === 'few' ? [[-28, -14], [20, 8], [-8, 22]] : Array.from({ length: 22 }, (_, i) => [-40 + (i * 29) % 80, -30 + (i * 17) % 60])).map(([fx, fy]) => `<circle cx="${fx}" cy="${fy}" r="${a === 'few' ? 2.2 : 3}" fill="#fff"/>`).join('') +
+      `<line x1="0" y1="-36" x2="0" y2="36" stroke="#c9b48a" stroke-width="4"/><line x1="-46" y1="0" x2="46" y2="0" stroke="#c9b48a" stroke-width="4"/>`);
+    case 'tub': {
+      const lv = a === 'run' ? 0.4 : 1;
+      return g(tub(lv) + (a === 'run' ? `<g transform="translate(-34,-98)">${faucet(true, 98 - 58 + (1 - lv) * 46, 30)}</g>` : `<g transform="translate(-34,-98)">${faucet(false, 0, 30)}</g>`) +
+        (a === 'in' ? [[-40, -66, 7], [-28, -72, 5], [36, -67, 7], [48, -73, 4.5]].map(([bx, by, br]) => `<circle cx="${bx}" cy="${by}" r="${br}" fill="#fff" stroke="#9fd0f5" stroke-width="1.6"/>`).join('') : ''));
+    }
+    case 'steam': return g([-26, 0, 26].map((wx, i) => `<path d="M${wx},0 q-7,-9 0,-18 q7,-9 0,-18${i === 1 ? ' q-7,-9 0,-18' : ''}" stroke="#8fb3c0" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".85"/>`).join(''));
+    case 'thinktub': return g(thinkb(`<g transform="translate(4,14) scale(.5)"><path d="M-30,0 l-16,26 l-12,-2 M24,0 l22,20 l10,-8" stroke="${O}" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${tub(1)}<circle cx="-18" cy="-36" r="5" fill="${O}"/><circle cx="14" cy="-36" r="5" fill="${O}"/><path d="M-10,-22 q8,8 16,0" stroke="${O}" stroke-width="4" fill="none" stroke-linecap="round"/></g>` +
+      `<path d="M-40,-4 h12 M-42,8 h14 M-38,20 h10" stroke="${O}" stroke-width="2.2" stroke-linecap="round" opacity=".6"/>`));
+    case 'poolfront': return g(`<rect x="-160" y="-46" width="320" height="66" fill="#4fc3f7" opacity=".82"/><path d="M-160,-46 q10,-6 20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0" stroke="#e1f5fe" stroke-width="3.5" fill="none" stroke-linecap="round"/>` +
+      `<path d="M-130,-22 q10,-5 20,0 t20,0 M-20,-14 q10,-5 20,0 t20,0 M80,-24 q10,-5 20,0 t20,0" stroke="#d7f3ff" stroke-width="2.5" fill="none" stroke-linecap="round"/>`);
+    case 'splash': return g([[0, 0, 5], [16, -18, 6], [36, -26, 5], [56, -22, 6.5], [74, -8, 5], [28, -4, 4.5], [50, -2, 5.5], [66, 12, 4]].map(([dx, dy, rr]) => `<path transform="translate(${(a === 'l' ? -1 : 1) * dx},${dy}) scale(${rr / 5})" d="M0,-7 Q5,0 0,4 Q-5,0 0,-7 Z" fill="#6ec6ff" stroke="#1e88e5" stroke-width="1.4"/>`).join('') +
+      `<path d="M${a === 'l' ? 4 : -4},10 q${a === 'l' ? -36 : 36},-52 ${a === 'l' ? -78 : 78},-6" stroke="#6ec6ff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>`);
+    case 'sink': return g(`<rect x="-52" y="-70" width="104" height="70" fill="#eceff1" stroke="${O}" stroke-width="2"/><rect x="-44" y="-54" width="40" height="46" fill="none" stroke="#b0bec5" stroke-width="2"/><rect x="4" y="-54" width="40" height="46" fill="none" stroke="#b0bec5" stroke-width="2"/><rect x="-58" y="-80" width="116" height="11" rx="3" fill="#cfd8dc" stroke="${O}" stroke-width="2"/>` +
+      `<g transform="translate(-6,-104) scale(-1,1)">${faucet(a === 'on', 22, 26)}</g>`);
+    case 'pop': return g(`<path d="M-16,8 l-8,6 M0,12 v10 M16,8 l8,6 M-20,-6 h-10 M20,-6 h10" stroke="#ff7043" stroke-width="3" stroke-linecap="round"/><g transform="rotate(-25)"><rect x="-8" y="-12" width="16" height="10" rx="2" fill="#1e88e5" stroke="${O}" stroke-width="1.8"/></g>`);
+    case 'calendar': return g(`<rect x="-36" y="-46" width="72" height="88" rx="4" fill="#fff" stroke="${O}" stroke-width="2.2"/><path d="M-36,-26 V-42 Q-36,-46 -32,-46 H32 Q36,-46 36,-42 V-26 Z" fill="#ef5350" stroke="${O}" stroke-width="2.2"/><circle cx="-18" cy="-46" r="3.5" fill="#fff" stroke="${O}" stroke-width="1.6"/><circle cx="18" cy="-46" r="3.5" fill="#fff" stroke="${O}" stroke-width="1.6"/>` +
+      `<text x="0" y="16" font-size="46" font-weight="900" text-anchor="middle" fill="#3a3a3a" font-family="sans-serif">4</text>` +
+      [0, 1, 2, 3, 4].map((i) => `<ellipse cx="0" cy="-5" rx="3.2" ry="5" fill="#ffb7c9" stroke="#f06292" stroke-width=".8" transform="translate(0,31) rotate(${i * 72})"/>`).join('') + `<circle cx="0" cy="31" r="1.8" fill="#ffd54f"/>`);
+    case 'sakura': return g(`<path d="M-8,0 L-5,-74 L5,-74 L8,0 Z" fill="#8d6e63" stroke="${O}" stroke-width="2"/>` +
+      [[0, -104, 36], [-30, -84, 24], [30, -86, 25]].map(([cx, cy, rr]) => `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="#ffc1d6" stroke="${O}" stroke-width="2"/>`).join('') + `<circle cx="0" cy="-92" r="30" fill="#ffc1d6"/>` +
+      [[-16, -108], [12, -112], [-2, -90], [24, -84], [-28, -82]].map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="3.2" fill="#ff8fb1"/>`).join('') +
+      [[44, -50, 20], [58, -22, -30], [-44, -40, 50], [36, -4, 70]].map(([cx, cy, rt]) => `<ellipse cx="${cx}" cy="${cy}" rx="3" ry="5" fill="#ffb7c9" stroke="#f06292" stroke-width=".8" transform="rotate(${rt} ${cx} ${cy})"/>`).join(''));
+    case 'toothzoom': return g(toothzoom(a));
+    case 'thinktooth': return g(thinkb(`<path d="M-30,24 Q0,2 30,24 Z" fill="#ff9aa8" stroke="${O}" stroke-width="1.8"/><g transform="translate(0,2) scale(1.25)"><path d="M-7,-9 Q0,-13 7,-9 Q9,-2 7,6 L-7,6 Q-9,-2 -7,-9 Z" fill="#fff" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/></g>` +
+      `<path d="M-28,2 v-16 m-6,6 l6,-7 l6,7 M28,2 v-16 m-6,6 l6,-7 l6,7" stroke="#43a047" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`));
+    case 'fairy': return g(fairy());
+    case 'itm': return g(item(a));
     case 'bench': return g(`<rect x="-60" y="-32" width="120" height="8" rx="3" fill="#a0703c" stroke="${O}" stroke-width="2"/><rect x="-60" y="-62" width="120" height="8" rx="3" fill="#a0703c" stroke="${O}" stroke-width="2"/><line x1="-50" y1="-62" x2="-50" y2="0" stroke="${O}" stroke-width="4"/><line x1="50" y1="-62" x2="50" y2="0" stroke="${O}" stroke-width="4"/>`);
     default: return '';
   }

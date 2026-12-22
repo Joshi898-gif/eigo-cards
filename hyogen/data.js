@@ -3101,7 +3101,7 @@ window.COMICS = [
 },
 {
 "id": "temperature",
-"cat": "home",
+"cat": "body",
 "keys": [
 "Let's check your temperature with the thermometer.",
 "Put it under your arm."
@@ -3271,6 +3271,1399 @@ window.COMICS = [
 ]
 }
 ]
+},
+{
+"id": "heater",
+"cat": "home",
+"keys": [
+"It's cold in here.",
+"Let's turn on the heater.",
+"Can you turn down the heat?"
+],
+"title": "Let's turn on the heater.",
+"set": true,
+"nomix": false,
+"ja": "だんぼうを つけよう",
+"note": "heater は「だんぼう」。turn on は「つける」、turn down は「よわく する」。in here は「この へやの {中|なか}」。",
+"panels": [
+{
+"bg": "room",
+"els": [
+"aircon:60:128",
+"g:150:cold:hold:none",
+"shiver:150:212"
+],
+"say": [
+{
+"who": "g",
+"en": "Oh, it's cold in here.",
+"ja": "うう、この へや、さむいね。",
+"key": true,
+"k": 0,
+"a": "l_heater_1_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"aircon:60:128",
+"g:140:cold:hold:none",
+"shiver:140:212",
+"m:255:smile:give:remote:flip"
+],
+"say": [
+{
+"who": "m",
+"en": "Let's turn on the heater.",
+"ja": "だんぼうを つけようね。",
+"key": true,
+"k": 1,
+"a": "l_heater_2_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"aircon:60:128:on",
+"g:150:tired:stand",
+"blush:150:181",
+"sweat:186:160",
+"m:258:surprised:stand:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "Now it's too hot! Can you turn down the heat?",
+"ja": "こんどは あつすぎる！だんぼうを よわく して くれる？",
+"key": true,
+"k": 2,
+"a": "l_heater_3_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"aircon:60:128:low",
+"g:150:happy:cheer",
+"m:258:smile:give:remote:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "Thank you! Now it's just right.",
+"ja": "ありがとう！ちょうど いい。",
+"key": false,
+"k": -1,
+"a": "l_heater_4_1"
+}
+]
+}
+]
+},
+{
+"id": "coat",
+"cat": "home",
+"keys": [
+"It's warm in here.",
+"Why don't you take off your coat?"
+],
+"title": "Why don't you take off your coat?",
+"set": true,
+"nomix": false,
+"ja": "コートを ぬいだら？",
+"note": "Why don't you ...? は「…したら どう？」と すすめる {言|い}い{方|かた}。take off は「ぬぐ」。warm は「あたたかい」。",
+"panels": [
+{
+"bg": "snow",
+"els": [
+"house:238:265",
+"g:100:cold:walk:coat"
+],
+"say": [
+{
+"who": "g",
+"en": "It's freezing outside!",
+"ja": "{外|そと}は すごく さむい！",
+"key": false,
+"k": -1,
+"a": "l_coat_1_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"door:40:265",
+"g:130:smile:stand:coat",
+"m:250:smile:wave:flip"
+],
+"say": [
+{
+"who": "m",
+"en": "Welcome home. It's warm in here.",
+"ja": "おかえり。へやの {中|なか}は あたたかいよ。",
+"key": true,
+"k": 0,
+"a": "l_coat_2_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"g:120:tired:stand:coat",
+"blush:120:181",
+"sweat:156:160",
+"m:250:smile:point:flip"
+],
+"say": [
+{
+"who": "m",
+"en": "Why don't you take off your coat?",
+"ja": "コートを ぬいだら？",
+"key": true,
+"k": 1,
+"a": "l_coat_3_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"coathook:60:118",
+"g:150:happy:cheer",
+"m:258:smile:stand:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "That feels much better!",
+"ja": "ふう、すっきり！",
+"key": false,
+"k": -1,
+"a": "l_coat_4_1"
+}
+]
+}
+]
+},
+{
+"id": "carddown",
+"cat": "cards",
+"keys": [
+"Who goes first?",
+"Let's decide by rock-paper-scissors.",
+"Put your card down.",
+"No peeking!"
+],
+"title": "Put your card down.",
+"set": true,
+"nomix": false,
+"ja": "カードを {出|だ}してね",
+"note": "decide は「きめる」。put ... down は「{下|した}に おく」＝カードを {出|だ}す こと。peek は「こっそり {見|み}る」。No peeking! で「{見|み}ちゃ だめ！」。",
+"panels": [
+{
+"bg": "room",
+"els": [
+"table:160:265",
+"decktable:160:203",
+"b:80:smile:shrug",
+"g:240:smile:stand:flip"
+],
+"say": [
+{
+"who": "b",
+"en": "Who goes first?",
+"ja": "どっちが {先|さき}？",
+"key": true,
+"k": 0,
+"a": "l_carddown_1_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"b:90:happy:give:rock",
+"g:230:happy:give:scissors:flip",
+"sparkle:160:125"
+],
+"say": [
+{
+"who": "g",
+"en": "Let's decide by rock-paper-scissors.",
+"ja": "じゃんけんで きめよう。",
+"key": true,
+"k": 1,
+"a": "l_carddown_2_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"table:160:265",
+"cardpile:160:203",
+"b:80:worried:hold:fan",
+"g:240:smile:point:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "You won. Put your card down.",
+"ja": "かったね。カードを {出|だ}して。",
+"key": true,
+"k": 2,
+"a": "l_carddown_3_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"table:160:265",
+"cardpile:118:203",
+"b:172:happy:stand",
+"peek:190:174:34",
+"g:250:angry:hold:fan:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "Hey! No peeking!",
+"ja": "ちょっと！{見|み}ちゃ だめ！",
+"key": true,
+"k": 3,
+"a": "l_carddown_4_1"
+}
+]
+}
+]
+},
+{
+"id": "tworows",
+"cat": "school",
+"keys": [
+"She's sitting two rows behind me."
+],
+"title": "She's sitting two rows behind me.",
+"set": false,
+"nomix": false,
+"ja": "わたしの 2つ うしろの せきに すわってるよ。",
+"note": "row は せきの「れつ」。two rows behind me で「わたしの 2れつ うしろ」。1つ うしろなら one row behind me。",
+"panels": [
+{
+"bg": "room",
+"els": [
+"g:100:happy:stand",
+"m:240:smile:stand:flip"
+],
+"say": [
+{
+"who": "m",
+"en": "Where does your friend sit in class?",
+"ja": "お{友|とも}だちは きょうしつの どこに すわってるの？",
+"key": false,
+"k": -1,
+"a": "l_tworows_1_1"
+}
+]
+},
+{
+"bg": "school",
+"els": [
+"f:62:smile:sit",
+"sdesk:62:265",
+"b:156:smile:sit",
+"sdesk:156:265",
+"g:250:happy:sit",
+"sdesk:250:265",
+"rows:250:150"
+],
+"say": [
+{
+"who": "g",
+"en": "She's sitting two rows behind me.",
+"ja": "わたしの 2つ うしろの せきに すわってるよ。",
+"key": true,
+"k": 0,
+"a": "l_tworows_2_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"g:100:happy:stand",
+"m:240:happy:stand:flip"
+],
+"say": [
+{
+"who": "m",
+"en": "Two rows? That's close!",
+"ja": "2れつ うしろ？ちかいね！",
+"key": false,
+"k": -1,
+"a": "l_tworows_3_1"
+}
+]
+},
+{
+"bg": "school",
+"els": [
+"f:62:happy:wave",
+"sdesk:62:265",
+"b:156:smile:sit",
+"sdesk:156:265",
+"g:250:happy:wave:flip",
+"sdesk:250:265"
+],
+"say": [
+{
+"who": "g",
+"en": "Yes! We wave to each other.",
+"ja": "うん！いつも {手|て}を ふりあうの。",
+"key": false,
+"k": -1,
+"a": "l_tworows_4_1"
+}
+]
+}
+]
+},
+{
+"id": "justate",
+"cat": "food",
+"keys": [
+"You just ate, didn't you?",
+"You ate a little while ago, didn't you?"
+],
+"title": "You just ate, didn't you?",
+"set": true,
+"nomix": false,
+"ja": "さっき {食|た}べたでしょ？",
+"note": "just ate は「たった{今|いま} {食|た}べた」。a little while ago は「{少|すこ}し {前|まえ}に」。さいごの didn't you? は「…でしょ？」と たしかめる {言|い}い{方|かた}。",
+"panels": [
+{
+"bg": "kitchen",
+"els": [
+"table:160:265",
+"plate:160:203",
+"b:70:happy:cheer",
+"m:255:smile:stand:flip"
+],
+"say": [
+{
+"who": "b",
+"en": "Mom, I'm hungry!",
+"ja": "ママ、おなか すいた！",
+"key": false,
+"k": -1,
+"a": "l_justate_1_1"
+}
+]
+},
+{
+"bg": "kitchen",
+"els": [
+"table:160:265",
+"plate:160:203",
+"b:70:smile:stand",
+"m:255:surprised:point:flip"
+],
+"say": [
+{
+"who": "m",
+"en": "What? You just ate, didn't you?",
+"ja": "えっ？{今|いま} {食|た}べた ばかりでしょ？",
+"key": true,
+"k": 0,
+"a": "l_justate_2_1"
+}
+]
+},
+{
+"bg": "kitchen",
+"els": [
+"clock:165:125",
+"b:100:tired:hold:none",
+"m:245:worried:stand:flip"
+],
+"say": [
+{
+"who": "b",
+"en": "I'm hungry again...",
+"ja": "また おなか すいた…",
+"key": false,
+"k": -1,
+"a": "l_justate_3_1"
+}
+]
+},
+{
+"bg": "kitchen",
+"els": [
+"clock:165:125",
+"b:100:laugh:stand",
+"growl:118:222",
+"m:245:surprised:shrug:flip"
+],
+"say": [
+{
+"who": "m",
+"en": "You ate a little while ago, didn't you?",
+"ja": "{少|すこ}し {前|まえ}に {食|た}べたでしょ？",
+"key": true,
+"k": 1,
+"a": "l_justate_4_1"
+}
+]
+}
+]
+},
+{
+"id": "snow",
+"cat": "out",
+"keys": [
+"It's going to snow tonight.",
+"There will be snow on the ground tomorrow morning.",
+"I don't think it's snowing that much."
+],
+"title": "It's going to snow tonight.",
+"set": true,
+"nomix": false,
+"ja": "こんや {雪|ゆき}が ふるよ",
+"note": "It's going to ... は「これから …しそう」。snow on the ground は「じめんに つもった {雪|ゆき}」。that much は「そんなに たくさん」。",
+"panels": [
+{
+"bg": "room",
+"els": [
+"tv:66:265:snow",
+"g:160:happy:stand",
+"d:258:smile:point:flip"
+],
+"say": [
+{
+"who": "d",
+"en": "It's going to snow tonight.",
+"ja": "こんや {雪|ゆき}が ふるよ。",
+"key": true,
+"k": 0,
+"a": "l_snow_1_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"g:80:happy:cheer",
+"thinksnow:172:148",
+"d:262:smile:stand:flip"
+],
+"say": [
+{
+"who": "d",
+"en": "There will be snow on the ground tomorrow morning.",
+"ja": "あしたの {朝|あさ}は {雪|ゆき}が つもってるよ。",
+"key": true,
+"k": 1,
+"a": "l_snow_2_1"
+}
+]
+},
+{
+"bg": "night",
+"els": [
+"snowwin:90:150:few",
+"g:215:sad:stand:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "I don't think it's snowing that much.",
+"ja": "そんなに ふってないと {思|おも}うな。",
+"key": true,
+"k": 2,
+"a": "l_snow_3_1"
+}
+]
+},
+{
+"bg": "snow",
+"els": [
+"snowman:235:265",
+"g:105:happy:cheer:coat"
+],
+"say": [
+{
+"who": "g",
+"en": "Wow! Look at all the snow!",
+"ja": "わあ！{雪|ゆき}が いっぱい！",
+"key": false,
+"k": -1,
+"a": "l_snow_4_1"
+}
+]
+}
+]
+},
+{
+"id": "bath",
+"cat": "bath",
+"keys": [
+"I'm running the bath right now.",
+"I'm filling the bathtub."
+],
+"title": "I'm running the bath right now.",
+"set": true,
+"nomix": false,
+"ja": "{今|いま} おふろを {入|い}れてるよ",
+"note": "run the bath は「おふろに おゆを {入|い}れる」。run は「{走|はし}る」だけじゃ なくて、{水|みず}を {出|だ}す ときにも つかうよ。fill は「いっぱいに する」、bathtub は「ふろおけ」。",
+"panels": [
+{
+"bg": "room",
+"els": [
+"g:100:happy:stand",
+"m:240:smile:stand:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "Mom, can I take a bath now?",
+"ja": "ママ、もう おふろに {入|はい}って いい？",
+"key": false,
+"k": -1,
+"a": "l_bath_1_1"
+}
+]
+},
+{
+"bg": "bath",
+"els": [
+"tub:110:265:run",
+"m:252:smile:point:flip"
+],
+"say": [
+{
+"who": "m",
+"en": "Not yet. I'm running the bath right now.",
+"ja": "まだよ。{今|いま} おふろを {入|い}れてるの。",
+"key": true,
+"k": 0,
+"a": "l_bath_2_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"g:90:surprised:stand",
+"thinktub:215:132"
+],
+"say": [
+{
+"who": "g",
+"en": "Running? Is the bath running away?",
+"ja": "{走|はし}ってる？おふろが にげちゃうの？",
+"key": false,
+"k": -1,
+"a": "l_bath_3_1"
+}
+]
+},
+{
+"bg": "bath",
+"els": [
+"tub:110:265:full",
+"steam:110:188",
+"m:252:laugh:stand:flip"
+],
+"say": [
+{
+"who": "m",
+"en": "No, no! I'm filling the bathtub.",
+"ja": "ちがう、ちがう！おふろに おゆを ためてるの。",
+"key": true,
+"k": 1,
+"a": "l_bath_4_1"
+}
+]
+}
+]
+},
+{
+"id": "pool",
+"cat": "out",
+"keys": [
+"I just got back from having fun at the pool."
+],
+"title": "I just got back from having fun at the pool.",
+"set": false,
+"nomix": false,
+"ja": "プールで あそんで、{今|いま} {帰|かえ}って きた ところ。",
+"note": "just got back は「たった{今|いま} {帰|かえ}って きた」。have fun は「たのしく あそぶ」。",
+"panels": [
+{
+"bg": "pool",
+"els": [
+"g:150:laugh:cheer",
+"poolfront:160:265",
+"splash:205:200"
+],
+"say": [
+{
+"who": "g",
+"en": "Yay! This is so much fun!",
+"ja": "わーい！すっごく たのしい！",
+"key": false,
+"k": -1,
+"a": "l_pool_1_1"
+}
+]
+},
+{
+"bg": "outside",
+"els": [
+"house:245:265",
+"g:105:happy:walk:swimbag:towel"
+],
+"say": [
+{
+"who": "g",
+"en": "That was great. Time to go home.",
+"ja": "たのしかった。そろそろ {帰|かえ}ろう。",
+"key": false,
+"k": -1,
+"a": "l_pool_2_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"door:40:265",
+"g:125:happy:wave:towel",
+"d:250:smile:stand:flip"
+],
+"say": [
+{
+"who": "d",
+"en": "Welcome back! Where have you been?",
+"ja": "おかえり！どこに {行|い}ってたの？",
+"key": false,
+"k": -1,
+"a": "l_pool_3_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"g:110:happy:hold:swimbag:towel",
+"d:250:happy:stand:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "I just got back from having fun at the pool.",
+"ja": "プールで あそんで、{今|いま} {帰|かえ}って きた ところ。",
+"key": true,
+"k": 0,
+"a": "l_pool_4_1"
+}
+]
+}
+]
+},
+{
+"id": "splash",
+"cat": "play",
+"keys": [
+"I'm going to splash you!",
+"Don't splash me!",
+"Don't pour water on me!",
+"Don't throw snow at me!"
+],
+"title": "Don't splash me!",
+"set": true,
+"nomix": false,
+"ja": "{水|みず}を かけないで！",
+"note": "splash は「{水|みず}を バシャッと かける」。pour は「ざーっと そそぐ」。throw は「なげる」。Don't ... で「…しないで」。",
+"panels": [
+{
+"bg": "pool",
+"els": [
+"b:95:laugh:cheer",
+"g:232:surprised:stand:flip",
+"poolfront:160:265"
+],
+"say": [
+{
+"who": "b",
+"en": "I'm going to splash you!",
+"ja": "{水|みず}を かけちゃうぞ！",
+"key": true,
+"k": 0,
+"a": "l_splash_1_1"
+}
+]
+},
+{
+"bg": "pool",
+"els": [
+"b:90:laugh:give",
+"g:236:scared:cry:flip",
+"poolfront:160:265",
+"splash:138:196"
+],
+"say": [
+{
+"who": "g",
+"en": "Stop! Don't splash me!",
+"ja": "やめて！{水|みず}を かけないで！",
+"key": true,
+"k": 1,
+"a": "l_splash_2_1"
+}
+]
+},
+{
+"bg": "bath",
+"els": [
+"g:205:scared:duck:flip",
+"b:105:laugh:pour:bucketpour"
+],
+"say": [
+{
+"who": "g",
+"en": "Don't pour water on me!",
+"ja": "{水|みず}を ざーっと かけないで！",
+"key": true,
+"k": 2,
+"a": "l_splash_3_1"
+}
+]
+},
+{
+"bg": "snow",
+"els": [
+"b:92:laugh:wave:snowball:coat",
+"g:232:scared:cry:flip:coat"
+],
+"say": [
+{
+"who": "g",
+"en": "Don't throw snow at me!",
+"ja": "{雪|ゆき}を なげないで！",
+"key": true,
+"k": 3,
+"a": "l_splash_4_1"
+}
+]
+}
+]
+},
+{
+"id": "sleeves",
+"cat": "bath",
+"keys": [
+"Roll up your sleeves."
+],
+"title": "Roll up your sleeves.",
+"set": false,
+"nomix": false,
+"ja": "そでを まくってね。",
+"note": "sleeve は「そで」。roll up は「くるくる まきあげる」。{手|て}を あらう {前|まえ}や、えのぐを つかう {前|まえ}に {言|い}うよ。",
+"panels": [
+{
+"bg": "kitchen",
+"els": [
+"sink:245:265",
+"g:110:happy:cheer:long"
+],
+"say": [
+{
+"who": "g",
+"en": "I'm going to wash my hands!",
+"ja": "{手|て}を あらうよ！",
+"key": false,
+"k": -1,
+"a": "l_sleeves_1_1"
+}
+]
+},
+{
+"bg": "kitchen",
+"els": [
+"g:110:smile:stand:long",
+"m:245:worried:point:flip"
+],
+"say": [
+{
+"who": "m",
+"en": "Wait! Roll up your sleeves.",
+"ja": "まって！そでを まくってね。",
+"key": true,
+"k": 0,
+"a": "l_sleeves_2_1"
+}
+]
+},
+{
+"bg": "kitchen",
+"els": [
+"g:110:smile:hold:none:rolled",
+"m:245:smile:stand:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "Like this?",
+"ja": "こう？",
+"key": false,
+"k": -1,
+"a": "l_sleeves_3_1"
+}
+]
+},
+{
+"bg": "kitchen",
+"els": [
+"sink:248:265:on",
+"g:192:happy:wash:rolled",
+"sparkle:95:160"
+],
+"say": [
+{
+"who": "g",
+"en": "Now my sleeves won't get wet!",
+"ja": "これで そでが ぬれないね！",
+"key": false,
+"k": -1,
+"a": "l_sleeves_4_1"
+}
+]
+}
+]
+},
+{
+"id": "cap",
+"cat": "home",
+"keys": [
+"This bottle cap is really tight.",
+"This cap won't come off."
+],
+"title": "This cap won't come off.",
+"set": true,
+"nomix": false,
+"ja": "ふたが あかない",
+"note": "cap は ペットボトルや びんの「ふた」。tight は「きつい・かたい」。won't come off は「どうしても {取|と}れない」。",
+"panels": [
+{
+"bg": "kitchen",
+"els": [
+"b:150:strain:hold:bottle",
+"sweat:190:160"
+],
+"say": [
+{
+"who": "b",
+"en": "This bottle cap is really tight.",
+"ja": "この ふた、すごく かたい。",
+"key": true,
+"k": 0,
+"a": "l_cap_1_1"
+}
+]
+},
+{
+"bg": "kitchen",
+"els": [
+"b:95:tired:give:bottle",
+"d:245:smile:stand:flip"
+],
+"say": [
+{
+"who": "b",
+"en": "Dad, this cap won't come off.",
+"ja": "パパ、この ふた、あかないよ。",
+"key": true,
+"k": 1,
+"a": "l_cap_2_1"
+}
+]
+},
+{
+"bg": "kitchen",
+"els": [
+"b:80:worried:stand",
+"d:225:strain:hold:bottle:flip",
+"sweat:268:128"
+],
+"say": [
+{
+"who": "d",
+"en": "Let me try. Wow, it's really tight!",
+"ja": "かして。うわ、ほんとうに かたい！",
+"key": false,
+"k": -1,
+"a": "l_cap_3_1"
+}
+]
+},
+{
+"bg": "kitchen",
+"els": [
+"b:55:surprised:stand",
+"d:150:smile:stand",
+"m:262:smile:hold:bottleopen:flip",
+"pop:206:146"
+],
+"say": [
+{
+"who": "m",
+"en": "Got it! It's open.",
+"ja": "はい、あいたよ。",
+"key": false,
+"k": -1,
+"a": "l_cap_4_1"
+}
+]
+}
+]
+},
+{
+"id": "april",
+"cat": "school",
+"keys": [
+"I'm starting elementary school in April.",
+"She'll be in first grade in April."
+],
+"title": "I'm starting elementary school in April.",
+"set": true,
+"nomix": false,
+"ja": "{4月|しがつ}から {小学生|しょうがくせい}だよ",
+"note": "elementary school は「{小学校|しょうがっこう}」。first grade は「{1年生|いちねんせい}」。in April は「{4月|しがつ}に」。",
+"panels": [
+{
+"bg": "room",
+"els": [
+"g:120:happy:hold:randoseru",
+"m:248:smile:stand:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "Look! My new school backpack!",
+"ja": "{見|み}て！あたらしい ランドセル！",
+"key": false,
+"k": -1,
+"a": "l_april_1_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"calendar:232:165",
+"g:110:happy:cheer"
+],
+"say": [
+{
+"who": "g",
+"en": "I'm starting elementary school in April.",
+"ja": "{4月|しがつ}に {小学校|しょうがっこう}に {入|はい}るよ。",
+"key": true,
+"k": 0,
+"a": "l_april_2_1"
+}
+]
+},
+{
+"bg": "park",
+"els": [
+"sakura:40:265",
+"o:100:happy:stand",
+"g:185:smile:hold:randoseru",
+"m:272:smile:stand:flip"
+],
+"say": [
+{
+"who": "o",
+"en": "My, you've gotten so big!",
+"ja": "まあ、{大|おお}きく なったね！",
+"key": false,
+"k": -1,
+"a": "l_april_3_1"
+}
+]
+},
+{
+"bg": "park",
+"els": [
+"sakura:40:265",
+"o:100:happy:stand",
+"g:185:happy:cheer",
+"m:272:smile:stand:flip"
+],
+"say": [
+{
+"who": "m",
+"en": "She'll be in first grade in April.",
+"ja": "{4月|しがつ}から {1年生|いちねんせい}なんです。",
+"key": true,
+"k": 1,
+"a": "l_april_4_1"
+}
+]
+}
+]
+},
+{
+"id": "clothes",
+"cat": "bath",
+"keys": [
+"Take off your clothes.",
+"Put on your clothes."
+],
+"title": "Put on your clothes.",
+"set": true,
+"nomix": false,
+"ja": "ふくを きてね",
+"note": "take off は「ぬぐ」、put on は「きる」。くつや ぼうしにも つかえるよ。clothes は「ふく」。",
+"panels": [
+{
+"bg": "bath",
+"els": [
+"tub:92:265:full",
+"steam:92:188",
+"g:200:happy:cheer",
+"m:275:smile:point:flip"
+],
+"say": [
+{
+"who": "m",
+"en": "Bath time! Take off your clothes.",
+"ja": "おふろの {時間|じかん}よ。ふくを ぬいでね。",
+"key": true,
+"k": 0,
+"a": "l_clothes_1_1"
+}
+]
+},
+{
+"bg": "bath",
+"els": [
+"g:188:happy:stand",
+"tub:160:265:in",
+"steam:262:150"
+],
+"say": [
+{
+"who": "g",
+"en": "It's nice and warm.",
+"ja": "あったかくて きもち いい。",
+"key": false,
+"k": -1,
+"a": "l_clothes_2_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"speed:50:215",
+"g:135:laugh:run:wrap",
+"m:255:worried:stand:flip"
+],
+"say": [
+{
+"who": "m",
+"en": "Wait! You'll catch a cold.",
+"ja": "まって！かぜを ひくよ。",
+"key": false,
+"k": -1,
+"a": "l_clothes_3_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"g:110:smile:stand:wrap",
+"m:240:smile:give:pajamas:flip"
+],
+"say": [
+{
+"who": "m",
+"en": "Put on your clothes.",
+"ja": "ふくを きてね。",
+"key": true,
+"k": 1,
+"a": "l_clothes_4_1"
+}
+]
+}
+]
+},
+{
+"id": "loose",
+"cat": "body",
+"keys": [
+"My tooth is loose.",
+"My tooth is wiggly.",
+"Four of my teeth are loose."
+],
+"title": "My tooth is loose.",
+"set": true,
+"nomix": false,
+"ja": "{歯|は}が ぐらぐら する",
+"note": "loose は「ゆるい・ぐらぐら」。wiggly も「ぐらぐら うごく」。{歯|は}は {1本|いっぽん}なら tooth、{2本|にほん}より {多|おお}いと teeth に なるよ。",
+"panels": [
+{
+"bg": "room",
+"els": [
+"g:110:worried:mouth",
+"m:245:smile:stand:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "Mom, my tooth is loose.",
+"ja": "ママ、{歯|は}が ぐらぐら する。",
+"key": true,
+"k": 0,
+"a": "l_loose_1_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"g:110:aah:stand",
+"m:240:smile:point:flip"
+],
+"say": [
+{
+"who": "m",
+"en": "Let me see. Open wide.",
+"ja": "{見|み}せて。{大|おお}きく あーん して。",
+"key": false,
+"k": -1,
+"a": "l_loose_2_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"g:100:happy:mouth",
+"toothzoom:225:160:wiggle"
+],
+"say": [
+{
+"who": "g",
+"en": "See? My tooth is wiggly.",
+"ja": "ほら、{歯|は}が ぐらぐら。",
+"key": true,
+"k": 1,
+"a": "l_loose_3_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"b:95:happy:give:four",
+"toothzoom:228:160:4"
+],
+"say": [
+{
+"who": "b",
+"en": "Four of my teeth are loose.",
+"ja": "ぼくは {歯|は}が {4本|よんほん} ぐらぐら してるよ。",
+"key": true,
+"k": 2,
+"a": "l_loose_4_1"
+}
+]
+}
+]
+},
+{
+"id": "babytooth",
+"cat": "body",
+"keys": [
+"My baby tooth is about to fall out.",
+"When will my adult tooth come in?"
+],
+"title": "My baby tooth is about to fall out.",
+"set": true,
+"nomix": false,
+"ja": "{子|こ}どもの {歯|は}が もうすぐ ぬけそう",
+"note": "baby tooth は「{子|こ}どもの {歯|は}（にゅうし）」、adult tooth は「{大人|おとな}の {歯|は}」。be about to ... は「もうすぐ …しそう」。come in は {歯|は}が「{生|は}えて くる」こと。",
+"panels": [
+{
+"bg": "kitchen",
+"els": [
+"g:120:surprised:hold:apple",
+"m:248:worried:stand:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "Ouch! My tooth!",
+"ja": "いたっ！{歯|は}が！",
+"key": false,
+"k": -1,
+"a": "l_babytooth_1_1"
+}
+]
+},
+{
+"bg": "kitchen",
+"els": [
+"g:100:worried:mouth",
+"toothzoom:225:160:hang"
+],
+"say": [
+{
+"who": "g",
+"en": "My baby tooth is about to fall out.",
+"ja": "{子|こ}どもの {歯|は}が もうすぐ ぬけそう。",
+"key": true,
+"k": 0,
+"a": "l_babytooth_2_1"
+}
+]
+},
+{
+"bg": "kitchen",
+"els": [
+"g:115:gap:wave:tooth",
+"sparkle:185:160",
+"m:255:happy:stand:flip"
+],
+"say": [
+{
+"who": "m",
+"en": "Oh! It came out!",
+"ja": "あっ！ぬけたね！",
+"key": false,
+"k": -1,
+"a": "l_babytooth_3_1"
+}
+]
+},
+{
+"bg": "kitchen",
+"els": [
+"g:100:gap:stand",
+"thinktooth:218:138"
+],
+"say": [
+{
+"who": "g",
+"en": "When will my adult tooth come in?",
+"ja": "{大人|おとな}の {歯|は}は いつ {生|は}えて くるかな？",
+"key": true,
+"k": 1,
+"a": "l_babytooth_4_1"
+}
+]
+}
+]
+},
+{
+"id": "toothfairy",
+"cat": "body",
+"keys": [
+"Put the tooth under your pillow when you go to sleep.",
+"The Tooth Fairy came!",
+"The tooth turned into 500 yen!"
+],
+"title": "The Tooth Fairy came!",
+"set": true,
+"nomix": false,
+"ja": "{歯|は}の ようせいが {来|き}たよ",
+"note": "Tooth Fairy は「{歯|は}の ようせい」。ぬけた {歯|は}を まくらの {下|した}に おいて ねると、ようせいが コインに かえて くれると いう お{話|はなし}が あるよ。pillow は「まくら」、turn into は「…に かわる」。",
+"panels": [
+{
+"bg": "room",
+"els": [
+"g:105:gap:hold:tooth",
+"m:245:smile:point:flip"
+],
+"say": [
+{
+"who": "m",
+"en": "Put the tooth under your pillow when you go to sleep.",
+"ja": "ねる ときに、{歯|は}を まくらの {下|した}に おいてね。",
+"key": true,
+"k": 0,
+"a": "l_toothfairy_1_1"
+}
+]
+},
+{
+"bg": "night",
+"els": [
+"bed:140:265",
+"itm:66:214:tooth",
+"g:140:sleepy:bed",
+"fairy:262:170"
+],
+"say": [
+{
+"who": "g",
+"en": "Good night, tooth.",
+"ja": "おやすみ、{歯|は}さん。",
+"key": false,
+"k": -1,
+"a": "l_toothfairy_2_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"bed:95:265",
+"sparkle:140:160",
+"g:196:surprised:hold:coin500",
+"m:274:happy:stand:flip"
+],
+"say": [
+{
+"who": "m",
+"en": "Look! The Tooth Fairy came!",
+"ja": "{見|み}て！{歯|は}の ようせいが {来|き}たよ！",
+"key": true,
+"k": 1,
+"a": "l_toothfairy_3_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"g:105:gap:wave:coin500",
+"d:248:laugh:stand:flip"
+],
+"say": [
+{
+"who": "d",
+"en": "Wow! The tooth turned into 500 yen!",
+"ja": "わあ！{歯|は}が {500円|ごひゃくえん}に なったね！",
+"key": true,
+"k": 2,
+"a": "l_toothfairy_4_1"
+}
+]
+}
+]
 }
 ];
-window.CATS = [["cards", "🃏 トランプ"], ["play", "🎈 あそび"], ["feel", "😊 きもち"], ["food", "🍚 ごはん"], ["home", "🏠 おうち"], ["out", "🚶 おでかけ"]];
+window.CATS = [["cards", "🃏 トランプ"], ["play", "🎈 あそび"], ["feel", "😊 きもち"], ["food", "🍚 ごはん"], ["home", "🏠 おうち"], ["bath", "🛁 おふろ・きがえ"], ["body", "🦷 からだ"], ["school", "🏫 がっこう"], ["out", "🚶 おでかけ"]];
