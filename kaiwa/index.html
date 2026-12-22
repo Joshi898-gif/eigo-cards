@@ -46,28 +46,47 @@ li .c{font-size:13px;color:var(--mute)}
 .chip.ng{border:2px solid var(--red)}
 .chip.hd{border:2px dashed var(--mute)}
 li .hb{min-height:44px;padding:0 10px;font-size:14px;flex:none}
+.tabs{display:flex;gap:4px;margin-bottom:-2px;position:relative;z-index:1}
+.tabs button{border-radius:12px 12px 0 0;background:var(--soft);color:var(--mute);border:2px solid var(--line);border-bottom:0;min-height:40px;font-size:15px}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink)}
+#card{border-top-left-radius:0}
+#expl{background:var(--card);border:2px solid var(--line);border-radius:0 22px 22px 22px;min-height:46vh;padding:22px 20px}
+#expl .xe{font-family:Nunito,system-ui,sans-serif;font-weight:900;font-size:22px;color:var(--red);line-height:1.3}
+#expl .xj{font-weight:800;margin:4px 0 14px}
+#expl p{margin:0 0 10px;padding-inline-start:14px;border-inline-start:3px solid var(--sun);font-weight:500}
+#quizBar{background:var(--soft);border-radius:14px;padding:12px;margin-bottom:12px;font-size:14px}
+#quizBar .row{margin-top:8px}
+#warn{background:var(--sun);color:#1d1d22;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px;font-weight:800}
+.ok{background:#2e9e5b;color:#fff}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header><div><a href="../">← えいごカード</a><h1>隼図の復習カード</h1></div></header>
 <main>
 <div class="chips" id="chips"></div>
+<div id="warn" hidden>この画面では、苦手のチェックやクイズの記録を保存できません（プライベートブラウズなど）。ふつうの画面か、ホーム画面のアイコンから開いてください。</div>
+<div id="quizBar" hidden></div>
+<div class="tabs" role="tablist"><button id="tabCard" role="tab" aria-selected="true">カード</button><button id="tabEx" role="tab" aria-selected="false">くわしい説明</button></div>
+<div id="expl" role="tabpanel" hidden></div>
 <div id="card" role="button" tabindex="0" aria-live="polite">
 <span class="cat" id="cat"></span><span class="num" id="num"></span>
 <div id="front"></div>
 <div id="back"></div>
 <div id="hint"></div>
 </div>
-<div class="row">
+<div class="row" id="quizRow" hidden><button class="sec" id="qNo">できなかった</button><button class="ok" id="qOk">できた</button></div>
+<div class="row" id="navRow">
 <button class="sec" id="prev">← まえ</button>
 <button class="sun" id="say">もういちど聞く</button>
 <button class="pri" id="next">つぎ →</button>
 </div>
-<div class="row"><button class="sec" id="shuf">シャッフル</button><button class="sec" id="mode">英語 → 日本語 にする</button></div>
+<div class="row" id="shufRow"><button class="sec" id="shuf">シャッフル</button><button class="sec" id="mode">英語 → 日本語 にする</button></div>
 <div class="row"><label class="chk" style="flex:1;justify-content:center"><input type="checkbox" id="ngCur"> このカードは苦手</label><button class="sec" id="hideCur" style="flex:1">このカードを出さない</button></div>
 <h2>カードの一覧</h2>
 <ul id="list"></ul>
 </main>
+<script src="explain.js?v=3855907084"></script>
 <script>
 {
 const CARDS=[
@@ -153,10 +172,28 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NGKEY='oyako-kaiwa-ng-v1';let NG=new Set();try{NG=new Set(JSON.parse(localStorage.getItem(NGKEY)||'[]'))}catch(e){}
 const key=c=>c.en;
-function saveNG(){try{localStorage.setItem(NGKEY,JSON.stringify([...NG]))}catch(e){}}
+function put(k,v){try{localStorage.setItem(k,JSON.stringify(v));if(localStorage.getItem(k)===null)throw 0;return true}catch(e){$('warn').hidden=false;return false}}
+function saveNG(){put(NGKEY,[...NG])}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}   // ブラウザが 記録を 勝手に 消さないように たのむ
 function setNG(c,on){on?NG.add(key(c)):NG.delete(key(c));saveNG()}
 const HDKEY='oyako-kaiwa-hide-v1';let HD=new Set();try{HD=new Set(JSON.parse(localStorage.getItem(HDKEY)||'[]'))}catch(e){}
-function setHD(c,on){on?HD.add(key(c)):HD.delete(key(c));try{localStorage.setItem(HDKEY,JSON.stringify([...HD]))}catch(e){}}
+function setHD(c,on){on?HD.add(key(c)):HD.delete(key(c));put(HDKEY,[...HD])}
+// 苦手クイズの記録（忘却曲線）：英文ごとに { iv: 前回あけた日数, due: 次に出す日, miss: 今回 まちがえた回数 }
+const SRKEY='oyako-kaiwa-srs-v1';let SR={};try{SR=JSON.parse(localStorage.getItem(SRKEY)||'{}')||{}}catch(e){}
+const DAY=864e5,today=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
+const ngLive=()=>live().filter(c=>NG.has(key(c)));
+const isDue=c=>!SR[key(c)]||SR[key(c)].due<=Date.now();
+let quiz=false,tab='card';
+function answer(ok){const c=cur();if(!c||!quiz)return;const r=SR[key(c)]||(SR[key(c)]={iv:0,due:0,miss:0});
+  if(ok){r.iv=r.miss===0?(r.iv>=14?Math.min(r.iv*2,90):14):r.miss===1?4:1;r.due=today()+r.iv*DAY;r.miss=0;order.splice(i,1)}   // 1 回目で できた：14 日→28→56→90、2 回目：4 日、3 回目から：あした
+  else{r.miss++;r.due=0;const id=order.splice(i,1)[0];order.splice(Math.min(3,order.length),0,id)}   // できなかった：3 枚 あとに もう一度
+  put(SRKEY,SR);i=0;shown=false;tab='card';if(!order.length){quiz=false;render()}else renderCard()}
+function startQuiz(all){const L=ngLive().filter(c=>all||isDue(c));if(!L.length)return;quiz=true;order=L.map(c=>c.id);for(let k=order.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[order[k],order[j]]=[order[j],order[k]]}i=0;shown=false;tab='card';renderCard();$('card').scrollIntoView({behavior:'smooth',block:'center'})}
+function quizBar(){const q=$('quizBar');if(cat!=='苦手'||!ngLive().length){q.hidden=true;return}q.hidden=false;
+  if(quiz){q.innerHTML=`<b>苦手クイズ中</b>　のこり ${order.length} 枚。カードをタップして答えを見て、「できた」「できなかった」を押してね。<div class="row"><button class="sec" id="qEnd">クイズをやめる</button></div>`;return}
+  const due=ngLive().filter(isDue).length,later=ngLive().filter(c=>!isDue(c)).map(c=>SR[key(c)].due).sort((a,b)=>a-b);
+  const nx=later.length?`つぎは ${new Date(later[0]).getMonth()+1}月${new Date(later[0]).getDate()}日（${later.filter(d=>d===later[0]).length} 枚）。`:'';
+  q.innerHTML=(due?`今日のクイズは <b>${due} 枚</b>。${nx}`:`今日 出すカードはありません。${nx}`)+`<div class="row">${due?'<button class="pri" id="qGo">苦手クイズをはじめる</button>':''}${later.length?'<button class="sec" id="qAll">今すぐ全部出す</button>':''}</div>`}
 const isHD=c=>HD.has(key(c));
 const live=()=>CARDS.filter(c=>!isHD(c));
 let cat='すべて',order=[],i=0,shown=false,enFirst=false;
@@ -171,43 +208,52 @@ function say(t){try{speechSynthesis.cancel()}catch(e){}player.pause();player.src
 function robot(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;const v=speechSynthesis.getVoices().find(v=>/^en[-_]US/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 function renderCard(){
   const c=cur();
+  if(!c)tab='card';
+  $('tabCard').setAttribute('aria-selected',tab==='card');$('tabEx').setAttribute('aria-selected',tab==='ex');$('tabEx').disabled=!c;
+  $('card').hidden=tab!=='card';$('expl').hidden=tab!=='ex';
+  if(c&&tab==='ex'){const t=(window.EXPL||{})[c.en];$('expl').innerHTML=`<div class="xe">${esc(c.en)}</div><div class="xj">${esc(c.ja)}</div>`+(t?t.split('\n').map(x=>`<p>${esc(x)}</p>`).join(''):'<p>このカードの説明は、まだありません。</p>')}
+  $('quizRow').hidden=!(quiz&&c&&(shown||tab==='ex'));$('navRow').hidden=quiz;$('shufRow').hidden=quiz;quizBar();
   if(!c){$('hideCur').disabled=true;$('front').textContent=cat==='出さない'?'出さないカードはありません':cat==='苦手'?'苦手のカードはまだありません。カードの下や一覧のチェックで入れられます':'カードがありません';$('front').className='';$('back').textContent='';$('hint').textContent='';$('cat').textContent='';$('num').textContent='';$('ngCur').checked=false;$('ngCur').disabled=true;return}
   $('ngCur').disabled=false;$('hideCur').disabled=false;$('hideCur').textContent=isHD(c)?'このカードをもどす':'このカードを出さない';$('ngCur').checked=NG.has(key(c));
   $('front').textContent=enFirst?c.en:c.ja;$('front').className=enFirst?'en':'';
   $('back').textContent=shown?(enFirst?c.ja:c.en):'';$('back').className=enFirst?'':'en';
   $('hint').textContent=shown?'':(enFirst?'タップすると日本語':'タップすると英語');
-  $('cat').textContent=cname(c.cat);$('num').textContent=`No.${c.id+1}（${i+1} / ${order.length}）`;
+  $('cat').textContent=cname(c.cat);$('num').textContent=quiz?`No.${c.id+1}（のこり ${order.length}）`:`No.${c.id+1}（${i+1} / ${order.length}）`;
 }
 function render(keep){
-  const old=i;order=view().map(c=>c.id);i=keep?Math.min(old,Math.max(order.length-1,0)):0;shown=false;
+  quiz=false;tab='card';const old=i;order=view().map(c=>c.id);i=keep?Math.min(old,Math.max(order.length-1,0)):0;shown=false;
   if(cat!=='すべて'&&cat!=='苦手'&&!order.length&&!(cat==='出さない'&&HD.size)){cat='すべて';order=view().map(c=>c.id);i=0}
   $('chips').innerHTML=[['すべて',live().length],['苦手',live().filter(c=>NG.has(key(c))).length],...cats(),...(HD.size?[['出さない',CARDS.filter(isHD).length]]:[])].map(([n,k])=>`<button class="chip${n==='苦手'?' ng':n==='出さない'?' hd':''}" aria-pressed="${n===cat}" data-c="${esc(n)}">${esc(cname(n))}<b>${k}</b></button>`).join('');
   $('list').innerHTML=view().map(c=>`<li data-i="${c.id}"><div class="t"><span><b class="no">No.${c.id+1}</b> ${esc(c.ja)}</span><span class="e">${esc(c.en)}</span><span class="c">${esc(cname(c.cat))}</span></div><label class="chk"><input type="checkbox" data-ng="${c.id}"${NG.has(key(c))?' checked':''}> 苦手</label><button class="sec hb" data-h="${c.id}">${isHD(c)?'もどす':'出さない'}</button></li>`).join('');
   renderCard();
 }
-function flip(){const c=cur();if(!c)return;shown=!shown;renderCard();if(shown&&!enFirst)say(c.en);if(enFirst&&!shown)say(c.en)}
-function go(d){if(!order.length)return;i=(i+d+order.length)%order.length;shown=false;renderCard();if(enFirst)say(cur().en)}
+function flip(){const c=cur();if(!c)return;shown=quiz?true:!shown;renderCard();if(shown&&!enFirst)say(c.en);if(enFirst&&!shown)say(c.en)}
+function go(d){if(!order.length||quiz)return;i=(i+d+order.length)%order.length;shown=false;tab='card';renderCard();if(enFirst)say(cur().en)}
 $('card').onclick=flip;
 $('card').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}};
 document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
+$('tabCard').onclick=()=>{tab='card';renderCard()};
+$('tabEx').onclick=()=>{const c=cur();if(!c)return;tab='ex';renderCard();say(c.en)};
+$('qOk').onclick=()=>answer(true);$('qNo').onclick=()=>answer(false);
+$('quizBar').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='qGo')startQuiz(false);if(b.id==='qAll')startQuiz(true);if(b.id==='qEnd')render()};
 $('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);
 $('say').onclick=()=>{if(cur())say(cur().en)};
-$('shuf').onclick=()=>{for(let k=order.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[order[k],order[j]]=[order[j],order[k]]}i=0;shown=false;renderCard()};
-$('mode').onclick=()=>{enFirst=!enFirst;$('mode').textContent=enFirst?'日本語 → 英語 にする':'英語 → 日本語 にする';shown=false;renderCard();if(enFirst&&cur())say(cur().en)};
+$('shuf').onclick=()=>{for(let k=order.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[order[k],order[j]]=[order[j],order[k]]}i=0;shown=false;tab='card';renderCard()};
+$('mode').onclick=()=>{enFirst=!enFirst;$('mode').textContent=enFirst?'日本語 → 英語 にする':'英語 → 日本語 にする';shown=false;tab='card';renderCard();if(enFirst&&cur())say(cur().en)};
 $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;render()};
-function counts(){const b=$('chips').querySelector('.chip.ng b');if(b)b.textContent=live().filter(c=>NG.has(key(c))).length}
+function counts(){const b=$('chips').querySelector('.chip.ng b');if(b)b.textContent=live().filter(c=>NG.has(key(c))).length;quizBar()}
 function toggleHD(c){setHD(c,!isHD(c));render(true)}
 $('hideCur').onclick=()=>{const c=cur();if(c)toggleHD(c)};
 $('ngCur').onchange=e=>{const c=cur();if(!c)return;setNG(c,e.target.checked);const box=$('list').querySelector(`[data-ng="${c.id}"]`);if(box)box.checked=e.target.checked;counts()};
 $('list').addEventListener('change',e=>{const b=e.target.closest('[data-ng]');if(!b)return;const c=CARDS[+b.dataset.ng];setNG(c,b.checked);if(cur()===c)$('ngCur').checked=b.checked;counts()});
-$('list').onclick=e=>{const h=e.target.closest('[data-h]');if(h){toggleHD(CARDS[+h.dataset.h]);return}if(e.target.closest('.chk'))return;const l=e.target.closest('li');if(!l)return;const k=order.indexOf(+l.dataset.i);if(k<0)return;i=k;shown=true;renderCard();say(cur().en);$('card').scrollIntoView({behavior:'smooth',block:'center'})};
+$('list').onclick=e=>{const h=e.target.closest('[data-h]');if(h){toggleHD(CARDS[+h.dataset.h]);return}if(e.target.closest('.chk'))return;const l=e.target.closest('li');if(!l)return;const k=order.indexOf(+l.dataset.i);if(k<0||quiz)return;i=k;shown=true;tab='card';renderCard();say(cur().en);$('card').scrollIntoView({behavior:'smooth',block:'center'})};
 try{speechSynthesis.getVoices()}catch(e){}
 render();
 }
 // ブラウザの「もどる」で復元された古い画面や、別のタブで記録が進んだあとの画面は、読みなおす（古い記録で上書きしないため）
 {let stale=false;
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-addEventListener('storage',e=>{if(['oyako-kaiwa-ng-v1','oyako-kaiwa-hide-v1'].includes(e.key)){if(document.hidden)stale=true;else location.reload()}});
+addEventListener('storage',e=>{if(['oyako-kaiwa-ng-v1','oyako-kaiwa-hide-v1','oyako-kaiwa-srs-v1'].includes(e.key)){if(document.hidden)stale=true;else location.reload()}});
 document.addEventListener('visibilitychange',()=>{if(stale&&!document.hidden)location.reload()})}
 </script>
 <script>/* ホーム画面の アイコンから 開いた ときは、トップを home.html の わくの 中で 開く（× の ある 小さな ブラウザを 出さない） */
