@@ -1977,15 +1977,15 @@ window.COMICS = [
 "id": "iwon",
 "keys": [
 "I'm out of cards!",
-"I won!",
+"I win!",
 "So close!",
 "Rematch!"
 ],
-"title": "I won! / Rematch!",
+"title": "I win! / Rematch!",
 "set": true,
 "nomix": false,
 "ja": "かった！・もう 1{回|かい}！",
-"note": "カードが ぜんぶ なくなったら I'm out of cards!、かったら I won! と {言|い}うよ。おしかった ときは So close!、もう 1{回|かい} やりたい ときは Rematch!",
+"note": "カードが ぜんぶ なくなったら I'm out of cards!、かったら I win! と {言|い}うよ。おしかった ときは So close!、もう 1{回|かい} やりたい ときは Rematch!",
 "panels": [
 {
 "bg": "room",
@@ -2018,7 +2018,7 @@ window.COMICS = [
 "say": [
 {
 "who": "g",
-"en": "I won!",
+"en": "I win!",
 "ja": "かった！",
 "key": true,
 "k": 1,
