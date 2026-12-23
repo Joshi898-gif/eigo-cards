@@ -215,7 +215,7 @@ a{color:inherit}
 </section>
 
 </div>
-<script src="words.js?v=20261222"></script>
+<script src="words.js?v=20261223"></script>
 <script>
 /* Goodnight Catch: 30 questions before bed, for みな and まな.
    A word answered right is not asked again. A word answered wrong (or that ran away) stays and comes back.
@@ -234,7 +234,7 @@ function leastUsed(list,counts,k){return list.map(w=>[counts[w.id]||0,Math.rando
 // the other three photos: same category, never a look-alike of the answer (same rule as the quiz)
 function makeOpts(w){
   const av=AVOID[w.id]||new Set();const okOther=x=>x.id!==w.id&&x.ja!==w.ja&&!av.has(x.id);
-  let pick=leastUsed(W.filter(x=>x.cat===w.cat&&okOther(x)),DB.shown,3);
+  let pick=leastUsed(onePic(shuffle(W.filter(x=>x.cat===w.cat&&okOther(x)))),DB.shown,3);
   if(pick.length<3)pick=pick.concat(leastUsed(W.filter(x=>x.cat!==w.cat&&GRP(x.cat)===GRP(w.cat)&&okOther(x)),DB.shown,3-pick.length));
   for(const o of [w,...pick])DB.shown[o.id]=(DB.shown[o.id]||0)+1;
   return shuffle([w,...pick]);
