@@ -4193,9 +4193,6 @@
  "slippery": {
   "generated": true
  },
- "rotten": {
-  "generated": true
- },
  "spotted": {
   "generated": true
  },
@@ -4425,6 +4422,9 @@
   "generated": true
  },
  "roll up your sleeves": {
+  "generated": true
+ },
+ "rotten apple": {
   "generated": true
  }
 }
