@@ -276,7 +276,9 @@ $('card').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();flip
 document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
 $('tabCard').onclick=()=>{tab='card';renderCard()};
 $('tabEx').onclick=()=>{const c=cur();if(!c)return;tab='ex';renderCard();say(c.en)};
-$('qOk').onclick=()=>answer(true);$('qNo').onclick=()=>answer(false);
+/* 答えた直後は 下のボタンが 同じ場所に 上がってくるので、0.8 秒は「苦手／出さない」を 受けつけない（2 回押しで 次のカードの印が 変わるのを 防ぐ） */
+let ansAt=0;const justAns=()=>Date.now()-ansAt<800;
+$('qOk').onclick=()=>{ansAt=Date.now();answer(true)};$('qNo').onclick=()=>{ansAt=Date.now();answer(false)};
 $('quizBar').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='qGo')startQuiz(cat,false);if(b.id==='qAll')startQuiz(cat,true);if(b.id==='qEnd')render();if(b.id==='qRes')resumeQuiz();if(b.id==='qDrop'){QZ=null;saveQZ();quizBar()}};
 $('hist').onclick=e=>{if(e.target.id==='histMore'){histN+=50;renderHist()}};
 $('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);
@@ -285,8 +287,8 @@ $('shuf').onclick=()=>{for(let k=order.length-1;k>0;k--){const j=Math.floor(Math
 $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;render()};
 function counts(){const b=$('chips').querySelector('.chip.ng b');if(b)b.textContent=live().filter(c=>NG.has(key(c))).length;quizBar()}
 function toggleHD(c){setHD(c,!isHD(c));if(quiz){QZ.total--;order=order.filter(k=>!isHD(CARDS[k]));if(order.length){QZ.q=order.map(k=>CARDS[k].en);saveQZ();resumeQuiz();return}QZ=null;saveQZ()}render(true)}
-$('hideCur').onclick=()=>{const c=cur();if(c)toggleHD(c)};
-$('ngCur').onchange=e=>{const c=cur();if(!c)return;setNG(c,e.target.checked);const box=$('list').querySelector(`[data-ng="${c.id}"]`);if(box)box.checked=e.target.checked;counts()};
+$('hideCur').onclick=()=>{if(justAns())return;const c=cur();if(c)toggleHD(c)};
+$('ngCur').onchange=e=>{const c=cur();if(!c)return;if(justAns()){e.target.checked=NG.has(key(c));return}setNG(c,e.target.checked);const box=$('list').querySelector(`[data-ng="${c.id}"]`);if(box)box.checked=e.target.checked;counts()};
 $('list').addEventListener('change',e=>{const b=e.target.closest('[data-ng]');if(!b)return;const c=CARDS[+b.dataset.ng];setNG(c,b.checked);if(cur()===c)$('ngCur').checked=b.checked;counts()});
 $('list').onclick=e=>{const h=e.target.closest('[data-h]');if(h){toggleHD(CARDS[+h.dataset.h]);return}if(e.target.closest('.chk'))return;const l=e.target.closest('li');if(!l)return;const k=order.indexOf(+l.dataset.i);if(k<0||quiz)return;i=k;shown=true;tab='card';renderCard();say(cur().en);$('card').scrollIntoView({behavior:'smooth',block:'center'})};
 try{speechSynthesis.getVoices()}catch(e){}

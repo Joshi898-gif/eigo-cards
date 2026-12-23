@@ -4419,7 +4419,7 @@ window.COMICS = [
 ],
 "title": "My tooth is loose.",
 "set": true,
-"nomix": false,
+"nomix": true,
 "ja": "{歯|は}が ぐらぐら する",
 "note": "loose は「ゆるい・ぐらぐら」。wiggly も「ぐらぐら うごく」。{歯|は}は {1本|いっぽん}なら tooth、{2本|にほん}より {多|おお}いと teeth に なるよ。",
 "panels": [
