@@ -246,7 +246,7 @@ window.COMICS = [
 {
 "who": "g",
 "en": "Hey! It's my turn!",
-"ja": "ちょっと！つぎは わたしの {番|ばん}だよ！",
+"ja": "ちょっと！わたしの {番|ばん}だよ！",
 "key": true,
 "k": 0,
 "a": "l_myturn_4_1"
@@ -1135,7 +1135,7 @@ window.COMICS = [
 {
 "who": "b",
 "en": "Oh no...",
-"ja": "はあ…",
+"ja": "どうしよう…",
 "key": false,
 "k": -1,
 "a": "l_whatswrong_1_1"
@@ -1523,7 +1523,7 @@ window.COMICS = [
 {
 "who": "g",
 "en": "Here's my pair.",
-"ja": "わたしの ペア、すてるよ。",
+"ja": "はい、わたしの ペア。",
 "key": false,
 "k": -1,
 "a": "l_discard_3_1"
@@ -2235,7 +2235,7 @@ window.COMICS = [
 {
 "who": "g",
 "en": "No, I want to go first!",
-"ja": "だめ、わたしが {先|さき}！",
+"ja": "だめ、わたしが {先|さき}に やりたい！",
 "key": false,
 "k": -1,
 "a": "l_whogoesfirst_2_1"
@@ -2591,7 +2591,7 @@ window.COMICS = [
 {
 "who": "d",
 "en": "Let's see how many minutes it takes!",
-"ja": "なんぷんで できるかな！",
+"ja": "なんぷん かかるか、{見|み}て みよう！",
 "key": true,
 "k": 1,
 "a": "l_timeyou_2_1"
@@ -2741,7 +2741,7 @@ window.COMICS = [
 "title": "Don't tease your sister.",
 "set": true,
 "nomix": true,
-"ja": "いもうとに やさしく",
+"ja": "いもうとを からかわないで。",
 "note": "tease は「からかう」、be mean to ～ は「～に いじわるを する」。little sister は「いもうと」。",
 "panels": [
 {
@@ -2835,7 +2835,7 @@ window.COMICS = [
 "title": "Please don't do it.",
 "set": true,
 "nomix": false,
-"ja": "おねがいを ことわる とき",
+"ja": "おねがい、やらないで。",
 "note": "やめて ほしい ときは Please don't do it.、それでも やる ときは No, I'll do it. と {言|い}うよ。No, I'll do it. は「いいよ、わたしが やるから」と {言|い}う ときにも よく つかうよ。",
 "panels": [
 {
@@ -3441,7 +3441,7 @@ window.COMICS = [
 {
 "who": "g",
 "en": "That feels much better!",
-"ja": "ふう、すっきり！",
+"ja": "ふう、ずっと らくに なった！",
 "key": false,
 "k": -1,
 "a": "l_coat_4_1"
@@ -4159,7 +4159,7 @@ window.COMICS = [
 "title": "This cap won't come off.",
 "set": true,
 "nomix": false,
-"ja": "ふたが あかない",
+"ja": "この ふた、とれないよ。",
 "note": "cap は ペットボトルや びんの「ふた」。tight は「きつい・かたい」。won't come off は「どうしても {取|と}れない」。",
 "panels": [
 {
@@ -4172,7 +4172,7 @@ window.COMICS = [
 {
 "who": "b",
 "en": "This bottle cap is really tight.",
-"ja": "この ふた、すごく かたい。",
+"ja": "この ペットボトルの ふた、すごく かたい。",
 "key": true,
 "k": 0,
 "a": "l_cap_1_1"
@@ -4189,7 +4189,7 @@ window.COMICS = [
 {
 "who": "b",
 "en": "Dad, this cap won't come off.",
-"ja": "パパ、この ふた、あかないよ。",
+"ja": "パパ、この ふた、とれないよ。",
 "key": true,
 "k": 1,
 "a": "l_cap_2_1"
