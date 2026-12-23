@@ -21,6 +21,9 @@
   .box{display:inline-block;min-width:1.7em;height:1.25em;line-height:1.2em;border:4px solid #27304A;border-radius:16px;background:#fff;vertical-align:middle;padding:0 .12em}
   .box.ok{border-color:#2FA84F;background:#E3F7E8;color:#1E7A38}
   .box.ng{border-color:#E5484D;background:#FDE8E8;color:#C22F35}
+  .ten{display:grid;grid-template-columns:repeat(5,30px);gap:5px;justify-content:center;margin:2px 0 6px}
+  .ten i{width:30px;height:30px;border-radius:50%;border:3px dashed #CFC4A5;background:#fff}
+  .ten i.a{border:0;background:#F26A5B}.ten i.b{border:0;background:#3B82F6}
   .msg{height:44px;text-align:center;font-size:26px;font-weight:700}
   .msg.ok{color:#1E7A38}.msg.ng{color:#C22F35}
   .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
@@ -28,7 +31,7 @@
   .pad button:active{transform:translateY(3px);box-shadow:0 1px 0 #E3D9BF}
   .pad .del{font-size:20px;color:#6E7690}
   .pad .go{background:#3B82F6;color:#fff;box-shadow:0 4px 0 #2563C4;font-size:26px}
-  @media (max-height:500px){.q{margin:6px 0 2px;font-size:min(44px,9vh)}.msg{height:30px;font-size:20px}.pad{gap:6px;margin-top:2px}.pad button{height:min(54px,13vh);font-size:26px}.bar{margin-top:4px}}
+  @media (max-height:500px){.q{margin:6px 0 2px;font-size:min(44px,9vh)}.ten{grid-template-columns:repeat(10,16px)}.ten i{width:16px;height:16px;border-width:2px}.msg{height:30px;font-size:20px}.pad{gap:6px;margin-top:2px}.pad button{height:min(54px,13vh);font-size:26px}.bar{margin-top:4px}}
   .pad .go:disabled{opacity:.45}
   .end{text-align:center;padding-top:30px}
   .end .big{font-size:76px}
@@ -46,15 +49,17 @@ const N=10, KEY='sansu-v1';
 const MODES=[
   {id:'add10', ic:'🍎', name:'たしざん', ex:'3 + 4（10 まで）'},
   {id:'sub10', ic:'🍊', name:'ひきざん', ex:'9 − 4（10 まで）'},
+  {id:'make10', ic:'🔟', name:'10を つくる', ex:'7 + □ = 10'},
   {id:'addup', ic:'🚀', name:'くりあがりの たしざん', ex:'8 + 5'},
   {id:'subdn', ic:'🌙', name:'くりさがりの ひきざん', ex:'13 − 6'},
-  {id:'mix',   ic:'🌈', name:'まぜこぜ', ex:'ぜんぶ まざって でるよ'}
+  {id:'mix',   ic:'🌈', name:'まぜこぜ', ex:'たしざんと ひきざんが まざって でるよ'}
 ];
 // それぞれの種類の問題をぜんぶ作る（[a, '+' か '−', b, 答え]）
 function pool(id){
   const p=[];
   if(id==='add10'){for(let a=1;a<=9;a++)for(let b=1;a+b<=10;b++)p.push([a,'+',b,a+b])}
   else if(id==='sub10'){for(let a=2;a<=10;a++)for(let b=1;b<a;b++)p.push([a,'−',b,a-b])}
+  else if(id==='make10'){for(let a=1;a<=9;a++){p.push([a,'+','□',10-a]);p.push(['□','+',a,10-a])}}   // □ に 入る 数が 答え。まぜこぜには 入れない
   else if(id==='addup'){for(let a=2;a<=9;a++)for(let b=2;b<=9;b++)if(a+b>=11)p.push([a,'+',b,a+b])}
   else if(id==='subdn'){for(let a=11;a<=18;a++)for(let b=2;b<=9;b++)if(b>a%10&&a-b<=9)p.push([a,'−',b,a-b])}
   else{['add10','sub10','addup','subdn'].forEach(m=>p.push(...pool(m)))}
@@ -67,6 +72,9 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
 const DB=Object.assign({best:{},miss:{}},load());
 const app=document.getElementById('app');
 let G=null;
+const BOX='<span class="box" id="box"></span>';
+// 10 の わく：ある数だけ 赤い まる。答えたあとに、のこりを 青で うめる
+const ten=(q,full)=>{const n=10-q[3];return Array.from({length:10},(_,i)=>`<i class="${i<n?'a':full?'b':''}"></i>`).join('')};
 const sec=ms=>Math.round(ms/1000);
 
 function home(){
@@ -95,7 +103,7 @@ function show(){
   const q=G.qs[G.i];
   app.innerHTML=`<div class="top"><button class="quit">✕ やめる</button><span>${Math.min(G.i+1,G.qs.length)} / ${G.qs.length}</span></div>
   <div class="bar"><i style="width:${G.i/G.qs.length*100}%"></i></div>
-  <div class="q">${q[0]} ${q[1]} ${q[2]} = <span class="box" id="box"></span></div>
+  <div class="q">${q.includes('□')?`${q[0]==='□'?BOX:q[0]} + ${q[2]==='□'?BOX:q[2]} = 10`:`${q[0]} ${q[1]} ${q[2]} = ${BOX}`}</div>${q.includes('□')?`<div class="ten" id="ten">${ten(q,false)}</div>`:''}
   <div class="msg" id="msg"></div>
   <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${n}</button>`).join('')}
   <button class="del" data-del="1">けす</button><button data-n="0">0</button><button class="go" id="go" disabled>OK</button></div>`;
@@ -108,6 +116,7 @@ function answer(){
   if(!G||G.lock||!G.inp)return;
   G.lock=true;
   const q=G.qs[G.i], right=Number(G.inp)===q[3], box=document.getElementById('box'), msg=document.getElementById('msg');
+  const tn=document.getElementById('ten');if(tn)tn.innerHTML=ten(q,true);
   const k=keyOf(q), retry=G.i>=N;           // 11 問目からは、まちがえた問題のやりなおし
   DB.miss[G.id]=DB.miss[G.id]||{};
   if(right){
