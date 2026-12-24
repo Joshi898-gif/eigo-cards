@@ -91,7 +91,7 @@ li .hb{min-height:44px;padding:0 10px;font-size:14px;flex:none}
 <h2>カードの一覧</h2>
 <ul id="list"></ul>
 </main>
-<script src="explain.js?v=1952669280"></script>
+<script src="explain.js?v=3485038930"></script>
 <script>
 {
 const CARDS=[
@@ -171,7 +171,8 @@ const CARDS=[
 ["歯がぬける","寝るときに、歯を枕の下に置いてね","Put the tooth under your pillow when you go to sleep."],
 ["歯がぬける","歯が500円に変わった","The tooth turned into 500 yen!"],
 ["歯がぬける","歯の妖精が来たよ！","The Tooth Fairy came!"],
-["歯がぬける","私の歯が4本グラグラしている","Four of my teeth are loose."]
+["歯がぬける","私の歯が4本グラグラしている","Four of my teeth are loose."],
+["おうち","フォークでお皿をたたかないで","Don't bang your plate with your fork."]
 ].map(([cat,ja,en],id)=>({id,cat,ja,en}));
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
