@@ -91,7 +91,7 @@ li .hb{min-height:44px;padding:0 10px;font-size:14px;flex:none}
 <h2>カードの一覧</h2>
 <ul id="list"></ul>
 </main>
-<script src="explain.js?v=3855907084"></script>
+<script src="explain.js?v=1952669280"></script>
 <script>
 {
 const CARDS=[
@@ -107,7 +107,7 @@ const CARDS=[
 ["あそび","風船が部屋中をビューンと飛び回った！","The balloon zoomed around the room!"],
 ["トランプ","赤と黒、どっちにする？","Which color do you want, red or black?"],
 ["トランプ","4 枚を表にして並べてね","Lay out four cards face up."],
-["トランプ","1 つ上か 1 つ下が出せる","One higher or one lower."],
+["トランプ","1 つ上か 1 つ下","One higher or one lower."],
 ["トランプ","出せない／私も","I can't play anything. / Me neither."],
 ["トランプ","惜しい！／もう 1 回勝負！","So close! / Rematch!"],
 ["トランプ","じゃんけんで先攻を決めよう！","Let's do rock-paper-scissors to see who goes first!"],
@@ -127,7 +127,7 @@ const CARDS=[
 ["あそび","これは真剣勝負だよ！","This is a serious game!"],
 ["あそび","本気の勝負だよ！","This is for real!"],
 ["あそび","本気でやるよ！","I'm playing for real!"],
-["あそび","彼女は指先でピースを押してはめています","She pushes the pieces together with her fingertips."],
+["あそび","彼女は指先でピースを押してはめます","She pushes the pieces together with her fingertips."],
 ["あそび","時間を測ってあげる","I'll time you."],
 ["あそび","何分かかるか見てみよう！","Let's see how many minutes it takes!"],
 ["あそび","2分たったよ","Two minutes have passed."],
@@ -144,7 +144,7 @@ const CARDS=[
 ["トランプ","カードを出して","Put your card down."],
 ["トランプ","のぞいちゃだめ！","No peeking!"],
 ["おうち","ここは暖かいから、コート脱いだら？","It's warm in here. Why don't you take off your coat?"],
-["がっこう","彼女は二つ後ろの席に座ってます","She's sitting two rows behind me."],
+["がっこう","彼女は私の2列後ろの席に座ってます","She's sitting two rows behind me."],
 ["おうち","今食べたばかりでしょ？","You just ate, didn't you?"],
 ["おうち","ちょっと前に食べたでしょ？","You ate a little while ago, didn't you?"],
 ["てんき","そんなに雪は降ってないと思うよ","I don't think it's snowing that much."],
@@ -194,6 +194,10 @@ const byEn=new Map(CARDS.map(c=>[c.en,c.id]));
 const HSKEY='oyako-kaiwa-hist-v1';let HS=[];try{HS=JSON.parse(localStorage.getItem(HSKEY)||'[]')||[]}catch(e){}
 // とちゅうの クイズ：{ kind: 苦手／すべて, q: のこりの英文, total, ok1: 1 回目で できた数 }
 const QZKEY='oyako-kaiwa-quiz-v1';let QZ=null;try{QZ=JSON.parse(localStorage.getItem(QZKEY)||'null')}catch(e){}
+// こわれた記録は 使わない（画面が 止まらないように）
+if(!QZ||!Array.isArray(QZ.q))QZ=null;
+if(!Array.isArray(HS))HS=[];HS=HS.filter(h=>Array.isArray(h)&&typeof h[1]==='string');
+if(typeof SR!=='object'||Array.isArray(SR))SR={};for(const k in SR)if(!SR[k]||typeof SR[k].due!=='number'||typeof SR[k].iv!=='number'||typeof SR[k].miss!=='number')delete SR[k];
 const saveQZ=()=>{if(QZ)put(QZKEY,QZ);else try{localStorage.removeItem(QZKEY)}catch(e){}};
 const rest=()=>QZ?QZ.q.map(e=>byEn.get(e)).filter(id=>id!==undefined&&!isHD(CARDS[id])):[];
 const p2=n=>String(n).padStart(2,'0'),md=t=>{const d=new Date(t);return `${d.getMonth()+1}月${d.getDate()}日`},hm=t=>{const d=new Date(t);return d.getHours()+':'+p2(d.getMinutes())};
@@ -225,7 +229,7 @@ function openQuiz(){quiz=true;fin=null;i=0;shown=false;tab='card';renderCard();$
 const QN=k=>k==='苦手'?'苦手クイズ':'全部のカードのクイズ';
 function quizBar(){const q=$('quizBar'),kind=cat==='苦手'||cat==='すべて'?cat:null;q.hidden=false;
   if(fin){q.innerHTML='<div class="row" style="margin-top:0"><button class="pri" id="qEnd">カードにもどる</button></div>';return}
-  if(quiz){q.innerHTML=`<b>${QN(QZ.kind)}中</b>　のこり ${order.length} 枚（全部で ${QZ.total} 枚）。カードをタップして答えを見て、「できた」「できなかった」を押してね。<div class="row"><button class="sec" id="qEnd">中断する（続きは次回できます）</button></div>`;return}
+  if(quiz){q.innerHTML=`<b>${QN(QZ.kind)}中</b>　のこり ${order.length} 枚（全部で ${QZ.total} 枚）<div class="row"><button class="sec" id="qEnd">中断する（続きは次回できます）</button></div>`;return}
   const left=rest().length;
   if(left){q.innerHTML=`<b>${QN(QZ.kind)}の続き</b>が、あと ${left} 枚あります。<div class="row"><button class="pri" id="qRes">続きから</button><button class="sec" id="qDrop">やめて新しくする</button></div>`;return}
   if(!kind||!pool(kind).length){q.hidden=true;return}
@@ -286,7 +290,9 @@ $('say').onclick=()=>{if(cur())say(cur().en)};
 $('shuf').onclick=()=>{for(let k=order.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[order[k],order[j]]=[order[j],order[k]]}i=0;shown=false;tab='card';renderCard()};
 $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;render()};
 function counts(){const b=$('chips').querySelector('.chip.ng b');if(b)b.textContent=live().filter(c=>NG.has(key(c))).length;quizBar()}
-function toggleHD(c){setHD(c,!isHD(c));if(quiz){QZ.total--;order=order.filter(k=>!isHD(CARDS[k]));if(order.length){QZ.q=order.map(k=>CARDS[k].en);saveQZ();resumeQuiz();return}QZ=null;saveQZ()}render(true)}
+function toggleHD(c){setHD(c,!isHD(c));if(quiz){const n=order.length;order=order.filter(k=>!isHD(CARDS[k]));const b=$('list').querySelector(`[data-h="${c.id}"]`);if(b)b.textContent=isHD(c)?'もどす':'出さない';
+    if(order.length===n){renderCard();return}   // もう答えたカードや、もどしたカード：クイズの枚数は 変えない
+    QZ.total--;if(order.length){QZ.q=order.map(k=>CARDS[k].en);saveQZ();resumeQuiz();return}QZ=null;saveQZ()}render(true)}
 $('hideCur').onclick=()=>{if(justAns())return;const c=cur();if(c)toggleHD(c)};
 $('ngCur').onchange=e=>{const c=cur();if(!c)return;if(justAns()){e.target.checked=NG.has(key(c));return}setNG(c,e.target.checked);const box=$('list').querySelector(`[data-ng="${c.id}"]`);if(box)box.checked=e.target.checked;counts()};
 $('list').addEventListener('change',e=>{const b=e.target.closest('[data-ng]');if(!b)return;const c=CARDS[+b.dataset.ng];setNG(c,b.checked);if(cur()===c)$('ngCur').checked=b.checked;counts()});
