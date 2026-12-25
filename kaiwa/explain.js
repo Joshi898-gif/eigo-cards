@@ -81,5 +81,7 @@ window.EXPL={
 "Don't bang your plate with your fork.":"bang は「（大きな音を立てて）たたく」。音が出るたたき方に使う。\nwith your fork の with は「～で」（道具）。\nplate は「（平たい）お皿」。\nDon't ＋ 動詞 で「～しないで」。",
 "Let's take on the challenge!":"take on ～ は「（むずかしいことに）いどむ・引き受ける」。\nchallenge は「挑戦・むずかしい課題」。\nLet's ＋ 動詞 で「～しよう」。",
 "Mommy is calling you.":"call は「呼ぶ」。「電話をかける」の意味もある。\nis calling は「今 呼んでいる」（現在進行形）。\nMommy は 小さい子が使う「ママ」。イギリスでは Mummy。",
-"Roller skating is hard.":"roller skating は「ローラースケート（をすること）」。-ing の形で主語になっている。\nhard は ここでは「むずかしい」。difficult より くだけた言い方。\n主語は 1 つのこととして扱うので is。"
+"Roller skating is hard.":"roller skating は「ローラースケート（をすること）」。-ing の形で主語になっている。\nhard は ここでは「むずかしい」。difficult より くだけた言い方。\n主語は 1 つのこととして扱うので is。",
+"Let's go roller skating!":"go ＋ -ing で「～しに行く・～をする」。go swimming、go shopping と同じ形。\nLet's ＋ 動詞 で「～しよう」。\nroller skating は「ローラースケート（をすること）」。",
+"Put on your roller skates.":"put on は「身につける」。くつ・服・ぼうし などに使う。\nroller skates は「ローラースケートのくつ」。2 つで 1 組なので skates と s が付く。\n反対は take off（ぬぐ）。"
 };
