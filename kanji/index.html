@@ -52,7 +52,7 @@ h2{font-size:18px;margin:18px 0 8px}
 .badge{display:inline-block;border-radius:99px;padding:2px 9px;font-size:11px;font-weight:700}
 .b-new{background:var(--accent-soft);color:var(--accent)}.b-learn{background:var(--warn-soft);color:var(--warn)}
 .b-done{background:var(--good-soft);color:var(--good)}.b-ex{background:#ECEAE4;color:var(--sub)}
-.know{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font-size:12px;color:var(--sub)}
+.know{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:9px 13px;font-size:13px;min-height:40px;color:var(--sub)}
 .sent{font-family:var(--kanji);font-size:25px;line-height:2.1;letter-spacing:.02em;word-break:normal;overflow-wrap:anywhere;margin:4px 0 6px}
 .sent rt{font-family:var(--ui);font-size:.42em;color:var(--sub);letter-spacing:0}
 .tg{color:var(--accent);font-weight:700;border-bottom:3px solid var(--accent);padding:0 2px}
@@ -64,7 +64,7 @@ h2{font-size:18px;margin:18px 0 8px}
 .opt:disabled{cursor:default}
 .opt.right{border-color:var(--good);background:var(--good-soft);color:var(--good);font-weight:700}
 .opt.wrong{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
-.idk{display:block;margin:10px auto 0;border:0;background:none;color:var(--sub);font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.idk{display:block;margin:6px auto 0;border:0;background:none;color:var(--sub);font-size:15px;text-decoration:underline;text-underline-offset:3px;padding:12px 24px;min-height:44px}
 .flip{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-size:18px;font-weight:700;background:var(--indigo);color:#fff}
 .result{border-radius:12px;padding:8px 12px;font-weight:700;margin:12px 0 4px;font-size:15px}
 .result.ok{background:var(--good-soft);color:var(--good)}.result.ng{background:var(--bad-soft);color:var(--bad)}
@@ -96,7 +96,7 @@ h2{font-size:18px;margin:18px 0 8px}
 .syn div{background:#FAF8F2;border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.5}
 .syn b{font-family:var(--kanji);font-size:17px}
 .syn .opp{font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:1px 7px;margin-left:4px}
-.grades{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.grades{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;position:sticky;bottom:0;z-index:5;background:var(--card);padding:10px 0 max(10px,env(safe-area-inset-bottom));margin-bottom:-10px;box-shadow:0 -10px 10px -10px rgba(35,38,58,.22)}
 .grades.four{grid-template-columns:repeat(4,1fr)}
 .gb{border:0;border-radius:14px;padding:12px 4px;font-size:15px;font-weight:700;color:#fff}
 .gb small{display:block;font-size:10px;font-weight:500;opacity:.9;margin-top:2px}
@@ -112,7 +112,7 @@ h2{font-size:18px;margin:18px 0 8px}
 .khead{display:flex;align-items:center;gap:10px}
 .khead .kc{font-family:var(--kanji);font-size:30px;width:40px;text-align:center}
 .khead .kinfo{flex:1;font-size:12px;color:var(--sub)}
-.small{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:5px 9px;font-size:12px;white-space:nowrap}
+.small{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;font-size:13px;min-height:40px;white-space:nowrap}
 .small.danger{color:var(--bad)}
 .row{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #F0EBE0;font-size:14px}
 .row .w{font-family:var(--kanji);font-size:18px}
@@ -122,6 +122,7 @@ textarea{width:100%;min-height:90px;border:1.5px solid var(--line);border-radius
 input[type=text]{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:15px;width:100%}
 .toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%) translateY(120px);background:#23263A;color:#fff;border-radius:14px;padding:11px 14px;font-size:14px;display:flex;gap:12px;align-items:center;transition:transform .25s;z-index:20;max-width:calc(100% - 32px)}
 .toast.on{transform:translateX(-50%) translateY(0)}
+body.inquiz .toast{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 96px)}
 .toast button{border:0;background:#fff;color:#23263A;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700}
 .loading{text-align:center;color:var(--sub);padding:60px 0}
 @media (max-width:380px){.sent{font-size:22px}.word{font-size:34px}.tiles b{font-size:19px}}
@@ -176,6 +177,8 @@ input[type=text]{border:1.5px solid var(--line);border-radius:10px;padding:8px 1
 <section id="s-list" class="screen">
   <div class="qtop"><button class="home" data-go="home">🏠 ホーム</button><h1 style="margin:0 0 0 4px;font-size:18px">カード一覧・除外</h1></div>
   <p class="note">「除外」にしたカードは、もう出てきません。「もどす」と、また練習に入ります（箱1から）。</p>
+  <input type="text" id="listQ" placeholder="さがす（言葉・読み・漢字・英語）" style="margin:6px 0 2px">
+  <div class="filters" id="gfilters"></div>
   <div class="filters" id="filters"></div>
   <div class="bulk" id="bulk"></div>
   <div id="listArea"></div>
@@ -191,7 +194,7 @@ input[type=text]{border:1.5px solid var(--line);border-radius:10px;padding:8px 1
     <div style="display:flex;gap:8px;margin-top:8px"><button class="small" id="renameUser">名前をかえる</button><button class="small danger" id="delUser">この人を消す</button></div>
   </div>
   <div class="panel">
-    <p class="label">1回に足す新しいカード</p>
+    <p class="label">1回のまい数（復習と新しいカードを合わせて）</p>
     <div class="seg" id="perSeg"><button data-v="5">5まい</button><button data-v="10">10まい</button><button data-v="20">20まい</button></div>
     <p class="label" style="margin-top:12px">こたえを見たとき、声で読む</p>
     <div class="seg" id="readSeg"><button data-v="2">読み・例文（日本語）と いみ・つかいかた（英語）</button><button data-v="1">読みだけ</button><button data-v="0">読まない</button></div>
@@ -256,7 +259,7 @@ function grade(c,kind,retry){
   else{s.miss++;s.b=1;s.due=now+10*MIN}
   const d=DAYS(),k=dkey();d[k]=d[k]||{n:0,c:0};d[k].n++;if(kind!=="idk")d[k].c++;save();
 }
-function setEx(id,v){const s=st(id);if(v){s.ex=1}else{s.ex=0;if(s.seen){s.b=1;s.due=Date.now()}}save()}
+function setEx(id,v,quiet){const s=st(id);if(v){s.ex=1}else{s.ex=0;if(s.seen){s.b=1;s.due=Date.now()}}if(!quiet)save()}
 
 /* ---------- 出す順番 ---------- */
 const pool=()=>CARDS.filter(c=>S().grades.includes(c.g));
@@ -280,12 +283,12 @@ const player=new Audio();player.preload="auto";let playingBtn=null,seqId=0;
 function stopPlay(){seqId++;try{player.pause()}catch(e){}if(playingBtn){playingBtn.classList.remove("playing");playingBtn=null}}
 function play(src,btn){playSeq([[src,btn]])}
 /* 何本かつづけて読む（読み → 例文 → English …）。次の操作で止まる */
-function playSeq(list){stopPlay();const my=seqId;let i=0;
+function playSeq(list){stopPlay();const my=seqId;let i=0,warned=0;
   const step=()=>{if(my!==seqId||i>=list.length)return;const[src,btn]=list[i++];
     try{player.src=src;player.currentTime=0;if(btn){btn.classList.add("playing");playingBtn=btn}
       player.onended=()=>{if(btn)btn.classList.remove("playing");if(playingBtn===btn)playingBtn=null;setTimeout(step,300)};
-      player.onerror=()=>{if(btn)btn.classList.remove("playing");setTimeout(step,0)};
-      const p=player.play();if(p&&p.catch)p.catch(()=>{if(btn)btn.classList.remove("playing")})}catch(e){}};
+      player.onerror=()=>{if(btn)btn.classList.remove("playing");if(my===seqId&&!warned){warned=1;toast("声を読みこめませんでした。通信をたしかめてください")}setTimeout(step,0)};
+      const p=player.play();if(p&&p.catch)p.catch(()=>{if(my===seqId&&btn){btn.classList.remove("playing");if(playingBtn===btn)playingBtn=null}})}catch(e){}};
   step()}
 const AUDIO_V=6;
 const aud=(c,k)=>"audio/"+c.a+"_"+k+".mp3?v="+AUDIO_V;
@@ -307,10 +310,20 @@ function romaji(kana){const h=[...kana].map(ch=>{const c=ch.charCodeAt(0);return
 function parts(ps,opt={}){return ps.map(p=>{if(p.target){if(opt.hideTarget)return`<span class="tg kana">${esc(opt.reading)}</span>`;return opt.rubyTarget?`<span class="tg"><ruby>${esc(p.t)}<rt>${esc(opt.reading)}</rt></ruby></span>`:`<span class="tg">${esc(p.t)}</span>`}
   if(p.r)return`<ruby>${esc(p.t)}<rt>${esc(p.r)}</rt></ruby>`;return esc(p.t)}).join("")}
 const hasKanji=s=>/[㐀-鿿]/.test(s);
-function go(id){$$(".screen").forEach(s=>s.classList.remove("on"));$("#s-"+id).classList.add("on");window.scrollTo(0,0);
-  if(id==="home")renderHome();if(id==="list")renderList();if(id==="settings")renderSettings();if(id!=="quiz")stopPlay()}
+let NAVLOCK=0,STALE=0;
+/* 画面が かわった すぐあとの 押しまちがい（2 度押し）は むしする */
+document.addEventListener("click",e=>{if(Date.now()<NAVLOCK){e.preventDefault();e.stopPropagation()}},true);
+function go(id,fromPop){const was=($(".screen.on")||{}).id;if(was==="s-quiz"&&id!=="quiz")flushPending();
+  $$(".screen").forEach(s=>s.classList.remove("on"));$("#s-"+id).classList.add("on");document.body.classList.toggle("inquiz",id==="quiz");window.scrollTo(0,0);if(was!=="s-"+id)NAVLOCK=Date.now()+400;
+  if(id==="home")renderHome();if(id==="list")renderList();if(id==="settings")renderSettings();if(id!=="quiz")stopPlay();
+  /* ブラウザの「もどる」で ホームに もどれるように、ホーム以外の 画面は 履歴に 1 つ 足す */
+  if(!fromPop){try{const sub=history.state&&history.state.sub;if(id!=="home"&&!sub)history.pushState({sub:1},"");else if(id==="home"&&sub)history.back()}catch(e){}}}
+addEventListener("popstate",()=>{if(!$("#s-home").classList.contains("on"))go("home",true)});
+/* 正解して、「できた」などを 押す前に やめたときは、「できた」として 記録する（別のタブの記録で 読みなおすときは しない） */
+function flushPending(){if(STALE||!SES||!SES.pend)return;const it=SES.pend;SES.pend=null;grade(it.c,"ok",it.retry);SES.n++;SES.ok++}
+addEventListener("pagehide",flushPending);
 $$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
-let toastT;function toast(msg,label,fn,ms){const t=$("#toast");$("#toastMsg").textContent=msg;const b=$("#toastBtn");if(label){b.hidden=false;b.textContent=label;b.onclick=()=>{t.classList.remove("on");fn()}}else b.hidden=true;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),ms||(label?5000:2600))}
+let toastT;function toast(msg,label,fn,ms){const t=$("#toast"),b=$("#toastBtn");if(!label&&t.classList.contains("on")&&!b.hidden)return;$("#toastMsg").textContent=msg;if(label){b.hidden=false;b.textContent=label;b.onclick=()=>{t.classList.remove("on");fn()}}else b.hidden=true;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),ms||(label?8000:2600))}
 
 /* ---------- ホーム ---------- */
 function streak(){const d=DAYS();let n=0,t=sod(Date.now());if(!(d[dkey(t)]||{}).n)t-=DAY;while((d[dkey(t)]||{}).n){n++;t-=DAY}return n}
@@ -347,7 +360,7 @@ function frontHTML(it){
 function showQ(){
   if(SES.i>=SES.q.length){refill(false);if(SES.i>=SES.q.length){showDone();return}}
   const it=SES.q[SES.i];$("#qArea").innerHTML=frontHTML(it);updateTop();window.scrollTo(0,0);SES.lock=Date.now()+350;
-  $("#knowBtn").onclick=()=>knowIt(it);
+  SES.pend=null;$("#knowBtn").onclick=()=>{if(Date.now()>=SES.lock)knowIt(it)};
   $("#qSound").onclick=()=>play(aud(it.c,"s"),$("#qSound"));if(S().readQ)play(aud(it.c,"s"),$("#qSound"));else stopPlay();
   if(it.mode==="flip"){$("#flipBtn").onclick=()=>{if(Date.now()>=SES.lock)reveal(it,null)}}
   else{$$(".opt").forEach(b=>b.onclick=()=>choose(it,+b.dataset.i,b));$("#idkBtn").onclick=()=>choose(it,-1,null)}
@@ -388,19 +401,19 @@ function reveal(it,ok){
   const sb=k=>[aud(c,k),$('.back .sbtn[data-a="'+k+'"]')],rd=S().read;
   if(rd===2)playSeq([sb("w"),sb("s"),sb("e"),sb("c")]);else if(rd===1)play(...sb("w"));else stopPlay();
   if(ok===false){grade(c,"idk",it.retry);scheduleRetry(it);count(false);$("#nextBtn").onclick=next}
-  else $$(".gb").forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==="know"){knowIt(it,true);return}grade(c,k,it.retry);count(k!=="idk");if(k==="idk")scheduleRetry(it);next()});
-  setTimeout(()=>{const g=$(".grades");if(g&&g.getBoundingClientRect().top>innerHeight)$(".back").scrollIntoView({behavior:"smooth",block:"start"})},60);
+  else{SES.pend=ok===true?it:null;$$(".gb").forEach(b=>b.onclick=()=>{SES.pend=null;const k=b.dataset.k;if(k==="know"){knowIt(it,true);return}grade(c,k,it.retry);count(k!=="idk");if(k==="idk")scheduleRetry(it);next()})}
+  setTimeout(()=>{const bk=$(".back");if(bk&&bk.getBoundingClientRect().bottom>innerHeight){bk.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>{const g=$(".grades,#nextBtn");if(bk.isConnected&&g&&g.getBoundingClientRect().bottom>innerHeight+1)bk.scrollIntoView({block:"start"})},700)}},60);
 }
-function scheduleRetry(it){if(it.retry||SES.retried.has(it.c.id))return;SES.retried.add(it.c.id);SES.q.splice(Math.min(SES.q.length,SES.i+5),0,{c:it.c,retry:true,mode:it.mode==="flip"?"flip":"choice"})}
+function scheduleRetry(it){if(it.retry||SES.retried.has(it.c.id))return;SES.retried.add(it.c.id);SES.q.splice(Math.min(SES.q.length,SES.i+5),0,{c:it.c,retry:true,mode:it.mode})}
 function count(ok){SES.n++;if(ok)SES.ok++;SES.ans=SES.i;updateTop();if(SES.n%10===0)toast(`${SES.n}問できたね！ そのちょうし`)}
 function next(){SES.i++;refill(false);showQ()}
 function knowIt(it,afterReveal){
-  const c=it.c,uid=DB.active,prev=P()[c.id]?{...P()[c.id]}:null;setEx(c.id,true);SES.q=SES.q.filter((x,j)=>j<=SES.i||x.c.id!==c.id);
+  SES.pend=null;const c=it.c,uid=DB.active,prev=P()[c.id]?{...P()[c.id]}:null;setEx(c.id,true);SES.q=SES.q.filter((x,j)=>j<=SES.i||x.c.id!==c.id);
   toast(`「${c.w}」を除外しました`,"もとにもどす",()=>{const pg=(DB.prog[uid]??={});if(prev)pg[c.id]=prev;else delete pg[c.id];save();if($("#s-home").classList.contains("on"))renderHome();toast("もどしました")});
   next();
 }
 function showDone(){
-  const nw=newList().length,dw=dueList().length,more=dw||nw;$("#qArea").innerHTML=`<div class="qcard done"><div style="font-size:44px">🎉</div><h2>${more?"ひとくぎり！ よくできました":"きょうの分はおわり！"}</h2><p class="note">${SES.n?`${SES.n}問 といて、${SES.ok}問 できました。`:""}復習のカードは、わすれるころにまた出てきます。</p>${more?`<button class="big" id="moreBtn">${dw?`つづけて ${Math.min(dw+nw,S().per)}まい やる`:`新しいカードを ${Math.min(nw,S().per)}まい やる`}</button>`:""}<button class="link" style="width:100%;margin-top:8px" data-go2="home">🏠 ホームへ</button></div>`;
+  stopPlay();const nw=newList().length,dw=dueList().length,more=dw||nw;$("#qArea").innerHTML=`<div class="qcard done"><div style="font-size:44px">🎉</div><h2>${more?"ひとくぎり！ よくできました":"きょうの分はおわり！"}</h2><p class="note">${SES.n?`${SES.n}問 といて、${SES.ok}問 できました。`:""}復習のカードは、わすれるころにまた出てきます。</p>${more?`<button class="big" id="moreBtn">${dw?`つづけて ${Math.min(dw+nw,S().per)}まい やる`:`新しいカードを ${Math.min(nw,S().per)}まい やる`}</button>`:""}<button class="link" style="width:100%;margin-top:8px" data-go2="home">🏠 ホームへ</button></div>`;
   updateTop();if(more)$("#moreBtn").onclick=()=>{const n=refill(true);if(n)showQ();else showDone()};$('[data-go2="home"]').onclick=()=>go("home");
 }
 $("#quitBtn").onclick=()=>go("home");
@@ -411,21 +424,31 @@ document.addEventListener("keydown",e=>{if(!$("#s-quiz").classList.contains("on"
 
 /* ---------- 一覧・除外 ---------- */
 const FILTERS=[["all","ぜんぶ"],["new","まだ"],["learn","練習中"],["done","おぼえた"],["ex","除外"]];
+let LISTG="sel",LISTQ="",BYK=null;
+const snapOf=ids=>ids.map(id=>[id,P()[id]?{...P()[id]}:null]);
+function listUndo(msg,prevs){const uid=DB.active;toast(msg,"もとにもどす",()=>{const pg=(DB.prog[uid]??={});for(const[id,p]of prevs){if(p)pg[id]=p;else delete pg[id]}save();if($("#s-list").classList.contains("on"))renderList();toast("もどしました")})}
+function setExMany(cs,v,msg){const pv=snapOf(cs.map(c=>c.id));cs.forEach(c=>setEx(c.id,v,true));save();renderList();listUndo(msg,pv)}
 function renderList(){
-  $("#filters").innerHTML=FILTERS.map(([k,n])=>{const cnt=k==="all"?CARDS.length:CARDS.filter(c=>stateOf(peek(c.id))===k).length;return`<button data-f="${k}" class="${LISTF===k?"on":""}">${n}（${cnt}）</button>`}).join("");
+  if(!BYK){BYK=new Map();for(const c of CARDS){if(!BYK.has(c.k))BYK.set(c.k,[]);BYK.get(c.k).push(c)}}
+  const gs=S().grades,q=LISTQ.trim().toLowerCase();
+  const base=CARDS.filter(c=>(LISTG==="all"||gs.includes(c.g))&&(!q||c.w.includes(q)||c.r.includes(q)||c.k===q||c.me.toLowerCase().includes(q)));
+  $("#gfilters").innerHTML=`<button data-lg="sel" class="${LISTG==="sel"?"on":""}">えらんだ学年（${[...gs].sort((a,b)=>a-b).map(g=>GRADE_NAME[g]).join("・")}）</button><button data-lg="all" class="${LISTG==="all"?"on":""}">ぜんぶの学年</button>`;
+  $$("#gfilters button").forEach(b=>b.onclick=()=>{LISTG=b.dataset.lg;renderList()});
+  $("#filters").innerHTML=FILTERS.map(([k,n])=>{const cnt=k==="all"?base.length:base.filter(c=>stateOf(peek(c.id))===k).length;return`<button data-f="${k}" class="${LISTF===k?"on":""}">${n}（${cnt}）</button>`}).join("");
   $$("#filters button").forEach(b=>b.onclick=()=>{LISTF=b.dataset.f;renderList()});
-  const grades=[...new Set(CARDS.map(c=>c.g))].sort((a,b)=>a-b);
+  const grades=[...new Set(CARDS.map(c=>c.g))].sort((a,b)=>a-b).filter(g=>LISTG==="all"||gs.includes(g));
   $("#bulk").innerHTML=grades.map(g=>`<button class="small" data-bx="${g}">${GRADE_NAME[g]}をぜんぶ除外</button><button class="small" data-br="${g}">${GRADE_NAME[g]}をぜんぶもどす</button>`).join("");
-  $$("[data-bx]").forEach(b=>b.onclick=()=>{if(!confirm(GRADE_NAME[b.dataset.bx]+"のカードをぜんぶ除外しますか？"))return;CARDS.filter(c=>c.g==+b.dataset.bx).forEach(c=>{st(c.id).ex=1});save();renderList()});
-  $$("[data-br]").forEach(b=>b.onclick=()=>{CARDS.filter(c=>c.g==+b.dataset.br&&peek(c.id).ex).forEach(c=>setEx(c.id,false));renderList()});
-  const groups=new Map();for(const c of CARDS){const s=peek(c.id);if(LISTF!=="all"&&stateOf(s)!==LISTF)continue;if(!groups.has(c.k))groups.set(c.k,[]);groups.get(c.k).push(c)}
+  $$("[data-bx]").forEach(b=>b.onclick=()=>{const g=+b.dataset.bx;if(!confirm(GRADE_NAME[g]+"のカードをぜんぶ除外しますか？"))return;setExMany(CARDS.filter(c=>c.g===g),true,GRADE_NAME[g]+"をぜんぶ除外しました")});
+  $$("[data-br]").forEach(b=>b.onclick=()=>{const g=+b.dataset.br,cs=CARDS.filter(c=>c.g===g&&peek(c.id).ex);if(!cs.length){toast("除外したカードはありません");return}setExMany(cs,false,GRADE_NAME[g]+"の "+cs.length+"まいをもどしました")});
+  const groups=new Map();for(const c of base){const s=peek(c.id);if(LISTF!=="all"&&stateOf(s)!==LISTF)continue;if(!groups.has(c.k))groups.set(c.k,[]);groups.get(c.k).push(c)}
   if(!groups.size){$("#listArea").innerHTML=`<p class="note" style="text-align:center;padding:30px">ここに入るカードはありません</p>`;return}
-  $("#listArea").innerHTML=[...groups].map(([k,cs])=>{const all=CARDS.filter(c=>c.k===k),allEx=all.every(c=>peek(c.id).ex);
+  $("#listArea").innerHTML=[...groups].map(([k,cs])=>{const all=BYK.get(k),allEx=all.every(c=>peek(c.id).ex);
     return`<div class="kgroup"><div class="khead"><span class="kc">${esc(k)}</span><span class="kinfo">${GRADE_NAME[all[0].g]}・${all.length}まい</span><button class="small" data-kk="${esc(k)}" data-v="${allEx?0:1}">${allEx?"この漢字をもどす":"この漢字をぜんぶ除外"}</button></div>
     ${cs.map(c=>{const s=peek(c.id),t=stateOf(s);return`<div class="row"><span class="w">${esc(c.w)}</span><span class="r">${esc(c.r)}　${esc(c.me)}</span><span class="badge b-${t}">${t==="learn"?boxName(s):STATE_NAME[t]}</span><button class="small" data-id="${esc(c.id)}" data-v="${s.ex?0:1}">${s.ex?"もどす":"除外"}</button></div>`}).join("")}</div>`}).join("");
-  $$("#listArea [data-id]").forEach(b=>b.onclick=()=>{setEx(b.dataset.id,b.dataset.v==="1");renderList()});
-  $$("#listArea [data-kk]").forEach(b=>b.onclick=()=>{const v=b.dataset.v==="1";CARDS.filter(c=>c.k===b.dataset.kk).forEach(c=>setEx(c.id,v));renderList()});
+  $$("#listArea [data-id]").forEach(b=>b.onclick=()=>{const c=BYID[b.dataset.id],v=b.dataset.v==="1";setExMany([c],v,`「${c.w}」を${v?"除外しました":"もどしました"}`)});
+  $$("#listArea [data-kk]").forEach(b=>b.onclick=()=>{const v=b.dataset.v==="1",cs=BYK.get(b.dataset.kk);setExMany(cs,v,`「${b.dataset.kk}」の ${cs.length}まいを${v?"除外しました":"もどしました"}`)});
 }
+$("#listQ").oninput=e=>{LISTQ=e.target.value;renderList()};
 
 /* ---------- せってい ---------- */
 function renderSettings(){
@@ -447,18 +470,18 @@ $("#sheetAdd").onclick=()=>{if(addUser($("#sheetNew").value)){closeSheet();rende
 $("#sheetNew").onkeydown=e=>{if(e.key==="Enter")$("#sheetAdd").click()};
 $("#sheetClose").onclick=()=>{DB.picked=1;save();closeSheet()};
 $("#userSheet").onclick=e=>{if(e.target===$("#userSheet"))$("#sheetClose").click()};
-$("#renameUser").onclick=()=>{const u=DB.users.find(u=>u.id===DB.active);const n=prompt("新しい名前",u.name);if(n&&n.trim()){u.name=n.trim();save();renderSettings()}};
+$("#renameUser").onclick=()=>{const u=DB.users.find(u=>u.id===DB.active);const n=prompt("新しい名前",u.name);if(n&&n.trim()){if(DB.users.find(x=>x!==u&&x.name===n.trim())){toast("同じ名前の人がいます");return}u.name=n.trim();save();renderSettings()}};
 $("#delUser").onclick=()=>{if(DB.users.length<2){toast("さいごの一人は消せません");return}const u=DB.users.find(u=>u.id===DB.active);if(!confirm(u.name+" さんと、その記録を消しますか？"))return;DB.users=DB.users.filter(x=>x.id!==u.id);delete DB.prog[u.id];delete DB.days[u.id];DB.active=DB.users[0].id;save();renderSettings()};
 $("#exportBtn").onclick=()=>{$("#jsonBox").value=JSON.stringify(DB);toast("書き出しました。コピーして、ほかの端末で読み込めます")};
 $("#copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText($("#jsonBox").value||JSON.stringify(DB));toast("コピーしました")}catch(e){$("#jsonBox").select();toast("えらんだので、コピーしてください")}};
-$("#importBtn").onclick=()=>{try{const d=JSON.parse($("#jsonBox").value);if(!d.users||!d.prog)throw 0;if(!confirm("いまの記録を、読み込んだ記録でおきかえますか？"))return;localStorage.setItem(KEY,JSON.stringify(d));DB=load();renderSettings();toast("読み込みました")}catch(e){toast("読み込めませんでした。中身をたしかめてください")}};
+$("#importBtn").onclick=()=>{try{const d=JSON.parse($("#jsonBox").value);if(!d||!Array.isArray(d.users)||!d.users.length||d.users.some(u=>!u||typeof u.id!=="string"||!u.id||typeof u.name!=="string")||!d.prog||typeof d.prog!=="object"||Array.isArray(d.prog))throw 0;if(!confirm("いまの記録を、読み込んだ記録でおきかえますか？"))return;localStorage.setItem(KEY,JSON.stringify(d));DB=load();renderSettings();toast("読み込みました")}catch(e){toast("読み込めませんでした。中身をたしかめてください")}};
 $("#resetBtn").onclick=()=>{const u=DB.users.find(u=>u.id===DB.active);if(!confirm(u.name+" さんの記録（除外も）をすべて消しますか？"))return;DB.prog[u.id]={};DB.days[u.id]={};save();toast("消しました")};
 
 /* ---------- はじめ ---------- */
 (async function init(){
   DB=load();
   try{const r=await fetch("cards.json",{cache:"no-cache"});CARDS=await r.json()}catch(e){$("#loading").textContent="カードを読みこめませんでした。ページを読みなおしてください。";return}
-  for(const c of CARDS)BYID[c.id]=c;
+  CARDS.sort((a,b)=>a.g-b.g);for(const c of CARDS)BYID[c.id]=c;
   const gs=[...new Set(CARDS.map(c=>c.g))].sort((a,b)=>a-b);$("#aboutCount").textContent=`${gs.map(g=>GRADE_NAME[g]).join("・")}の漢字${new Set(CARDS.map(c=>c.k)).size}字・${CARDS.length}枚。`;
   $("#loading").remove();go("home");if(!DB.picked)openSheet(true);
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
@@ -466,7 +489,7 @@ $("#resetBtn").onclick=()=>{const u=DB.users.find(u=>u.id===DB.active);if(!confi
 // ブラウザの「もどる」で復元された古い画面や、別のタブで記録が進んだあとの画面は、読みなおす（古い記録で上書きしないため）
 {let stale=false;
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-addEventListener('storage',e=>{if([KEY].includes(e.key)){if(document.hidden)stale=true;else location.reload()}});
+addEventListener('storage',e=>{if([KEY].includes(e.key)){STALE=1;if(document.hidden)stale=true;else location.reload()}});
 document.addEventListener('visibilitychange',()=>{if(stale&&!document.hidden)location.reload()})}
 </script>
 <script>/* ホーム画面の アイコンから 開いた ときは、トップを home.html の わくの 中で 開く（× の ある 小さな ブラウザを 出さない） */
