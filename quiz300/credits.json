@@ -4429,5 +4429,14 @@
  },
  "treasure chest": {
   "generated": true
+ },
+ "arena": {
+  "generated": true
+ },
+ "magic wand": {
+  "generated": true
+ },
+ "wizard": {
+  "generated": true
  }
 }
