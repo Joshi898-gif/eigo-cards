@@ -168,6 +168,20 @@ textarea{width:100%;min-height:140px;border-radius:14px;border:2px solid var(--l
 .empty{text-align:center;color:var(--muted);padding:20px 10px}
 .credits li{font-size:13px;color:var(--muted);margin-bottom:6px;overflow-wrap:anywhere}
 .credits li b{color:var(--ink)}
+/* a tablet held sideways: the photos shrink a little to the height, so つぎへ stays on the screen */
+@media (min-width:700px) and (min-height:561px){
+  #s-quiz .choices{width:min(100%,560px,max(360px,calc((100vh - 398px)*4/3)))}
+  @supports (height:100dvh){#s-quiz .choices{width:min(100%,560px,max(360px,calc((100dvh - 398px)*4/3)))}}
+}
+@media (min-width:700px) and (min-height:561px) and (max-height:800px){
+  #s-quiz .qhead{min-height:76px}#s-quiz .speakbig{width:72px;height:72px;font-size:34px}
+  #s-quiz .feedback{min-height:30px;line-height:30px}#s-quiz .act.next{min-height:52px;padding:8px 10px}
+  #s-quiz .choice .lab{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* a long name must not add a line and push つぎへ down */
+  #s-quiz .choices{width:min(100%,560px,max(360px,calc((100vh - 356px)*4/3)))}
+  @supports (height:100dvh){#s-quiz .choices{width:min(100%,560px,max(360px,calc((100dvh - 356px)*4/3)))}}
+}
+/* long names do not push the page wider */
+#childSel{max-width:46vw;text-overflow:ellipsis}#s-parent .title{white-space:nowrap}#childName{max-width:42vw;overflow:hidden;text-overflow:ellipsis}
 /* a phone held sideways: the four photos go in one row and shrink to the height, so the whole question is on one screen */
 @media (orientation:landscape) and (max-height:560px){
   body{padding-block:6px 8px}
@@ -286,8 +300,9 @@ textarea{width:100%;min-height:140px;border-radius:14px;border:2px solid var(--l
   </div>
   <div class="panel" id="p-settings">
     <div class="setting"><label>子どものプロフィール</label>
-      <div class="btnrow"><input type="text" id="newChild" placeholder="なまえ（例：はな）" style="flex:1;min-width:160px"><button class="btn" id="addChild">追加</button><button class="btn ghost" id="renameChild">名前を変更</button></div>
-      <div class="desc">学習履歴は子どもごとに分けて保存されます。切り替えは右上のメニューから。</div></div>
+      <div class="btnrow"><input type="text" id="newChild" maxlength="12" placeholder="なまえ（例：はな）" style="flex:1;min-width:160px"><button class="btn" id="addChild">追加</button><button class="btn ghost" id="renameChild">名前を変更</button></div>
+      <div class="btnrow"><button class="btn ghost" id="delChild">選んでいるプロフィールを消す</button><button class="btn danger" id="delChildConfirm" hidden>本当に消す</button></div>
+      <div class="desc">学習履歴は子どもごとに分けて保存されます。切り替えは右上のメニューから。名前は 12 文字まで。同じ名前は 2 つ作れません。</div></div>
     <div class="setting"><label>問題の数</label><div class="desc">区切りはありません。始めたら🏠を押すまで続きます。10問ごとに、このアプリ用に描いたプリンセスが「10もん クリア！」と出てきます。</div></div>
     <div class="setting"><label>音声の確認</label><div class="btnrow"><button class="btn ghost" id="testAudio">🔊 音声を試す</button></div><div id="audioOut" class="desc" style="margin-top:8px;font-weight:700"></div></div>
   </div>
@@ -322,7 +337,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 
 /* ---------- storage ---------- */
 function defaultDB(){return {children:[{id:"c1",name:"こども"}],active:"c1",settings:{per:10},progress:{c1:{}},sessions:{c1:[]},days:{c1:{}}}}
-function load(){try{const r=localStorage.getItem(KEY);if(!r)return defaultDB();const d=JSON.parse(r);if(!d.children||!d.active)return defaultDB();d.settings=Object.assign({per:10},d.settings||{});d.progress??={};d.sessions??={};d.days??={};for(const c of d.children){d.progress[c.id]??={};d.sessions[c.id]??=[];d.days[c.id]??={};const pr=d.progress[c.id];for(const k of Object.keys(pr)){if(/^\d+$/.test(k)){const sl=OLD_SLUGS[+k-1];if(sl&&!pr[sl])pr[sl]=pr[k];delete pr[k]}}}return d;}catch(e){return defaultDB()}}
+function load(){try{const r=localStorage.getItem(KEY);if(!r)return defaultDB();const d=JSON.parse(r);if(!d.children||!d.active)return defaultDB();d.settings=Object.assign({per:10},d.settings||{});d.progress??={};d.sessions??={};d.days??={};for(const c of d.children){d.progress[c.id]??={};d.sessions[c.id]??=[];d.days[c.id]??={};const pr=d.progress[c.id];for(const k of Object.keys(pr)){if(/^\d+$/.test(k)){const sl=OLD_SLUGS[+k-1];if(sl&&!pr[sl])pr[sl]=pr[k];delete pr[k]}}for(const k of Object.keys(pr)){const x=pr[k];if(x&&typeof x==="object"&&!x.seen&&!x.a&&!x.c&&!x.miss&&!x.b)delete pr[k]}}return d;}catch(e){return defaultDB()}}
 let DB=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){toast("保存できませんでした")}}
 const P=()=>DB.progress[DB.active], S=()=>DB.sessions[DB.active], DAYS=()=>DB.days[DB.active];
@@ -331,12 +346,14 @@ const dkey=t=>{const d=new Date(t||Date.now());return `${d.getFullYear()}-${Stri
 function startOfDay(t){const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()}
 
 /* ---------- memory engine (Leitner boxes with expanding intervals) ---------- */
-function st(id){return P()[id]||(P()[id]={b:0,due:0,a:0,c:0,seen:0,last:0,miss:0})}
+// a word's record is made when it is first answered (grade), not when it is only looked at
+const blank=()=>({b:0,due:0,a:0,c:0,seen:0,last:0,miss:0});
+function st(id){return P()[id]||blank()}
 const isDue=(s,now)=>s.seen>0&&s.due<=now;
 const got=s=>s.seen>0&&s.b>=4;
 const stateOf=s=>!s.seen?0:got(s)?2:1;
 const STNAME=["未出題","練習中","おぼえた"];
-function grade(w,ok,retry){const s=st(w.id),now=Date.now();s.seen++;s.a++;s.last=now;
+function grade(w,ok,retry){const s=P()[w.id]||(P()[w.id]=blank()),now=Date.now();s.seen++;s.a++;s.last=now;
   if(ok){s.c++;if(!retry){s.b=Math.min(5,s.b+1);s.due=s.b===1?startOfDay(now)+DAY:now+BOX[s.b]*DAY}}
   else{s.miss++;s.b=0;s.due=startOfDay(now)+DAY}
   const d=DAYS();const o=d[dkey()]||(d[dkey()]={n:0,c:0});o.n++;if(ok)o.c++;save()}
@@ -372,14 +389,14 @@ function flash(btn){if(playingBtn)playingBtn.classList.remove("playing");playing
 function preload(w){try{preloader=new Audio(audSrc(w));preloader.preload="auto";preloader.load()}catch(e){}}
 let playN=0;
 function play(w,btn){
-  flash(btn);const n=++playN,mine=()=>n===playN;
+  flash(btn);const n=++playN,mine=()=>n===playN;let said=false;const say=()=>{if(said||!mine())return;said=true;tts(w.en)};   // the machine voice, once
   try{speechSynthesis.cancel()}catch(e){}
   try{player.pause();player.muted=false;player.src=audSrc(w);
     player.onended=()=>{if(playingBtn)playingBtn.classList.remove("playing")};
-    player.onerror=()=>{if(mine())tts(w.en)};
-    const p=player.play();if(p&&p.catch)p.catch(e=>{if(!mine()||(e&&e.name==="AbortError"))return;if(btn)btn.classList.add("need");tts(w.en)});
+    player.onerror=say;
+    const p=player.play();if(p&&p.catch)p.catch(e=>{if(!mine()||(e&&e.name==="AbortError"))return;if(btn)btn.classList.add("need");say()});
     if(btn)player.onplaying=()=>btn.classList.remove("need");
-  }catch(e){tts(w.en)}
+  }catch(e){say()}
 }
 function tts(text){if(!("speechSynthesis" in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text).replace(/\s*\((m|f|m\/f)\)$/,""));u.lang="fr-FR";u.rate=0.85;const v=speechSynthesis.getVoices().find(v=>/fr[-_]FR/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 
@@ -392,7 +409,7 @@ function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clea
 function renderHome(){
   $("#childName").textContent="👤 "+child().name;
   const now=Date.now();const due=W.filter(w=>GRP(w.cat)===0&&isDue(st(w.id),now)).length;
-  $("#startSub").textContent=due?`ふくしゅう ${due}こ から はじまるよ`:"きいて えらぼう。やめるまで つづくよ";
+  $("#startSub").textContent=due?`ふくしゅうの ことばが ${due}こ あるよ`:"きいて えらぼう。やめるまで つづくよ";
   const td=DAYS()[dkey()]||{};$("#stToday").textContent=td.n||0;$("#stRate").textContent=td.n?Math.round(td.c/td.n*100)+"%":"—";
   $("#stGot").textContent=W.filter(w=>got(st(w.id))).length;
   const g=$("#catGrid");g.innerHTML="";
@@ -414,7 +431,7 @@ function startRound(cat){const q=buildRound(cat);if(!q.length){toast("ことば�
 function recentIds(){return new Set(SES.q.slice(Math.max(0,SES.i-6)).map(it=>it.w.id))}
 // say once when a category quiz runs out of its own words and carries on with other words
 function tellMovedOn(add){if(SES.cat&&!SES.moved&&add.some(it=>it.w.cat!==SES.cat)){SES.moved=true;toast(`${CATS[SES.cat-1][0]} は ぜんぶ やったよ！ ほかの ことばに すすむね`)}}
-function refill(){if(SES.q.length-SES.i>3)return;const recent=recentIds(),shown=new Set(SES.q.map(it=>it.w.id));let add=buildRound(SES.cat,recent,shown);if(!add.length)add=buildRound(SES.cat,recent);if(!add.length)add=buildRound(SES.cat);tellMovedOn(add);SES.q.push(...add)}
+function refill(){if(SES.retryOnly||SES.q.length-SES.i>3)return;const recent=recentIds(),shown=new Set(SES.q.map(it=>it.w.id));let add=buildRound(SES.cat,recent,shown);if(!add.length)add=buildRound(SES.cat,recent);if(!add.length)add=buildRound(SES.cat);tellMovedOn(add);SES.q.push(...add)}
 function updateScore(){$("#count").textContent=`⭕ ${SES.correct}`;$("#bar").style.width=((SES.total%10)/10*100)+"%"}
 function showQ(){
   clearTimeout(autoT);const it=SES.q[SES.i],w=it.w;SES.t0=Date.now();qT0=performance.now();armed=false;updateScore();
@@ -494,14 +511,14 @@ function showPrincess(n){let k;do{k=Math.floor(Math.random()*PRINCESS.length)}wh
   $("#prin").hidden=false;chime();clearTimeout(prinT);prinT=setTimeout(hidePrincess,2600)}
 function hidePrincess(){clearTimeout(prinT);$("#prin").hidden=true}
 $("#prin").onclick=hidePrincess;
-function nextQ(){clearTimeout(autoT);if(!SES||!$("#s-quiz").classList.contains("on"))return;SES.i++;refill();showQ()}
+function nextQ(){clearTimeout(autoT);if(!SES||!$("#s-quiz").classList.contains("on"))return;SES.i++;refill();if(SES.i>=SES.q.length){finish();return}showQ()}   // a もういちど round ends after its words
 $("#nextBtn").onclick=nextQ;
 $("#quitBtn").onclick=()=>{clearTimeout(autoT);if(SES&&SES.total>0)finish();else go("home")};
 
 /* ---------- result ---------- */
 function finish(){
   const rate=Math.round(SES.correct/SES.total*100);
-  S().push({t:Date.now(),cat:SES.cat,n:SES.total,c:SES.correct});if(S().length>500)S().splice(0,S().length-500);save();
+  S().push(Object.assign({t:Date.now(),cat:SES.cat,n:SES.total,c:SES.correct},SES.retryOnly?{r:1}:{}));   // r: a もういちど roundif(S().length>500)S().splice(0,S().length-500);save();
   go("result");
   const stars=rate>=90?3:rate>=60?2:1;
   $("#rStars").textContent="⭐".repeat(stars)+"☆".repeat(3-stars);
@@ -513,7 +530,7 @@ function finish(){
   for(const w of shown){ch.insertAdjacentHTML("beforeend",`<span class="chip${SES.wrong.has(w.id)?" ng":""}"><img src="${imgSrc(w)}" alt=""><span class="en">${esc(w.en)}</span></span>`)}
   $("#rAgainTxt").textContent=SES.wrong.size?"まちがえたのを もういちど":"もっと やる";
   const cat=SES.cat;
-  $("#rAgain").onclick=()=>{if(SES.wrong.size){const ws=[...SES.wrong].map(id=>BYID[id]);const q=shuffle(ws).map(w=>({w,retry:true}));SES={q,i:0,cat,correct:0,total:0,wrong:new Set(),words:[],retried:new Set(ws.map(w=>w.id)),start:Date.now()};prepare(q[0]);go("quiz");updateScore();showQ()}else startRound(cat)};
+  $("#rAgain").onclick=()=>{if(SES.wrong.size){const ws=[...SES.wrong].map(id=>BYID[id]);const q=shuffle(ws).map(w=>({w,retry:true}));SES={q,i:0,cat,correct:0,total:0,wrong:new Set(),words:[],retried:new Set(ws.map(w=>w.id)),retryOnly:true,start:Date.now()};prepare(q[0]);go("quiz");updateScore();showQ()}else startRound(cat)};
 }
 
 /* ---------- picture book ---------- */
@@ -553,7 +570,7 @@ function renderDash(){
   const weak=rows.filter(x=>x.s.miss>=2).sort((p,q)=>q.s.miss-p.s.miss).slice(0,24);
   $("#weakChips").innerHTML=weak.length?weak.map(x=>`<span class="chip ng"><img src="${imgSrc(x.w)}" alt=""><span class="en">${esc(x.w.en)}</span><span style="color:var(--muted);font-size:13px">×${x.s.miss}</span></span>`).join(""):'<span class="empty">まだありません</span>';
   const tb=$("#sessTable tbody");const ss=[...S()].reverse().slice(0,15);
-  tb.innerHTML=ss.length?ss.map(s=>`<tr><td>${fmt(s.t)}</td><td>${s.cat?CATS[s.cat-1][0]:"ぜんぶ"}</td><td class="num">${s.n}</td><td class="num">${s.c}</td><td class="num">${Math.round(s.c/s.n*100)}%</td></tr>`).join(""):'<tr><td colspan="5" class="empty">まだクイズをしていません</td></tr>';
+  tb.innerHTML=ss.length?ss.map(s=>`<tr><td>${fmt(s.t)}</td><td>${s.cat?CATS[s.cat-1][0]:GROUPS[0][0]}${s.r?"（もういちど）":""}</td><td class="num">${s.n}</td><td class="num">${s.c}</td><td class="num">${Math.round(s.c/s.n*100)}%</td></tr>`).join(""):'<tr><td colspan="5" class="empty">まだクイズをしていません</td></tr>';
 }
 $("#wq").oninput=renderWords;$$("#wfilters button").forEach(b=>b.onclick=()=>{$$("#wfilters button").forEach(x=>x.classList.remove("on"));b.classList.add("on");wf=b.dataset.f;renderWords()});
 $("#wcat").innerHTML='<option value="0">すべて</option>'+CATS.map((c,i)=>`<option value="${i+1}">${c[1]} ${c[0]}</option>`).join("");$("#wcat").onchange=e=>{wcat=+e.target.value;renderWords()};
@@ -567,8 +584,12 @@ function renderWords(){
   $$("#wordTable tr[data-id]").forEach(tr=>tr.onclick=()=>play(BYID[tr.dataset.id],null));
 }
 function renderSettings(){}
-$("#addChild").onclick=()=>{const n=$("#newChild").value.trim();if(!n)return;disarmData();const id="c"+Date.now();DB.children.push({id,name:n});DB.progress[id]={};DB.sessions[id]=[];DB.days[id]={};DB.active=id;$("#newChild").value="";save();renderChildSel();renderDash();renderWords();toast(n+" を追加しました")};
-$("#renameChild").onclick=()=>{const n=$("#newChild").value.trim();if(!n){toast("新しい名前を入力してください");return}child().name=n;$("#newChild").value="";save();renderChildSel();toast("名前を変更しました")};
+const cleanName=v=>[...String(v).trim()].slice(0,12).join(""),nameTaken=(n,but)=>DB.children.some(c=>c.id!==but&&c.name===n);
+$("#addChild").onclick=()=>{const n=cleanName($("#newChild").value);if(!n)return;if(nameTaken(n)){toast(`「${n}」は もう あります`);return}disarmData();const id="c"+Date.now();DB.children.push({id,name:n});DB.progress[id]={};DB.sessions[id]=[];DB.days[id]={};DB.active=id;$("#newChild").value="";save();renderChildSel();renderDash();renderWords();toast(n+" を追加しました")};
+$("#renameChild").onclick=()=>{const n=cleanName($("#newChild").value);if(!n){toast("新しい名前を入力してください");return}if(nameTaken(n,DB.active)){toast(`「${n}」は もう あります`);return}disarmData();child().name=n;$("#newChild").value="";save();renderChildSel();toast("名前を変更しました")};
+// deleting a profile takes two buttons, like deleting its records; the last profile cannot be deleted
+$("#delChild").onclick=()=>{disarmData();if(DB.children.length<2){toast("プロフィールが 1 つだけのときは 消せません");return}$("#delChildConfirm").textContent=`「${child().name}」を記録ごと本当に消す`;$("#delChildConfirm").hidden=false};
+$("#delChildConfirm").onclick=()=>{if($("#delChildConfirm").hidden||DB.children.length<2)return;const id=DB.active,name=child().name;DB.children=DB.children.filter(c=>c.id!==id);delete DB.progress[id];delete DB.sessions[id];delete DB.days[id];DB.active=DB.children[0].id;save();disarmData();renderChildSel();renderDash();renderWords();toast(`「${name}」を消しました`)};
 $("#testAudio").onclick=()=>{play(W[0],null);$("#audioOut").textContent=`「${W[0].en}」が聞こえれば正常です。聞こえない場合は端末の音量とサイレントモード（iPhoneは側面のスイッチ）を確認してください。`};
 function csv(){const rows=[["フランス語","英語","カテゴリー","状態","正解","回答","間違い","次回"]];for(const w of W){const s=st(w.id);rows.push([w.en,w.ja,CATS[w.cat-1][0],STNAME[stateOf(s)],s.c,s.a,s.miss,s.seen?dkey(s.due):""])}return rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n")}
 $("#exportCsv").onclick=()=>{$("#outBox").value=csv()};
@@ -604,8 +625,8 @@ $("#importConfirm").onclick=()=>{const d=pendingImport;if(!d||$("#importConfirm"
   renderChildSel();renderDash();renderWords();renderSettings();toast("復元しました")};
 $("#jsonBox").addEventListener("input",cancelImport);
 // the second button names the child and goes away again when the child, the tab or the screen changes (disarmData)
-$("#resetChild").onclick=()=>{cancelImport();$("#resetConfirm").textContent=`「${child().name}」の履歴を本当に消す`;$("#resetConfirm").hidden=false;toast(`「${child().name}」の履歴を消します。「本当に消す」のボタンを押すと消えます`)};
-function disarmData(){$("#resetConfirm").hidden=true;cancelImport()}
+$("#resetChild").onclick=()=>{disarmData();$("#resetConfirm").textContent=`「${child().name}」の履歴を本当に消す`;$("#resetConfirm").hidden=false;toast(`「${child().name}」の履歴を消します。「本当に消す」のボタンを押すと消えます`)};
+function disarmData(){$("#resetConfirm").hidden=true;$("#delChildConfirm").hidden=true;cancelImport()}
 $("#resetConfirm").onclick=()=>{if($("#resetConfirm").hidden)return;DB.progress[DB.active]={};DB.sessions[DB.active]=[];DB.days[DB.active]={};save();$("#resetConfirm").hidden=true;renderDash();renderWords();toast("消しました")};
 let creditsLoaded=false;
 async function loadCredits(){if(creditsLoaded)return;try{const r=await fetch("credits.json");const m=await r.json();creditsLoaded=true;const strip=h=>{const d=document.createElement("div");d.innerHTML=h||"";return d.textContent.trim()};

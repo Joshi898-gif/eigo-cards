@@ -122,6 +122,9 @@ a{color:inherit}
 .chip{background:var(--card);border-radius:14px;padding:6px 10px;font-size:15px;box-shadow:var(--shadow);display:flex;align-items:center;gap:8px;border:2px solid var(--berry);font-weight:700}
 .chip img{width:44px;height:33px;border-radius:6px;object-fit:contain;background:#FFFFFF}
 .chip small{color:var(--muted);font-weight:500}
+/* phones: START comes before the rules, so it is on the first screen */
+@media (max-width:600px),(max-height:560px){#s-start .rules{order:1}#s-start #btnGo~*{order:2}}
+@media (max-height:700px){.hero .run{font-size:36px}.hero h1{font-size:clamp(26px,7vw,36px)}}
 @media (prefers-reduced-motion: reduce){.count span{animation:none}}
 </style>
 </head>
@@ -130,7 +133,7 @@ a{color:inherit}
 
 <!-- START -->
 <section class="screen on" id="s-start">
-  <a class="back" href="./">← えいごクイズへ</a>
+  <div style="display:flex;gap:22px;flex-wrap:wrap"><a class="back" href="../">← えいごカード</a><a class="back" href="./">← えいごクイズへ</a></div>
   <div class="hero">
     <div class="run">🏃💨</div>
     <h1>Catch Me If You Can</h1>
@@ -357,7 +360,7 @@ async function startRound(){
   const a=$("#arena");a.innerHTML="";
   $("#prog").textContent=`${G.i+1}/${ROUNDS}`;
   const aw=a.clientWidth,ah=a.clientHeight;
-  const cw=Math.floor(Math.min(aw*0.43,230,ah*0.30*4/3)),ch=Math.floor(cw*3/4),gap=Math.round(cw*0.08);
+  const cw=Math.floor(Math.min(aw*0.43,230,ah*(aw>ah*1.4?0.36:0.30)*4/3)),ch=Math.floor(cw*3/4),gap=Math.round(cw*0.08);
   const cx=aw/2,cy=ah*0.45;G.geo={aw,ah,cw,ch,cx,cy};
   // each card runs outward from its corner of the 2x2 block in a slightly random direction, exactly far enough
   // to slip off the nearest edge, so all four stay catchable until just before the 4 seconds are up
@@ -376,7 +379,7 @@ async function startRound(){
   const fb=document.createElement("div");fb.className="fb";fb.id="fb";a.appendChild(fb);
   if(x===undefined)loadWord(r.w).then(y=>{if(G===g&&G.rounds[G.i]===r&&!G.done)playLoaded(y,r.w)});   // slow line: say the word as soon as it arrives
   else playLoaded(x,r.w);
-  G.done=false;G.armed=false;G.t0=performance.now();
+  G.shownI=G.i;G.done=false;G.armed=false;G.t0=performance.now();
   setBar(1,0);setBar(0,LIMIT);
   holdT=setTimeout(()=>{for(const c of G.cards){c.el.style.transition=`transform ${LIMIT-HOLD}ms cubic-bezier(.45,.05,.85,.6)`;c.el.style.transform=`translate(${c.dx}px,${c.dy}px) rotate(${c.rot}deg)`}},HOLD);
   limitT=setTimeout(()=>finishRound(null,null),LIMIT);G.live=true;
@@ -386,6 +389,11 @@ function freeze(){
   for(const c of G.cards){const m=getComputedStyle(c.el).transform;c.el.style.transition="none";c.el.style.transform=m==="none"?"":m}
   const b=$("#tbar");const w=getComputedStyle(b).width;b.style.transition="none";b.style.width=w;
 }
+// the right photo goes to the middle - or higher, when the screen is low, so that its name ends above the words at the bottom
+function showRight(right,fb){const g=G.geo,sc=1.15,lab=right.el.querySelector(".lab"),up=g.ch/2*sc,down=(g.ch/2+10+(lab?lab.offsetHeight:0))*sc;
+  const ty=Math.max(4+up,Math.min(g.cy,fb.offsetTop-6-down));
+  void right.el.offsetWidth;right.el.style.transition="transform .35s ease-out";
+  right.el.style.transform=`translate(${g.cx-(right.left+g.cw/2)}px,${ty-(right.top+g.ch/2)}px) scale(${sc})`}
 function pick(o,el){if(!G||G.done||!G.armed)return;finishRound(o,el)}
 // o === null means time ran out
 function finishRound(o,el){
@@ -400,16 +408,15 @@ function finishRound(o,el){
   right.el.classList.add("right");
   const fb=$("#fb");
   // bring the right photo back to the middle so its word is fully on screen (it may have been caught at the edge)
-  const g=G.geo;void right.el.offsetWidth;right.el.style.transition="transform .35s ease-out";
-  right.el.style.transform=`translate(${g.cx-(right.left+g.cw/2)}px,${g.cy-(right.top+g.ch/2)}px) scale(1.15)`;
   if(ok){G.correct++;G.times.push(rt);sfxOK();fb.className="fb ok";fb.textContent=`つかまえた！ ${fmtT(rt)} びょう`;$("#score").textContent=`⭕ ${G.correct}`}
   else{
     G.missed.push(r.w);sfxNG();fb.className="fb ng";fb.textContent=o?"ざんねん！ こっちだよ":"にげられた〜！";
     setTimeout(()=>{if(G&&G.rounds[G.i]===r)play(r.w)},350);   // say the word again
   }
+  showRight(right,fb);
   nextT=setTimeout(()=>{if(!G)return;G.i++;if(G.i>=ROUNDS)finishGame();else startRound()},ok?1000:2200);
 }
-$("#again").onclick=()=>{if(G&&G.rounds[G.i]){newEngine();play(G.rounds[G.i].w)}};   // the speaker button also repairs the sound
+$("#again").onclick=()=>{if(G&&G.shownI===G.i&&G.rounds[G.i]){newEngine();play(G.rounds[G.i].w)}};   // the speaker button also repairs the sound
 $("#quit").onclick=()=>{clearTimers();G=null;stopWord();go("start")};
 
 /* ---------- result ---------- */
@@ -509,7 +516,7 @@ $("#stCopy").onclick=()=>{
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(fallback);else fallback();
 };
 $("#stReset").onclick=()=>{if(!confirm(($("#stReset").textContent)+"\nよろしいですか？（重点・出さないの設定は消えません）"))return;if(stWho)delete DB.stat[stWho];else DB.stat={};save();renderStats()};
-$("#btnGo").onclick=startGame;$("#btnAgain").onclick=startGame;$("#btnHome").onclick=()=>go("start");
+$("#btnGo").onclick=startGame;$("#btnAgain").onclick=startGame;$("#btnHome").onclick=()=>{stopWord();go("start")};
 document.addEventListener("contextmenu",e=>{if(e.target.closest(".arena"))e.preventDefault()});
 // runs before the photo's own listener (capture), so the touch that ends the hammering is the first one that counts
 $("#arena").addEventListener("pointerdown",()=>{const now=performance.now();if(G&&!G.done&&!G.armed&&now-G.t0>=GUARD&&now-lastTap>=GAP)G.armed=true;lastTap=now},true);

@@ -124,6 +124,9 @@ a{color:inherit}
 .chip{background:var(--card);border-radius:14px;padding:6px 10px;font-size:15px;box-shadow:var(--shadow);display:flex;align-items:center;gap:8px;border:2px solid var(--berry);font-weight:700}
 .chip img{width:44px;height:33px;border-radius:6px;object-fit:contain;background:#FFFFFF}
 .chip small{color:var(--muted);font-weight:500}
+/* phones: START comes before the rules, so it is on the first screen */
+@media (max-width:600px),(max-height:560px){#s-start .rules{order:1}#s-start #btnGo~*{order:2}}
+@media (max-height:700px){.hero .run{font-size:36px}.hero h1{font-size:clamp(26px,7vw,36px)}}
 @media (prefers-reduced-motion: reduce){.count span{animation:none}}
 /* night look */
 .hero h1{color:var(--sun)}
@@ -268,10 +271,10 @@ const fmtT=ms=>(ms/1000).toFixed(2);
 // rec[kid][word] = [right, wrong, time caught (0 = not caught in this lap), last time, log, lap of this word, missed in this lap, run]
 // "run": when every word is clean the whole thing starts over (cyc + 1) and all words count as new again.
 const GS=()=>GROUPS.map((g,i)=>i).filter(i=>W.some(w=>GRP(w.cat)===i));
-const cycOf=kid=>(DB.cyc[kid]&&DB.cyc[kid][DB.grp])||0;
+const cycOf=(kid,grp=DB.grp)=>(DB.cyc[kid]&&DB.cyc[kid][grp])||0;
 const stateOf=(r,c)=>!r||(r[7]||0)!==c?"fresh":!r[2]?"wrong":r[6]?"again":"clean";
-function groups(kid){
-  const rec=DB.rec[kid]||{},c=cycOf(kid),g={rec,fresh:[],wrong:[],again:[],clean:[]},all=W.filter(w=>GRP(w.cat)===DB.grp);
+function groups(kid,grp=DB.grp){
+  const rec=DB.rec[kid]||{},c=cycOf(kid,grp),g={rec,fresh:[],wrong:[],again:[],clean:[]},all=W.filter(w=>GRP(w.cat)===grp);
   for(const w of all)g[stateOf(rec[w.id],c)].push(w);
   g.total=all.length;g.left=g.total-g.clean.length;
   // the lap being played: 1 while unasked words remain, else the lowest lap still open
@@ -391,7 +394,7 @@ async function startRound(){
   const a=$("#arena");a.innerHTML="";
   $("#prog").textContent=`${G.i+1}/${G.rounds.length}`;
   const aw=a.clientWidth,ah=a.clientHeight;
-  const cw=Math.floor(Math.min(aw*0.43,230,ah*0.30*4/3)),ch=Math.floor(cw*3/4),gap=Math.round(cw*0.08);
+  const cw=Math.floor(Math.min(aw*0.43,230,ah*(aw>ah*1.4?0.36:0.30)*4/3)),ch=Math.floor(cw*3/4),gap=Math.round(cw*0.08);
   const cx=aw/2,cy=ah*0.45;G.geo={aw,ah,cw,ch,cx,cy};
   // each card runs outward from its corner of the 2x2 block in a slightly random direction, exactly far enough
   // to slip off the nearest edge, so all four stay catchable until just before the 4 seconds are up
@@ -410,7 +413,7 @@ async function startRound(){
   const fb=document.createElement("div");fb.className="fb";fb.id="fb";a.appendChild(fb);
   if(x===undefined)loadWord(r.w).then(y=>{if(G===g&&G.rounds[G.i]===r&&!G.done)playLoaded(y,r.w)});   // slow line: say the word as soon as it arrives
   else playLoaded(x,r.w);
-  G.done=false;G.armed=false;G.t0=performance.now();
+  G.shownI=G.i;G.done=false;G.armed=false;G.t0=performance.now();
   setBar(1,0);setBar(0,LIMIT);
   holdT=setTimeout(()=>{for(const c of G.cards){c.el.style.transition=`transform ${LIMIT-HOLD}ms cubic-bezier(.45,.05,.85,.6)`;c.el.style.transform=`translate(${c.dx}px,${c.dy}px) rotate(${c.rot}deg)`}},HOLD);
   limitT=setTimeout(()=>finishRound(null,null),LIMIT);G.live=true;
@@ -420,6 +423,11 @@ function freeze(){
   for(const c of G.cards){const m=getComputedStyle(c.el).transform;c.el.style.transition="none";c.el.style.transform=m==="none"?"":m}
   const b=$("#tbar");const w=getComputedStyle(b).width;b.style.transition="none";b.style.width=w;
 }
+// the right photo goes to the middle - or higher, when the screen is low, so that its name ends above the words at the bottom
+function showRight(right,fb){const g=G.geo,sc=1.15,lab=right.el.querySelector(".lab"),up=g.ch/2*sc,down=(g.ch/2+10+(lab?lab.offsetHeight:0))*sc;
+  const ty=Math.max(4+up,Math.min(g.cy,fb.offsetTop-6-down));
+  void right.el.offsetWidth;right.el.style.transition="transform .35s ease-out";
+  right.el.style.transform=`translate(${g.cx-(right.left+g.cw/2)}px,${ty-(right.top+g.ch/2)}px) scale(${sc})`}
 function pick(o,el){if(!G||G.done||!G.armed)return;finishRound(o,el)}
 // o === null means time ran out
 function finishRound(o,el){
@@ -433,16 +441,15 @@ function finishRound(o,el){
   if(el&&!ok){el.classList.remove("fade");el.classList.add("wrong")}
   right.el.classList.add("right");
   const fb=$("#fb");
-  const g=G.geo;void right.el.offsetWidth;right.el.style.transition="transform .35s ease-out";
-  right.el.style.transform=`translate(${g.cx-(right.left+g.cw/2)}px,${g.cy-(right.top+g.ch/2)}px) scale(1.15)`;
   if(ok){G.correct++;G.times.push(rt);sfxOK();fb.className="fb ok";fb.textContent="つかまえた！";$("#score").textContent=`⭕ ${G.correct}`}
   else{
     G.missed.push(r.w);sfxNG();fb.className="fb ng";fb.textContent=o?"ざんねん！ こっちだよ":"にげられた〜！";
     setTimeout(()=>{if(G&&G.rounds[G.i]===r)play(r.w)},350);   // say the word again
   }
+  showRight(right,fb);
   nextT=setTimeout(()=>{if(!G)return;G.i++;if(G.i>=G.rounds.length)finishGame();else startRound()},ok?1000:2200);
 }
-$("#again").onclick=()=>{if(G&&G.rounds[G.i]){newEngine();play(G.rounds[G.i].w)}};   // the speaker button also repairs the sound
+$("#again").onclick=()=>{if(G&&G.shownI===G.i&&G.rounds[G.i]){newEngine();play(G.rounds[G.i].w)}};   // the speaker button also repairs the sound
 // stopping half-way: the answers so far are already saved; the game is noted in the history if anything was answered
 function noteGame(){if(!G)return;const asked=G.correct+G.missed.length;if(asked>0){const h=DB.hist[G.kid];h.push([today(),G.correct,asked,DB.grp]);if(h.length>120)h.splice(0,h.length-120);save()}}
 $("#quit").onclick=()=>{clearTimers();noteGame();G=null;stopWord();go("start")};
@@ -463,7 +470,7 @@ function finishGame(){
 }
 
 /* ---------- records ---------- */
-let stWho=KIDS[0],stTab="wrong";
+let stWho=KIDS[0],stTab="wrong",stGrp=0;   // stGrp: the word group shown on the records screen (not the one of the game)
 const ST_TABS=[["wrong","✕ まちがえた"],["again","🔁 もう1回"],["clean","⭕ できた"],["fresh","まだ"]];
 const ST_NOTE={wrong:"つぎの ゲームで また 出ます",again:"1回目で できなかったので、つぎの 周で もう1回 出ます",clean:"1回で できたので、もう 出ません",fresh:""};
 const dayOf=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()}`};
@@ -481,14 +488,14 @@ function storyLine(r,state){const s=story(r),n=s.first&&s.first.n;let res;
   const lap=state==="fresh"?"":`<div class="nx">${r[5]>1?`${r[5]}周目：`:""}${state==="clean"&&r[5]>1?"この 周は 1回で できたので、もう 出ません":ST_NOTE[state]}</div>`;
   return res+lap+`<div class="pills">${pills.join("")}</div>`}
 function renderStats(){
-  const g=groups(stWho),rec=g.rec;
+  const g=groups(stWho,stGrp),rec=g.rec;
   const chips=(el,items,cur,set)=>{el.innerHTML="";for(const [v,label] of items){const b=document.createElement("button");b.textContent=label;if(v===cur)b.className="on";b.onclick=()=>{set(v);renderStats()};el.appendChild(b)}};
   chips($("#stNames"),KIDS.map(k=>[k,k]),stWho,v=>stWho=v);
-  const gs=GS();$("#stGrps").hidden=gs.length<2;chips($("#stGrps"),gs.map(i=>[i,`${GROUPS[i][1]} ${GROUPS[i][0]}`]),DB.grp,v=>{DB.grp=v;save()});
+  const gs=GS();$("#stGrps").hidden=gs.length<2;chips($("#stGrps"),gs.map(i=>[i,`${GROUPS[i][1]} ${GROUPS[i][0]}`]),stGrp,v=>stGrp=v);
   $("#stTabs").className="names tabs";
   chips($("#stTabs"),ST_TABS.map(([v,t])=>[v,`${t} ${g[v].length}`]),stTab,v=>stTab=v);
   $("#stSum").textContent=`${stWho}：`+(g.lap>1?`いま ${g.lap}周目。`:"")+`のこり ${g.left} 語（まだ ${g.fresh.length}・まちがえた ${g.wrong.length}・もう1回 ${g.again.length}）／ 1回で できた ${g.clean.length} 語 ／ 全 ${g.total} 語`;
-  const h=DB.hist[stWho].filter(x=>(x[3]||0)===DB.grp);
+  const h=DB.hist[stWho].filter(x=>(x[3]||0)===stGrp);
   $("#stHist").textContent=h.length?"さいきん： "+h.slice(-7).map(x=>`${x[0].slice(5).replace("-","/")} ${x[1]}/${x[2]}`).join("　"):"まだ やって いません。";
   let list=g[stTab].slice();
   if(stTab==="wrong")list.sort((a,b)=>rec[b.id][1]-rec[a.id][1]||rec[b.id][3]-rec[a.id][3]);
@@ -500,10 +507,10 @@ function renderStats(){
   $$("#stList .srow").forEach(el=>el.onclick=()=>{ac();play(BYID[el.dataset.id])});
   $("#stReset").textContent=`「${stWho}」の きろくを ぜんぶ 消す`;
 }
-$("#toStats").onclick=()=>{stWho=DB.active;stTab="wrong";go("stats");renderStats()};
+$("#toStats").onclick=()=>{stWho=DB.active;stTab="wrong";stGrp=DB.grp;go("stats");renderStats()};
 $("#stBack").onclick=()=>go("start");
 $("#stCopy").onclick=()=>{
-  const rec=DB.rec[stWho]||{},c=cycOf(stWho),label=w=>({fresh:"まだ",wrong:"まちがえた",again:"つぎの周でもう1回",clean:"できた（もう出ない）"})[stateOf(rec[w.id],c)];
+  const rec=DB.rec[stWho]||{},label=w=>({fresh:"まだ",wrong:"まちがえた",again:"つぎの周でもう1回",clean:"できた（もう出ない）"})[stateOf(rec[w.id],cycOf(stWho,GRP(w.cat)))];
   const rows=W.filter(w=>rec[w.id]).sort((a,b)=>rec[b.id][1]-rec[a.id][1]);
   const text=[["なまえ","しゅるい","英語","日本語","いま","何周目","できた回数","まちがえた回数","何回目でできたか","はじめてできた日時","さいごの日","こたえた記録（古い順）"].join("\t"),...rows.map(w=>{const r=rec[w.id],s=story(r);return [stWho,GROUPS[GRP(w.cat)][0],w.en,w.ja,label(w),r[5]||1,r[0],r[1],s.first?s.first.n:"",s.first?timeOf(s.first.t):"",dayOf(r[3]),(s.old>0?`（日時なし ${s.old}回） `:"")+s.log.map(x=>(x[1]?"○":"×")+timeOf(x[0])).join(" → ")].join("\t")})].join("\n");
   const done=()=>{$("#stCopy").textContent="✅ コピーしました";setTimeout(()=>{$("#stCopy").textContent="📋 記録をコピー"},1800)};
@@ -512,7 +519,7 @@ $("#stCopy").onclick=()=>{
 };
 // a small sum keeps children from wiping the record by accident
 $("#stReset").onclick=()=>{const a=3+Math.floor(Math.random()*6),b=4+Math.floor(Math.random()*6);if(String((prompt(`${$("#stReset").textContent}\nおうちのひと かくにん： ${a} + ${b} = ?`)||"").trim())!==String(a+b))return;DB.rec[stWho]={};DB.hist[stWho]=[];DB.cyc[stWho]={};save();renderStats()};
-$("#btnGo").onclick=startGame;$("#btnAgain").onclick=startGame;$("#btnHome").onclick=()=>go("start");
+$("#btnGo").onclick=startGame;$("#btnAgain").onclick=startGame;$("#btnHome").onclick=()=>{stopWord();go("start")};
 document.addEventListener("contextmenu",e=>{if(e.target.closest(".arena"))e.preventDefault()});
 // runs before the photo's own listener (capture), so the touch that ends the hammering is the first one that counts
 $("#arena").addEventListener("pointerdown",()=>{const now=performance.now();if(G&&!G.done&&!G.armed&&now-G.t0>=GUARD&&now-lastTap>=GAP)G.armed=true;lastTap=now},true);
