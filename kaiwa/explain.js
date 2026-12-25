@@ -78,5 +78,8 @@ window.EXPL={
 "The tooth turned into 500 yen!":"turn into ～ は「～に変わる」。\nyen は複数でも s を付けない（500 yen）。",
 "The Tooth Fairy came!":"Tooth Fairy は「歯の妖精」。抜けた歯をまくらの下に置くと、夜のうちにお金に替えてくれるという言い伝え。\n名前なので大文字で書く。came は come の過去形。",
 "Four of my teeth are loose.":"数 ＋ of my ～ で「私の～のうち○本」。\nteeth は tooth の複数形。主語が複数なので are。",
-"Don't bang your plate with your fork.":"bang は「（大きな音を立てて）たたく」。音が出るたたき方に使う。\nwith your fork の with は「～で」（道具）。\nplate は「（平たい）お皿」。\nDon't ＋ 動詞 で「～しないで」。"
+"Don't bang your plate with your fork.":"bang は「（大きな音を立てて）たたく」。音が出るたたき方に使う。\nwith your fork の with は「～で」（道具）。\nplate は「（平たい）お皿」。\nDon't ＋ 動詞 で「～しないで」。",
+"Let's take on the challenge!":"take on ～ は「（むずかしいことに）いどむ・引き受ける」。\nchallenge は「挑戦・むずかしい課題」。\nLet's ＋ 動詞 で「～しよう」。",
+"Mommy is calling you.":"call は「呼ぶ」。「電話をかける」の意味もある。\nis calling は「今 呼んでいる」（現在進行形）。\nMommy は 小さい子が使う「ママ」。イギリスでは Mummy。",
+"Roller skating is hard.":"roller skating は「ローラースケート（をすること）」。-ing の形で主語になっている。\nhard は ここでは「むずかしい」。difficult より くだけた言い方。\n主語は 1 つのこととして扱うので is。"
 };
