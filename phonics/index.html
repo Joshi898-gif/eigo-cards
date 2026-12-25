@@ -12,6 +12,7 @@
   h1 { margin: 0; font-size: 26px; color: #6a4a2a; }
   .who { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 18px; color: #8a7050; }
   .who button { white-space: nowrap; font-size: 20px; padding: 8px 18px; border-radius: 20px; border: 2px solid #f2c08a; background: #fff; color: #6a4a2a; }
+  .who button { max-width: calc(100vw - 40px); overflow: hidden; text-overflow: ellipsis; }
   .who button.on { background: #e0603a; color: #fff; border-color: #e0603a; }
   .who #rename { font-size: 15px; padding: 8px 12px; border-color: #e6d6c0; color: #8a7050; }
   .groups { padding: 4px 18px 30px; }
@@ -41,8 +42,8 @@
   <button id="dl">おうちの人へ：きろくを Excel に</button>
   <button id="offline">おうちの人へ：電波が なくても 使えるように する</button>
 </div>
-<script src="lessons.js?v=202612190832"></script>
-<script src="common.js?v=202612190832"></script>
+<script src="lessons.js?v=202612251106"></script>
+<script src="common.js?v=202612251106"></script>
 <script>
 const who = document.getElementById("who");
 function drawWho() {
@@ -81,7 +82,7 @@ function rename() {
   const names = getNames(), i = getChild();
   const v = prompt(`「${names[i]}」の あたらしい なまえ`, names[i]);
   if (v === null || !v.trim()) return;
-  renameChild(i, v.trim()); drawWho();
+  renameChild(i, [...v.trim()].slice(0, 12).join("")); drawWho();   // 12 字まで（長いと 画面から はみ出す）
 }
 document.getElementById("dl").onclick = downloadHistory;
 // パソコンのサーバー（http）で開いたときは 電波なしの仕組みを使わないので、ボタンを出さない

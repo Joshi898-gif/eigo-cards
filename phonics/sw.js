@@ -1,7 +1,7 @@
 // フォニックスの オフライン対応。教材や音声を直したら、下の V を 新しくする（古い取りおきが 消える）。
 // 音声は 版の入らない取りおき AUDIO に入れる（公開しなおしても消えない）。音声の中身が変わると ?h= が変わるので 新しい音になる。
 const AUDIO = "phonics-audio";
-const V = "phonics-202612190832";
+const V = "phonics-202612251106";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("phonics-") && k !== V && k !== AUDIO).map(k => caches.delete(k)))).then(() => self.clients.claim())));

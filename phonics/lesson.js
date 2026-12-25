@@ -79,8 +79,10 @@ const wf = w => "w_" + WD[w].file;
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const isNum = p => /^[0-9]+$/.test(p);
 // "card:Q♥" はトランプの形に描く。それ以外は絵文字のまま
+// "img:ostrich" は 写真（img/ostrich.jpg。絵文字に ない もの）
 const picHtml = p => p.startsWith("card:")
-  ? `<span class="tcard${/[♥♦]/.test(p) ? " red" : ""}"><b>${p.slice(5, -1)}</b><i>${p.slice(-1)}</i></span>` : p;
+  ? `<span class="tcard${/[♥♦]/.test(p) ? " red" : ""}"><b>${p.slice(5, -1)}</b><i>${p.slice(-1)}</i></span>`
+  : p.startsWith("img:") ? `<img class="pimg" src="img/${p.slice(4)}.jpg" alt="">` : p;
 
 // ---- 単語の見せ方（今日の文字を赤く） ----
 function highlight(w) {
@@ -328,7 +330,8 @@ if (REV) {
 }
 function drawQuiz() {
   const it = order[qi];
-  quizCard.innerHTML = wordHtml(it.w, false);
+  quizCard.innerHTML = wordHtml(it.w, true, false);   // 文字・発音記号・意味は 見えない形で 場所だけ取る（答えたとき ⭕❌ が 動かないように。12/25）
+  quizCard.classList.add("hid");
   mark.textContent = "";
   busy = false;
   if (REV) {
@@ -344,8 +347,10 @@ function drawQuiz() {
   play(wf(it.w));
 }
 // ふくしゅうの日の まちがいの選択肢：その単語に 文字も音も 入っていない音
-const othersFor = (w, l) => { const atStart = GL.every(x => x.mode === "start");
-  return GL.filter(x => x !== l && !hasLetters(w, x) && !heard(w, x, atStart) && x.label !== l.label); };
+// 同じ文字の音（oo の みじかい・ながい、th の こえあり・なし）は どちらか 1 つだけ（同じ選択肢が 2 つ ならばないように。12/25）
+const othersFor = (w, l) => { const atStart = GL.every(x => x.mode === "start"), seen = new Set();
+  return shuffle(GL.filter(x => x !== l && !hasLetters(w, x) && !heard(w, x, atStart) && x.label !== l.label))
+    .filter(x => !seen.has(x.label) && seen.add(x.label)); };
 // ⭕ と ❌ を まぜる：同じ答えが 3 つ続かない・前半にも後半にも ⭕ と ❌ が入る（ただの でたらめだと ⭕⭕⭕❌❌❌ のように かたよって見える）
 function mixedOrder(yes, no) {
   let best = null;
@@ -373,6 +378,7 @@ async function answer(ok, ansText, rightText) {
   logAnswer(LABEL, "ききわけ", it.w, ansText, rightText);
   quizCount++; if (ok) quizRight++; else quizWrong.push(it.w);
   mark.textContent = ok ? "💮" : "🤔";
+  quizCard.classList.remove("hid");
   quizCard.innerHTML = wordHtml(it.w, true, it.yes !== false);   // その音が無い単語は赤くしない
   await play(wf(it.w));
   await wait(500);
@@ -386,7 +392,8 @@ document.querySelectorAll(".ans").forEach(b => b.onclick = () => {
 });
 document.getElementById("skipQuiz").onclick = () => {
   busy = true;
-  quizState = quizCount ? `とちゅうで とばした（${quizRight}/${quizCount}）` : "とばした";
+  quizState = quizCount >= order.length && order.length ? `${quizRight}/${quizCount}`
+    : quizCount ? `とちゅうで とばした（${quizRight}/${quizCount}）` : "とばした";
   goNext("s3");
 };
 
@@ -401,18 +408,19 @@ if (REV) {
   document.querySelector("#s4 > .title").style.display = "none";
   document.getElementById("replayWrite").style.display = "none";
   document.getElementById("dict").style.display = "";
-  let dOrder = [], di = 0;
+  let dOrder = [], di = 0, dEnd = false;
   const dAns = document.getElementById("dictAns"), dCount = document.getElementById("dictCount");
   const drawDict = () => {
     dAns.textContent = "";
     dCount.textContent = `${di + 1} / ${dOrder.length}`;
     play("l_" + dOrder[di].id);
   };
-  enter.s4 = () => { dOrder = shuffle(GL.slice()).slice(0, 4); di = 0; drawDict(); };
-  document.getElementById("dictPlay").onclick = () => play("l_" + dOrder[di].id);
-  document.getElementById("dictShow").onclick = () => { dAns.textContent = dOrder[di].label; play("l_" + dOrder[di].id); };
+  enter.s4 = () => { dOrder = shuffle(GL.slice()).slice(0, 4); di = 0; dEnd = false; drawDict(); };
+  document.getElementById("dictPlay").onclick = () => { if (!dEnd) play("l_" + dOrder[di].id); };
+  document.getElementById("dictShow").onclick = () => { if (dEnd) return; dAns.textContent = dOrder[di].label; play("l_" + dOrder[di].id); };
   document.getElementById("dictNext").onclick = () => {
-    if (di < dOrder.length - 1) { di++; drawDict(); } else { dAns.textContent = "👏"; dCount.textContent = "おわり！"; }
+    if (dEnd) return;
+    if (di < dOrder.length - 1) { di++; drawDict(); } else { dEnd = true; dAns.textContent = "👏"; dCount.textContent = "おわり！"; }
   };
 } else {
   const letters = [...LESSON.letters];
@@ -556,7 +564,7 @@ if (HAS_DICT) {
 if (REV) {
   const items = (DATA.tricky[REV] || []).map(x => ({ kind: "tricky", ...x })).concat((DATA.phrases[REV] || []).map(x => ({ kind: "phrase", ...x })));
   pre(items.map(x => x.file));
-  let ti = 0;
+  let ti = 0, loggedAt = -1;
   const tTitle = document.getElementById("tTitle"), tCard = document.getElementById("tCard"), tPlay = document.getElementById("tPlay"), tNext = document.getElementById("tNext");
   const drawT = () => {
     const it = items[ti];
@@ -575,12 +583,12 @@ if (REV) {
   const hear = () => {
     const it = items[ti];
     const m = document.getElementById("tMean"); if (m) m.style.visibility = "";
-    logAnswer(LABEL, it.kind === "tricky" ? "ことば（おぼえる）" : "ことば（よむ）", it.w || it.t, "きいた", "きいた");
+    if (loggedAt !== ti) { loggedAt = ti; logAnswer(LABEL, it.kind === "tricky" ? "ことば（おぼえる）" : "ことば（よむ）", it.w || it.t, "きいた", "きいた"); }
     play(it.file).then(() => tNext.disabled = false);
   };
   tPlay.onclick = hear; tCard.onclick = hear;
   tNext.onclick = () => { if (ti < items.length - 1) { ti++; drawT(); } else goNext("sT"); };
-  enter.sT = () => { ti = 0; drawT(); };
+  enter.sT = () => { ti = 0; loggedAt = -1; drawT(); };
 }
 
 // ---- 5 おわり：自動で記録（パソコンの 学習記録.csv へ。送れないときは端末にためる）----
@@ -635,6 +643,7 @@ document.getElementById("parentBtn").onclick = () => {
 document.getElementById("closeParent").onclick = () => parent.style.display = "none";
 document.getElementById("csvBtn").onclick = () => {
   const rows = JSON.parse(localStorage.getItem("phonics_log") || "[]");
+  if (!rows.length) { alert("まだ きろくが ありません。"); return; }
   saveCsv(["日時", "名前", "レッスン", "部分", "問題", "子どもの答え", "正しい答え", "結果"],
     rows.map(r => [r.time, r.name, r.lesson, r.part, r.question, r.answer, r.correct, r.result]), "フォニックス記録");
 };

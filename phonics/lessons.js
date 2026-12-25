@@ -418,7 +418,7 @@ const DATA = {
   "bug": {
    "pic": "🪲",
    "ipa": "/ˈbʌɡ/",
-   "mean": "むし（てんとうむし）",
+   "mean": "むし",
    "file": "bug"
   },
   "bugle": {
@@ -2312,7 +2312,7 @@ const DATA = {
    "file": "orange"
   },
   "ostrich": {
-   "pic": "🪶",
+   "pic": "img:ostrich",
    "ipa": "/ˈɑstrɪtʃ/",
    "mean": "だちょう",
    "file": "ostrich"

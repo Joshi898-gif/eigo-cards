@@ -148,6 +148,7 @@ async function downloadAll(onProgress) {
     try { (await (await fetch(p)).text()).replace(/<script src="([^"]+)"/g, (_, u) => urls.add(u)); } catch (e) {}
   }
   allAudio().forEach(n => urls.add(audioUrl(n)));
+  Object.values(DATA.words).forEach(d => { if (d.pic.startsWith("img:")) urls.add("img/" + d.pic.slice(4) + ".jpg"); });   // 写真の絵
   const list = [...urls]; let done = 0, failed = 0;
   const worker = async () => {
     while (list.length) {
