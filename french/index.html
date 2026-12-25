@@ -168,6 +168,24 @@ textarea{width:100%;min-height:140px;border-radius:14px;border:2px solid var(--l
 .empty{text-align:center;color:var(--muted);padding:20px 10px}
 .credits li{font-size:13px;color:var(--muted);margin-bottom:6px;overflow-wrap:anywhere}
 .credits li b{color:var(--ink)}
+/* a phone held sideways: the four photos go in one row and shrink to the height, so the whole question is on one screen */
+@media (orientation:landscape) and (max-height:560px){
+  body{padding-block:6px 8px}
+  .topbar{min-height:44px;margin-bottom:4px}
+  #s-quiz .stage{gap:6px}
+  #s-quiz .qhead{min-height:60px;gap:12px}
+  #s-quiz .speakbig{width:56px;height:56px;font-size:28px}
+  #s-quiz .qword{font-size:clamp(22px,7vmin,34px)}
+  #s-quiz .qword.hide{font-size:18px}
+  #s-quiz .choices{grid-template-columns:repeat(4,1fr);gap:8px;width:min(100%,max(340px,calc((100vh - 252px)*16/3 + 104px)))}
+  @supports (height:100dvh){#s-quiz .choices{width:min(100%,max(340px,calc((100dvh - 252px)*16/3 + 104px)))}}
+  #s-quiz .choice{padding:6px;border-radius:16px;font-size:14px;gap:2px}
+  #s-quiz .choice .cimg{border-radius:10px}
+  #s-quiz .choice .lab{min-height:20px;line-height:20px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #s-quiz .feedback{min-height:26px;font-size:18px;line-height:26px}
+  #s-quiz .act,#s-quiz .act.idk{min-height:44px;padding:6px 10px;font-size:17px}
+  .pcard{width:min(78vw,300px,56vh);padding:10px 14px 12px}.ptxt{font-size:20px}   /* the 10-question princess card fits the low screen too */
+}
 @media (prefers-reduced-motion: reduce){.speakbig.playing,.speakbig.need,.pcard,.psvg svg{animation:none}}
 </style>
 </head>
@@ -276,7 +294,7 @@ textarea{width:100%;min-height:140px;border-radius:14px;border:2px solid var(--l
   <div class="panel" id="p-data">
     <div class="setting"><label>学習データの書き出し（CSV）</label><div class="btnrow"><button class="btn" id="exportCsv">CSVを表示</button><button class="btn ghost" id="copyOut">コピー</button></div><textarea id="outBox" readonly placeholder="ここに表示されます"></textarea></div>
     <div class="setting"><label>バックアップ・復元（JSON）</label><div class="desc">「バックアップを表示」で出た文字を保存しておくと、別の端末やブラウザで「復元」できます。</div>
-      <div class="btnrow"><button class="btn" id="exportJson">バックアップを表示</button><button class="btn ghost" id="importJson">貼り付けた内容で復元</button></div><textarea id="jsonBox" placeholder="復元するときは、ここにバックアップの文字を貼り付けてから「復元」を押してください"></textarea></div>
+      <div class="btnrow"><button class="btn" id="exportJson">バックアップを表示</button><button class="btn ghost" id="importJson">貼り付けた内容で復元</button><button class="btn danger" id="importConfirm" hidden>本当に復元する</button></div><div class="desc" id="importMsg" hidden style="font-weight:700;color:var(--ink)"></div><textarea id="jsonBox" placeholder="復元するときは、ここにバックアップの文字を貼り付けてから「復元」を押してください"></textarea></div>
     <div class="setting"><label>このプロフィールの学習履歴を消す</label><div class="desc">取り消せません。</div><div class="btnrow"><button class="btn danger" id="resetChild">学習履歴を全部消す</button><button class="btn ghost" id="resetConfirm" hidden>本当に消す</button></div></div>
     <p style="font-size:13px;color:var(--muted)">データはこの端末・このブラウザの中だけに保存されます。広告や外部への送信はありません。</p>
   </div>
@@ -366,7 +384,7 @@ function play(w,btn){
 function tts(text){if(!("speechSynthesis" in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text).replace(/\s*\((m|f|m\/f)\)$/,""));u.lang="fr-FR";u.rate=0.85;const v=speechSynthesis.getVoices().find(v=>/fr[-_]FR/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 
 /* ---------- nav ---------- */
-function go(id){$$(".screen").forEach(s=>s.classList.remove("on"));$("#s-"+id).classList.add("on");window.scrollTo(0,0);if(id==="home")renderHome();if(id!=="quiz"){try{player.pause()}catch(e){}hidePrincess()}}
+function go(id){$$(".screen").forEach(s=>s.classList.remove("on"));$("#s-"+id).classList.add("on");window.scrollTo(0,0);disarmData();if(id==="home")renderHome();if(id!=="quiz"){try{player.pause()}catch(e){}hidePrincess()}}
 $$("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),2400)}
 
@@ -388,6 +406,10 @@ $("#btnStart").onclick=()=>startRound(0);
 
 /* ---------- quiz ---------- */
 let SES=null,autoT=null;
+// 連打よけ: an answer counts only after the photos have been out for GUARD ms, and only once the child is not hammering
+// (no touch on the quiz for GAP ms before it). A click made without a touch (keyboard) only has to wait GUARD ms.
+const GUARD=450,GAP=300;let qT0=0,lastTap=0,armed=false;
+function okTap(e){return armed||(!!e&&e.detail===0&&performance.now()-qT0>=GUARD)}
 function startRound(cat){const q=buildRound(cat);if(!q.length){toast("ことばが ありません");return}SES={q,i:0,cat,correct:0,total:0,wrong:new Set(),words:[],retried:new Set(),start:Date.now()};prepare(q[0]);go("quiz");updateScore();showQ();tellMovedOn(q)}
 function recentIds(){return new Set(SES.q.slice(Math.max(0,SES.i-6)).map(it=>it.w.id))}
 // say once when a category quiz runs out of its own words and carries on with other words
@@ -395,14 +417,14 @@ function tellMovedOn(add){if(SES.cat&&!SES.moved&&add.some(it=>it.w.cat!==SES.ca
 function refill(){if(SES.q.length-SES.i>3)return;const recent=recentIds(),shown=new Set(SES.q.map(it=>it.w.id));let add=buildRound(SES.cat,recent,shown);if(!add.length)add=buildRound(SES.cat,recent);if(!add.length)add=buildRound(SES.cat);tellMovedOn(add);SES.q.push(...add)}
 function updateScore(){$("#count").textContent=`⭕ ${SES.correct}`;$("#bar").style.width=((SES.total%10)/10*100)+"%"}
 function showQ(){
-  clearTimeout(autoT);const it=SES.q[SES.i],w=it.w;SES.t0=Date.now();updateScore();
+  clearTimeout(autoT);const it=SES.q[SES.i],w=it.w;SES.t0=Date.now();qT0=performance.now();armed=false;updateScore();
   if(!SES.words.includes(w))SES.words.push(w);
   const hideWord=st(w.id).b>=2&&!it.retry;
   const qw=$("#qWord");qw.textContent=hideWord?"きいて えらぼう":w.en;qw.className="qword en"+(hideWord?" hide":"");
   $("#feedback").textContent="";$("#feedback").className="feedback";$("#nextBtn").hidden=true;$("#idkBtn").hidden=false;
   const opts=it.opts||(it.opts=makeOpts(w));
   const c=$("#choices");c.innerHTML="";
-  for(const o of opts){const b=document.createElement("button");b.className="choice";b.dataset.id=o.id;b.innerHTML=`<div class="cimg"><img src="${imgSrc(o)}" alt="" onerror="this.replaceWith(document.createTextNode('${esc(o.ja)}'))"></div><div class="lab"></div>`;b.onclick=()=>answer(o,b);c.appendChild(b)}
+  for(const o of opts){const b=document.createElement("button");b.className="choice";b.dataset.id=o.id;b.innerHTML=`<div class="cimg"><img src="${imgSrc(o)}" alt="" onerror="this.replaceWith(document.createTextNode('${esc(o.ja)}'))"></div><div class="lab"></div>`;b.onclick=e=>{if(okTap(e))answer(o,b)};c.appendChild(b)}
   $("#qSpeak").classList.remove("need");
   play(w,$("#qSpeak"));
   prepare(SES.q[SES.i+1]);prepare(SES.q[SES.i+2]);
@@ -424,7 +446,8 @@ function answer(o,btn){
   if(!ok&&!it.retry&&!SES.retried.has(w.id)){SES.retried.add(w.id);const pos=Math.min(SES.q.length,SES.i+2+Math.floor(Math.random()*2));SES.q.splice(pos,0,{w,retry:true})}
   if(ok){autoT=setTimeout(nextQ,milestone?3000:900)}else{play(w,$("#qSpeak"));$("#nextBtn").hidden=false;autoT=setTimeout(nextQ,milestone?3800:2600)}
 }
-$("#idkBtn").onclick=()=>answer(null,null);
+$("#idkBtn").onclick=e=>{if(okTap(e))answer(null,null)};
+for(const ev of window.PointerEvent?["pointerdown"]:["touchstart","mousedown"])$("#s-quiz .stage").addEventListener(ev,()=>{const now=performance.now();if(!armed&&now-qT0>=GUARD&&now-lastTap>=GAP)armed=true;lastTap=now},true);
 
 /* ---------- princess reward (original characters drawn for this app) ---------- */
 const PRINCESS=[
@@ -513,9 +536,9 @@ $("#toParent").onclick=()=>{gate.a=3+Math.floor(Math.random()*7);gate.b=2+Math.f
 /* ---------- parent page ---------- */
 let wf="all",wcat=0;
 function openParent(){go("parent");renderChildSel();renderDash();renderWords();renderSettings();loadCredits()}
-$$(".tabs button").forEach(b=>b.onclick=()=>{$$(".tabs button").forEach(x=>x.classList.remove("on"));b.classList.add("on");$$(".panel").forEach(p=>p.classList.remove("on"));$("#p-"+b.dataset.tab).classList.add("on")});
+$$(".tabs button").forEach(b=>b.onclick=()=>{disarmData();$$(".tabs button").forEach(x=>x.classList.remove("on"));b.classList.add("on");$$(".panel").forEach(p=>p.classList.remove("on"));$("#p-"+b.dataset.tab).classList.add("on")});
 function renderChildSel(){const s=$("#childSel");s.innerHTML=DB.children.map(c=>`<option value="${c.id}"${c.id===DB.active?" selected":""}>${esc(c.name)}</option>`).join("")}
-$("#childSel").onchange=e=>{DB.active=e.target.value;save();renderDash();renderWords()};
+$("#childSel").onchange=e=>{disarmData();DB.active=e.target.value;save();renderDash();renderWords()};
 function fmt(t){if(!t)return"—";const d=new Date(t);return`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`}
 function fmtD(t){if(!t)return"—";const today=startOfDay(Date.now());const dd=startOfDay(t);if(dd<=today)return"今日";if(dd===today+DAY)return"明日";const d=new Date(t);return`${d.getMonth()+1}/${d.getDate()}`}
 function streak(){const d=DAYS();let n=0,t=startOfDay(Date.now());if(!(d[dkey(t)]||{}).n)t-=DAY;while(true){const o=d[dkey(t)];if(o&&o.n){n++;t-=DAY}else break}return n}
@@ -544,16 +567,46 @@ function renderWords(){
   $$("#wordTable tr[data-id]").forEach(tr=>tr.onclick=()=>play(BYID[tr.dataset.id],null));
 }
 function renderSettings(){}
-$("#addChild").onclick=()=>{const n=$("#newChild").value.trim();if(!n)return;const id="c"+Date.now();DB.children.push({id,name:n});DB.progress[id]={};DB.sessions[id]=[];DB.days[id]={};DB.active=id;$("#newChild").value="";save();renderChildSel();renderDash();renderWords();toast(n+" を追加しました")};
+$("#addChild").onclick=()=>{const n=$("#newChild").value.trim();if(!n)return;disarmData();const id="c"+Date.now();DB.children.push({id,name:n});DB.progress[id]={};DB.sessions[id]=[];DB.days[id]={};DB.active=id;$("#newChild").value="";save();renderChildSel();renderDash();renderWords();toast(n+" を追加しました")};
 $("#renameChild").onclick=()=>{const n=$("#newChild").value.trim();if(!n){toast("新しい名前を入力してください");return}child().name=n;$("#newChild").value="";save();renderChildSel();toast("名前を変更しました")};
 $("#testAudio").onclick=()=>{play(W[0],null);$("#audioOut").textContent=`「${W[0].en}」が聞こえれば正常です。聞こえない場合は端末の音量とサイレントモード（iPhoneは側面のスイッチ）を確認してください。`};
 function csv(){const rows=[["フランス語","英語","カテゴリー","状態","正解","回答","間違い","次回"]];for(const w of W){const s=st(w.id);rows.push([w.en,w.ja,CATS[w.cat-1][0],STNAME[stateOf(s)],s.c,s.a,s.miss,s.seen?dkey(s.due):""])}return rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n")}
 $("#exportCsv").onclick=()=>{$("#outBox").value=csv()};
 $("#copyOut").onclick=()=>{const t=$("#outBox");if(!t.value)t.value=csv();navigator.clipboard?.writeText(t.value).then(()=>toast("コピーしました")).catch(()=>{t.select();toast("選択しました。コピーしてください")})};
-$("#exportJson").onclick=()=>{$("#jsonBox").value=JSON.stringify(DB)};
-$("#importJson").onclick=()=>{try{const d=JSON.parse($("#jsonBox").value);if(!d.children||!d.progress)throw 0;localStorage.setItem(KEY,JSON.stringify(d));DB=load();renderChildSel();renderDash();renderWords();renderSettings();toast("復元しました")}catch(e){toast("復元できませんでした。内容を確認してください")}};
-$("#resetChild").onclick=()=>{$("#resetConfirm").hidden=false;toast("「本当に消す」を押すと消えます")};
-$("#resetConfirm").onclick=()=>{DB.progress[DB.active]={};DB.sessions[DB.active]=[];DB.days[DB.active]={};save();$("#resetConfirm").hidden=true;renderDash();renderWords();toast("消しました")};
+$("#exportJson").onclick=()=>{cancelImport();$("#jsonBox").value=JSON.stringify(Object.assign({app:KEY},DB))};   // app: which app the backup belongs to
+// 復元: the pasted text is checked first, the parent sees what is in it, and only a second button overwrites the records
+let pendingImport=null;
+const isObj=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
+function checkBackup(d){
+  const bad="内容を確認してください";
+  if(!isObj(d))return bad;
+  if(d.app&&d.app!==KEY)return "これは べつのアプリの バックアップです";
+  if(!Array.isArray(d.children)||!d.children.length||!d.children.every(c=>isObj(c)&&typeof c.id==="string"&&c.id&&typeof c.name==="string"))return bad;
+  if(!d.children.some(c=>c.id===d.active)||!isObj(d.progress))return bad;
+  for(const k of ["sessions","days","settings"])if(d[k]!==undefined&&!isObj(d[k]))return bad;
+  for(const c of d.children){const p=d.progress[c.id],ss=(d.sessions||{})[c.id],dy=(d.days||{})[c.id];
+    if(p!==undefined&&!isObj(p))return bad;if(p)for(const k in p)if(!isObj(p[k]))return bad;
+    if(ss!==undefined&&!Array.isArray(ss))return bad;if(dy!==undefined&&!isObj(dy))return bad}
+  return "";
+}
+function cancelImport(){pendingImport=null;$("#importConfirm").hidden=true;$("#importMsg").hidden=true}
+$("#importJson").onclick=()=>{cancelImport();$("#resetConfirm").hidden=true;let d;try{d=JSON.parse($("#jsonBox").value)}catch(e){toast("復元できませんでした。内容を確認してください");return}
+  const err=checkBackup(d);if(err){toast("復元できませんでした。"+err);return}
+  const seen=c=>Object.entries(d.progress[c.id]||{}).filter(([k,v])=>v.seen>0&&!/^\d+$/.test(k));
+  const other=d.children.reduce((n,c)=>n+seen(c).filter(([k])=>!BYID[k]).length,0);
+  pendingImport=d;$("#importMsg").textContent=`バックアップの中身：${d.children.map(c=>`${c.name}（${seen(c).length}語）`).join("、")}。`
+    +(other?`このアプリにない言葉が ${other}語 入っています。べつのアプリのバックアップかもしれません。`:"")
+    +"今の記録は消えて、これに入れかわります。よければ「本当に復元する」を押してください。";
+  $("#importMsg").hidden=false;$("#importConfirm").hidden=false};
+$("#importConfirm").onclick=()=>{const d=pendingImport;if(!d||$("#importConfirm").hidden)return;cancelImport();const prev=localStorage.getItem(KEY);
+  try{const c=Object.assign({},d);delete c.app;localStorage.setItem(KEY,JSON.stringify(c));const nd=load();if(nd.children.length!==d.children.length||nd.active!==d.active)throw 0;DB=nd}
+  catch(e){try{if(prev===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,prev)}catch(e2){}DB=load();toast("復元できませんでした。内容を確認してください");return}
+  renderChildSel();renderDash();renderWords();renderSettings();toast("復元しました")};
+$("#jsonBox").addEventListener("input",cancelImport);
+// the second button names the child and goes away again when the child, the tab or the screen changes (disarmData)
+$("#resetChild").onclick=()=>{cancelImport();$("#resetConfirm").textContent=`「${child().name}」の履歴を本当に消す`;$("#resetConfirm").hidden=false;toast(`「${child().name}」の履歴を消します。「本当に消す」のボタンを押すと消えます`)};
+function disarmData(){$("#resetConfirm").hidden=true;cancelImport()}
+$("#resetConfirm").onclick=()=>{if($("#resetConfirm").hidden)return;DB.progress[DB.active]={};DB.sessions[DB.active]=[];DB.days[DB.active]={};save();$("#resetConfirm").hidden=true;renderDash();renderWords();toast("消しました")};
 let creditsLoaded=false;
 async function loadCredits(){if(creditsLoaded)return;try{const r=await fetch("credits.json");const m=await r.json();creditsLoaded=true;const strip=h=>{const d=document.createElement("div");d.innerHTML=h||"";return d.textContent.trim()};
   $("#creditList").innerHTML=W.map(w=>{const c=m[w.en];if(!c||c.error)return `<li><b>${esc(w.en)}</b>（${esc(w.ja)}）：出典情報なし</li>`;if(c.generated)return `<li><b>${esc(w.en)}</b>（${esc(w.ja)}）：このアプリ用に作成</li>`;

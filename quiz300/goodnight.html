@@ -350,6 +350,9 @@ function renderStart(){
 
 /* ---------- game ---------- */
 let G=null,holdT=null,limitT=null,nextT=null;
+// 連打よけ: a touch counts only after the photos have been out for GUARD ms, and only once the child is not hammering
+// (no touch in the arena for GAP ms before it). After that first proper touch every touch counts, so chasing a photo with quick taps still works.
+const GUARD=450,GAP=300;let lastTap=0;
 const IMGCACHE={};
 function preloadRound(r){if(!r)return;for(const o of r.opts){if(!IMGCACHE[o.id]){const im=new Image();im.decoding="async";im.src=imgSrc(o);IMGCACHE[o.id]=im}}loadWord(r.w)}
 function clearTimers(){clearTimeout(holdT);clearTimeout(limitT);clearTimeout(nextT)}
@@ -407,7 +410,7 @@ async function startRound(){
   const fb=document.createElement("div");fb.className="fb";fb.id="fb";a.appendChild(fb);
   if(x===undefined)loadWord(r.w).then(y=>{if(G===g&&G.rounds[G.i]===r&&!G.done)playLoaded(y,r.w)});   // slow line: say the word as soon as it arrives
   else playLoaded(x,r.w);
-  G.done=false;G.t0=performance.now();
+  G.done=false;G.armed=false;G.t0=performance.now();
   setBar(1,0);setBar(0,LIMIT);
   holdT=setTimeout(()=>{for(const c of G.cards){c.el.style.transition=`transform ${LIMIT-HOLD}ms cubic-bezier(.45,.05,.85,.6)`;c.el.style.transform=`translate(${c.dx}px,${c.dy}px) rotate(${c.rot}deg)`}},HOLD);
   limitT=setTimeout(()=>finishRound(null,null),LIMIT);G.live=true;
@@ -417,7 +420,7 @@ function freeze(){
   for(const c of G.cards){const m=getComputedStyle(c.el).transform;c.el.style.transition="none";c.el.style.transform=m==="none"?"":m}
   const b=$("#tbar");const w=getComputedStyle(b).width;b.style.transition="none";b.style.width=w;
 }
-function pick(o,el){if(!G||G.done)return;finishRound(o,el)}
+function pick(o,el){if(!G||G.done||!G.armed)return;finishRound(o,el)}
 // o === null means time ran out
 function finishRound(o,el){
   if(G.done)return;G.done=true;G.live=false;clearTimers();
@@ -511,6 +514,8 @@ $("#stCopy").onclick=()=>{
 $("#stReset").onclick=()=>{const a=3+Math.floor(Math.random()*6),b=4+Math.floor(Math.random()*6);if(String((prompt(`${$("#stReset").textContent}\nおうちのひと かくにん： ${a} + ${b} = ?`)||"").trim())!==String(a+b))return;DB.rec[stWho]={};DB.hist[stWho]=[];DB.cyc[stWho]={};save();renderStats()};
 $("#btnGo").onclick=startGame;$("#btnAgain").onclick=startGame;$("#btnHome").onclick=()=>go("start");
 document.addEventListener("contextmenu",e=>{if(e.target.closest(".arena"))e.preventDefault()});
+// runs before the photo's own listener (capture), so the touch that ends the hammering is the first one that counts
+$("#arena").addEventListener("pointerdown",()=>{const now=performance.now();if(G&&!G.done&&!G.armed&&now-G.t0>=GUARD&&now-lastTap>=GAP)G.armed=true;lastTap=now},true);
 renderStart();
 // ブラウザの「もどる」で復元された古い画面や、別のタブで記録が進んだあとの画面は、読みなおす（古い記録で上書きしないため）
 {let stale=false;
