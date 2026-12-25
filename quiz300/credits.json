@@ -4552,5 +4552,8 @@
  },
  "priest": {
   "generated": true
+ },
+ "builder": {
+  "generated": true
  }
 }
