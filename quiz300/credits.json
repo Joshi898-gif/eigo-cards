@@ -4543,5 +4543,14 @@
  },
  "earthquake": {
   "generated": true
+ },
+ "shepherd": {
+  "generated": true
+ },
+ "prophet": {
+  "generated": true
+ },
+ "priest": {
+  "generated": true
  }
 }
