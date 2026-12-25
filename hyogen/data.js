@@ -4664,6 +4664,447 @@ window.COMICS = [
 ]
 }
 ]
+},
+{
+"id": "fork",
+"cat": "food",
+"keys": [
+"Don't bang your plate with your fork."
+],
+"title": "Don't bang your plate with your fork.",
+"set": false,
+"nomix": false,
+"ja": "フォークで おさらを たたかないで。",
+"note": "bang は「バンバン たたく」。with your fork は「フォークで」。Don't ... で「…しないで」。",
+"panels": [
+{
+"bg": "kitchen",
+"els": [
+"table:160:265",
+"plate:160:205",
+"b:110:laugh:give:fork",
+"bang:215:170"
+],
+"say": [
+{
+"who": "b",
+"en": "I'm hungry! Where's my dinner?",
+"ja": "おなか すいた！ばんごはんは まだ？",
+"key": false,
+"k": -1,
+"a": "l_fork_1_1"
+}
+]
+},
+{
+"bg": "kitchen",
+"els": [
+"table:140:265",
+"plate:140:205",
+"b:90:surprised:give:fork",
+"m:250:angry:point:flip"
+],
+"say": [
+{
+"who": "m",
+"en": "Don't bang your plate with your fork.",
+"ja": "フォークで おさらを たたかないで。",
+"key": true,
+"k": 0,
+"a": "l_fork_2_1"
+}
+]
+},
+{
+"bg": "kitchen",
+"els": [
+"table:140:265",
+"plate:140:205",
+"b:90:sad:stand",
+"m:250:smile:stand:flip"
+],
+"say": [
+{
+"who": "b",
+"en": "Sorry, Mom.",
+"ja": "ごめんなさい、ママ。",
+"key": false,
+"k": -1,
+"a": "l_fork_3_1"
+}
+]
+},
+{
+"bg": "kitchen",
+"els": [
+"table:140:265",
+"pizza:140:205",
+"b:90:happy:give:fork",
+"m:250:happy:stand:flip"
+],
+"say": [
+{
+"who": "m",
+"en": "Thank you. Here's your dinner.",
+"ja": "ありがとう。はい、ばんごはんよ。",
+"key": false,
+"k": -1,
+"a": "l_fork_4_1"
+}
+]
+}
+]
+},
+{
+"id": "challenge",
+"cat": "play",
+"keys": [
+"Let's take on the challenge!"
+],
+"title": "Let's take on the challenge!",
+"set": false,
+"nomix": false,
+"ja": "ちょうせん して みよう！",
+"note": "challenge は「むずかしい ことへの ちょうせん」。take on は「ひきうける・{立|た}ちむかう」。むずかしそうでも やって みよう、と さそう ときに {言|い}うよ。",
+"panels": [
+{
+"bg": "room",
+"els": [
+"puzzle:160:262",
+"b:70:surprised:stand",
+"g:250:surprised:stand:flip"
+],
+"say": [
+{
+"who": "b",
+"en": "This puzzle has one hundred pieces!",
+"ja": "この パズル、100 ピースも あるよ！",
+"key": false,
+"k": -1,
+"a": "l_challenge_1_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"puzzle:160:262",
+"b:70:worried:stand",
+"g:250:worried:shrug:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "It looks too hard for us.",
+"ja": "わたしたちには むずかしすぎるよ。",
+"key": false,
+"k": -1,
+"a": "l_challenge_2_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"puzzle:160:262",
+"b:55:surprised:stand",
+"d:160:happy:cheer",
+"g:265:surprised:stand:flip"
+],
+"say": [
+{
+"who": "d",
+"en": "Let's take on the challenge!",
+"ja": "ちょうせん して みよう！",
+"key": true,
+"k": 0,
+"a": "l_challenge_3_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"puzzle:160:262:done",
+"sparkle:160:205",
+"b:70:laugh:cheer",
+"g:250:laugh:cheer:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "We did it!",
+"ja": "できた！",
+"key": false,
+"k": -1,
+"a": "l_challenge_4_1"
+}
+]
+}
+]
+},
+{
+"id": "calling",
+"cat": "home",
+"keys": [
+"Mommy is calling you."
+],
+"title": "Mommy is calling you.",
+"set": false,
+"nomix": false,
+"ja": "ママが よんで いるよ。",
+"note": "call は「よぶ」。is calling で「いま よんで いる」。Mommy は {小|ちい}さい {子|こ}が つかう「ママ」。",
+"panels": [
+{
+"bg": "kitchen",
+"els": [
+"table:110:265",
+"pizza:110:205",
+"m:245:happy:wave:flip"
+],
+"say": [
+{
+"who": "m",
+"en": "Dinner is ready! Come here!",
+"ja": "ごはんが できたよ！おいで！",
+"key": false,
+"k": -1,
+"a": "l_calling_1_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"blocks:70:265:4",
+"g:120:happy:sit",
+"d:245:smile:point:flip"
+],
+"say": [
+{
+"who": "d",
+"en": "Mommy is calling you.",
+"ja": "ママが よんで いるよ。",
+"key": true,
+"k": 0,
+"a": "l_calling_2_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"blocks:60:265:4",
+"speed:120:215",
+"g:200:happy:run",
+"d:285:smile:stand:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "I'm coming!",
+"ja": "いま {行|い}くよ！",
+"key": false,
+"k": -1,
+"a": "l_calling_3_1"
+}
+]
+},
+{
+"bg": "kitchen",
+"els": [
+"table:160:265",
+"pizza:160:205",
+"g:70:laugh:cheer",
+"m:262:happy:stand:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "Wow! It looks yummy!",
+"ja": "わあ！おいしそう！",
+"key": false,
+"k": -1,
+"a": "l_calling_4_1"
+}
+]
+}
+]
+},
+{
+"id": "rollerskate",
+"cat": "play",
+"keys": [
+"Let's go roller skating!",
+"Put on your roller skates.",
+"Roller skating is hard."
+],
+"title": "Let's go roller skating!",
+"set": true,
+"nomix": false,
+"ja": "ローラースケートを しに {行|い}こう！",
+"note": "roller skating は「ローラースケートを する こと」、roller skates は はく「くつ」の ほう。put on は「はく・きる」。hard は「むずかしい」。",
+"panels": [
+{
+"bg": "room",
+"els": [
+"g:110:laugh:give:skates",
+"d:245:smile:stand:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "Let's go roller skating!",
+"ja": "ローラースケートを しに {行|い}こう！",
+"key": true,
+"k": 0,
+"a": "l_rollerskate_1_1"
+}
+]
+},
+{
+"bg": "park",
+"els": [
+"bench:110:265",
+"g:110:smile:sit",
+"itm:178:258:skates",
+"d:250:smile:point:flip"
+],
+"say": [
+{
+"who": "d",
+"en": "Put on your roller skates.",
+"ja": "ローラースケートを はいてね。",
+"key": true,
+"k": 1,
+"a": "l_rollerskate_2_1"
+}
+]
+},
+{
+"bg": "park",
+"els": [
+"g:110:scared:trip:rs",
+"sweat:200:150",
+"d:260:worried:stand:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "Whoa! Roller skating is hard.",
+"ja": "うわっ！ローラースケートは むずかしいよ。",
+"key": true,
+"k": 2,
+"a": "l_rollerskate_3_1"
+}
+]
+},
+{
+"bg": "park",
+"els": [
+"speed:60:215",
+"g:150:laugh:run:rs",
+"d:255:happy:cheer:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "Look! I'm skating!",
+"ja": "{見|み}て！すべれてる！",
+"key": false,
+"k": -1,
+"a": "l_rollerskate_4_1"
+}
+]
+}
+]
+},
+{
+"id": "sunny",
+"cat": "out",
+"keys": [
+"It'll be sunny tomorrow."
+],
+"title": "It'll be sunny tomorrow.",
+"set": false,
+"nomix": false,
+"ja": "あしたは はれるよ。",
+"note": "sunny は「はれ」。It'll は It will を みじかく した かたちで、「これから …に なる」。tomorrow は「あした」。",
+"panels": [
+{
+"bg": "room",
+"els": [
+"window:230:165",
+"rain:230:165",
+"g:105:sad:stand"
+],
+"say": [
+{
+"who": "g",
+"en": "It's raining again.",
+"ja": "また {雨|あめ}だ。",
+"key": false,
+"k": -1,
+"a": "l_sunny_1_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"tvsun:75:265",
+"g:160:worried:stand",
+"m:262:smile:point:flip"
+],
+"say": [
+{
+"who": "m",
+"en": "Look. It'll be sunny tomorrow.",
+"ja": "{見|み}て。あしたは はれるよ。",
+"key": true,
+"k": 0,
+"a": "l_sunny_2_1"
+}
+]
+},
+{
+"bg": "room",
+"els": [
+"tvsun:75:265",
+"g:175:laugh:cheer",
+"m:265:happy:stand:flip"
+],
+"say": [
+{
+"who": "g",
+"en": "Yay! Let's go to the park tomorrow!",
+"ja": "やったー！あした {公園|こうえん}に {行|い}こう！",
+"key": false,
+"k": -1,
+"a": "l_sunny_3_1"
+}
+]
+},
+{
+"bg": "park",
+"els": [
+"sun:60:55",
+"tree:40:265",
+"g:150:laugh:run",
+"m:245:happy:stand:flip"
+],
+"say": [
+{
+"who": "m",
+"en": "What a beautiful day!",
+"ja": "なんて いい {天気|てんき}！",
+"key": false,
+"k": -1,
+"a": "l_sunny_4_1"
+}
+]
+}
+]
 }
 ];
 window.CATS = [["cards", "🃏 トランプ"], ["play", "🎈 あそび"], ["feel", "😊 きもち"], ["food", "🍚 ごはん"], ["home", "🏠 おうち"], ["bath", "🛁 おふろ・きがえ"], ["body", "🦷 からだ"], ["school", "🏫 がっこう"], ["out", "🚶 おでかけ"]];

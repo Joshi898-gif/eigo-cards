@@ -12,7 +12,7 @@ const PEOPLE = {
   f: { s: 1.0, dress: '#9b7bd4', hair: '#2d2d2d', kind: 'girl' },   // 学校の 友だち
   o: { s: 1.2, dress: '#9575cd', skirt: '#ece4f5', hair: '#c9c9c9', kind: 'mom' },   // きんじょの おばあさん
 };
-const ITEMS = ['book','tissue','pizza','cake','pencil','present','icecream','cookie','redpen','strawberry','spider','juice','phone','deck','fan','fan7','balloon','joker','card1','thermo','stopwatch','clay','piece','teddy','rock','paper','scissors','remote','bottle','bottleopen','randoseru','bucket','bucketpour','snowball','swimbag','pajamas','apple','tooth','coin500','four','none'];
+const ITEMS = ['book','tissue','pizza','cake','pencil','present','icecream','cookie','redpen','strawberry','spider','juice','phone','deck','fan','fan7','balloon','joker','card1','thermo','stopwatch','clay','piece','teddy','rock','paper','scissors','remote','bottle','bottleopen','randoseru','bucket','bucketpour','snowball','swimbag','pajamas','apple','tooth','coin500','four','fork','skates','none'];
 // トランプ 1 まい（中心 x,y）。f='back' は うら、それ以外は 数字（赤いハート）
 function card(x, y, rot, f) {
   const base = `<rect x="-8" y="-11" width="16" height="22" rx="2.5" fill="#fff" stroke="#3a3a3a" stroke-width="1.5"/>`;
@@ -142,6 +142,8 @@ function item(n) {
     case 'remote': return `<rect x="-5.5" y="-24" width="11" height="28" rx="3" fill="#eceff1" stroke="${O}" stroke-width="1.8"/><circle cx="0" cy="-18" r="2.4" fill="#e53935"/><rect x="-3" y="-12" width="6" height="3" rx="1" fill="#90a4ae"/><rect x="-3" y="-6" width="6" height="3" rx="1" fill="#90a4ae"/>`;
     case 'bottle': case 'bottleopen': return `<g transform="translate(0,12) scale(1.25)"><rect x="-8" y="-14" width="16" height="30" rx="4" fill="#b3e5fc" stroke="${O}" stroke-width="1.6"/><rect x="-4" y="-21" width="8" height="8" fill="#b3e5fc" stroke="${O}" stroke-width="1.6"/><rect x="-8" y="-4" width="16" height="9" fill="#66bb6a"/><rect x="-8" y="-14" width="16" height="30" rx="4" fill="none" stroke="${O}" stroke-width="1.6"/>` +
       (n === 'bottle' ? `<rect x="-5.5" y="-27" width="11" height="7" rx="1.5" fill="#1e88e5" stroke="${O}" stroke-width="1.5"/>` : '') + '</g>';
+    case 'fork': return `<path d="M0,14 V-6" stroke="${O}" stroke-width="5" stroke-linecap="round"/><path d="M0,14 V-6" stroke="#cfd8dc" stroke-width="3" stroke-linecap="round"/><path d="M-5,-22 V-12 Q-5,-6 0,-6 Q5,-6 5,-12 V-22 M0,-22 V-8" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/><path d="M-5,-22 V-12 Q-5,-6 0,-6 Q5,-6 5,-12 V-22 M0,-22 V-8" fill="none" stroke="#cfd8dc" stroke-width="1.6" stroke-linecap="round"/>`;
+    case 'skates': return [[-11, 0], [11, 3]].map(([sx, sy]) => `<g transform="translate(${sx},${sy})"><path d="M-7,-16 h8 v9 h8 q3,0 3,4 v4 h-19 Z" fill="#fff" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/><path d="M-7,-12 h8 M-7,-8 h8" stroke="#ec407a" stroke-width="1.6"/><circle cx="-3" cy="5" r="4" fill="#ec407a" stroke="${O}" stroke-width="1.5"/><circle cx="8" cy="5" r="4" fill="#ec407a" stroke="${O}" stroke-width="1.5"/></g>`).join('');
     case 'randoseru': return `<rect x="-18" y="-22" width="36" height="40" rx="7" fill="#d32f2f" stroke="${O}" stroke-width="2"/><path d="M-18,-15 Q0,-28 18,-15 L18,4 Q0,11 -18,4 Z" fill="#ef5350" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><rect x="-3.5" y="5" width="7" height="9" rx="1.5" fill="#ffd54f" stroke="${O}" stroke-width="1.5"/><path d="M-12,-22 q0,-7 5,-7 M12,-22 q0,-7 -5,-7" fill="none" stroke="${O}" stroke-width="2"/>`;
     case 'bucket': return `<path d="M-13,-10 Q0,-30 13,-10" fill="none" stroke="${O}" stroke-width="2"/><path d="M-14,-10 L14,-10 L10,12 L-10,12 Z" fill="#42a5f5" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><ellipse cx="0" cy="-10" rx="14" ry="3.5" fill="#bfe6ff" stroke="${O}" stroke-width="1.6"/>`;
     case 'bucketpour': return `<path d="M12,-4 Q34,-2 40,26" fill="none" stroke="#1e88e5" stroke-width="12" stroke-linecap="round"/><path d="M12,-4 Q34,-2 40,26" fill="none" stroke="#6ec6ff" stroke-width="8" stroke-linecap="round"/><g transform="rotate(100)"><path d="M-14,-10 L14,-10 L10,12 L-10,12 Z" fill="#42a5f5" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><ellipse cx="0" cy="-10" rx="14" ry="3.5" fill="#bfe6ff" stroke="${O}" stroke-width="1.6"/></g>`;
@@ -175,6 +177,7 @@ function person(who, x, f, pose, extra) {
   const flip = extra.includes('flip');
   const it = extra.find((e) => ITEMS.includes(e));
   const wet = extra.includes('wet');
+  const rs = extra.includes('rs');   // ローラースケートを はいて いる
   const coat = extra.includes('coat'), wrap = extra.includes('wrap'), longS = extra.includes('long'), rolled = extra.includes('rolled'), towel = extra.includes('towel');
   const COAT = p.kind === 'boy' ? '#2e7d6b' : '#5c6bc0';
   if (pose === 'bed') { // ふとんの 中: 頭だけ
@@ -206,6 +209,7 @@ function person(who, x, f, pose, extra) {
   g += limb(-7, hipY, L[0], L[1], legCol, lw) + limb(7, hipY, R[0], R[1], legCol, lw);
   const shoe = p.kind === 'girl' ? '#e0457b' : p.kind === 'boy' ? '#333' : p.kind === 'mom' ? '#7b4b2a' : '#2b2b2b';
   g += `<ellipse cx="${L[0] - 1}" cy="${L[1] + 1}" rx="7" ry="4" fill="${shoe}" stroke="${O}" stroke-width="1.6"/><ellipse cx="${R[0] + 1}" cy="${R[1] + 1}" rx="7" ry="4" fill="${shoe}" stroke="${O}" stroke-width="1.6"/>`;
+  if (rs) g += [L, R].map(([fx, fy]) => `<rect x="${fx - 8}" y="${fy - 5}" width="16" height="8" rx="3" fill="#fff" stroke="${O}" stroke-width="1.6"/><circle cx="${fx - 5}" cy="${fy + 6}" r="3.6" fill="#ec407a" stroke="${O}" stroke-width="1.4"/><circle cx="${fx + 5}" cy="${fy + 6}" r="3.6" fill="#ec407a" stroke="${O}" stroke-width="1.4"/>`).join('');
   // いす（大人が すわる とき）
   if (pose === 'sit' && (p.kind === 'dad' || p.kind === 'mom')) {
     g = `<rect x="-24" y="-34" width="48" height="7" fill="#a0703c" stroke="${O}" stroke-width="2"/><rect x="-22" y="-80" width="8" height="48" fill="#a0703c" stroke="${O}" stroke-width="2"/><line x1="-20" y1="-27" x2="-20" y2="-9" stroke="${O}" stroke-width="4"/><line x1="20" y1="-27" x2="20" y2="-9" stroke="${O}" stroke-width="4"/>` + g;
@@ -477,6 +481,9 @@ function prop(n, x, y, a) {
       `<g transform="translate(0,-76) scale(.62)" fill="#eceff1"><circle cx="-18" cy="4" r="13"/><circle cx="0" cy="-4" r="17"/><circle cx="20" cy="4" r="13"/><rect x="-18" y="4" width="38" height="13"/></g>` +
       [[-26, -56], [-10, -50], [6, -57], [22, -50], [-18, -46], [14, -45], [36, -58], [-36, -48]].map(([fx, fy]) => `<circle cx="${fx}" cy="${fy}" r="3" fill="#fff"/>`).join('') +
       `<circle cx="34" cy="-88" r="6" fill="#fff4b0"/><circle cx="37" cy="-90" r="5.5" fill="#2f3b6b"/>`);
+    case 'tvsun': return g(`<rect x="-34" y="-34" width="68" height="34" fill="#a0703c" stroke="${O}" stroke-width="2"/><rect x="-52" y="-104" width="104" height="70" rx="5" fill="#263238" stroke="${O}" stroke-width="2.5"/><rect x="-46" y="-98" width="92" height="58" fill="#8fd3ff"/><rect x="-46" y="-52" width="92" height="12" fill="#9bd77a"/>` +
+      `<g transform="translate(0,-74)">${Array.from({ length: 8 }, (_, i) => `<line x1="0" y1="-15" x2="0" y2="-21" stroke="#ff9800" stroke-width="3" stroke-linecap="round" transform="rotate(${i * 45})"/>`).join('')}<circle r="12" fill="#ffd54f" stroke="#ff9800" stroke-width="2"/></g>`);
+    case 'bang': return g(`<path d="M-22,-6 l-10,-6 M-24,6 h-12 M22,-6 l10,-6 M24,6 h12 M0,-16 v-10" stroke="#ff7043" stroke-width="3" stroke-linecap="round"/><text x="0" y="8" font-size="17" font-weight="900" fill="#ff7043" stroke="#fff" stroke-width="4" paint-order="stroke" text-anchor="middle" transform="rotate(-8)" font-family="sans-serif">BANG!</text>`);
     case 'thinksnow': return g(thinkb(`<g transform="translate(0,26) scale(.52)">${snowman()}</g>`));
     case 'snowman': return g(snowman());
     case 'snowwin': return g(`<rect x="-46" y="-36" width="92" height="72" fill="#16204a" stroke="#c9b48a" stroke-width="5"/>` +
