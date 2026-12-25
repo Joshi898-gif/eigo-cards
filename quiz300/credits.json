@@ -4438,5 +4438,110 @@
  },
  "wizard": {
   "generated": true
+ },
+ "knight": {
+  "generated": true
+ },
+ "witch": {
+  "generated": true
+ },
+ "pirate": {
+  "generated": true
+ },
+ "prince": {
+  "generated": true
+ },
+ "giant": {
+  "generated": true
+ },
+ "fairy": {
+  "generated": true
+ },
+ "mermaid": {
+  "generated": true
+ },
+ "angel": {
+  "generated": true
+ },
+ "scorpion": {
+  "generated": true
+ },
+ "fang": {
+  "generated": true
+ },
+ "claw": {
+  "generated": true
+ },
+ "feather": {
+  "generated": true
+ },
+ "village": {
+  "generated": true
+ },
+ "inn": {
+  "generated": true
+ },
+ "well": {
+  "generated": true
+ },
+ "statue": {
+  "generated": true
+ },
+ "mask": {
+  "generated": true
+ },
+ "throne": {
+  "generated": true
+ },
+ "spear": {
+  "generated": true
+ },
+ "axe": {
+  "generated": true
+ },
+ "torch": {
+  "generated": true
+ },
+ "poison": {
+  "generated": true
+ },
+ "trap": {
+  "generated": true
+ },
+ "cannon": {
+  "generated": true
+ },
+ "drum": {
+  "generated": true
+ },
+ "scroll": {
+  "generated": true
+ },
+ "cage": {
+  "generated": true
+ },
+ "ladder": {
+  "generated": true
+ },
+ "hourglass": {
+  "generated": true
+ },
+ "dice": {
+  "generated": true
+ },
+ "raft": {
+  "generated": true
+ },
+ "herb": {
+  "generated": true
+ },
+ "crystal": {
+  "generated": true
+ },
+ "tornado": {
+  "generated": true
+ },
+ "earthquake": {
+  "generated": true
  }
 }
