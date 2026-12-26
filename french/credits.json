@@ -1794,13 +1794,7 @@
   "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
  },
  "la casserole (f)": {
-  "file": "All-Clad Copper Core pots.jpeg",
-  "page": "Wikimedia Commons",
-  "desc": "https://commons.wikimedia.org/w/index.php?curid=127392417",
-  "artist": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/49889671@N03\">Didriks</a> from Cambridge, MA, USA",
-  "license": "CC BY 2.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-  "credit": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/photos/dinnerseries/14411031561/\">All-Clad Copper Core</a>"
+  "generated": true
  },
  "le ventilateur (m)": {
   "file": "Hatari_18_inch_fan.jpg",
@@ -1881,13 +1875,7 @@
   "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
  },
  "le micro-ondes (m)": {
-  "file": "Microwave oven flashon.jpg",
-  "page": "Wikimedia Commons",
-  "desc": "https://commons.wikimedia.org/wiki/Special:Redirect/page/4393057",
-  "artist": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Wrightmt&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Wrightmt (page does not exist)\">Wrightmt</a>",
-  "license": "Public domain",
-  "licenseUrl": "",
-  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+  "generated": true
  },
  "le robinet (m)": {
   "file": "Tap-gb0fe5d2cc 1920.jpg",
@@ -3855,6 +3843,12 @@
   "generated": true
  },
  "le constructeur (m)": {
+  "generated": true
+ },
+ "le policier (m)": {
+  "generated": true
+ },
+ "le grain de beauté (m)": {
   "generated": true
  }
 }
