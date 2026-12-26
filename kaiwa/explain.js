@@ -84,5 +84,6 @@ window.EXPL={
 "Roller skating is hard.":"roller skating は「ローラースケート（をすること）」。-ing の形で主語になっている。\nhard は ここでは「むずかしい」。difficult より くだけた言い方。\n主語は 1 つのこととして扱うので is。",
 "Let's go roller skating!":"go ＋ -ing で「～しに行く・～をする」。go swimming、go shopping と同じ形。\nLet's ＋ 動詞 で「～しよう」。\nroller skating は「ローラースケート（をすること）」。",
 "Put on your roller skates.":"put on は「身につける」。くつ・服・ぼうし などに使う。\nroller skates は「ローラースケートのくつ」。2 つで 1 組なので skates と s が付く。\n反対は take off（ぬぐ）。",
-"It'll be sunny tomorrow.":"It'll は It will を ちぢめた形。will は「これから ～になる」という先のこと。\n天気を言うときの主語は it。「それ」とは訳さない。\nsunny は「晴れた」。sun（太陽）から できた ことば。"
+"It'll be sunny tomorrow.":"It'll は It will を ちぢめた形。will は「これから ～になる」という先のこと。\n天気を言うときの主語は it。「それ」とは訳さない。\nsunny は「晴れた」。sun（太陽）から できた ことば。",
+"It's pouring outside!":"pour は もともと「（水などを）注ぐ・ざあざあ流す」。天気に使うと「雨が はげしく降る」。\n天気を言うときの主語は it。It's は It is を ちぢめた形。\nis ＋ -ing で「今 ～している」。今 降っている最中のこと。\noutside は「外で」。"
 };

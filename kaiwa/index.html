@@ -91,7 +91,7 @@ li .hb{min-height:44px;padding:0 10px;font-size:14px;flex:none}
 <h2>カードの一覧</h2>
 <ul id="list"></ul>
 </main>
-<script src="explain.js?v=3284663781"></script>
+<script src="explain.js?v=4066590834"></script>
 <script>
 {
 const CARDS=[
@@ -178,7 +178,8 @@ const CARDS=[
 ["あそび","ローラースケートは難しいよ","Roller skating is hard."],
 ["あそび","ローラースケートしよう","Let's go roller skating!"],
 ["あそび","ローラースケートをはいてね","Put on your roller skates."],
-["てんき","明日は晴れるよ","It'll be sunny tomorrow."]
+["てんき","明日は晴れるよ","It'll be sunny tomorrow."],
+["てんき","すごい雨だよ！","It's pouring outside!"]
 ].map(([cat,ja,en],id)=>({id,cat,ja,en}));
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
