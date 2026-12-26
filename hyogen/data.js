@@ -3838,7 +3838,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_bath_1_1"
 }
-]
+],
+"art": "bath1"
 },
 {
 "bg": "bath",
@@ -3855,7 +3856,8 @@ window.COMICS = [
 "k": 0,
 "a": "l_bath_2_1"
 }
-]
+],
+"art": "bath2"
 },
 {
 "bg": "room",
@@ -3872,7 +3874,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_bath_3_1"
 }
-]
+],
+"art": "bath3"
 },
 {
 "bg": "bath",
@@ -3890,7 +3893,8 @@ window.COMICS = [
 "k": 1,
 "a": "l_bath_4_1"
 }
-]
+],
+"art": "bath4"
 }
 ]
 },

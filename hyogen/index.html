@@ -94,8 +94,8 @@ h1{font-size:26px;margin:6px 0 2px;text-align:center}
 </head>
 <body>
 <div id="app"></div>
-<script src="data.js?v=20261225"></script>
-<script src="draw.js?v=20261225"></script>
+<script src="data.js?v=20261226"></script>
+<script src="art.js?v=20261226"></script><script src="draw.js?v=20261226"></script>
 <script>
 'use strict';
 const C = window.COMICS;
@@ -152,7 +152,7 @@ function komaHTML(c, pi, opt) {
   p.say.forEach((s, si) => {
     const h = d.heads[s.who] || [160, 150];
     const side = p.say.length > 1 ? (si === 0 ? 'l' : 'r') : (h[0] < 160 ? 'l' : 'r');
-    const two = p.say.length > 1, long = !two && s.en.length > 34;
+    const two = p.say.length > 1, long = !two && (d.long || s.en.length > 34);
     const bw = two ? 147 : long ? 282 : 204;
     const lo = side === 'l' ? 10 : 310 - bw, hi = lo + bw;
     const bx = Math.max(lo + 30, Math.min(hi - 30, h[0]));

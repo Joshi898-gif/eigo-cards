@@ -523,6 +523,8 @@ function prop(n, x, y, a) {
 
 // 1 コマを描く。tip には 吹き出しの しっぽの 先（話す人の 頭）を 返す
 function drawPanel(panel) {
+  const A = panel.art && window.ART && window.ART[panel.art];   // 手で描いた絵（art.js）が あれば、それを使う
+  if (A) return { svg: `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><g transform="scale(${W / 480},${H / 418})" stroke-linejoin="round" stroke-linecap="round" fill="none">${A.svg}</g></svg>`, heads: A.heads, long: A.long };
   let s = background(panel.bg);
   const heads = {};
   for (const e of panel.els) {
