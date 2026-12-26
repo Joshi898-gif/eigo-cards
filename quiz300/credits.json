@@ -4546,5 +4546,47 @@
  },
  "officer": {
   "generated": true
+ },
+ "veterinarian": {
+  "generated": true
+ },
+ "architect": {
+  "generated": true
+ },
+ "beekeeper": {
+  "generated": true
+ },
+ "cleaner": {
+  "generated": true
+ },
+ "cyclist": {
+  "generated": true
+ },
+ "electrician": {
+  "generated": true
+ },
+ "explorer": {
+  "generated": true
+ },
+ "pianist": {
+  "generated": true
+ },
+ "receptionist": {
+  "generated": true
+ },
+ "army": {
+  "generated": true
+ },
+ "astronomer": {
+  "generated": true
+ },
+ "crew": {
+  "generated": true
+ },
+ "hiker": {
+  "generated": true
+ },
+ "lifeguard": {
+  "generated": true
  }
 }
