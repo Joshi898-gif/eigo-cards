@@ -28,7 +28,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_starving_1_1"
 }
-]
+],
+"art": "starving1"
 },
 {
 "bg": "kitchen",
@@ -46,7 +47,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_starving_2_1"
 }
-]
+],
+"art": "starving2"
 },
 {
 "bg": "kitchen",
@@ -64,7 +66,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_starving_3_1"
 }
-]
+],
+"art": "starving3"
 },
 {
 "bg": "kitchen",
@@ -81,7 +84,8 @@ window.COMICS = [
 "k": 0,
 "a": "l_starving_4_1"
 }
-]
+],
+"art": "starving4"
 }
 ]
 },
@@ -369,7 +373,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_imfull_1_1"
 }
-]
+],
+"art": "imfull1"
 },
 {
 "bg": "kitchen",
@@ -388,7 +393,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_imfull_2_1"
 }
-]
+],
+"art": "imfull2"
 },
 {
 "bg": "kitchen",
@@ -407,7 +413,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_imfull_3_1"
 }
-]
+],
+"art": "imfull3"
 },
 {
 "bg": "kitchen",
@@ -426,7 +433,8 @@ window.COMICS = [
 "k": 0,
 "a": "l_imfull_4_1"
 }
-]
+],
+"art": "imfull4"
 }
 ]
 },
@@ -947,13 +955,14 @@ window.COMICS = [
 "id": "catsanddogs",
 "cat": "out",
 "keys": [
-"It's raining cats and dogs."
+"It's raining cats and dogs.",
+"It's pouring outside!"
 ],
 "title": "It's raining cats and dogs.",
-"set": false,
-"nomix": false,
+"set": true,
+"nomix": true,
 "ja": "{雨|あめ}が ざあざあ ふってるよ。",
-"note": "すごい {大雨|おおあめ}の ことを こう {言|い}うよ。ほんとうに ねこと {犬|いぬ}が ふる わけじゃ ないよ。",
+"note": "どちらも すごい {大雨|おおあめ}の ときに {言|い}うよ。ほんとうに ねこと {犬|いぬ}が ふる わけじゃ ないよ。pour は「（{水|みず}を）ザーッと そそぐ」。It's pouring は「どしゃぶり」の いみに なるよ。",
 "panels": [
 {
 "bg": "room",
@@ -1026,6 +1035,14 @@ window.COMICS = [
 "key": false,
 "k": -1,
 "a": "l_catsanddogs_4_1"
+},
+{
+"who": "g",
+"en": "It's pouring outside!",
+"ja": "すごい {雨|あめ}だよ！",
+"key": true,
+"k": 1,
+"a": "l_catsanddogs_4_2"
 }
 ],
 "art": "catsanddogs4"
@@ -1059,7 +1076,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_sleeptight_1_1"
 }
-]
+],
+"art": "sleeptight1"
 },
 {
 "bg": "night",
@@ -1077,7 +1095,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_sleeptight_2_1"
 }
-]
+],
+"art": "sleeptight2"
 },
 {
 "bg": "night",
@@ -1095,7 +1114,8 @@ window.COMICS = [
 "k": 0,
 "a": "l_sleeptight_3_1"
 }
-]
+],
+"art": "sleeptight3"
 },
 {
 "bg": "night",
@@ -1113,7 +1133,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_sleeptight_4_1"
 }
-]
+],
+"art": "sleeptight4"
 }
 ]
 },
