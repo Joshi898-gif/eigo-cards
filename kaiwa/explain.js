@@ -85,5 +85,7 @@ window.EXPL={
 "Let's go roller skating!":"go ＋ -ing で「～しに行く・～をする」。go swimming、go shopping と同じ形。\nLet's ＋ 動詞 で「～しよう」。\nroller skating は「ローラースケート（をすること）」。",
 "Put on your roller skates.":"put on は「身につける」。くつ・服・ぼうし などに使う。\nroller skates は「ローラースケートのくつ」。2 つで 1 組なので skates と s が付く。\n反対は take off（ぬぐ）。",
 "It'll be sunny tomorrow.":"It'll は It will を ちぢめた形。will は「これから ～になる」という先のこと。\n天気を言うときの主語は it。「それ」とは訳さない。\nsunny は「晴れた」。sun（太陽）から できた ことば。",
-"It's pouring outside!":"pour は もともと「（水などを）注ぐ・ざあざあ流す」。天気に使うと「雨が はげしく降る」。\n天気を言うときの主語は it。It's は It is を ちぢめた形。\nis ＋ -ing で「今 ～している」。今 降っている最中のこと。\noutside は「外で」。"
+"It's pouring outside!":"pour は もともと「（水などを）注ぐ・ざあざあ流す」。天気に使うと「雨が はげしく降る」。\n天気を言うときの主語は it。It's は It is を ちぢめた形。\nis ＋ -ing で「今 ～している」。今 降っている最中のこと。\noutside は「外で」。",
+"Turn the volume down, please.":"turn down は「（音・温度を）下げる、弱くする」。反対は turn up。\nturn the volume down と turn down the volume は、どちらの順番でも同じ意味。\nvolume は「音量」。\n最後に please を付けると、ていねいなお願いになる。",
+"Turn down the TV.":"turn down は「（音・温度を）下げる、弱くする」。反対は turn up。\nturn down the TV で「テレビの音を小さくする」。volume（音量）と言わなくても通じる。\nturn off だと「（テレビを）消す」になるので、down と off のちがいに注意。\n動詞で始まる文は「～して」という言い方。"
 };
