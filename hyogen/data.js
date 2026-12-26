@@ -2947,7 +2947,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_shoecabinet_1_1"
 }
-]
+],
+"art": "shoecabinet1"
 },
 {
 "bg": "room",
@@ -2966,7 +2967,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_shoecabinet_2_1"
 }
-]
+],
+"art": "shoecabinet2"
 },
 {
 "bg": "room",
@@ -2986,7 +2988,8 @@ window.COMICS = [
 "k": 0,
 "a": "l_shoecabinet_3_1"
 }
-]
+],
+"art": "shoecabinet3"
 },
 {
 "bg": "room",
@@ -3005,7 +3008,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_shoecabinet_4_1"
 }
-]
+],
+"art": "shoecabinet4"
 }
 ]
 },
@@ -4368,7 +4372,8 @@ window.COMICS = [
 "k": 0,
 "a": "l_clothes_1_1"
 }
-]
+],
+"art": "clothes1"
 },
 {
 "bg": "bath",
@@ -4386,7 +4391,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_clothes_2_1"
 }
-]
+],
+"art": "clothes2"
 },
 {
 "bg": "room",
@@ -4404,7 +4410,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_clothes_3_1"
 }
-]
+],
+"art": "clothes3"
 },
 {
 "bg": "room",
@@ -4421,7 +4428,8 @@ window.COMICS = [
 "k": 1,
 "a": "l_clothes_4_1"
 }
-]
+],
+"art": "clothes4"
 }
 ]
 },
@@ -4537,7 +4545,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_babytooth_1_1"
 }
-]
+],
+"art": "babytooth1"
 },
 {
 "bg": "kitchen",
@@ -4554,7 +4563,8 @@ window.COMICS = [
 "k": 0,
 "a": "l_babytooth_2_1"
 }
-]
+],
+"art": "babytooth2"
 },
 {
 "bg": "kitchen",
@@ -4572,7 +4582,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_babytooth_3_1"
 }
-]
+],
+"art": "babytooth3"
 },
 {
 "bg": "kitchen",
@@ -4589,7 +4600,8 @@ window.COMICS = [
 "k": 1,
 "a": "l_babytooth_4_1"
 }
-]
+],
+"art": "babytooth4"
 }
 ]
 },
