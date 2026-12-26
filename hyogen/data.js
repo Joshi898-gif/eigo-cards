@@ -970,7 +970,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_catsanddogs_1_1"
 }
-]
+],
+"art": "catsanddogs1"
 },
 {
 "bg": "room",
@@ -988,7 +989,8 @@ window.COMICS = [
 "k": 0,
 "a": "l_catsanddogs_2_1"
 }
-]
+],
+"art": "catsanddogs2"
 },
 {
 "bg": "room",
@@ -1005,7 +1007,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_catsanddogs_3_1"
 }
-]
+],
+"art": "catsanddogs3"
 },
 {
 "bg": "room",
@@ -1024,7 +1027,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_catsanddogs_4_1"
 }
-]
+],
+"art": "catsanddogs4"
 }
 ]
 },
@@ -3133,7 +3137,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_temperature_1_1"
 }
-]
+],
+"art": "temperature1"
 },
 {
 "bg": "room",
@@ -3151,7 +3156,8 @@ window.COMICS = [
 "k": 0,
 "a": "l_temperature_2_1"
 }
-]
+],
+"art": "temperature2"
 },
 {
 "bg": "room",
@@ -3169,7 +3175,8 @@ window.COMICS = [
 "k": 1,
 "a": "l_temperature_3_1"
 }
-]
+],
+"art": "temperature3"
 },
 {
 "bg": "night",
@@ -3188,7 +3195,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_temperature_4_1"
 }
-]
+],
+"art": "temperature4"
 }
 ]
 },
@@ -5075,7 +5083,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_sunny_1_1"
 }
-]
+],
+"art": "sunny1"
 },
 {
 "bg": "room",
@@ -5093,7 +5102,8 @@ window.COMICS = [
 "k": 0,
 "a": "l_sunny_2_1"
 }
-]
+],
+"art": "sunny2"
 },
 {
 "bg": "room",
@@ -5111,7 +5121,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_sunny_3_1"
 }
-]
+],
+"art": "sunny3"
 },
 {
 "bg": "park",
@@ -5130,7 +5141,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_sunny_4_1"
 }
-]
+],
+"art": "sunny4"
 }
 ]
 }
