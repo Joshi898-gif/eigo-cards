@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>単語 Catch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* layout: a start screen, a full-screen arena where four photo cards run away from the centre, and a result screen */
+:root{
+  --paper:#FFF8E7; --card:#FFFFFF; --ink:#27304A; --muted:#6E7690; --line:#EADFC6;
+  --sky:#2F6FED; --sun:#FFC53D; --leaf:#2EAE6E; --berry:#F2567E; --lilac:#8C6FE6;
+  --shadow:0 10px 30px rgba(39,48,74,.10);
+  --f-ja:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic","Meiryo",system-ui,sans-serif;
+  --f-en:"Fredoka","M PLUS Rounded 1c",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#1A1F36; --card:#262D4F; --ink:#F4EFE2; --muted:#AEB4C8; --line:#3A4268;
+  --sky:#5B8DFF; --sun:#FFD166; --leaf:#48C98B; --berry:#FF7AA0; --lilac:#A78BFA;
+  --shadow:0 10px 30px rgba(0,0,0,.35); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --paper:#1A1F36; --card:#262D4F; --ink:#F4EFE2; --muted:#AEB4C8; --line:#3A4268;
+  --sky:#5B8DFF; --sun:#FFD166; --leaf:#48C98B; --berry:#FF7AA0; --lilac:#A78BFA;
+  --shadow:0 10px 30px rgba(0,0,0,.35); color-scheme:dark;
+}
+html{height:100%}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font-family:var(--f-ja);font-size:17px;line-height:1.5;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:max(12px,env(safe-area-inset-top,0px)) 28px}
+.en{font-family:var(--f-en);letter-spacing:.01em}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;padding:0}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+a{color:inherit}
+[hidden]{display:none!important}
+.app{max-width:640px;margin:0 auto}
+.screen{display:none;flex-direction:column;gap:14px}
+.screen.on{display:flex}
+.back{font-size:15px;font-weight:700;color:var(--muted);text-decoration:none;align-self:flex-start;padding:6px 0}
+.hero{text-align:center;padding:6px 0 0}
+.hero .run{font-size:56px;line-height:1}
+.hero h1{margin:4px 0 0;font-family:var(--f-en);font-size:clamp(30px,8.5vw,44px);font-weight:700;line-height:1.1;color:var(--sky);text-wrap:balance}
+.hero p{margin:6px 0 0;font-weight:700;color:var(--muted)}
+.rules{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:14px 16px;margin:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:16px}
+.rules li{display:flex;gap:10px;align-items:flex-start}
+.rules li span{flex:none;width:28px;text-align:center}
+.h{font-size:17px;font-weight:800;margin:6px 0 0}
+.names{display:flex;flex-wrap:wrap;gap:8px}
+.names button{padding:9px 16px;border-radius:99px;background:var(--card);box-shadow:var(--shadow);font-weight:800;font-size:17px;border:3px solid transparent;min-height:48px}
+.names button.on{border-color:var(--sky);background:color-mix(in srgb,var(--sky) 14%,var(--card))}
+.names button.add{color:var(--muted);font-weight:700;font-size:15px}
+.go{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:84px;border-radius:28px;background:var(--berry);color:#fff;font-family:var(--f-en);font-size:30px;font-weight:700;box-shadow:0 8px 20px rgba(242,86,126,.35);transition:transform .08s}
+.go:active{transform:scale(.97)}
+.go.sky{background:var(--sky);box-shadow:0 8px 20px rgba(47,111,237,.35);font-family:var(--f-ja);font-size:22px;font-weight:800;min-height:72px}
+.ghost{width:100%;min-height:60px;border-radius:22px;background:var(--card);box-shadow:var(--shadow);font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.rank{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:6px 14px}
+.rank .row{display:grid;grid-template-columns:34px 1fr auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-weight:800}
+.rank .row:last-child{border-bottom:0}
+.rank .row.me{color:var(--sky)}
+.rank .pos{font-size:22px;text-align:center}
+.rank .sc{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rank .tm{font-variant-numeric:tabular-nums;color:var(--muted);font-size:15px;white-space:nowrap}
+.rank .empty{color:var(--muted);text-align:center;padding:14px 0;font-weight:700}
+.small{font-size:13px;color:var(--muted);text-align:center;margin:0}
+.linkbtn{font-size:13px;color:var(--muted);text-decoration:underline;align-self:center;padding:8px}
+/* word records (parent screen) */
+.shead{display:flex;align-items:center;gap:12px}
+.stitle{font-size:22px;font-weight:800}
+.small.left{text-align:left}
+.names.tabs button{font-size:15px;padding:7px 12px;min-height:42px}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.srow:last-child{border-bottom:0}
+.srow img{width:52px;height:39px;border-radius:6px;object-fit:contain;background:#FFFFFF}
+.srow .sw b{display:block;font-family:var(--f-en);font-size:17px;line-height:1.2;overflow-wrap:anywhere}
+.srow .sw small{font-size:12px;color:var(--muted)}
+.srow .sn{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.srow .sn b{font-size:16px;margin-right:6px}
+.srow .sn .hi{color:var(--leaf)}.srow .sn .lo{color:var(--berry)}
+.srow select{font:inherit;font-size:14px;font-weight:700;padding:8px 4px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);max-width:96px}
+.autobox{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:12px 14px;font-size:14px}
+.autobox p{margin:6px 0 0;color:var(--muted);overflow-wrap:anywhere}.autobox p b{color:var(--ink)}
+.autobox .arow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:16px}
+.mini{font-size:14px;font-weight:800;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);margin-top:6px}
+.srow select.f{border-color:var(--sun)}.srow select.x{border-color:var(--berry);color:var(--muted)}
+/* play */
+#s-play{position:fixed;inset:0;background:var(--paper);gap:0;padding-top:max(10px,env(safe-area-inset-top,0px))}
+.topbar{display:flex;align-items:center;gap:10px;padding:0 max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));min-height:52px}
+.iconbtn{width:46px;height:46px;border-radius:15px;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center;font-size:21px;flex:none}
+.pill{padding:7px 12px;border-radius:99px;background:var(--card);box-shadow:var(--shadow);font-size:15px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.timebar{flex:1;height:14px;border-radius:99px;background:var(--line);overflow:hidden}
+.timebar i{display:block;height:100%;width:100%;background:var(--sun);border-radius:99px}
+.arena{position:relative;flex:1;overflow:hidden;touch-action:none}
+.resume{position:absolute;inset:0;margin:auto;width:min(70%,320px);height:96px;font-size:28px;font-weight:700;border-radius:24px;border:0;background:#2b7a4b;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:5}
+.runner{position:absolute;background:#FFFFFF;border-radius:18px;box-shadow:0 8px 22px rgba(39,48,74,.22);border:5px solid #FFFFFF;will-change:transform;touch-action:none;cursor:pointer}
+.runner img{display:block;width:100%;height:100%;object-fit:contain;border-radius:12px;pointer-events:none;-webkit-user-drag:none}
+.runner .ja{height:100%;display:grid;place-items:center;text-align:center;padding:4px 6px;font-weight:800;font-size:clamp(14px,4.3vw,21px);line-height:1.3;color:#27304A;overflow:hidden;pointer-events:none}
+.runner .ja span{word-break:keep-all;overflow-wrap:anywhere}
+.runner.right{border-color:var(--leaf);z-index:5}
+.runner.wrong{border-color:var(--berry)}
+.runner.fade{opacity:.25}
+.runner .lab{position:absolute;left:50%;top:calc(100% + 10px);transform:translateX(-50%);white-space:nowrap;text-align:center;font-weight:800;color:var(--ink);background:var(--card);border-radius:14px;padding:4px 12px;box-shadow:var(--shadow);display:none}
+.runner .lab b{display:block;font-family:var(--f-en);font-size:24px;line-height:1.15}
+.runner .lab small{font-size:13px;color:var(--muted)}
+.runner.right .lab{display:block}
+.fb{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom,0px));text-align:center;font-size:26px;font-weight:800;pointer-events:none;padding:0 12px;text-wrap:balance}
+.fb.ok{color:var(--leaf)}.fb.ng{color:var(--berry)}
+.count{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-en);font-size:140px;font-weight:700;color:var(--sky);pointer-events:none}
+.count span{animation:pop .6s ease-out}
+@keyframes pop{0%{transform:scale(.3);opacity:0}40%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:1}}
+/* result */
+.res{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;padding-top:8px}
+.res .big{font-size:72px;line-height:1}
+.res h2{margin:0;font-size:26px;font-weight:800;text-wrap:balance}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.stat{background:var(--card);border-radius:22px;padding:14px 10px;box-shadow:var(--shadow)}
+.stat b{display:block;font-family:var(--f-en);font-size:44px;line-height:1.05;font-weight:700;font-variant-numeric:tabular-nums}
+.stat b small{font-size:20px;font-weight:600;color:var(--muted)}
+.stat>span{color:var(--muted);font-size:14px;font-weight:700}
+.newrec{background:var(--sun);color:#3A2A00;font-weight:800;border-radius:99px;padding:6px 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{background:var(--card);border-radius:14px;padding:6px 10px;font-size:15px;box-shadow:var(--shadow);display:flex;align-items:center;gap:8px;border:2px solid var(--berry);font-weight:700}
+.chip img{width:44px;height:33px;border-radius:6px;object-fit:contain;background:#FFFFFF}
+.chip small{color:var(--muted);font-weight:500}
+/* phones: START comes before the rules, so it is on the first screen */
+@media (max-width:600px),(max-height:560px){#s-start .rules{order:1}#s-start #btnGo~*{order:2}}
+@media (max-height:700px){.hero .run{font-size:36px}.hero h1{font-size:clamp(26px,7vw,36px)}}
+@media (prefers-reduced-motion: reduce){.count span{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- START -->
+<section class="screen on" id="s-start">
+  <a class="back" href="./#eigo">← 英語の メニューへ</a>
+  <div class="hero">
+    <div class="run">🏃💨</div>
+    <h1>Catch Me If You Can</h1>
+    <p>にげる カードを つかまえよう！（英検 3級〜準1級・ICU の単語）</p>
+  </div>
+  <ul class="rules">
+    <li><span>🔊</span>英語が聞こえて、日本語のカードが 4 枚出る</li>
+    <li><span>💨</span>カードは 6 秒で逃げてしまう</li>
+    <li><span>👆</span>逃げる前に、正しい意味のカードをタッチ</li>
+    <li><span>🔁</span>20 問。逃がした単語は、2 回続けてつかまえるまで多めに出る</li>
+  </ul>
+  <div class="h" id="grpH">どの級でやる？</div>
+  <div class="names" id="grps"></div>
+  <div class="h">だれが やる？</div>
+  <div class="names" id="names"></div>
+  <button class="go" id="btnGo">▶ START</button>
+  <div class="h">🏆 ランキング（じぶんの いちばん いい きろく）</div>
+  <div class="rank" id="rankStart"></div>
+  <p class="small" id="autoNote" hidden>🗓 こんげつの みなおしを しました（おうちのひとは「ことばの記録」を みてね）</p>
+  <button class="ghost" id="toStats">📊 ことばの記録（おうちのひと）</button>
+  <button class="linkbtn" id="delName">えらんでいる なまえを けす</button>
+</section>
+
+<!-- WORD RECORDS (for parents) -->
+<section class="screen" id="s-stats">
+  <div class="shead"><button class="iconbtn" id="stBack" aria-label="もどる">←</button><div class="stitle">ことばの記録</div></div>
+  <div class="autobox" id="stAuto"></div>
+  <p class="small left" id="stSum"></p>
+  <div class="names" id="stNames"></div>
+  <div class="names" id="stTabs"></div>
+  <div class="rank" id="stList"></div>
+  <p class="small left">上で名前を選ぶと、その子だけの設定になります。「みんな」のまま変えると、全員の設定になります。「★ 重点」にした言葉は、毎ゲーム多めに出ます。「🚫 出さない」にした言葉は、問題に出ません（ほかの3枚のカードとしては出ることがあります）。行をタップすると発音が聞けます。設定と記録は、この端末に保存されます。</p>
+  <button class="ghost" id="stCopy">📋 記録をコピー（表計算やメモに貼れます）</button>
+  <button class="linkbtn" id="stReset"></button>
+</section>
+
+<!-- PLAY -->
+<section class="screen" id="s-play">
+  <div class="topbar">
+    <button class="iconbtn" id="quit" aria-label="やめる">🏠</button>
+    <div class="pill" id="prog">1/20</div>
+    <div class="timebar"><i id="tbar"></i></div>
+    <div class="pill" id="score">⭕ 0</div>
+    <button class="iconbtn" id="again" aria-label="もういちど きく">🔊</button>
+  </div>
+  <div class="arena" id="arena"></div>
+</section>
+
+<!-- RESULT -->
+<section class="screen" id="s-result">
+  <div class="res">
+    <div class="big" id="rEmoji">🎉</div>
+    <h2 id="rTitle"></h2>
+    <div class="newrec" id="rNew" hidden>🏆 しんきろく！</div>
+    <div class="two">
+      <div class="stat"><b><span id="rCorrect">0</span><small> / 20</small></b><span>つかまえた かず</span></div>
+      <div class="stat"><b><span id="rTime">—</span><small id="rTimeU"> びょう</small></b><span>1もん あたりの はやさ</span></div>
+    </div>
+    <p class="small">はやさは、つかまえられた もんだいの へいきん だよ</p>
+  </div>
+  <div class="h" id="rMissH" hidden>にげられた ことば（タッチで きける）</div>
+  <div class="chips" id="rMiss"></div>
+  <div class="h">🏆 ランキング</div>
+  <div class="rank" id="rankResult"></div>
+  <button class="go sky" id="btnAgain">🔁 もういちど</button>
+  <button class="ghost" id="btnHome">だれが やるか えらぶ</button>
+  <a class="ghost" href="./">🎒 科目を えらぶ</a>
+</section>
+
+</div>
+<script src="words.js?v=202612260924"></script>
+<script>
+/* ---------- data ---------- */
+const GROUPS=[["3級", "📗"], ["準2級", "📘"], ["準2級プラス", "📙"], ["2級", "📕"], ["準1級", "📓"], ["ICU", "🎓"]],GRP=c=>c;
+const W=RAW.map(r=>({id:r[3],cat:r[0],en:r[1],ja:r[2],pos:r[4],ipa:r[5],av:new Set(r[6])}));
+// two meanings that could both be right must not be on screen together: a shared part or a shared kanji
+const PARTS=s=>s.replace(/[（(][^）)]*[）)]/g,"").split(/[、,・]/).map(x=>x.replace(/[〜～\s]/g,"")).filter(Boolean);
+for(const w of W){w.p=PARTS(w.ja);w.k=new Set(w.ja.match(/[一-龠々]/g)||[])}
+const near=(a,b)=>a.ja===b.ja||a.ipa===b.ipa||a.av.has(b.id)||b.av.has(a.id)||[...a.k].some(k=>b.k.has(k))||a.p.some(x=>b.p.some(y=>x===y||(x.length>=2&&y.includes(x))||(y.length>=2&&x.includes(y))));
+const BYID=Object.fromEntries(W.map(w=>[w.id,w]));
+const ROUNDS=20, LIMIT=6000, HOLD=1500;   // 20 questions; photos are gone 4 s after they appear; they stand still for the first 0.6 s
+// Words the parent wants practised more: every game asks FOCUS_PER_GAME of them, taking turns (25 words, 8 a game: each comes up about every third game).
+const FOCUS=[], FOCUS_PER_GAME=8;
+const KEY="rina-catch-v1";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const audSrc=w=>`audio/${w.id}.mp3`;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+// Pure random picks are clumpy: the same photo can turn up game after game while others never appear.
+// So both the questions and the other three photos are taken from whatever has appeared least so far (ties broken at random).
+function leastUsed(list,counts,k){return list.map(w=>[counts[w.id]||0,Math.random(),w]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,k).map(x=>x[2])}
+// same rule as the quiz: distractors come from the same category, never a look-alike of the answer
+function makeOpts(w){
+  const same=W.filter(x=>x.cat===w.cat&&x.id!==w.id&&!near(w,x)),pick=[];
+  for(const l of [same.filter(x=>x.pos===w.pos),same])for(const x of leastUsed(l,DB.shown,l.length)){if(pick.length===3)break;if(!pick.includes(x)&&!pick.some(y=>near(x,y)))pick.push(x)}
+  for(const o of [w,...pick])DB.shown[o.id]=(DB.shown[o.id]||0)+1;
+  return shuffle([w,...pick]);
+}
+
+/* ---------- storage: player names and each player's best record ---------- */
+function load(){
+  let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(!d||!Array.isArray(d.names)){
+    d={names:["理奈"],active:"",best:{}};
+  }
+  d.best??={};d.asked??={};d.shown??={};   // asked: times each word was the question; shown: times each photo was on screen
+  d.stat??={};d.mode??={};                 // stat[name][word]=[caught, missed, total ms of the catches, catches in a row]; mode[word]="f" focus / "x" never ask / "n" normal
+  d.pmode??={};                            // pmode[name][word]: the same, for one child only (wins over mode)
+  d.auto??={on:true,month:monthKey(),log:[],prev:null,unseen:false};   // monthly auto review; the first one runs when the month changes
+  if(!d.names.includes(d.active))d.active=d.names[0]||"";
+  d.bestG??={};                            // bestG[group][name]: best record in the verb / adjective games (best is the nouns)
+  if(!GROUPS[d.grp]||!W.some(w=>GRP(w.cat)===d.grp))d.grp=0;   // grp: the word group being played
+  return d;
+}
+const monthKey=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`};
+let DB=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+const bestMap=()=>DB.grp?(DB.bestG[DB.grp]??={}):DB.best;
+const better=(a,b)=>!b||a.c>b.c||(a.c===b.c&&a.c>0&&a.t<b.t);   // more catches wins; on a tie the faster average wins
+const fmtT=ms=>(ms/1000).toFixed(2);
+
+/* ---------- sound ---------- */
+// Words are fetched and decoded ahead into Web Audio buffers and started at the very moment the photos appear.
+// (Loading a fresh <audio> source for each question started the word 0.2-0.3 s late even on a fast line,
+//  and every file also opens with about 0.2 s of silence, which is skipped here.)
+let actx=null,dctx=null,cur=null;const BUF={};
+const wakeUp=()=>{if(actx&&actx.state!=="running"&&actx.resume)try{const p=actx.resume();if(p&&p.catch)p.catch(()=>{})}catch(e){}};
+// A fresh sound engine, made inside a real tap (game start, the speaker button). iPhone and iPad can leave the old one
+// silent after the screen was locked, another app made a sound or the page waited a long time - sometimes while its
+// state still says "running" - so a new game never trusts the old engine. Decoded words stay usable in the new one.
+function newEngine(){
+  try{if(actx&&actx.close&&actx.state!=="closed"){const p=actx.close();if(p&&p.catch)p.catch(()=>{})}}catch(e){}
+  cur=null;actx=new (window.AudioContext||window.webkitAudioContext)();
+  try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}   // "playback": iPhone plays even with the silent switch on
+  try{const s=actx.createBufferSource();s.buffer=actx.createBuffer(1,1,22050);s.connect(actx.destination);s.start(0)}catch(e){}   // a silent sample makes older iPhones actually switch the sound on
+  wakeUp();return actx;
+}
+function ac(){if(!actx||actx.state==="closed")return newEngine();wakeUp();return actx}
+// words are decoded by a separate engine that never plays, so replacing the playing one cannot break a decode half-way
+function decoder(){if(dctx===null){const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;try{dctx=O?new O(1,1,44100):0}catch(e){dctx=0}}return dctx||ac()}
+// a finished touch or a click switches a paused engine back on (catching a photo is a pointerdown, which iPhone does not count as a tap)
+for(const ev of ["touchend","pointerup","click"])document.addEventListener(ev,wakeUp,true);
+document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden){wakeUp();return}
+  if(G&&G.live&&!G.done){G.done=true;G.live=false;clearTimers();stopWord();G.paused=true}
+});
+// back from a locked screen: the tap on this button also switches the sound on again (iPhone needs a tap)
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden||!G||!G.paused||!$("#s-play").classList.contains("on"))return;
+  const a=$("#arena");a.innerHTML='<button class="resume" id="resumeBtn">▶ つづける</button>';
+  $("#resumeBtn").onclick=()=>{if(!G||!G.paused)return;G.paused=false;newEngine();startRound()};
+});
+function loadWord(w){
+  if(!BUF[w.id])BUF[w.id]=fetch(audSrc(w)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})
+    .then(ab=>new Promise((res,rej)=>decoder().decodeAudioData(ab,res,rej)))
+    .then(b=>{const ch=b.getChannelData(0);let i=0;while(i<ch.length&&Math.abs(ch[i])<0.02)i++;return {b,off:Math.max(0,i/b.sampleRate-0.03)}})
+    .catch(()=>{delete BUF[w.id];return null});   // a failed load is not remembered: the next try fetches the word again
+  return BUF[w.id];
+}
+function stopWord(){try{if(cur)cur.stop()}catch(e){}cur=null;try{speechSynthesis.cancel()}catch(e){}}
+function playLoaded(x,w){stopWord();if(!x){tts(w.en);return}try{const c=ac(),s=c.createBufferSource();s.buffer=x.b;s.connect(c.destination);s.start(0,x.off);cur=s}catch(e){tts(w.en)}}
+async function play(w){playLoaded(await loadWord(w),w)}
+function tts(text){if(!("speechSynthesis" in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=0.9;speechSynthesis.speak(u)}catch(e){}}
+function tone(freqs,type,gain,step){try{ac();const t=actx.currentTime;freqs.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain(),s=t+i*step;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(gain,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+.3);o.connect(g);g.connect(actx.destination);o.start(s);o.stop(s+.32)})}catch(e){}}
+const sfxOK=()=>tone([880,1320],"triangle",.14,.08), sfxNG=()=>tone([220,180],"sine",.16,.12), sfxTick=()=>tone([660],"triangle",.1,0);
+
+/* ---------- start screen ---------- */
+function go(id){$$(".screen").forEach(s=>s.classList.remove("on"));$("#s-"+id).classList.add("on");window.scrollTo(0,0);if(id==="start")renderStart()}
+function renderStart(){
+  autoCheck();$("#autoNote").hidden=!DB.auto.unseen;
+  const gs=GROUPS.map((g,i)=>i).filter(i=>W.some(w=>GRP(w.cat)===i)),ge=$("#grps");ge.innerHTML="";$("#grpH").hidden=ge.hidden=gs.length<2;
+  for(const i of gs){const b=document.createElement("button");b.textContent=`${GROUPS[i][1]} ${GROUPS[i][0]}`;if(i===DB.grp)b.className="on";b.onclick=()=>{DB.grp=i;save();renderStart()};ge.appendChild(b)}
+  const n=$("#names");n.innerHTML="";
+  for(const name of DB.names){const b=document.createElement("button");b.textContent=name;if(name===DB.active)b.className="on";b.onclick=()=>{DB.active=name;save();renderStart()};n.appendChild(b)}
+  const add=document.createElement("button");add.className="add";add.textContent="＋ なまえを たす";
+  add.onclick=()=>{const v=(prompt("なまえを いれてね")||"").trim().slice(0,12);if(!v)return;if(!DB.names.includes(v))DB.names.push(v);DB.active=v;save();renderStart()};
+  n.appendChild(add);
+  $("#delName").hidden=DB.names.length<2;
+  renderRank($("#rankStart"));
+}
+function renderRank(el){
+  const B=bestMap(),rows=DB.names.filter(n=>B[n]).map(n=>({n,...B[n]})).sort((a,b)=>better(a,b)?-1:better(b,a)?1:0);
+  const medal=["🥇","🥈","🥉"];
+  el.innerHTML=rows.length?rows.map((r,i)=>`<div class="row${r.n===DB.active?" me":""}"><div class="pos">${medal[i]||i+1}</div><div>${esc(r.n)}</div><div class="sc">${r.c} / ${ROUNDS}</div><div class="tm">${r.c?fmtT(r.t)+" びょう":"—"}</div></div>`).join(""):'<div class="empty">まだ きろくが ないよ。さいしょの チャンピオンに なろう！</div>';
+}
+$("#delName").onclick=()=>{if(DB.names.length<2||!confirm(`「${DB.active}」と その きろくを けしますか？`))return;delete DB.best[DB.active];for(const g in DB.bestG)delete DB.bestG[g][DB.active];delete DB.stat[DB.active];delete DB.pmode[DB.active];DB.names=DB.names.filter(n=>n!==DB.active);DB.active=DB.names[0];save();renderStart()};
+
+/* ---------- game ---------- */
+let G=null,holdT=null,limitT=null,nextT=null;
+// 連打よけ: a touch counts only after the photos have been out for GUARD ms, and only once the child is not hammering
+// (no touch in the arena for GAP ms before it). After that first proper touch every touch counts, so chasing a photo with quick taps still works.
+const GUARD=450,GAP=300;let lastTap=0;
+function preloadRound(r){if(r)loadWord(r.w)}
+function clearTimers(){clearTimeout(holdT);clearTimeout(limitT);clearTimeout(nextT)}
+// A word is "f" (focus), "x" (never asked) or "n" (normal). The parent sets this on the records screen;
+// until then the FOCUS list above decides.
+const baseMode=id=>DB.mode[id]||(FOCUS.includes(id)?"f":"n");                       // setting for everyone
+const modeOf=(id,name=DB.active)=>(name&&DB.pmode[name]&&DB.pmode[name][id])||baseMode(id);   // setting for one child
+// 20 questions: a few focus words (the ones asked least so far), the rest from the other words asked least so far, in random order
+function pickTargets(){
+  const all=W.filter(w=>GRP(w.cat)===DB.grp),on=all.filter(w=>modeOf(w.id)!=="x"),pool=on.length>=ROUNDS?on:all;      // only the chosen word group; if too many are switched off, use every word of it
+  const st=DB.stat[DB.active]||{},hot=w=>modeOf(w.id)==="f"||(st[w.id]&&st[w.id][1]>0&&(st[w.id][3]||0)<2);
+  const fw=pool.filter(hot),focus=leastUsed(fw,DB.asked,Math.min(FOCUS_PER_GAME,ROUNDS));
+  let rest=pool.filter(w=>!hot(w));if(rest.length<ROUNDS-focus.length)rest=pool.filter(w=>!focus.includes(w));
+  return shuffle([...focus,...leastUsed(rest,DB.asked,ROUNDS-focus.length)]);
+}
+function startGame(){
+  clearTimers();
+  const targets=pickTargets();for(const w of targets)DB.asked[w.id]=(DB.asked[w.id]||0)+1;
+  const rounds=targets.map(w=>({w,opts:makeOpts(w)}));save();
+  G={rounds,i:0,correct:0,times:[],missed:[],done:true,cards:[]};
+  // a new sound engine inside this tap, so the words can play later without a tap (iPhone) and a second game never starts on a dead engine
+  newEngine();
+  preloadRound(rounds[0]);preloadRound(rounds[1]);preloadRound(rounds[2]);
+  go("play");$("#score").textContent="⭕ 0";$("#prog").textContent=`1/${ROUNDS}`;setBar(1,0);
+  const a=$("#arena");a.innerHTML='<div class="count" id="cnt"></div>';
+  let n=3;const tick=()=>{if(!G||!$("#s-play").classList.contains("on"))return;if(n===0){startRound();return}$("#cnt").innerHTML=`<span>${n}</span>`;sfxTick();n--;nextT=setTimeout(tick,700)};tick();
+}
+function setBar(frac,ms){const b=$("#tbar");b.style.transition=ms?`width ${ms}ms linear`:"none";b.style.width=(frac*100)+"%";if(!ms)void b.offsetWidth}
+async function startRound(){
+  const g=G,r=G.rounds[G.i];
+  // wait (at most 2.5 s) until this word's sound is ready, so the photos, the word and the clock all start together
+  const x=await Promise.race([loadWord(r.w),new Promise(res=>setTimeout(()=>res(undefined),2500))]);   // undefined = still loading
+  if(G!==g||!$("#s-play").classList.contains("on"))return;
+  if(document.hidden){G.done=true;G.live=false;G.paused=true;return}   // the screen went away between questions: wait for "つづける" instead of letting words escape unseen
+  const a=$("#arena");a.innerHTML="";
+  $("#prog").textContent=`${G.i+1}/${ROUNDS}`;
+  const aw=a.clientWidth,ah=a.clientHeight;
+  const cw=Math.floor(Math.min(aw*0.43,230,ah*(aw>ah*1.4?0.36:0.30)*4/3)),ch=Math.floor(cw*3/4),gap=Math.round(cw*0.08);
+  const cx=aw/2,cy=ah*0.45;G.geo={aw,ah,cw,ch,cx,cy};
+  // each card runs outward from its corner of the 2x2 block in a slightly random direction, exactly far enough
+  // to slip off the nearest edge, so all four stay catchable until just before the 4 seconds are up
+  const exitDist=(px,py,ux,uy)=>{const tx=ux>0?(aw+cw*0.75-px)/ux:ux<0?(-cw*0.75-px)/ux:Infinity,ty=uy>0?(ah+ch*0.75-py)/uy:uy<0?(-ch*0.75-py)/uy:Infinity;return Math.min(tx,ty)};
+  G.cards=r.opts.map((o,k)=>{
+    const sx=k%2?1:-1,sy=k<2?-1:1;
+    const el=document.createElement("div");el.className="runner";el.dataset.id=o.id;
+    const left=sx<0?cx-cw-gap/2:cx+gap/2,top=sy<0?cy-ch-gap/2:cy+gap/2;
+    el.style.cssText=`left:${left}px;top:${top}px;width:${cw}px;height:${ch}px`;
+    el.innerHTML=`<div class="ja"><span>${esc(o.ja).replace(/([、（])/g,m=>m==="、"?"、<wbr>":"<wbr>（")}</span></div><div class="lab"><b>${esc(o.en)}</b><small>${esc(o.ipa)}</small></div>`;
+    el.addEventListener("pointerdown",e=>{e.preventDefault();pick(o,el)});
+    a.appendChild(el);
+    const ang=Math.atan2(sy,sx)+(Math.random()*1.4-0.7),ux=Math.cos(ang),uy=Math.sin(ang),dist=exitDist(left+cw/2,top+ch/2,ux,uy);
+    return {el,o,left,top,dx:ux*dist,dy:uy*dist,rot:(Math.random()*50-25)};
+  });
+  const fb=document.createElement("div");fb.className="fb";fb.id="fb";a.appendChild(fb);
+  if(x===undefined)loadWord(r.w).then(y=>{if(G===g&&G.rounds[G.i]===r&&!G.done)playLoaded(y,r.w)});   // slow line: say the word as soon as it arrives
+  else playLoaded(x,r.w);
+  G.shownI=G.i;G.done=false;G.armed=false;G.t0=performance.now();
+  setBar(1,0);setBar(0,LIMIT);
+  holdT=setTimeout(()=>{for(const c of G.cards){c.el.style.transition=`transform ${LIMIT-HOLD}ms cubic-bezier(.45,.05,.85,.6)`;c.el.style.transform=`translate(${c.dx}px,${c.dy}px) rotate(${c.rot}deg)`}},HOLD);
+  limitT=setTimeout(()=>finishRound(null,null),LIMIT);G.live=true;
+  preloadRound(G.rounds[G.i+1]);preloadRound(G.rounds[G.i+2]);
+}
+function freeze(){
+  for(const c of G.cards){const m=getComputedStyle(c.el).transform;c.el.style.transition="none";c.el.style.transform=m==="none"?"":m}
+  const b=$("#tbar");const w=getComputedStyle(b).width;b.style.transition="none";b.style.width=w;
+}
+// the right photo goes to the middle - or higher, when the screen is low, so that its name ends above the words at the bottom
+function showRight(right,fb){const g=G.geo,sc=1.15,lab=right.el.querySelector(".lab"),up=g.ch/2*sc,down=(g.ch/2+10+(lab?lab.offsetHeight:0))*sc;
+  const ty=Math.max(4+up,Math.min(g.cy,fb.offsetTop-6-down));
+  void right.el.offsetWidth;right.el.style.transition="transform .35s ease-out";
+  right.el.style.transform=`translate(${g.cx-(right.left+g.cw/2)}px,${ty-(right.top+g.ch/2)}px) scale(${sc})`}
+function pick(o,el){if(!G||G.done||!G.armed)return;finishRound(o,el)}
+// o === null means time ran out
+function finishRound(o,el){
+  if(G.done)return;G.done=true;G.live=false;clearTimers();
+  const r=G.rounds[G.i],rt=performance.now()-G.t0,ok=!!o&&o.id===r.w.id;
+  // keep a per-word record for this player (saved every question, so a game stopped half-way still counts)
+  const ws=((DB.stat[DB.active]??={})[r.w.id]??=[0,0,0,0]);if(ok){ws[0]++;ws[2]+=Math.round(rt);ws[3]=(ws[3]||0)+1}else{ws[1]++;ws[3]=0}save();
+  freeze();
+  const right=G.cards.find(c=>c.o.id===r.w.id);
+  for(const c of G.cards)if(c!==right)c.el.classList.add("fade");
+  if(el&&!ok){el.classList.remove("fade");el.classList.add("wrong")}
+  right.el.classList.add("right");
+  const fb=$("#fb");
+  // bring the right photo back to the middle so its word is fully on screen (it may have been caught at the edge)
+  if(ok){G.correct++;G.times.push(rt);sfxOK();fb.className="fb ok";fb.textContent=`つかまえた！ ${fmtT(rt)} びょう`;$("#score").textContent=`⭕ ${G.correct}`}
+  else{
+    G.missed.push(r.w);sfxNG();fb.className="fb ng";fb.textContent=o?"ざんねん！ こっちだよ":"にげられた〜！";
+    setTimeout(()=>{if(G&&G.rounds[G.i]===r)play(r.w)},350);   // say the word again
+  }
+  showRight(right,fb);
+  nextT=setTimeout(()=>{if(!G)return;G.i++;if(G.i>=ROUNDS)finishGame();else startRound()},ok?1000:2200);
+}
+$("#again").onclick=()=>{if(G&&G.shownI===G.i&&G.rounds[G.i]){newEngine();play(G.rounds[G.i].w)}};   // the speaker button also repairs the sound
+$("#quit").onclick=()=>{clearTimers();G=null;stopWord();go("start")};
+
+/* ---------- result ---------- */
+function finishGame(){
+  const c=G.correct,avg=c?G.times.reduce((a,b)=>a+b,0)/c:0,rec={c,t:Math.round(avg),d:Date.now()};
+  const B=bestMap(),isNew=better(rec,B[DB.active]);if(isNew){B[DB.active]=rec;save()}
+  go("result");
+  $("#rEmoji").textContent=c>=18?"🏆":c>=12?"🎉":c>=6?"😊":"💪";
+  $("#rTitle").textContent=`${DB.active}の きろく`;
+  $("#rNew").hidden=!isNew||!c;
+  $("#rCorrect").textContent=c;$("#rTime").textContent=c?fmtT(avg):"—";$("#rTimeU").hidden=!c;
+  const miss=G.missed;$("#rMissH").hidden=!miss.length;
+  $("#rMiss").innerHTML=miss.map(w=>`<button class="chip" data-id="${w.id}"><span><span class="en">${esc(w.en)}</span> <small>${esc(w.ja)}</small></span></button>`).join("");
+  $$("#rMiss .chip").forEach(b=>b.onclick=()=>play(BYID[b.dataset.id]));
+  renderRank($("#rankResult"));
+}
+
+/* ---------- word records and per-word settings (parent screen) ---------- */
+let stWho="",stTab="good";   // stWho "" = everyone together
+const ST_TABS=[["good","とくい 上位20"],["weak","にがて 上位20"],["focus","★ 重点"],["off","🚫 出さない"],["all","ぜんぶ"]];
+function statRows(){
+  const sum={};for(const n of (stWho?[stWho]:DB.names)){const s=DB.stat[n]||{};for(const id in s){const o=(sum[id]??=[0,0,0]);o[0]+=s[id][0];o[1]+=s[id][1];o[2]+=s[id][2]}}
+  return W.filter(w=>w.cat===DB.grp).map(w=>{const s=sum[w.id]||[0,0,0],n=s[0]+s[1];return {w,c:s[0],m:s[1],n,rate:n?s[0]/n:null,avg:s[0]?s[2]/s[0]:null,mode:stWho?modeOf(w.id,stWho):baseMode(w.id)}});
+}
+function statList(rows){
+  const played=rows.filter(r=>r.n);
+  if(stTab==="good")return played.filter(r=>r.c).sort((a,b)=>b.rate-a.rate||b.n-a.n||(a.avg??9e9)-(b.avg??9e9)).slice(0,20);   // highest rate; ties: asked more often, then faster
+  if(stTab==="weak")return played.filter(r=>r.m).sort((a,b)=>a.rate-b.rate||b.m-a.m).slice(0,20);                        // lowest rate; ties: missed more often
+  if(stTab==="focus")return rows.filter(r=>r.mode==="f");
+  if(stTab==="off")return rows.filter(r=>r.mode==="x");
+  return rows;
+}
+function renderStats(){
+  const rows=statRows(),played=rows.filter(r=>r.n);
+  $("#stSum").textContent=`${GROUPS[DB.grp][0]}の記録：${played.reduce((a,r)=>a+r.n,0)}問・${played.length}語　／　★ 重点 ${rows.filter(r=>r.mode==="f").length}語　🚫 出さない ${rows.filter(r=>r.mode==="x").length}語`;
+  const chips=(el,items,cur,set)=>{el.innerHTML="";for(const [v,label] of items){const b=document.createElement("button");b.textContent=label;if(v===cur)b.className="on";b.onclick=()=>{set(v);renderStats()};el.appendChild(b)}};
+  chips($("#stNames"),[["","みんな"],...DB.names.map(n=>[n,n])],stWho,v=>stWho=v);
+  $("#stTabs").className="names tabs";chips($("#stTabs"),ST_TABS,stTab,v=>stTab=v);
+  renderAuto();
+  $("#stReset").textContent=stWho?`「${stWho}」の ことばの記録を消す`:"みんなの ことばの記録を消す";
+  const list=statList(rows),empty={good:"まだ記録がありません。ゲームをすると、ここにたまります。",weak:"にがした言葉は、まだありません。",focus:"重点の言葉はありません。",off:"出さない言葉はありません。",all:""}[stTab];
+  $("#stList").innerHTML=list.length?list.map(r=>{
+    const pct=r.rate==null?"—":Math.round(r.rate*100)+"%",cls=r.rate==null?"":r.rate>=0.8?"hi":r.rate<0.5?"lo":"";
+    return `<div class="srow" data-id="${r.w.id}"><div class="sw"><b>${esc(r.w.en)}</b><small>${esc(r.w.ja)}</small>`
+      +`<div class="sn"><b class="${cls}">${pct}</b>⭕${r.c} ✕${r.m}${r.avg==null?"":" ・"+fmtT(r.avg)+"びょう"}</div></div>`
+      +`<select class="${r.mode}" data-id="${r.w.id}" aria-label="出し方">${[["n","ふつう"],["f","★ 重点"],["x","🚫 出さない"]].map(([v,t])=>`<option value="${v}"${v===r.mode?" selected":""}>${t}</option>`).join("")}</select></div>`}).join("")
+    :`<div class="empty">${empty}</div>`;
+  $$("#stList select").forEach(s=>{s.onclick=e=>e.stopPropagation();s.onchange=()=>{setMode(s.dataset.id,s.value,stWho);save();renderStats()}});
+  $$("#stList .srow").forEach(el=>el.onclick=()=>{ac();play(BYID[el.dataset.id])});
+}
+// One child selected: the setting is for that child only. Everyone selected: it is for all, and replaces the children's own settings.
+function setMode(id,v,name){
+  if(name){const pm=(DB.pmode[name]??={});if(v===baseMode(id))delete pm[id];else pm[id]=v}
+  else{if(v===(FOCUS.includes(id)?"f":"n"))delete DB.mode[id];else DB.mode[id]=v;for(const n in DB.pmode)delete DB.pmode[n][id]}
+}
+/* Monthly auto review, per child, from that child's own record:
+   - caught 3 or more times in a row            -> never ask again (learned)
+   - a focus word asked 4+ times, 80%+ caught    -> back to normal
+   - asked 2+ times, under 60% caught            -> focus
+   At most AUTO_MAX words change per rule and child each month. The parent can undo it or switch it off. */
+const AUTO_MAX=20;
+function autoReview(){
+  const prev=JSON.stringify(DB.pmode),log=[];
+  for(const name of DB.names){
+    const st=DB.stat[name]||{},rows=W.map(w=>{const s=st[w.id]||[0,0,0,0],n=s[0]+s[1];return {id:w.id,n,m:s[1],rate:n?s[0]/n:0,run:s[3]||0,mode:modeOf(w.id,name)}}).filter(r=>r.n);
+    const off=rows.filter(r=>r.mode!=="x"&&r.n>=3&&r.run>=3).sort((a,b)=>b.run-a.run||b.n-a.n).slice(0,AUTO_MAX),isOff=new Set(off.map(r=>r.id));
+    const back=rows.filter(r=>r.mode==="f"&&!isOff.has(r.id)&&r.n>=4&&r.rate>=0.8).slice(0,AUTO_MAX);
+    const focus=rows.filter(r=>r.mode==="n"&&!isOff.has(r.id)&&r.n>=2&&r.m>=1&&r.rate<0.6).sort((a,b)=>a.rate-b.rate||b.m-a.m).slice(0,AUTO_MAX);
+    for(const r of off)setMode(r.id,"x",name);for(const r of back)setMode(r.id,"n",name);for(const r of focus)setMode(r.id,"f",name);
+    if(off.length||back.length||focus.length)log.push({name,off:off.map(r=>r.id),back:back.map(r=>r.id),focus:focus.map(r=>r.id)});
+  }
+  DB.auto.log=log;DB.auto.undone=false;DB.auto.prev=log.length?prev:null;DB.auto.unseen=log.length>0;DB.auto.done=monthKey();
+}
+function autoCheck(){const m=monthKey();if(DB.auto.month===m)return;DB.auto.month=m;if(DB.auto.on)autoReview();save()}
+function renderAuto(){
+  const a=DB.auto,names=ids=>ids.map(id=>BYID[id]?esc(BYID[id].en):"").filter(Boolean).join("、");
+  let h=`<div class="arow"><b>🗓 毎月の自動見直し：${a.on?"オン":"オフ"}</b><button class="mini" id="autoToggle">${a.on?"オフにする":"オンにする"}</button></div>`;
+  h+=`<p>月が替わって最初にゲームを開いたときに、子どもごとの記録から見直します。3回続けてつかまえた言葉は「出さない」に、正答率60%未満の言葉は「★ 重点」に、よくできるようになった重点の言葉は「ふつう」に戻します（それぞれ最大${AUTO_MAX}語）。</p>`;
+  if(a.done){
+    h+=`<p><b>前回の見直し（${a.done.replace("-","年")}月）</b></p>`;
+    h+=a.log.length?a.log.map(l=>`<p><b>${esc(l.name)}</b>`+(l.off.length?`<br>🚫 出さない（${l.off.length}語）：${names(l.off)}`:"")+(l.focus.length?`<br>★ 重点（${l.focus.length}語）：${names(l.focus)}`:"")+(l.back.length?`<br>ふつうに戻した（${l.back.length}語）：${names(l.back)}`:"")+`</p>`).join(""):(a.undone?"<p>元に戻しました。</p>":"<p>変えた言葉はありませんでした。</p>");
+    if(a.prev)h+=`<button class="mini" id="autoUndo">この見直しを元に戻す</button>`;
+  }else h+=`<p>まだ見直しはしていません。次に月が替わったときに、はじめて行います。</p>`;
+  $("#stAuto").innerHTML=h;
+  $("#autoToggle").onclick=()=>{a.on=!a.on;save();renderAuto()};
+  if($("#autoUndo"))$("#autoUndo").onclick=()=>{if(!confirm("前回の自動見直しで変えた設定を、元に戻しますか？"))return;try{const old=JSON.parse(a.prev);for(const l of a.log){const pm=(DB.pmode[l.name]??={}),om=old[l.name]||{};for(const id of [...l.off,...l.back,...l.focus]){if(id in om)pm[id]=om[id];else delete pm[id]}}}catch(e){}a.prev=null;a.log=[];a.undone=true;save();renderStats()};
+}
+// a small sum keeps children out of the parent screen
+$("#toStats").onclick=()=>{const a=3+Math.floor(Math.random()*6),b=4+Math.floor(Math.random()*6);if(String((prompt(`おうちのひと かくにん\n${a} + ${b} = ?`)||"").trim())!==String(a+b))return;stWho="";stTab="good";DB.auto.unseen=false;save();go("stats");renderStats()};
+$("#stBack").onclick=()=>go("start");
+$("#stCopy").onclick=()=>{
+  const rows=statRows().filter(r=>r.n||r.mode!=="n").sort((a,b)=>(b.rate??-1)-(a.rate??-1)||b.n-a.n);
+  const label={n:"ふつう",f:"重点",x:"出さない"};
+  const text=[["英語","日本語","正答率","つかまえた","にがした","平均びょう","出し方"].join("\t"),...rows.map(r=>[r.w.en,r.w.ja,r.rate==null?"":Math.round(r.rate*100)+"%",r.c,r.m,r.avg==null?"":fmtT(r.avg),label[r.mode]].join("\t"))].join("\n");
+  const done=()=>{$("#stCopy").textContent="✅ コピーしました";setTimeout(()=>{$("#stCopy").textContent="📋 記録をコピー（表計算やメモに貼れます）"},1800)};
+  const fallback=()=>{const t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();try{document.execCommand("copy");done()}catch(e){}t.remove()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(fallback);else fallback();
+};
+$("#stReset").onclick=()=>{if(!confirm(($("#stReset").textContent)+"\nよろしいですか？（重点・出さないの設定は消えません）"))return;if(stWho)delete DB.stat[stWho];else DB.stat={};save();renderStats()};
+$("#btnGo").onclick=startGame;$("#btnAgain").onclick=startGame;$("#btnHome").onclick=()=>{stopWord();go("start")};
+document.addEventListener("contextmenu",e=>{if(e.target.closest(".arena"))e.preventDefault()});
+// runs before the photo's own listener (capture), so the touch that ends the hammering is the first one that counts
+$("#arena").addEventListener("pointerdown",()=>{const now=performance.now();if(G&&!G.done&&!G.armed&&now-G.t0>=GUARD&&now-lastTap>=GAP)G.armed=true;lastTap=now},true);
+renderStart();
+// ブラウザの「もどる」で復元された古い画面や、別のタブで記録が進んだあとの画面は、読みなおす（古い記録で上書きしないため）
+{let stale=false;
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+addEventListener('storage',e=>{if([KEY].includes(e.key)){if(document.hidden)stale=true;else location.reload()}});
+document.addEventListener('visibilitychange',()=>{if(stale&&!document.hidden)location.reload()})}
+</script>
+</body>
+</html>

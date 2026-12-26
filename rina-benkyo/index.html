@@ -115,7 +115,7 @@ const isClear=u=>!!uOf(u.id).clear||u.qs.every(q=>{const r=DB.q[q.id];return r&&
 const cleared=s=>s.units.filter(isClear).length;
 const nextUnit=s=>s.units.find(u=>!isClear(u));
 const weak=s=>s.units.flatMap(u=>u.qs).filter(q=>(DB.q[q.id]||{}).miss);
-const backLink=/github\.io$/.test(location.hostname)?'<a class="nav" href="../">← えいごカード</a>':'<span></span>';
+const backLink=/github\.io$/.test(location.hostname)?'<a class="nav" href="../rina-home/">← 科目を選ぶ</a>':'<span></span>';
 let G=null, cur={scr:'home'};
 
 // ---- 今日の分：4 科目から PER 問ずつ（にがて 1 問＋新しい問題を 単元の順に） ----
@@ -358,7 +358,11 @@ document.addEventListener('keydown',e=>{
 });
 // #book=rika のように開くと、その科目の教材が出る（PDF づくり用）
 const hb=/^#book=(\w+)$/.exec(location.hash);
-if(hb&&SUB[hb[1]])book(hb[1]);else home();
+// #sub=rika … その科目の単元えらび、#daily … 今日の分（理奈の入口 rina-home から）
+const hs=/^#sub=(\w+)$/.exec(location.hash);
+if(hb&&SUB[hb[1]])book(hb[1]);
+else if(hs&&SUB[hs[1]])subject(hs[1]);
+else{const td=DB.today;if(location.hash==='#daily'&&!(td&&td.k===dkey()&&td.ids.length&&td.i>=td.ids.length))daily(false);else home()}
 </script>
 </body>
 </html>

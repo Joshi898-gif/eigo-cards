@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="理奈の勉強">
+<meta name="robots" content="noindex">
+<title>理奈の勉強</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;background:#F3F6FB;color:#1F2A44;line-height:1.5;touch-action:manipulation}
+main{max-width:760px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:28px;margin:4px 0 14px}
+h2{font-size:24px;margin:6px 0 14px}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:3px solid #F2A93B;outline-offset:2px}
+.today{display:flex;align-items:center;gap:16px;background:#FFE9B8;border-radius:20px;padding:18px 20px;margin-bottom:16px;font-weight:700;font-size:21px}
+.today .ic{font-size:38px}
+.today small,.item small{display:block;font-weight:400;font-size:14px;color:#4C587A;margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.subj{background:#fff;border-radius:20px;padding:20px 10px 16px;text-align:center;font-weight:700;font-size:20px;border-bottom:6px solid var(--c);min-height:128px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.subj .ic{font-size:42px;line-height:1.2}
+@media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr)}}
+.back{display:inline-block;padding:10px 14px 10px 0;font-weight:700;color:#4C587A;min-height:44px}
+.item{display:flex;align-items:center;gap:14px;background:#fff;border-radius:18px;padding:16px 18px;margin-bottom:12px;font-weight:700;font-size:19px;border-left:6px solid var(--c)}
+.item .ic{font-size:32px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+// ホーム画面のアイコンから開いたときは、わく（home.html）の中で開く。アプリの外へ出ても 小さなブラウザが重ならない
+if(window.top===window&&(navigator.standalone||matchMedia('(display-mode: standalone)').matches))location.replace('home.html');
+try{sessionStorage.setItem('fromRina','1')}catch(e){}   // ほかのアプリの「← えいごカード」で出たとき、ここへもどるカードを出すしるし
+const B='../rina-benkyo/#';
+const S=[
+ {id:'eigo',name:'英語',ic:'🔤',c:'#E5567A',items:[
+  ['🏃','単語 Catch','英語を聞いて、正しい意味のカードをつかまえる。英検 3級〜準1級・ICU','catch.html'],
+  ['🗂️','理奈のメモリーカード','英単語を見て意味を選ぶ。忘れたころにまた出る','../rina/'],
+  ['📝','英検コーナー','本番の形の練習問題とリスニング。3級・準2級など','../oyako/eiken.html'],
+  ['📓','おやこ えいご','聞く・読む・書くを 15〜30 分。レベルを選べる','../oyako/'],
+  ['💬','4-Panel Comics','4コマまんがで、使える言い方をおぼえる','../hyogen/']]},
+ {id:'kanji',name:'漢字',ic:'📖',c:'#8A63D2',items:[
+  ['📖','漢字の読み','中1の漢字を 10 問ずつ',B+'sub=kanji'],
+  ['✏️','漢字メモリーカード','文の中で、読み・意味・使い方をおぼえる。学年を選べる','../kanji/']]},
+ {id:'rika',name:'理科',ic:'🔬',c:'#2E9E6B',to:B+'sub=rika'},
+ {id:'shakai',name:'社会',ic:'🌏',c:'#3B7DD8',to:B+'sub=shakai'},
+ {id:'sansu',name:'算数・数学',ic:'📐',c:'#E08A1E',to:B+'sub=sansu'},
+ {id:'french',name:'フランス語',ic:'🇫🇷',c:'#4A5FC1',items:[
+  ['🔊','フランス語クイズ','聞いて写真を選ぶ','../french/'],
+  ['🏃','フランス語 Catch','逃げる写真をつかまえる','../french/catch.html']]}
+];
+const app=document.getElementById('app');
+function doneToday(){try{const t=JSON.parse(localStorage.getItem('rina-benkyo-v1')).today,d=new Date(),p=n=>String(n).padStart(2,'0');return t.k===`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`&&t.sets>0}catch(e){return false}}
+function draw(){
+  const s=S.find(x=>x.items&&x.id===location.hash.slice(1));
+  if(s)app.innerHTML=`<a class="back" href="#">← 科目を選ぶ</a><h2>${s.ic} ${s.name}</h2>`+s.items.map(i=>`<a class="item" style="--c:${s.c}" href="${i[3]}"><span class="ic">${i[0]}</span><span>${i[1]}<small>${i[2]}</small></span></a>`).join('');
+  else{const d=doneToday();app.innerHTML=`<h1>🎒 理奈の勉強</h1><a class="today" href="${B}daily"><span class="ic">${d?'✅':'☀️'}</span><span>${d?'今日の分は おわり':'今日の分'}<small>${d?'もう 1 セットやることもできる':'漢字・理科・社会・算数を 3 問ずつ。5 分くらい'}</small></span></a><div class="grid">`
+    +S.map(x=>`<a class="subj" style="--c:${x.c}" href="${x.items?'#'+x.id:x.to}"><span class="ic">${x.ic}</span>${x.name}</a>`).join('')+'</div>'}
+  scrollTo(0,0);
+}
+addEventListener('hashchange',draw);
+addEventListener('pageshow',e=>{if(e.persisted)draw()});
+draw();
+</script>
+</body>
+</html>
