@@ -91,7 +91,7 @@ li .hb{min-height:44px;padding:0 10px;font-size:14px;flex:none}
 <h2>カードの一覧</h2>
 <ul id="list"></ul>
 </main>
-<script src="explain.js?v=3452875684"></script>
+<script src="explain.js?v=3502002584"></script>
 <script>
 {
 const CARDS=[
@@ -181,7 +181,20 @@ const CARDS=[
 ["てんき","明日は晴れるよ","It'll be sunny tomorrow."],
 ["てんき","すごい雨だよ！","It's pouring outside!"],
 ["おうち","音量を下げてね","Turn the volume down, please."],
-["おうち","テレビの音を小さくして","Turn down the TV."]
+["おうち","テレビの音を小さくして","Turn down the TV."],
+["迷路あそび","迷路しよう！","Let's do a maze!"],
+["迷路あそび","迷路ゲームしよう！","Let's play a maze game!"],
+["迷路あそび","迷路をつくろう！","Let's make a maze!"],
+["迷路あそび","迷路をかこう！","Let's draw a maze!"],
+["迷路あそび","迷路を組み立てよう！","Let's build a maze!"],
+["迷路あそび","スタートはどこにする？","Where should the start be?"],
+["迷路あそび","ここに行き止まりをつくろう","Let's add a dead end here."],
+["迷路あそび","ぼくの迷路、解ける？","Can you solve my maze?"],
+["迷路あそび","ここからスタートだよ","Start here."],
+["迷路あそび","出口を見つけて！","Find the way out!"],
+["迷路あそび","そこは行き止まりだよ","That's a dead end."],
+["迷路あそび","別の道を試してみて","Try another way."],
+["迷路あそび","ゴールできたね！","You made it to the goal!"]
 ].map(([cat,ja,en],id)=>({id,cat,ja,en}));
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

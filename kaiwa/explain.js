@@ -87,5 +87,18 @@ window.EXPL={
 "It'll be sunny tomorrow.":"It'll は It will を ちぢめた形。will は「これから ～になる」という先のこと。\n天気を言うときの主語は it。「それ」とは訳さない。\nsunny は「晴れた」。sun（太陽）から できた ことば。",
 "It's pouring outside!":"pour は もともと「（水などを）注ぐ・ざあざあ流す」。天気に使うと「雨が はげしく降る」。\n天気を言うときの主語は it。It's は It is を ちぢめた形。\nis ＋ -ing で「今 ～している」。今 降っている最中のこと。\noutside は「外で」。",
 "Turn the volume down, please.":"turn down は「（音・温度を）下げる、弱くする」。反対は turn up。\nturn the volume down と turn down the volume は、どちらの順番でも同じ意味。\nvolume は「音量」。\n最後に please を付けると、ていねいなお願いになる。",
-"Turn down the TV.":"turn down は「（音・温度を）下げる、弱くする」。反対は turn up。\nturn down the TV で「テレビの音を小さくする」。volume（音量）と言わなくても通じる。\nturn off だと「（テレビを）消す」になるので、down と off のちがいに注意。\n動詞で始まる文は「～して」という言い方。"
+"Turn down the TV.":"turn down は「（音・温度を）下げる、弱くする」。反対は turn up。\nturn down the TV で「テレビの音を小さくする」。volume（音量）と言わなくても通じる。\nturn off だと「（テレビを）消す」になるので、down と off のちがいに注意。\n動詞で始まる文は「～して」という言い方。",
+"Let's do a maze!":"maze は「迷路」。発音は「メイズ」。\ndo a maze で「迷路をとく・迷路をする」。紙の迷路やパズルには do をよく使う。\nLet's ＋ 動詞のもとの形 で「～しよう」。",
+"Let's play a maze game!":"ゲームをするときの動詞は play。play a game で「ゲームをする」。\nmaze game は「迷路のゲーム」。前の maze が、どんなゲームかを説明している。\n迷路だけなら do a maze、「ゲーム」と言うときは play、と動詞が変わる。",
+"Let's make a maze!":"make は「作る」。紙にかくときにも、箱やブロックで作るときにも使える、広いことば。\nかくことをはっきり言うなら draw、組み立てるなら build。\nmaze は 1 つ、2 つと数えられるので、a を付ける。",
+"Let's draw a maze!":"draw は「（線で絵や図を）かく」。発音は「ドロー」。過去形は drew。\n字を書くときは write、絵の具でぬるときは paint と使い分ける。",
+"Let's build a maze!":"build は「組み立てる・建てる」。ブロックや箱などを組んで作るときに使う。\n過去形は built。build の u は発音しないで「ビルド」。",
+"Where should the start be?":"the start は ここでは「スタートの場所」という名詞。\nshould は「～したらいいか」。相手に相談する言い方になる。\nwhere のあとは should ＋ 主語 ＋ be の順番。be は「（場所に）ある」という意味。",
+"Let's add a dead end here.":"dead end は「行き止まり」。dead は「死んだ」のほかに「先へ続かない」という感じでも使う。\nadd は「足す・加える」。迷路に行き止まりを 1 つ加える、ということ。",
+"Can you solve my maze?":"solve は「（問題・なぞ・迷路を）解く」。\nCan you ～? は、ここでは「～できる？」とたずねる言い方。お願いの「～してくれる？」ではない。\nmy は男の子も女の子も同じ。「わたしの」にもなる。",
+"Start here.":"start は「始める・出発する」。ここでは動詞。\n動詞で始まる文は「～して」という言い方。\n日本語は「ここから」だが、英語は here だけでよく、from は付けなくてよい。",
+"Find the way out!":"the way out は「外へ出る道・出口」。way は「道」、out は「外へ」。\nfind は「見つける」。過去形は found。\n建物などの「出口」は exit とも言う。",
+"That's a dead end.":"dead end は「行き止まり」。迷路にも、本物の道にも使う。\nThat's は That is をちぢめた形。相手がいる所や、指している所を that で言う。",
+"Try another way.":"try は「試す・やってみる」。\nanother は「もう 1 つ別の」。an ＋ other からできたことばなので、あとの名詞は 1 つの形（way）。\nway には「道」と「やり方」の両方の意味がある。",
+"You made it to the goal!":"make it to ～ で「～にたどり着く」。made は make の過去形。\n「がんばって、なんとか着いた」という感じがある。\n迷路のゴールは、英語では finish とも言う。"
 };
