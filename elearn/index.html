@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="イーリン">
+<meta name="robots" content="noindex">
+<title>イーリン</title>
+<style>
+:root{--ink:#17332E;--sub:#4B635D;--line:#C9D6D1;--go:#D9442B;--ok:#1C7C54;--okb:#E2F3EA;--ng:#A33A1E;--ngb:#FCEBE4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:#fff;color:var(--ink);font:18px/1.7 "BIZ UDPGothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+button:focus-visible,summary:focus-visible{outline:3px solid #F2B632;outline-offset:2px}
+rt{font-size:.52em;font-weight:400;color:var(--sub)}
+[lang=en]{font-family:"Segoe UI","Hiragino Sans",Verdana,sans-serif}
+small{font-size:14px;color:var(--sub)}
+.warn{background:var(--ngb);margin:0;padding:8px 16px;font-size:15px}
+/* はじめの画面：道の絵 1 まいだけ */
+.home{position:relative;min-height:100dvh;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+.home>svg{position:absolute;inset:0;width:100%;height:100%}
+.back{position:absolute;z-index:1;left:12px;top:max(6px,env(safe-area-inset-top));padding:8px;font-size:14px;color:var(--ink)}
+.path{position:absolute;left:0;right:0;top:142px;bottom:222px}.path svg{width:100%;height:100%}
+.home header,.home footer{position:relative;text-align:center;padding:max(40px,env(safe-area-inset-top)) 18px 10px}
+.home h1{font-size:clamp(34px,8vw,54px);line-height:1.2;margin:0;letter-spacing:.06em}
+.home p{margin:6px 0 0;font-weight:700}
+.home footer{padding-bottom:max(18px,env(safe-area-inset-bottom))}
+.start{background:var(--go);color:#fff;font-weight:700;font-size:26px;border-radius:999px;padding:14px 56px;box-shadow:0 5px 0 #97290F}
+.start:active{transform:translateY(4px);box-shadow:0 1px 0 #97290F}
+.quiet{display:block;margin:14px auto 0;padding:4px 18px;font-size:16px;text-decoration:underline;text-underline-offset:4px}
+/* 問題の画面 */
+.strip{position:relative;height:104px;overflow:hidden}
+.strip>svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.road{position:absolute;left:24px;right:44px;bottom:15px;height:5px;background:#fff;border-radius:3px}
+.road i{position:absolute;top:-3px;width:11px;height:11px;margin-left:-5px;border-radius:50%;background:#fff;border:2px solid var(--ink)}
+.road i.d{background:var(--ink)}
+.road .flag{position:absolute;right:-16px;bottom:0;width:26px;height:44px}
+.road .me{position:absolute;bottom:4px;width:34px;height:46px;margin-left:-17px;transition:left .5s}
+.bar{position:absolute;top:max(4px,env(safe-area-inset-top));left:8px;right:12px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:16px}
+.bar button{padding:4px 12px;font-weight:700}
+main{max-width:680px;margin:0 auto;padding:18px 18px 120px}
+.kind{margin:0;font-size:15px;font-weight:700;color:var(--sub)}
+.q{font-size:clamp(23px,4.6vw,30px);line-height:1.75;margin:16px 0 18px;font-weight:700}
+.q.en{font-size:clamp(22px,4.2vw,28px);line-height:1.5}
+.q.word{font-size:clamp(38px,9vw,54px);line-height:1.2;text-align:center;margin:22px 0 24px}
+.gap{display:inline-block;min-width:3.4em;border-bottom:3px solid var(--go)}
+.hit{color:var(--go);font-weight:700;border-bottom:3px solid var(--go)}
+.opts{border-top:1px solid var(--line)}
+.opts button{display:flex;gap:14px;align-items:baseline;width:100%;text-align:left;padding:13px 8px;border-bottom:1px solid var(--line);font-size:20px;line-height:1.6}
+.opts button>b{flex:none;width:28px;height:28px;border:2px solid var(--ink);border-radius:50%;text-align:center;font-size:15px;line-height:24px}
+.opts button:hover:enabled{background:#F1F6F4}
+.opts button:disabled{color:inherit;cursor:default;opacity:.55}
+.opts button.o{background:var(--okb);opacity:1;font-weight:700}.opts button.o>b{background:var(--ok);border-color:var(--ok);color:#fff}
+.opts button.x{background:var(--ngb);opacity:1}.opts button.x>b{background:var(--ng);border-color:var(--ng);color:#fff}
+.opts small{margin-left:8px}
+.dk{display:block;margin:12px auto 0;padding:4px 20px;text-decoration:underline;text-underline-offset:4px;color:var(--sub)}
+.fb{font-size:24px;font-weight:700;margin:20px 0 6px}.fb.ok{color:var(--ok)}.fb.ng{color:var(--ng)}.fb small{display:block;font-weight:400}
+.ex p{margin:6px 0}.ex .e{color:var(--sub);font-size:17px}
+.say{padding:2px 14px 2px 10px;border:1px solid var(--line);border-radius:999px;margin:4px 8px 4px 0;font-size:16px}
+.read p{margin:0 0 16px;font-size:20px;line-height:1.9}.read p span{display:block;font-size:15px;line-height:1.5;color:var(--sub)}
+.next{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 18px max(10px,env(safe-area-inset-bottom));text-align:center}
+.next button{background:var(--go);color:#fff;font-weight:700;font-size:21px;border-radius:999px;width:100%;max-width:420px;padding:9px}
+.next rt,.start rt{color:#fff}
+.home footer p{margin-top:16px}.home rt{color:var(--ink)}
+.rest{text-align:center;padding-top:36px}.rest h2{font-size:27px;line-height:1.5}
+.rest .start{display:block;margin:22px auto}
+/* きろく */
+.rec h2{font-size:21px;margin:30px 0 6px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:16px;white-space:nowrap}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+.rec details{border-bottom:1px solid var(--line)}.rec summary{padding:9px 0;cursor:pointer}.rec li{margin:4px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:9px 0}
+.sw{display:inline-flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}.sw button{padding:2px 18px}.sw [aria-pressed=true]{background:var(--ink);color:#fff}
+.btn{border:2px solid var(--ink);border-radius:999px;padding:4px 20px;font-weight:700;margin:8px 8px 0 0;display:inline-block}
+select{font:inherit;padding:6px 10px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:inherit}
+@media(min-width:900px) and (min-height:640px){.strip{height:138px}main{padding-top:28px}}
+@media(prefers-reduced-motion:reduce){.road .me{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="core.js?v=42faaecc"></script>
+<script src="data.js?v=66ab021e"></script>
+<script src="app.js?v=574f4b57"></script>
+</body>
+</html>
