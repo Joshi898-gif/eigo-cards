@@ -150,7 +150,7 @@ mark{background:var(--mark);color:inherit;padding:0 .1em;border-radius:2px}
 .sheet .panel{background:var(--surface);width:100%;max-width:600px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 /* tabs */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
-nav.tabs .in{max-width:600px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav.tabs .in{max-width:600px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
 .tab{border:0;background:transparent;padding:8px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--muted);cursor:pointer;min-height:56px}
 .tab svg{width:24px;height:24px}
 .tab[aria-current="page"]{color:var(--accent);font-weight:700}
@@ -158,6 +158,35 @@ nav.tabs .in{max-width:600px;margin:0 auto;display:grid;grid-template-columns:re
 select,input[type=number]{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px}
 label.chk{display:flex;align-items:center;gap:10px;min-height:44px}
 label.chk input{width:20px;height:20px}
+/* PC・タブレット：幅のある画面では大きく、横長では 左に問題・右に選択肢 */
+@media (min-width:700px){
+  .wrap,.tabs .in{max-width:760px}
+  .choice{font-size:18px}
+  .small{font-size:15px}
+}
+@media (min-width:960px){
+  .wrap,.tabs .in{max-width:1120px}
+  .quiz{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:14px 20px;align-items:start}
+  .quiz .qhead{grid-column:1/-1}
+  .quiz .qcard{grid-column:1;grid-row:2;padding:28px 24px}
+  .quiz .word{font-size:52px}
+  .quiz .choices{grid-column:2;grid-row:2/4}
+  .quiz #after{grid-column:1;grid-row:3}
+  .quiz.done .qcard{display:none}
+  .quiz.done #after{grid-row:2/4}
+  .quiz #after .stack{gap:10px}
+}
+@media (min-width:960px) and (max-height:820px){
+  .choices{gap:8px}
+  .choice{padding:7px 14px;min-height:52px}
+}
+@media (hover:hover){.choice:not([disabled]):hover,.btn:not(:disabled):hover,.lrow:hover{border-color:var(--accent);filter:brightness(.98)}}
+/* ふりがな */
+.fu{line-height:2.05}
+ruby{ruby-align:center}
+rt{font-size:max(.5em,9px);font-weight:400;line-height:1.1;letter-spacing:0;user-select:none;-webkit-user-select:none}
+.today{display:flex;align-items:baseline;justify-content:center;gap:4px 14px;flex-wrap:wrap;text-align:center}
+.today b{font-size:30px;line-height:1.2;font-variant-numeric:tabular-nums;margin:0 4px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 
@@ -185,6 +214,59 @@ const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const view = $('#view');
 const SPEAK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+
+/* ---------- ふりがな ----------
+   カードの意味と例文の訳は furi.json（tools/furi で作る。{漢字|よみ} の形）から、画面の決まった言葉は下の表から読みを出す。
+   画面に漢字の文字が置かれるたびに見張って、ルビに置きかえる。 */
+const FVER = '20261227';   // change when furi.json is rebuilt
+const FURI = new Map();
+const FU_W = Object.fromEntries(`理奈:りな 単語帳:たんごちょう 単語:たんご 英単語:えいたんご 設定:せってい 画面:がめん 読み込み中:よみこみちゅう 読み込:よみこ 読み上げ:よみあげ きょうの分:きょうのぶん 近い:ちかい 読みこむ:よみこむ 読みこみ:よみこみ 読みこめ:よみこめ 記録済:きろくず 記録:きろく 端末:たんまつ 保存先:ほぞんさき 保存:ほぞん
+復習待:ふくしゅうま 復習:ふくしゅう 新しい:あたらしい 新しく:あたらしく 苦手:にがて 始める:はじめる 始めた:はじめた 終わりました:おわりました 終わり:おわり 全部:ぜんぶ 全:ぜん 出題:しゅつだい 学習中:がくしゅうちゅう 未学習:みがくしゅう
+一度:いちど 出ます:でます 出ません:でません 出しません:だしません 出します:だします 出した:だした 出す:だす 出て:でて 出しま:だしま 忘却曲線:ぼうきゃくきょくせん 分後:ふんご 時間後:じかんご 日後:にちご 同じ:おなじ 正解:せいかい 約:やく 週間:しゅうかん 間:あいだ
+続けて:つづけて 外れます:はずれます 外した:はずした 知って:しって 押しまちがえた:おしまちがえた 押す:おす 押して:おして 答え:こたえ 例文:れいぶん 意味:いみ 見られ:みられ 見えま:みえま 残り:のこり 次:つぎ 少し:すこし 取り消し:とりけし 少なく:すくなく 選んで:えらんで
+戻しました:もどしました 戻せます:もどせます 戻す:もどす 戻せ:もどせ 閉じる:とじる 覚え始めた:おぼえはじめた 覚え方:おぼえかた 級:きゅう 準:じゅん 語源:ごげん 英語:えいご 定義:ていぎ 語:ご 問中:もんちゅう 問:もん 回:かい 枚:まい 日:にち 数:かず
+順:じゅん 関係なく:かんけいなく 書き出し:かきだし 書き出す:かきだす 書き出して:かきだして 消えにくく:きえにくく 消えた:きえた 消えて:きえて 別:べつ 移す:うつす 追加:ついか 使う:つかう 使える:つかえる 使えない:つかえない 使えません:つかえません 使って:つかって 人:ひと 見えません:みえません 検索:けんさく 探して:さがして
+該当する:がいとうする 写真:しゃしん 文中:ぶんちゅう 開き直して:ひらきなおして 開いて:ひらいて 開き:ひらき 確認:かくにん 通信:つうしん 削除:さくじょ 接続:せつぞく 自動:じどう 同期:どうき 止まりました:とまりました 不要:ふよう 今後:こんご 持ち主:もちぬし 語句:ごく 空欄:くうらん 入る:はいる 入って:はいって 入れかわ:いれかわ 合う:あう 形:かたち 変わる:かわる
+今日:きょう 音声:おんせい 調べて:しらべて 発音記号:はつおんきごう 秒:びょう 作り直:つくりなお 一部:いちぶ 英文:えいぶん 番号:ばんごう 選び直す:えらびなおす 送った:おくった 送る:おくる 登録:とうろく 上げ:あげ`.split(/\s+/).map(x => x.split(':')));
+const FU_POS = { 名: 'めい', 動: 'どう', 助動: 'じょどう', 形: 'けい', 副: 'ふく', 前: 'ぜん', 接: 'せつ', 代: 'だい', 数: 'すう', 間: 'かん' };
+const FU_DAY = { 2: 'ふつか', 3: 'みっか', 4: 'よっか', 5: 'いつか', 6: 'むいか', 7: 'なのか', 8: 'ようか', 9: 'ここのか', 10: 'とおか', 14: 'じゅうよっか', 20: 'はつか', 24: 'にじゅうよっか' };
+const FU_K = /[一-龥々]/, FU_RX = new RegExp('(\\d+)(日|分)|' + Object.keys(FU_W).sort((a, b) => b.length - a.length).join('|'), 'g');
+const rubyOf = (k, y) => `<ruby>${esc(k)}<rt aria-hidden="true">${esc(y)}</rt></ruby>`;
+/* 新しい|あたらしい → 漢字の所（新）だけに よみ（あたら）を付ける */
+function rubyWord(w, y) {
+  const p = w.match(/[一-龥々]+|[^一-龥々]+/g), m = y.match(new RegExp('^' + p.map(x => FU_K.test(x) ? '(.+?)' : x).join('') + '$'));
+  if (!m) return rubyOf(w, y);
+  let k = 0; return p.map(x => FU_K.test(x) ? rubyOf(x, m[++k]) : esc(x)).join('');
+}
+function furiHTML(s, isPos) {
+  if (isPos) return s.replace(/助動|[名動形副前接代数間]/g, x => rubyOf(x, FU_POS[x]));
+  const a = FURI.get(s.trim());
+  if (a) return a.replace(/\{([^|}]+)\|([^}]+)\}|([^{]+)/g, (_, k, y, z) => k ? rubyOf(k, y) : esc(z));
+  let o = '', i = 0;
+  s.replace(FU_RX, (m, n, c, at) => {
+    o += esc(s.slice(i, at)); i = at + m.length;
+    if (!n) o += rubyWord(m, FU_W[m]);
+    else if (c === '日') o += FU_DAY[n] ? rubyOf(m, FU_DAY[n]) : n + rubyOf('日', 'にち');
+    else o += n + rubyOf('分', /[013468]$/.test(n) ? 'ぷん' : 'ふん');
+    if (n && s[i] === '後') { o += rubyOf('後', 'ご'); i++; }
+    return m;
+  });
+  return o + esc(s.slice(i));
+}
+function furiIn(root) {
+  if (root.nodeType === 3) root = root.parentNode ? { t: [root] } : { t: [] };
+  else if (root.nodeType === 1) { const w = document.createTreeWalker(root, 4), t = []; while (w.nextNode()) t.push(w.currentNode); root = { t }; }
+  else return;
+  for (const n of root.t) {
+    const p = n.parentElement;
+    if (!p || !FU_K.test(n.data) || p.closest('.fu,script,style,option,textarea,title')) continue;
+    const e = document.createElement('span'); e.className = 'fu'; e.innerHTML = furiHTML(n.data, p.classList.contains('pos')); n.replaceWith(e);
+  }
+}
+function watchFuri() {
+  furiIn(document.body);
+  new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.isConnected) furiIn(n); }).observe(document.body, { childList: true, subtree: true });
+}
 
 /* ---------- state ---------- */
 const S = {
@@ -264,6 +346,13 @@ function setOf(ref) {
 const isWeak = id => { const r = S.srs[id]; return !!r && r.wrong > 0 && (r.streak || 0) < 3; };
 function startOfDay() { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }
 function newToday() { const t = startOfDay(); return Object.values(S.srs).filter(r => r.first >= t).length; }
+/* 今日といた単語（同じ単語は 1 語と数える。「押しまちがえた」は入らない） */
+function doneToday() {
+  const t = startOfDay(), rs = Object.values(S.srs).filter(r => r.last >= t);
+  const ng = rs.filter(r => r.lastWrong >= t).length;
+  return { n: rs.length, ng, ok: rs.length - ng };
+}
+const todayHTML = () => { const d = doneToday(); return `<div class="card today"><span>今日といた単語<b>${d.n}</b>語</span>${d.n ? `<span class="small muted">正解 ${d.ok}語 ／ まちがい ${d.ng}語</span>` : ''}</div>`; };
 function counts() {
   const now = Date.now(), vis = visibleCards();
   const due = vis.filter(c => S.srs[c.id] && S.srs[c.id].due <= now).length;
@@ -309,7 +398,7 @@ function grade(id, ok, weakMode) {
     }
   } else {
     r.wrong++; r.streak = 0; r.reps = 0; r.iv = 0; r.ease = Math.max(1.3, r.ease - 0.2);
-    r.due = now + 10 * 60000; r.lastWrong = now;
+    r.due = startOfDay() + 2 * DAY; r.lastWrong = now;   // まちがえた単語は 2 日後（その日の朝から）に出す
   }
   put('srs', id, r);
   return r;
@@ -319,8 +408,10 @@ function nextLabel(r) {
   const d = r.due - Date.now();
   if (d <= 0) return '復習待ち';
   if (d < 3600000) return Math.max(1, Math.round(d / 60000)) + '分後';
-  if (d < DAY) return Math.round(d / 3600000) + '時間後';
-  return Math.round(d / DAY) + '日後';
+  const x = new Date(r.due); x.setHours(0, 0, 0, 0);
+  const days = Math.round((x - startOfDay()) / DAY);   // こよみの日で数える（あしたなら 1 日後）
+  if (days < 1) return Math.max(1, Math.round(d / 3600000)) + '時間後';
+  return days + '日後';
 }
 
 /* ---------- speech ---------- */
@@ -366,6 +457,28 @@ async function speak(text, key = {}) {
   }
   ttsSpeak(text);
 }
+/* 答えたあと：単語 → 例文 の順に、録音した発音を続けて鳴らす。次の問題や 🔊 を押したら止まる */
+async function playToEnd(src, my) {
+  try { player.pause(); player.src = src; player.currentTime = 0; await player.play(); } catch (e) { return false; }
+  await new Promise(done => { const t0 = Date.now(), tm = setInterval(() => { if (player.ended || my !== speakSeq || Date.now() - t0 > 20000) { clearInterval(tm); done(); } }, 80); });
+  return my === speakSeq;
+}
+async function speakWordAndSentence(c) {
+  const p = c.ex && c.ex.length ? setOf(c.ex[0]) : null;
+  if (!p) return speak(c.w, { w: c.id });
+  const my = ++speakSeq;
+  const [a, b] = await Promise.all([wordAudio(c.id), sentAudio(String(p.id))]);
+  if (my !== speakSeq) return;
+  if (!a || !b) return speak(p.en, { s: p.id });
+  try { speechSynthesis.cancel(); } catch (e) {}
+  if (!await playToEnd(a, my)) return;
+  await new Promise(r => setTimeout(r, 350));
+  if (my === speakSeq) playToEnd(b, my);
+}
+/* iPad・iPhone は、指でさわった瞬間に一度鳴らした再生機だけ、あとから自動で鳴らせる。はじめの 1 回だけ、無音を鳴らしておく */
+const SILENT = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
+function unlockAudio() { try { player.src = SILENT; const p = player.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+document.addEventListener('click', unlockAudio, { capture: true, once: true });
 function enVoice() {
   let vs = []; try { vs = speechSynthesis.getVoices(); } catch (e) {}
   const en = vs.filter(v => /^en[-_]/i.test(v.lang));
@@ -502,6 +615,7 @@ function renderHome() {
   const k = counts();
   const todo = k.due + k.newLeft;
   view.innerHTML = `<div class="stack">
+    ${srsWait ? '' : todayHTML()}
     <div class="stats">
       <div class="stat"><b>${k.due}</b><span>復習</span></div>
       <div class="stat"><b>${k.newLeft}</b><span>新しい単語</span></div>
@@ -512,7 +626,7 @@ function renderHome() {
     <button class="btn block" id="goWeak" ${k.weak && !srsWait ? '' : 'disabled'}>苦手な単語だけ出題する（${k.weak}語）</button>
     ${!todo && k.unseen && !srsWait ? `<button class="btn ghost block" id="more">新しい単語をあと10語やる</button>` : ''}
     <div class="card small muted">
-      全${k.total}語のうち ${k.learned}語を学習中。<br>わすれかけたころに、もう一度出ます（忘却曲線）。まちがえた単語は10分後と、同じ回の4問あとにもう一度。正解するたびに 1日→3日→約1週間→約3週間… と間があきます。3回続けて正解すると「苦手」から外れます。<br>知っている単語は「もう知ってる」を押すと、もう出ません。<br>答えのあとの例文で、わからない単語をタップすると、その単語の意味が見られます。
+      全${k.total}語のうち ${k.learned}語を学習中。<br>わすれかけたころに、もう一度出ます（忘却曲線）。まちがえた単語は、2日後にもう一度出ます。正解するたびに 1日→3日→約1週間→約3週間… と間があきます。3回続けて正解すると「苦手」から外れます。<br>答えのあとの例文で、わからない単語をタップすると、その単語の意味が見られます。
     </div>
   </div>`;
   $('#go')?.addEventListener('click', () => startQuiz('normal'));
@@ -636,85 +750,66 @@ function renderQuiz() {
   const pct = Math.round(s.done / Math.max(1, s.total) * 100);
   const left = s.queue.length - s.i;
   const isEn = q.field === 'w';
-  view.innerHTML = `<div class="stack">
-    <div class="qhead"><button class="btn ghost" id="quit" style="min-height:40px;padding:6px 12px">やめる</button><div class="bar"><i style="width:${pct}%"></i></div><span>残り ${left}</span></div>
-    <div class="card stack">
+  view.innerHTML = `<div class="stack quiz">
+    <div class="qhead"><button class="btn ghost" id="quit" style="min-height:40px;padding:6px 12px">やめる</button><div class="bar"><i style="width:${pct}%"></i></div><span id="todayN">今日 ${doneToday().n}語</span><span>残り ${left}</span></div>
+    <div class="card stack qcard">
       ${q.type === 'a' && !s.answered && q.c.ex && q.c.ex.length ? exhibitHTML(setOf(q.c.ex[0]), q.c.hit && q.c.hit[q.c.ex[0]]) : ''}
       ${questionHTML(q)}
     </div>
     <div class="choices" role="group" aria-label="選択肢">
       ${q.opts.map((o, i) => `<button class="choice ${isEn ? 'en' : ''}" data-i="${i}"><span class="k">${i + 1}</span><span>${esc(isEn ? o.w : choiceJa(o.ja))}</span></button>`).join('')}
-      <button class="btn ghost" id="idk">わからない</button>
+      <button class="choice" id="idk" data-i="4"><span class="k">5</span><span>わからない</span></button>
     </div>
     <div id="after"></div>
   </div>`;
   if (q.type === 'a' && !s.answered) speak(q.c.w, { w: q.c.id });
   $('#quit').onclick = () => { session = null; render(); };
-  view.querySelectorAll('.choice').forEach(b => b.onclick = () => answer(+b.dataset.i));
-  $('#idk').onclick = () => answer(-1);
+  view.querySelectorAll('.choice').forEach(b => b.onclick = () => answer(b.id === 'idk' ? -1 : +b.dataset.i));
 }
 function answer(i) {
   const s = session, q = s.cur; if (s.answered) return;
   // a second tap meant for 「次へ」 lands on the new question: ignore taps for a moment after it appears
   if (Date.now() - (s.shownAt || 0) < 400) return;
-  s.answered = true;
+  s.answered = true; $('.quiz')?.classList.add('done');
   const id = q.c.id;
   const ok = i >= 0 && q.opts[i].id === id;
   const weakMode = s.mode === 'weak';
-  // the record as it was before this answer, so 「まぐれだった」 and 「押しまちがえた」 can start from it
+  // the record as it was before this answer, so 「押しまちがえた」 can go back to it
   const before = S.srs[id] ? { ...S.srs[id] } : null;
   const wasWrong = s.wrongIds.has(id);
-  let requeued = false;
   // 4 questions later in this sitting. With fewer than 3 other questions left it would come back at once,
-  // so it is left to the review 10 minutes later
+  // so it is left for the next sitting
   const again = () => { if (s.queue.length - s.i - 1 < 3) return false; s.queue.splice(s.i + 4, 0, id); return true; };
   grade(id, ok, weakMode);
   s.done++;
   if (ok) s.right++; else {
-    s.wrongIds.add(id);
-    const n = (s.retries[id] || 0);
-    if (n < 2 && again()) { s.retries[id] = n + 1; s.total++; requeued = true; }
+    s.wrongIds.add(id);   // the same day it does not come back: it is asked again two days later
   }
   view.querySelectorAll('.choice').forEach((b, k) => {
     b.disabled = true;
-    if (q.opts[k].id === q.c.id) b.classList.add('ok'); else if (k === i) b.classList.add('ng');
+    if (b.id === 'idk') { if (i < 0) b.classList.add('ng'); }
+    else if (q.opts[k].id === q.c.id) b.classList.add('ok'); else if (k === i) b.classList.add('ng');
   });
-  $('#idk').remove();
   const after = $('#after');
   after.innerHTML = `<div class="stack">
-    <div class="verdict ${ok ? 'ok' : 'ng'}">${ok ? '正解' : (i < 0 ? '答えはこちら（まちがいとして記録しました）' : 'まちがい（記録しました。少しあとでもう一度出ます）')}</div>
+    <div class="verdict ${ok ? 'ok' : 'ng'}">${ok ? '正解' : (i < 0 ? '答えはこちら（2日後にもう一度出ます）' : 'まちがい（2日後にもう一度出ます）')}</div>
     <div class="card">${detailHTML(q.c, { noPhoto: q.type === 'a' })}</div>
     <div class="actions">
       <button class="btn primary wide" id="next" style="min-height:56px">次へ</button>
-      ${ok ? '<button class="btn" id="lucky">まぐれだった</button>' : '<button class="btn" id="undo">押しまちがえた</button>'}
-      <button class="btn" id="drop">もう知ってる（出さない）</button>
+      ${ok ? '' : '<button class="btn wide" id="undo">押しまちがえた</button>'}
     </div></div>`;
-  if (!ok) speak(q.c.w, { w: q.c.id });
-  after.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  $('#todayN').textContent = `今日 ${doneToday().n}語`;
+  speakWordAndSentence(q.c);
+  if (!matchMedia('(min-width:960px)').matches) after.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   $('#next').onclick = () => { s.i++; nextQuestion(); window.scrollTo(0, 0); };
-  const lucky = $('#lucky');
-  if (lucky) lucky.onclick = () => {
-    // take the "correct" back first, so the record counts one mistake and no correct answer
-    if (before) S.srs[id] = { ...before }; else delete S.srs[id];
-    grade(id, false, weakMode); s.right--; s.wrongIds.add(id);
-    if ((s.retries[id] || 0) < 2 && again()) { s.retries[id] = (s.retries[id] || 0) + 1; s.total++; }
-    lucky.disabled = true; lucky.textContent = 'まちがいとして記録しました';
-  };
   const undo = $('#undo');
   if (undo) undo.onclick = () => {
     // a slip of the finger: put the record back as it was and ask the word again a little later
     if (before) put('srs', id, { ...before }); else del('srs', id);
     s.done--; if (!wasWrong) s.wrongIds.delete(id);
-    if (requeued) { s.retries[id]--; s.total--; } else again();
-    undo.disabled = true; undo.textContent = '記録を取り消しました';
+    again();
+    $('#todayN').textContent = `今日 ${doneToday().n}語`; undo.disabled = true; undo.textContent = '記録を取り消しました';
     const v = after.querySelector('.verdict'); if (v) v.textContent = 'まちがいの記録を取り消しました（少しあとでもう一度出ます）';
-  };
-  $('#drop').onclick = () => {
-    excludeCard(q.c);
-    // the word will not be asked again: take back its repeats from the bar and from 「まちがえた単語」
-    const left = s.queue.filter((x, k) => k > s.i && x === q.c.id).length;
-    s.queue = s.queue.filter((x, k) => k <= s.i || x !== q.c.id); s.total -= left; s.wrongIds.delete(q.c.id);
-    s.i++; nextQuestion(); window.scrollTo(0, 0);
   };
 }
 function renderDone() {
@@ -723,6 +818,7 @@ function renderDone() {
   view.innerHTML = `<div class="stack">
     <div class="card stack"><h2>おつかれさまでした</h2>
       <div>${s.done}問中 ${s.right}問 正解</div>
+      ${todayHTML()}
       ${wrong.length ? `<div><div class="small muted">まちがえた単語（記録済み）</div><div class="chips" style="margin-top:6px">${wrong.map(c => `<button class="chip" data-open="${esc(c.id)}" style="font-family:var(--en)">${esc(c.w)}</button>`).join('')}</div></div>` : '<div class="muted">まちがいはありませんでした。</div>'}
     </div>
     <button class="btn primary block" id="home">きょうの画面へ</button>
@@ -766,8 +862,8 @@ function renderList() {
   const f = listFilter;
   const chip = (k, l) => `<button class="chip" data-f="${k}" aria-pressed="${f === k}">${l}</button>`;
   view.innerHTML = `<div class="stack">
-    <input class="search" id="q" type="search" placeholder="単語・意味で検索" value="${esc(listQuery)}" aria-label="検索">
-    <div class="chips">${chip('all', 'すべて')}${presentLv().map(l => chip('lv:' + l, l)).join('')}${allCards().some(c => c.src === 'app' || c.src === 'tap') ? chip('added', '追加した単語') : ''}${chip('weak', '苦手')}${chip('learning', '学習中')}${chip('new', '未学習')}${chip('excl', '知ってる')}</div>
+    <input class="search" id="q" type="search" placeholder="たんご・いみで けんさく" value="${esc(listQuery)}" aria-label="検索">
+    <div class="chips">${chip('all', 'すべて')}${presentLv().map(l => chip('lv:' + l, l)).join('')}${allCards().some(c => c.src === 'app' || c.src === 'tap') ? chip('added', '追加した単語') : ''}${chip('weak', '苦手')}${chip('learning', '学習中')}${chip('new', '未学習')}${Object.keys(S.excl).length ? chip('excl', '知ってる') : ''}</div>
     <div class="stack" id="lbody">${listBody()}</div>
   </div>`;
   const qi = $('#q');
@@ -784,13 +880,12 @@ function openSheet(id) {
   sh.innerHTML = `<div class="panel" role="dialog" aria-modal="true" aria-label="${esc(c.w)}"><div class="stack">
     ${detailHTML(c)}
     <div class="actions">
-      ${ex ? '<button class="btn" id="sRestore">クイズに戻す</button>' : '<button class="btn" id="sDrop">もう知ってる（出さない）</button>'}
-      <button class="btn primary" id="sClose">閉じる</button></div></div></div>`;
+      ${ex ? '<button class="btn" id="sRestore">クイズに戻す</button>' : ''}
+      <button class="btn primary${ex ? '' : ' wide'}" id="sClose">閉じる</button></div></div></div>`;
   document.body.appendChild(sh);
   const close = () => { sh.remove(); if (!onDone) render(); };   // keep the end-of-quiz screen to look at the other words
   sh.addEventListener('click', e => { if (e.target === sh) close(); });
   $('#sClose', sh).onclick = close;
-  $('#sDrop', sh)?.addEventListener('click', () => { excludeCard(c); close(); });
   $('#sRestore', sh)?.addEventListener('click', () => { restoreCard(c); close(); });
   $('#sClose', sh).focus();
 }
@@ -1338,7 +1433,7 @@ function renderSettings() {
     </div>
     <div class="card stack">
       <h2>1日に出す新しい単語の数</h2>
-      <select id="npd" aria-label="1日の新しい単語の数">${[5, 10, 15, 20, 30, 50].map(n => `<option value="${n}" ${S.settings.newPerDay === n ? 'selected' : ''}>${n}語</option>`).join('')}</select>
+      <select id="npd" aria-label="1日の新しい単語の数">${[5, 10, 15, 20, 30, 50].map(n => `<option value="${n}" ${S.settings.newPerDay === n ? 'selected' : ''}>${n} こ</option>`).join('')}</select>
       <p class="small muted" style="margin:0">復習は、この数に関係なく出題します。クイズは1回${SIT}問までで、残りは次の回に出ます。</p>
     </div>
     ${S.mode !== 'local' ? '' : `<div class="card stack">
@@ -1350,7 +1445,7 @@ function renderSettings() {
     </div>`}
     <div class="card small muted stack">
       <div>保存先：${S.mode === 'db' ? 'claude.ai（どの端末で開いても同じ記録）' : 'この端末のブラウザだけ（あなたの記録はほかの人には見えません）'}</div>
-      <div>単語 ${k.total}語 ／ 学習中 ${k.learned}語 ／ 苦手 ${k.weak}語 ／ 知ってる ${Object.keys(S.excl).length}語</div>
+      <div>単語 ${k.total}語 ／ 学習中 ${k.learned}語 ／ 苦手 ${k.weak}語${Object.keys(S.excl).length ? ` ／ 知ってる ${Object.keys(S.excl).length}語` : ''}</div>
       <div>${presentLv().map(l => `${l} ${S.seedCards.filter(c => c.lv === l).length}語`).join(' ／ ')}</div>
     </div>
   </div>`;
@@ -1371,7 +1466,7 @@ function renderSettings() {
         const d = JSON.parse(await f.text());
         if (d.app !== LKEY || typeof d.srs !== 'object' || !d.srs) throw 0;
         const n = Object.keys(d.srs).length, now = Object.keys(S.srs).length;
-        if (!confirm(`書き出した記録（学習中 ${n}語）を読みこみます。今の記録（学習中 ${now}語）は消えて、入れかわります。よろしいですか？`)) return;
+        if (!confirm(`かきだした きろく（たんご ${n}こ）を よみこみます。いまの きろく（たんご ${now}こ）は きえて、いれかわります。よろしいですか？`)) return;
         S.srs = d.srs; S.excl = d.excl || {}; if (d.settings) S.settings = { ...S.settings, ...d.settings };
         saveLocal(); toast('記録を読みこみました'); renderSettings();
       } catch (x) { toast('このファイルは読みこめません。'); }
@@ -1396,17 +1491,20 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (!session || tab !== 'home' || document.querySelector('.sheet')) return;
   if (e.target.matches('input,select,textarea')) return;
-  if (!session.answered && /^[1-4]$/.test(e.key)) { const b = view.querySelector(`.choice[data-i="${+e.key - 1}"]`); if (b) b.click(); }
+  if (!session.answered && /^[1-5]$/.test(e.key)) { const b = view.querySelector(`.choice[data-i="${+e.key - 1}"]`); if (b) b.click(); }
   else if (session.answered && (e.key === 'Enter' || e.key === ' ')) { const n = $('#next'); if (n) { e.preventDefault(); n.click(); } }
 });
 
 /* ---------- boot ---------- */
 async function boot() {
+  const furiOK = fetch('furi.json?v=' + FVER).then(r => r.json()).then(L => { for (const a of L) FURI.set(a.replace(/\{([^|}]+)\|[^}]+\}/g, '$1'), a); }).catch(() => {});
+  watchFuri();
   try {
     const seed = await (await fetch('seed.json?v=' + VER)).json();
     S.seedCards = seed.cards || [];
     for (const s of seed.sets || []) S.seedSets[s.id] = s;
   } catch (e) { view.innerHTML = '<div class="card">カードのデータを読み込めませんでした。ページを開き直してください。</div>'; return; }
+  await furiOK;
   loadLocal();
   warmAudio();
   S.ready = true; render();
