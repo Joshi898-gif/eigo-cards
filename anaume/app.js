@@ -1,0 +1,123 @@
+'use strict';
+const C=window.Core,KEY='eitango-anaume-v1',BY=Object.fromEntries(Q.map(q=>[q.i,q]));
+const app=document.getElementById('app'),$=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>C.dayOf(new Date());
+const TG=q=>q.s.map(x=>LV[x]).join('・');
+const POS={名:'名詞',動:'動詞',形:'形容詞',副:'副詞'},pos=p=>p.split('・').map(x=>POS[x]||x).join('・');
+
+/* ── 記録 ── */
+const BASE={rina:{name:'理奈',lv:0,ruby:true},otona:{name:'大人',lv:4,ruby:false}};
+let broken=false;
+function fix(d){
+  d=d&&typeof d==='object'?d:{};const o={cur:BASE[d.cur]?d.cur:'rina',u:{}};
+  for(const k in BASE){const u=(d.u||{})[k]||{},st={},log={};
+    for(const i in u.st||{}){const s=u.st[i];if(BY[i]&&s&&C.STEP[s.b]&&/^\d{4}-\d\d-\d\d$/.test(s.due))st[i]=s}
+    for(const t in u.log||{})if(/^\d{4}-\d\d-\d\d$/.test(t)&&Array.isArray(u.log[t]))log[t]=u.log[t].filter(Array.isArray);
+    o.u[k]={lv:LV[u.lv]?u.lv:BASE[k].lv,n:[5,10,20].includes(u.n)?u.n:10,ruby:typeof u.ruby==='boolean'?u.ruby:BASE[k].ruby,snd:u.snd!==false,st,log}}
+  return o}
+function load(){try{const s=localStorage.getItem(KEY);return fix(s?JSON.parse(s):null)}catch(e){broken=true;return fix(null)}}
+let D=load();
+// 書く前に毎回読み直す（ほかのタブの記録を消さないため）
+function save(f,who){D=load();f(D.u[who||D.cur],D);try{localStorage.setItem(KEY,JSON.stringify(D));broken=false}catch(e){broken=true}}
+const me=()=>D.u[D.cur];
+
+const R=s=>esc(s).replace(/\{([^|{}]+)\|([^|{}]+)\}/g,(m,a,b)=>me().ruby?`<ruby>${a}<rt>${b}</rt></ruby>`:a);
+const J=s=>R(s).replace('[','<b class="hit">').replace(']','</b>');
+const plain=s=>s.replace(/\{([^|{}]+)\|[^|{}]+\}/g,'$1').replace(/[\[\]]/g,'');
+const full=q=>esc(q.e).replace('___',`<b class="hit">${esc(q.o[0])}</b>`);
+const md=d=>{const x=new Date(d+'T12:00');return `${x.getMonth()+1}月${x.getDate()}日（${'日月火水木金土'[x.getDay()]}）`};
+function show(h){app.innerHTML=(broken?'<p class="warn">この画面では、記録を残せません（プライベートモードなど）。</p>':'')+h;scrollTo(0,0)}
+const nav=(t,a)=>`<div class="top"><button class="nav" data-a="${a}">← ${t}</button></div>`;
+
+/* ── 最初の画面 ── */
+function home(){
+  S=null;D=load();const u=me(),t=today(),l=u.log[t]||[],ok=l.filter(x=>x[1]).length;
+  const due=Q.filter(q=>u.st[q.i]&&u.st[q.i].due<=t).length,fresh=Q.filter(q=>q.s.includes(u.lv)&&!u.st[q.i]).length;
+  const n=Math.min(u.n,due+fresh),nextDue=Object.values(u.st).map(s=>s.due).filter(x=>x>t).sort()[0];
+  show(`<div class="top"><a class="nav" href="../">← えいごカード</a></div>
+  <h1>英単語 あなうめ</h1><p class="sub">英文の（　）に入る単語を、4つから選ぶ</p>
+  <div class="seg" role="group" aria-label="使う人">${Object.keys(BASE).map(k=>`<button data-a="user" data-k="${k}" aria-pressed="${k===D.cur}">${BASE[k].name}</button>`).join('')}</div>
+  <div class="box"><div class="stat"><span>今日 <b>${l.length}</b>問</span><span>正解 <b>${ok}</b>問</span><span>もう一度出す <b>${due}</b>問</span></div>
+   ${n?`<button class="go" data-a="start">${n}問 はじめる</button>`:`<p>今日出す問題は、もうありません。${nextDue?`次は ${md(nextDue)} に出ます。`:''}下で別の級を選ぶと、新しい問題ができます。</p>`}</div>
+  <h2>新しく出す単語</h2><div class="lvs">${LV.map((x,i)=>{const a=Q.filter(q=>q.s.includes(i)),s=a.filter(q=>u.st[q.i]),m=s.filter(q=>u.st[q.i].b>=C.MASTER).length;
+    return `<button data-a="lv" data-k="${i}" aria-pressed="${i===u.lv}"><b>${x}</b><span class="bar"><i class="m" style="width:${m/a.length*100}%"></i><i style="width:${(s.length-m)/a.length*100}%"></i></span><small>やった ${s.length}／${a.length}　おぼえた ${m}</small></button>`}).join('')}</div>
+  <p class="sub nt">ICU は、ICU の形に合わせて作った練習問題に出てきた単語。東大は、東大の過去問に出てきた単語。文はどれも、このアプリのために書いたもので、本物の試験の文ではありません。</p>
+  <div class="rows"><button class="go sec" data-a="hist">毎日の記録</button><button class="go sec" data-a="weak">まちがえた単語</button></div>
+  <h2>設定</h2><div class="box set">
+   <div><span>1回の問題数</span><span class="seg s">${[5,10,20].map(x=>`<button data-a="n" data-k="${x}" aria-pressed="${x===u.n}">${x}</button>`).join('')}</span></div>
+   <div><span>日本語のふりがな</span><span class="seg s"><button data-a="ruby" data-k="1" aria-pressed="${u.ruby}">あり</button><button data-a="ruby" data-k="0" aria-pressed="${!u.ruby}">なし</button></span></div>
+   <div><span>答えたあと英文を読み上げる</span><span class="seg s"><button data-a="snd" data-k="1" aria-pressed="${u.snd}">はい</button><button data-a="snd" data-k="0" aria-pressed="${!u.snd}">いいえ</button></span></div></div>`)}
+
+/* ── 問題 ── */
+let S=null,place=C.placer();
+const au=new Audio();
+function snd(f){au.pause();au.src='audio/'+f+'.mp3';au.play().catch(()=>{})}
+const say=q=>snd(q.i);
+function start(){D=load();const u=me(),l=C.pick(Q,u.st,u.lv,u.n,today());if(!l.length)return home();
+  S={who:D.cur,list:l.map(q=>({q})),at:0,total:l.length,done:0,ok:0,ng:[]};ask()}
+function ask(){
+  if(S.at>=S.list.length)return end();
+  const it=S.list[S.at],q=it.q;S.cur=it;S.ord=C.arrange(place());S.ans=null;S.t=Date.now();
+  show(`<div class="top"><button class="nav" data-a="quit">やめる</button><span class="cnt">${it.again?'もう一度':`${S.done+1}／${S.total}`}</span><span class="lvl">${TG(q)}</span></div>
+  <div class="prog"><i style="width:${S.done/S.total*100}%"></i></div>
+  <p class="en" lang="en">${esc(q.e).replace('___','<span class="gap" id="gap">（　　　）</span>')}</p>
+  <div class="opts" lang="en">${S.ord.map((o,i)=>`<button data-a="ans" data-k="${o}"><small>${i+1}</small>${esc(q.o[o])}</button>`).join('')}</div>
+  <div id="res"><button class="lk" data-a="ans" data-k="-1">わからない</button></div>`)}
+function put(it){S.list.splice(Math.min(S.at+4,S.list.length),0,it)} // 3 問はさんで、また出す
+function answer(k){
+  if(!S||S.ans!==null||Date.now()-S.t<400)return; // 連打よけ
+  const it=S.cur,q=it.q,ok=k===0,t=today();S.ans=k;S.t=Date.now();
+  if(!it.again){
+    save(u=>{it.prev=u.st[q.i]||null;it.day=t;u.st[q.i]=C.next(it.prev,ok,t);(u.log[t]=u.log[t]||[]).push([q.i,ok?1:0,k<0?'わからない':q.o[k]])},S.who);
+    S.done++;if(ok)S.ok++;else S.ng.push(q)}
+  if(!ok)put({q,again:true});
+  if(me().snd)say(q);result()}
+function lastLog(u,it){const l=u.log[it.day]||[];for(let i=l.length-1;i>=0;i--)if(l[i][0]===it.q.i)return [l,i];return [l,-1]}
+function result(){
+  const it=S.cur,q=it.q,k=S.ans,ok=k===0,st=me().st[q.i];
+  document.querySelectorAll('.opts button').forEach(b=>{b.disabled=true;const o=+b.dataset.k;if(o===0){b.classList.add('o');b.firstChild.textContent='○'}else if(o===k){b.classList.add('x');b.firstChild.textContent='×'}});
+  $('#gap').outerHTML=`<b class="hit">${esc(q.o[0])}</b>`;
+  $('#res').innerHTML=`<div class="fb ${ok?'ok':'ng'}" role="status"><b>${ok?'正解':k<0?'答えは '+esc(q.o[0]):'まちがい。答えは '+esc(q.o[0])}</b><small>${it.again?'もう一度の分は、記録に入れません':'次は '+md(st.due)+(ok?'':'。この回でも、もう一度出ます')}</small></div>
+  <div class="box"><p class="ja">${J(q.j)}</p><button class="nav" data-a="say">🔊 英文を聞く</button>
+  <div class="ex"><h3>英語で説明</h3><p lang="en"><b>${esc(q.w[0])}</b>: ${esc(q.d)}</p><h3>覚える Tips</h3><p>${R(q.t)}</p></div>
+  <dl>${S.ord.map(o=>{const w=W[q.w[o]];return `<div class="${o===0?'me':''}"><dt lang="en"><button data-a="word" data-k="${esc(q.w[o])}" aria-label="${esc(q.w[o])} の発音を聞く"><span>🔊</span>${esc(q.w[o])}</button></dt><dd><small>${pos(w[0])}</small>${R(w[1])}</dd></div>`}).join('')}</dl></div>
+  <div class="stick"><button class="go" data-a="next">次へ</button></div>
+  ${it.again||k<0?'':`<button class="lk" data-a="${ok?'luck':'slip'}">${ok?'まぐれだった（まちがいにする）':'押しまちがえた（取り消して、もう一度出す）'}</button>`}`}
+function luck(){const it=S.cur;save(u=>{u.st[it.q.i]=C.next(it.prev,false,it.day);const [l,i]=lastLog(u,it);if(i>=0){l[i][1]=0;l[i][2]='まぐれ'}},S.who);
+  S.ok--;S.ng.push(it.q);put({q:it.q,again:true});S.at++;ask()}
+function slip(){const it=S.cur;save(u=>{if(it.prev)u.st[it.q.i]=it.prev;else delete u.st[it.q.i];const [l,i]=lastLog(u,it);if(i>=0)l.splice(i,1);if(!l.length)delete u.log[it.day]},S.who);
+  S.list=S.list.filter((x,i)=>i<=S.at||x.q!==it.q);S.ng=S.ng.filter(x=>x!==it.q);S.done--;put({q:it.q});S.at++;ask()}
+const li=(q,mark,sub)=>`<li>${mark||''}<div><p lang="en">${full(q)}</p><p class="ja2">${J(q.j)}</p>${sub?`<small>${sub}</small>`:''}</div><button class="nav" data-a="play" data-k="${q.i}" aria-label="英文を聞く">🔊</button></li>`;
+function end(){const s=S;S=null;
+  show(`<h1>おわり</h1><div class="box"><p class="big">${s.total}問のうち <b>${s.ok}</b>問 正解</p></div>
+  ${s.ng.length?`<h2>まちがえた問題</h2><p class="sub">明日、また出ます</p><ul class="lst">${s.ng.map(q=>li(q)).join('')}</ul>`:''}
+  <div class="rows"><button class="go" data-a="start">つづけてやる</button><button class="go sec" data-a="home">最初の画面へ</button></div>`)}
+
+/* ── 記録を見る ── */
+const LG=u=>Object.keys(u.log).sort().reverse().map(d=>[d,u.log[d].filter(x=>BY[x[0]])]).filter(x=>x[1].length);
+function hist(){const u=me(),l=LG(u);
+  show(nav('もどる','home')+`<h1>毎日の記録</h1><p class="sub">${BASE[D.cur].name}　${l.length}日分</p>
+  ${l.length?`<table><tr><th>日</th><th>問題</th><th>正解</th><th></th></tr>${l.map(([d,a])=>{const o=a.filter(x=>x[1]).length;return `<tr><td>${md(d)}</td><td>${a.length}</td><td>${o}（${Math.round(o/a.length*100)}%）</td><td><button class="lk" data-a="day" data-k="${d}">見る</button></td></tr>`}).join('')}</table>`:'<div class="box">まだ記録がありません。</div>'}
+  <h2>記録をファイルに出す</h2><p class="sub">記録は、この機械のこのブラウザの中だけにあります。ときどきファイルに出しておくと安心です。</p>
+  <div class="rows"><button class="go sec" data-a="csv">エクセル用（1問1行）</button><button class="go sec" data-a="backup">2人分をまるごと保存</button><button class="go sec" data-a="restore">保存したファイルからもどす</button></div><input type="file" id="rf" accept=".json,application/json" hidden>`);
+  $('#rf').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{let d;try{d=JSON.parse(t)}catch(x){}if(!d||d.app!==KEY)return alert('このアプリの記録のファイルではありません。');
+    if(confirm('今の2人分の記録を消して、ファイルの記録と入れかえます。よいですか。')){save((u,all)=>Object.assign(all,fix(d.data)));home()}})}}
+function day(d){const a=(me().log[d]||[]).filter(x=>BY[x[0]]);show(nav('毎日の記録','hist')+`<h1>${md(d)}</h1><p class="sub">${a.length}問　正解 ${a.filter(x=>x[1]).length}問</p><ul class="lst">${a.map(x=>li(BY[x[0]],`<b class="${x[1]?'mo':'mx'}">${x[1]?'○':'×'}</b>`,x[1]?'':'選んだ答え：'+esc(x[2]))).join('')}</ul>`)}
+function weak(){const u=me(),a=Q.filter(q=>u.st[q.i]&&u.st[q.i].x>0).sort((p,q)=>u.st[p.i].b-u.st[q.i].b||u.st[q.i].x-u.st[p.i].x);
+  show(nav('もどる','home')+`<h1>まちがえた単語</h1><p class="sub">${BASE[D.cur].name}　${a.length}語。まだおぼえていないものから</p>${a.length?`<ul class="lst">${a.map(q=>{const s=u.st[q.i];return li(q,'',`${TG(q)}　${s.n}回中 まちがい ${s.x}回　次は ${md(s.due)}${s.b>=C.MASTER?'　おぼえた':''}`)}).join('')}</ul>`:'<div class="box">まちがえた単語は、まだありません。</div>'}`)}
+function file(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+function csv(){const rows=[['日','級など','単語','正解','選んだ答え','英文','訳']];LG(me()).reverse().forEach(([d,a])=>a.forEach(x=>{const q=BY[x[0]];rows.push([d,TG(q),q.w[0],x[1]?'○':'×',x[2],q.e.replace('___',q.o[0]),plain(q.j)])}));
+  return '\ufeff'+rows.map(r=>r.map(C.csvCell).join(',')).join('\r\n')+'\r\n'}
+
+const A={home,start,hist,weak,luck,slip,
+  user:k=>{save((u,d)=>{d.cur=k});home()},lv:k=>{save(u=>{u.lv=+k});home()},n:k=>{save(u=>{u.n=+k});home()},ruby:k=>{save(u=>{u.ruby=k==='1'});home()},snd:k=>{save(u=>{u.snd=k==='1'});home()},
+  ans:k=>answer(+k),next:()=>{S.at++;ask()},say:()=>say(S.cur.q),play:k=>say(BY[k]),word:k=>snd('w/'+k),day,quit:()=>{au.pause();home()},
+  csv:()=>file(`英単語あなうめ_${BASE[D.cur].name}_${today()}.csv`,csv(),'text/csv'),backup:()=>file(`英単語あなうめ_記録_${today()}.json`,JSON.stringify({app:KEY,data:load()}),'application/json'),restore:()=>$('#rf').click()};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
+  if(['next','luck','slip'].includes(a)&&(!S||S.ans===null||Date.now()-S.t<400))return; // 答えてすぐの 2 回目は受けない
+  A[a](b.dataset.k)});
+addEventListener('keydown',e=>{if(!S||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(S.ans===null&&/^[1-4]$/.test(e.key))answer(S.ord[e.key-1]);
+  else if(S.ans!==null&&e.key==='Enter'&&!(document.activeElement&&document.activeElement.dataset.a)){e.preventDefault();if(Date.now()-S.t>=400)A.next()}});
+home();
