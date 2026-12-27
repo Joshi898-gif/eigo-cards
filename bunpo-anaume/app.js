@@ -34,7 +34,7 @@ function home(){
   S=null;D=load();const u=me(),t=today(),l=u.log[t]||[],ok=l.filter(x=>x[1]).length;
   const sp=C.split(Q,u.st,u.lv,u.k,t),due=sp.due.length,fresh=sp.fresh.length,sc=C.score(Q,u.log,KT.length);
   const n=Math.min(u.n,due+fresh),nextDue=Q.filter(q=>u.st[q.i]&&(u.k<0||q.k===u.k)).map(q=>u.st[q.i].due).filter(x=>x>t).sort()[0];
-  show(`<div class="top"><a class="nav" href="../">← えいごカード</a></div>
+  show(`<div class="top"><a class="nav" href="../rina-home/">← 理奈の勉強</a></div>
   <h1>英文法 あなうめ</h1><p class="sub">英文の（　）に入る正しい形を、4つから選ぶ</p>
   <div class="seg" role="group" aria-label="使う人">${Object.keys(BASE).map(k=>`<button data-a="user" data-k="${k}" aria-pressed="${k===D.cur}">${BASE[k].name}</button>`).join('')}</div>
   <div class="box"><div class="stat"><span>今日 <b>${l.length}</b>問</span><span>正解 <b>${ok}</b>問</span><span>もう一度出す <b>${due}</b>問</span></div>

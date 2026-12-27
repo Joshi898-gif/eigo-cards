@@ -96,7 +96,7 @@ function home(){
   const t=today(),pr=prog(CARDS,u.r,u.gr),pw=prog(WCARDS,u.w,u.gw),dr=doneR(u,t),left=Math.max(0,u.n-dr);
   const w0=u.W.filter(x=>x.st===0),w1=u.W.filter(x=>x.st===1),tw=u.W.filter(x=>x.d===t);
   const old=w0.filter(x=>x.d!==t);
-  let h=`<div class="top"><a class="nav" href="../">← えいごカード</a><span class="sp"></span><button class="nav" data-a="users">👤 ${esc(u.name)}</button><button class="nav" data-a="setting">${R('せってい')}</button></div>${sw()}
+  let h=`<div class="top"><a class="nav" href="../rina-home/">← 理奈の勉強</a><span class="sp"></span><button class="nav" data-a="users">👤 ${esc(u.name)}</button><button class="nav" data-a="setting">${R('せってい')}</button></div>${sw()}
   <h1>${R('{漢字|かんじ} よみかき')}</h1><p class="sub">${mdw(t)}</p>`;
   if(w1.length)h+=`<div class="box wait"><b>${R('{採点|さいてん}まち')} ${w1.length}${R('{問|もん}')}</b>（${[...new Set(w1.map(x=>x.d))].map(md).join('、')}）${go('grade','{書|か}いた {漢字|かんじ}を {採点|さいてん}する')}</div>`;
   h+=`<div class="two"><div class="box"><div class="big">${R('よみ')} <small>${GN[u.gr]}</small></div>
@@ -111,7 +111,7 @@ function home(){
 }
 const gsel=(id,v,max)=>`<select id="${id}">${GN.slice(1,max+1).map((g,i)=>`<option value="${i+1}" ${i+1===v?'selected':''}>${g}</option>`).join('')}</select>`;
 function welcome(){
-  show(`<div class="top"><a class="nav" href="../">← えいごカード</a></div><h1>${R('{漢字|かんじ} よみかき')}</h1><p class="sub">${R('だれが つかいますか？')}</p><form class="box" data-f="adduser">${userForm()}${go('','はじめる')}</form>`,'home');
+  show(`<div class="top"><a class="nav" href="../rina-home/">← 理奈の勉強</a></div><h1>${R('{漢字|かんじ} よみかき')}</h1><p class="sub">${R('だれが つかいますか？')}</p><form class="box" data-f="adduser">${userForm()}${go('','はじめる')}</form>`,'home');
 }
 const userForm=()=>`<label class="f"><span>${R('なまえ')}</span><input type="text" id="nm" maxlength="12" autocomplete="off"></label><label class="f"><span>${R('よみの {学年|がくねん}')}</span>${gsel('gr',1,10)}</label><label class="f"><span>${R('かきの {学年|がくねん}')}</span>${gsel('gw',1,9)}</label>`;
 function users(){
