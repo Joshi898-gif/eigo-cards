@@ -181,6 +181,15 @@ label.chk input{width:20px;height:20px}
   .choice{padding:7px 14px;min-height:52px}
 }
 @media (hover:hover){.choice:not([disabled]):hover,.btn:not(:disabled):hover,.lrow:hover{border-color:var(--accent);filter:brightness(.98)}}
+/* レベルのボタン */
+.lvs{display:grid;grid-template-columns:1fr;gap:10px}
+.lvb{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;text-align:left;width:100%;min-height:76px;padding:10px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;box-shadow:var(--shadow)}
+.lvb b{font-size:19px}
+.lvb.last{border:2px solid var(--accent)}
+.lvb:disabled{opacity:.55;cursor:default}
+.lvb .bar{grid-column:1/-1;width:auto;flex:none}
+@media (min-width:700px){.lvs{grid-template-columns:1fr 1fr}}
+@media (min-width:960px){.lvs{grid-template-columns:repeat(3,1fr)}}
 /* ふりがな */
 .fu{line-height:2.05}
 ruby{ruby-align:center}
@@ -218,9 +227,9 @@ const SPEAK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 /* ---------- ふりがな ----------
    カードの意味と例文の訳は furi.json（tools/furi で作る。{漢字|よみ} の形）から、画面の決まった言葉は下の表から読みを出す。
    画面に漢字の文字が置かれるたびに見張って、ルビに置きかえる。 */
-const FVER = '20261227';   // change when furi.json is rebuilt
+const FVER = '20261227b';   // change when furi.json is rebuilt
 const FURI = new Map();
-const FU_W = Object.fromEntries(`理奈:りな 単語帳:たんごちょう 単語:たんご 英単語:えいたんご 設定:せってい 画面:がめん 読み込み中:よみこみちゅう 読み込:よみこ 読み上げ:よみあげ きょうの分:きょうのぶん 近い:ちかい 読みこむ:よみこむ 読みこみ:よみこみ 読みこめ:よみこめ 記録済:きろくず 記録:きろく 端末:たんまつ 保存先:ほぞんさき 保存:ほぞん
+const FU_W = Object.fromEntries(`理奈:りな 単語帳:たんごちょう 単語:たんご 英単語:えいたんご 設定:せってい 画面:がめん 読み込み中:よみこみちゅう きょうは全部:きょうはぜんぶ 読み込:よみこ 読み上げ:よみあげ きょうの分:きょうのぶん 近い:ちかい 読みこむ:よみこむ 読みこみ:よみこみ 読みこめ:よみこめ 記録済:きろくず 記録:きろく 端末:たんまつ 保存先:ほぞんさき 保存:ほぞん
 復習待:ふくしゅうま 復習:ふくしゅう 新しい:あたらしい 新しく:あたらしく 苦手:にがて 始める:はじめる 始めた:はじめた 終わりました:おわりました 終わり:おわり 全部:ぜんぶ 全:ぜん 出題:しゅつだい 学習中:がくしゅうちゅう 未学習:みがくしゅう
 一度:いちど 出ます:でます 出ません:でません 出しません:だしません 出します:だします 出した:だした 出す:だす 出て:でて 出しま:だしま 忘却曲線:ぼうきゃくきょくせん 分後:ふんご 時間後:じかんご 日後:にちご 同じ:おなじ 正解:せいかい 約:やく 週間:しゅうかん 間:あいだ
 続けて:つづけて 外れます:はずれます 外した:はずした 知って:しって 押しまちがえた:おしまちがえた 押す:おす 押して:おして 答え:こたえ 例文:れいぶん 意味:いみ 見られ:みられ 見えま:みえま 残り:のこり 次:つぎ 少し:すこし 取り消し:とりけし 少なく:すくなく 選んで:えらんで
@@ -356,14 +365,26 @@ const todayHTML = () => { const d = doneToday(); return `<div class="card today"
 function counts() {
   const now = Date.now(), vis = visibleCards();
   const due = vis.filter(c => S.srs[c.id] && S.srs[c.id].due <= now).length;
-  const unseen = vis.filter(c => !S.srs[c.id] && lvOn(c)).length;
-  const newLeft = Math.min(unseen, Math.max(0, S.settings.newPerDay - newToday()));
   const weak = vis.filter(c => isWeak(c.id)).length;
-  return { due, newLeft, weak, unseen, total: vis.length, learned: vis.filter(c => S.srs[c.id]).length };
+  return { due, weak, total: vis.length, learned: vis.filter(c => S.srs[c.id]).length };
 }
 /* ---------- word-list levels (built-in cards carry c.lv) ---------- */
 const CARD_LV = ['5級', '4級', '3級', '準2級', '準2級プラス', '2級', '準1級', 'ICU'];
-const lvOn = c => !c.lv || !!(S.settings.levels || {})[c.lv];      // added words have no lv: always on
+/* 最初の画面でえらぶレベル（12/27 ご本人の指示：5級・4級・3級は 1 つにまとめる） */
+const GROUPS = [
+  { name: 'レベル 1', sub: '5級・4級・3級', lv: ['5級', '4級', '3級'] },
+  { name: 'レベル 2', sub: '準2級', lv: ['準2級'] },
+  { name: 'レベル 3', sub: '準2級プラス', lv: ['準2級プラス'] },
+  { name: 'レベル 4', sub: '2級', lv: ['2級'] },
+  { name: 'レベル 5', sub: '準1級', lv: ['準1級'] },
+  { name: 'レベル 6', sub: 'ICU', lv: ['ICU'] },
+];
+const inGroup = (c, g) => c.lv ? GROUPS[g].lv.includes(c.lv) : true;   // added words have no lv: they come with every level
+/* 正解した単語 ＝ いちばん新しい答えが正解だった単語 */
+function groupCount(g) {
+  const cs = visibleCards().filter(c => c.lv && inGroup(c, g));
+  return { total: cs.length, ok: cs.filter(c => S.srs[c.id] && S.srs[c.id].reps > 0).length };
+}
 const lvRank = c => c.lv ? CARD_LV.indexOf(c.lv) : -1;
 const presentLv = () => CARD_LV.filter(l => S.seedCards.some(c => c.lv === l));
 /* ---------- Eiken level ---------- */
@@ -418,7 +439,7 @@ function nextLabel(r) {
 /* Recorded native audio (en-US neural voice) ships with the page; the
    browser's speech engine is only a fallback, and only with an English voice. */
 const AUD = { words: null, idx: null, parts: {} };
-const VER = '20261210';   // change when seed.json or audio/ is rebuilt, so tablets do not keep old files
+const VER = '20261227b';   // change when seed.json or audio/ is rebuilt, so tablets do not keep old files
 const loadJSON = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
 const idxLoad = {};
 /* the table of contents of the recordings; tried again later when the first try failed (no signal at start) */
@@ -613,46 +634,47 @@ function render() {
 
 function renderHome() {
   const k = counts();
-  const todo = k.due + k.newLeft;
   view.innerHTML = `<div class="stack">
     ${srsWait ? '' : todayHTML()}
-    <div class="stats">
-      <div class="stat"><b>${k.due}</b><span>復習</span></div>
-      <div class="stat"><b>${k.newLeft}</b><span>新しい単語</span></div>
-      <div class="stat ${k.weak ? 'warn' : ''}"><b>${k.weak}</b><span>苦手</span></div>
-    </div>
-    <button class="btn primary block" id="go" ${todo && !srsWait ? '' : 'disabled'} style="min-height:60px;font-size:18px">${srsWait ? '記録を読み込み中…' : todo ? `クイズを始める（${Math.min(todo, SIT)}問）` : 'きょうの分は終わりました'}</button>
-    ${todo > SIT && !srsWait ? `<div class="small muted" style="text-align:center">きょうの分は全部で${todo}問。${SIT}問ずつ出します。</div>` : ''}
+    <h2>${srsWait ? '記録を読み込み中…' : `レベルをえらぶ（1回 ${TEN}問）`}</h2>
+    <div class="lvs">${GROUPS.map((g, i) => { const n = groupCount(i); return `<button class="lvb${S.settings.group === i ? ' last' : ''}" data-g="${i}" ${srsWait ? 'disabled' : ''}>
+      <b>${g.name}</b><span class="small muted">${g.sub}</span>
+      <span class="bar"><i style="width:${n.total ? n.ok / n.total * 100 : 0}%"></i></span>
+      <span class="small muted" style="grid-column:1/-1">${n.total}語のうち ${n.ok}語 正解</span></button>`; }).join('')}</div>
+    <button class="btn block" id="goDue" ${k.due && !srsWait ? '' : 'disabled'}>復習だけする（${k.due}語）</button>
     <button class="btn block" id="goWeak" ${k.weak && !srsWait ? '' : 'disabled'}>苦手な単語だけ出題する（${k.weak}語）</button>
-    ${!todo && k.unseen && !srsWait ? `<button class="btn ghost block" id="more">新しい単語をあと10語やる</button>` : ''}
     <div class="card small muted">
-      全${k.total}語のうち ${k.learned}語を学習中。<br>わすれかけたころに、もう一度出ます（忘却曲線）。まちがえた単語は、2日後にもう一度出ます。正解するたびに 1日→3日→約1週間→約3週間… と間があきます。3回続けて正解すると「苦手」から外れます。<br>答えのあとの例文で、わからない単語をタップすると、その単語の意味が見られます。
+      復習の日がきた単語は、どのレベルをえらんでも、はじめに ${DUE_MAX}問まで出ます。まちがえた単語は、2日後にもう一度出ます。正解するたびに 1日→3日→約1週間→約3週間… と間があきます。3回続けて正解すると「苦手」から外れます。<br>答えのあとの例文で、わからない単語をタップすると、その単語の意味が見られます。
     </div>
   </div>`;
-  $('#go')?.addEventListener('click', () => startQuiz('normal'));
-  $('#goWeak')?.addEventListener('click', () => startQuiz('weak'));
-  $('#more')?.addEventListener('click', () => startQuiz('extra'));
+  view.querySelectorAll('.lvb').forEach(b => b.onclick = () => startQuiz('level', +b.dataset.g));
+  $('#goDue').onclick = () => startQuiz('due');
+  $('#goWeak').onclick = () => startQuiz('weak');
 }
-
-/* ---------- quiz ---------- */
-const SIT = 30;   // questions in one sitting; the rest wait for the next press
-function startQuiz(mode) {
+const SIT = 30;   // 復習だけ のときの 1 回の数
+const TEN = 10, DUE_MAX = 5;   // レベルの 1 回の数と、その中に入れる復習の数
+/* レベルの 10 問：復習（レベルに関係なく、日が来たもの）を 5 問まで ＋ そのレベルの新しい単語。新しい単語が足りなければ、復習をふやす */
+function levelIds(g, now = Date.now()) {
+  const vis = visibleCards();
+  const due = dueIds(vis, now);
+  // words the learner added (from photos or by tapping) come before the built-in list
+  const added = c => (c.src === 'app' || c.src === 'tap') ? 0 : 1;
+  const fresh = vis.filter(c => !S.srs[c.id] && inGroup(c, g))
+    .map((c, k) => ({ c, k })).sort((a, b) => (added(a.c) - added(b.c)) || ((a.c.at || 0) - (b.c.at || 0)) || (lvRank(a.c) - lvRank(b.c)) || ((b.c.n || 0) - (a.c.n || 0)) || (a.k - b.k))
+    .map(x => x.c.id);
+  const nDue = Math.min(due.length, Math.max(DUE_MAX, TEN - fresh.length));
+  return [...due.slice(0, nDue), ...fresh].slice(0, TEN);
+}
+const dueIds = (vis, now) => vis.filter(c => S.srs[c.id] && S.srs[c.id].due <= now).sort((a, b) => S.srs[a.id].due - S.srs[b.id].due).map(c => c.id);
+function startQuiz(mode, g) {
   if (srsWait) return;
   const now = Date.now(), vis = visibleCards();
   let ids;
   if (mode === 'weak') ids = shuffle(vis.filter(c => isWeak(c.id))).map(c => c.id);
-  else {
-    const due = vis.filter(c => S.srs[c.id] && S.srs[c.id].due <= now).sort((a, b) => S.srs[a.id].due - S.srs[b.id].due).map(c => c.id);
-    const n = mode === 'extra' ? 10 : counts().newLeft;
-    // words the learner added (from photos or by tapping) come before the built-in list
-    const added = c => (c.src === 'app' || c.src === 'tap') ? 0 : 1;
-    const fresh = vis.filter(c => !S.srs[c.id] && lvOn(c))
-      .map((c, k) => ({ c, k })).sort((a, b) => (added(a.c) - added(b.c)) || ((a.c.at || 0) - (b.c.at || 0)) || (lvRank(a.c) - lvRank(b.c)) || ((b.c.n || 0) - (a.c.n || 0)) || (a.k - b.k))
-      .slice(0, n).map(x => x.c.id);
-    ids = [...due, ...fresh].slice(0, mode === 'extra' ? 1e9 : SIT);
-  }
-  if (!ids.length) { toast('出題できる単語がありません。'); return; }
-  session = { mode, queue: ids, i: 0, total: ids.length, done: 0, right: 0, wrongIds: new Set(), retries: {}, answered: false };
+  else if (mode === 'due') ids = dueIds(vis, now).slice(0, SIT);
+  else { ids = levelIds(g, now); if (S.settings.group !== g) put('meta', 'settings', { ...S.settings, group: g }); }
+  if (!ids.length) { toast(mode === 'level' ? 'このレベルの単語は、きょうは全部おわりました。' : '出題できる単語がありません。'); return; }
+  session = { mode, g, queue: ids, i: 0, total: ids.length, done: 0, right: 0, wrongIds: new Set(), retries: {}, answered: false };
   nextQuestion();
 }
 function blankRe(c) { return new RegExp('\\b' + String(c.form).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-z])', 'i'); }
@@ -821,9 +843,11 @@ function renderDone() {
       ${todayHTML()}
       ${wrong.length ? `<div><div class="small muted">まちがえた単語（記録済み）</div><div class="chips" style="margin-top:6px">${wrong.map(c => `<button class="chip" data-open="${esc(c.id)}" style="font-family:var(--en)">${esc(c.w)}</button>`).join('')}</div></div>` : '<div class="muted">まちがいはありませんでした。</div>'}
     </div>
-    <button class="btn primary block" id="home">きょうの画面へ</button>
+    ${s.mode === 'level' ? `<button class="btn primary block" id="again">もう${TEN}問（${GROUPS[s.g].name}）</button>` : ''}
+    <button class="btn ${s.mode === 'level' ? '' : 'primary '}block" id="home">きょうの画面へ</button>
   </div>`;
   $('#home').onclick = () => render();
+  if (s.mode === 'level') $('#again').onclick = () => startQuiz('level', s.g);
 }
 
 /* ---------- exclude ---------- */
@@ -1426,16 +1450,6 @@ function openAddWord(phrase, setId, sentence) {
 function renderSettings() {
   const t = S.settings.types; const k = counts();
   view.innerHTML = `<div class="stack">
-    <div class="card stack">
-      <h2>新しく出す単語の級</h2>
-      ${presentLv().map(l => `<label class="chk"><input type="checkbox" data-lv="${l}" ${(S.settings.levels || {})[l] ? 'checked' : ''}> ${l}（${S.seedCards.filter(c => c.lv === l).length}語）</label>`).join('')}
-      <p class="small muted" style="margin:0">やさしい級から順に出します。外した級の単語でも、もう覚え始めたものは復習に出ます。</p>
-    </div>
-    <div class="card stack">
-      <h2>1日に出す新しい単語の数</h2>
-      <select id="npd" aria-label="1日の新しい単語の数">${[5, 10, 15, 20, 30, 50].map(n => `<option value="${n}" ${S.settings.newPerDay === n ? 'selected' : ''}>${n} こ</option>`).join('')}</select>
-      <p class="small muted" style="margin:0">復習は、この数に関係なく出題します。クイズは1回${SIT}問までで、残りは次の回に出ます。</p>
-    </div>
     ${S.mode !== 'local' ? '' : `<div class="card stack">
       <h2>記録のバックアップ</h2>
       <p class="small muted" style="margin:0">記録はこの端末のブラウザにだけあります。ときどき書き出しておくと、消えたときや別の端末に移すときに戻せます。</p>
@@ -1472,12 +1486,7 @@ function renderSettings() {
       } catch (x) { toast('このファイルは読みこめません。'); }
     };
   }
-  $('#npd').onchange = e => put('meta', 'settings', { ...S.settings, newPerDay: +e.target.value });
-  view.querySelectorAll('input[data-lv]').forEach(b => b.onchange = () => {
-    const levels = { ...(S.settings.levels || {}), [b.dataset.lv]: b.checked };
-    if (!Object.values(levels).some(Boolean)) { b.checked = true; levels[b.dataset.lv] = true; toast('少なくとも1つは選んでください'); }
-    put('meta', 'settings', { ...S.settings, levels });
-  });
+
 }
 
 /* ---------- global events ---------- */
