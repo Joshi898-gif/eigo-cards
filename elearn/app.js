@@ -61,6 +61,7 @@ function home(){
    <div class="inner"><header><h1>イーリン</h1>${all?`<p>${R(`{今日|きょう}は ぜんぶで ${all}{回|かい}`)}</p>`:''}</header>
    ${APPS.map(([t,c,l])=>l.length===1?`<button class="kumi" style="--c:${c}" data-a="go" data-k="${l[0][0]}"><b>${R(t)}</b>${kazu(l[0][0])}</button>`
     :`<section class="kumi" style="--c:${c}"><h2>${R(t)}</h2><div>${l.map(([k,s])=>`<button data-a="go" data-k="${k}"><b>${R(s)}</b>${kazu(k)}</button>`).join('')}</div></section>`).join('')}
+   <a class="kumi" style="--c:#2F7D5B" href="sansu/?e"><b>${R('{算数|さんすう}')}</b><span style="font-size:15px;white-space:nowrap">${R('{小|しょう}5・{小|しょう}6')}</span></a>
    <button class="kumi dekib" data-a="deki"><b>できるように なったこと</b><span><strong>${dekiru().flip.length}</strong>こ</span></button>
    <button class="quiet" data-a="rec">${R('{記録|きろく}と{設定|せってい}')}</button></div></div>`,'home')}
 
