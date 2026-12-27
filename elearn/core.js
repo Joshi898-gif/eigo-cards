@@ -15,10 +15,12 @@
     const b=!ok?0:!st?2:Math.min(st.b+1,STEP.length-1);
     return {b,due:addDays(day,STEP[b]),n:(st?st.n:0)+1,x:(st?st.x:0)+(ok?0:1),l:day};
   }
+  const TODAI=8,has=(x,l)=>x.v===l||l===TODAI&&!!x.to;
   function index(DD){
     const by={},lv={};
     if(DD.T)DD.p=DD.T.flatMap(e=>e.q.map((q,n)=>({i:`p:${e.n}q-${n}`,v:e.n,n:e.n,...q})));   // 哲学の問題：46 話ぜんぶ
     for(const g of 'cagkp')for(const x of DD[g]){by[x.i]=x;x.g=g;(lv[g+x.v]=lv[g+x.v]||[]).push(x)}
+    if(DD.to){for(const x of DD.c)if(DD.to[x.i.slice(2)])x.to=DD.to[x.i.slice(2)];lv['c'+TODAI]=DD.c.filter(x=>x.to).sort((a,b)=>b.to-a.to)}   // 東大：過去問に多く出た順。元の級のカードと同じもの（記録も 1 つ）
     if(DD.yk)for(const x of DD.k){const z=DD.yk[x.i.slice(2)];if(!z)continue;   // 読み書きは、漢字の問題から作る
       for(const g of x.v<10?'yw':'y'){const o={...x,...z,g,i:g+x.i.slice(1)};by[o.i]=o;(lv[g+o.v]=lv[g+o.v]||[]).push(o)}}
     return {DD,by,lv};
@@ -40,7 +42,7 @@
   /* 次に出すもの {i, m}。m：again＝まちがえた分をもう一度 / rev＝復習の日 / new＝新しい。U.bag と U.rr を進める */
   /* only に 'c' や 'yw' を入れると、その種類だけを出す（復習と、もう一度も）。2 つのときは、かわるがわる。lvl を入れると、そのレベルだけ */
   function pick(IX,U,day,rnd=Math.random,only='',lvl=null){
-    const mine=i=>(!only||only.includes(i[0]))&&(lvl===null||IX.by[i]&&IX.by[i].v===lvl),alive=U.rq.filter(r=>IX.by[r.i]&&mine(r.i));
+    const mine=i=>(!only||only.includes(i[0]))&&(lvl===null||IX.by[i]&&has(IX.by[i],lvl)),alive=U.rq.filter(r=>IX.by[r.i]&&mine(r.i));
     const r=alive.find(r=>r.at<=U.n);
     if(r)return {i:r.i,m:'again'};
     const wait=new Set(alive.map(r=>r.i)),due=[];
@@ -88,7 +90,11 @@
     if(!ok&&tries<TRIES)U.rq.push({i,at:U.n+AGAIN,t:tries+1}); // 2 回出し直してもまちがえたら、今日はそこまで。あした復習に出る
     U.last.push(i);if(U.last.length>12)U.last.shift();
   }
+  /* かんたんすぎる問題は、もう出さない（本人 12/27）。off に元の復習の日をしまい、復習の日を来ない日にする。もう一度呼ぶと元にもどる */
+  const NEVER='9999-12-31';
+  function hide(U,i){const s=U.st[i];if(!s)return;if(s.off){s.due=s.off;delete s.off}else{s.off=s.due;s.due=NEVER;U.rq=U.rq.filter(r=>r.i!==i);if(U.cur&&U.cur.i===i)U.cur=null}}
   /* 4 択。先頭が正解。{t: 見せる文字, w: 元の語} */
+  const kanOf=x=>plain(x.j).match(/[㐀-鿿々]/g)||[];
   function options(IX,x,rnd=Math.random){
     if('yw'.includes(x.g))return [];
     if(x.g==='a')return x.o.map((t,n)=>({t,w:x.w[n]}));
@@ -98,7 +104,7 @@
     // 英単語：同じ品詞・近い級から。意味が近い語（av）と、同じ訳が入る語は並べない
     const sp=y=>plain(y.j).replace(/（[^）]*）/g,'').split(/[、,]/).map(s=>s.trim()).filter(Boolean),used=new Set(sp(x)),out=[{t:x.j,w:x.w}],pos=x.p.split('・')[0];
     const take=l=>{for(const y of shuf(l,rnd)){if(out.length>3)return;const m=sp(y);
-      if(y.i===x.i||y.w===x.w||x.av.includes(y.w)||y.av.includes(x.w)||x.av.includes(y.i.slice(2))||y.av.includes(x.i.slice(2))||m.some(s=>used.has(s)))continue;
+      if(y.i===x.i||y.w===x.w||x.av.includes(y.w)||y.av.includes(x.w)||x.av.includes(y.i.slice(2))||y.av.includes(x.i.slice(2))||m.some(s=>used.has(s))||(x.own||y.own)&&kanOf(x).some(k=>y.j.includes(k)))continue;   // 新しい東大の語は、同じ漢字の入る訳も並べない
       m.forEach(s=>used.add(s));out.push({t:y.j,w:y.w})}};
     const near=[x.v,x.v-1,x.v+1].flatMap(v=>IX.lv['c'+v]||[]);
     take(near.filter(y=>y.p.split('・')[0]===pos));take(IX.DD.c.filter(y=>y.p.split('・')[0]===pos));take(near);
@@ -113,6 +119,23 @@
     const m=x.w.match(/[ぁ-んァ-ヶ]+$/),o=m?norm(m[0]):'';
     return o&&rs.some(k=>k.endsWith(o)&&k.length>o.length&&k.slice(0,-o.length)===a)?'stem':'ng';
   }
+  /* できるようになったこと（本人「過去できなかったけど、いまこんなにできます、が分かるもの」12/27）。rows は古い順の {d 日, i, m, ok}。
+     数えるのは「はじめて」と「復習」だけ（答えを見た直後の「もう一度」は入れない）。できる＝いちばん新しい答えが正解。
+     flip：前の日までに まちがえたことがあり、そのあとの復習で正解して、今もできるもの（新しい順）。prac：いちばん新しい答えが まちがい。
+     mae：くらべる日（4 週間前。まだなら 1 週間前。それもまだなら なし）と、その日に できていた数 */
+  function dekita(rows,day){
+    const s={},l=rows.filter(r=>r.m==='n'||r.m==='r'),first=l.length?l[0].d:null,mae=first?[28,7].map(n=>[n,addDays(day,-n)]).find(([,d])=>d>=first)||null:null,ima={},was={};let prac=0;
+    for(const r of l){const x=s[r.i]=s[r.i]||{i:r.i,ng:null,ok:null,old:false};if(r.ok){if(!x.now&&x.ng&&r.d>x.last)x.ok=r.d;x.now=true}else{x.ng=x.ng||r.d;x.last=r.d;x.now=false;x.ok=null}if(mae&&r.d<=mae[1])x.old=x.now}
+    const flip=[];for(const i in s){const x=s[i],g=i[0];if(x.now)ima[g]=(ima[g]||0)+1;else prac++;if(x.old)was[g]=(was[g]||0)+1;if(x.now&&x.ok)flip.push({i,from:x.ng,to:x.ok})}
+    flip.sort((a,b)=>a.to<b.to?1:a.to>b.to?-1:0);return {flip,prac,ima,was,mae:mae&&mae[0],first};
+  }
+  /* 時系列の棒（本人「棒グラフもつくって、時系列でふえていく」12/27）。その日の終わりに できていた問題の数。始めて 2 週間までは 1 日ごと、12 週間までは 1 週間ごと、そのあとは 4 週間ごと。いちばん右が今日 */
+  function suii(rows,day){
+    const l=rows.filter(r=>r.m==='n'||r.m==='r');if(!l.length)return {step:1,p:[]};
+    const n=d=>{const [y,m,x]=d.split('-').map(Number);return Math.round(Date.UTC(y,m-1,x)/864e5)},span=Math.max(0,n(day)-n(l[0].d)),step=span<14?1:span<84?7:28,ds=[];
+    for(let k=0;k<=span&&ds.length<14;k+=step)ds.unshift(addDays(day,-k));
+    const now={};let c=0,j=0;return {step,p:ds.map(d=>{for(;j<l.length&&l[j].d<=d;j++){const r=l[j];if(!!now[r.i]!==!!r.ok){c+=r.ok?1:-1;now[r.i]=r.ok}}return [d,c]})};
+  }
   const csvCell=v=>{let s=String(v==null?'':v);if(/^[=+\-@]/.test(s))s="'"+s;return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
-  root.Core={STEP,MASTER,MIN,MAX,LAD,dayOf,addDays,shuf,plain,next,index,blank,pick,answer,options,judge,csvCell};
+  root.Core={has,STEP,MASTER,MIN,MAX,LAD,dayOf,addDays,shuf,plain,next,index,blank,pick,answer,hide,options,judge,dekita,suii,csvCell};
 })(typeof window==='undefined'?module.exports:window);
