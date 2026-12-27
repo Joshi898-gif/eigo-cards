@@ -1,5 +1,5 @@
 'use strict';
-const KEY='kanji-yomikaki-v1', C=window.Core, CARDS=window.KDATA, BY=Object.fromEntries(CARDS.map(c=>[c.i,c]));
+const KEY='kanji-yomikaki-v1', C=window.Core, ALL=window.KDATA, CARDS=ALL.filter(c=>!c.z), BY=Object.fromEntries(ALL.map(c=>[c.i,c]));   // z：元の漢字カードから消えた言葉（もう出さない。記録では読める）
 const WCARDS=CARDS.filter(c=>c.g<10);
 const GN=['','小1','小2','小3','小4','小5','小6','中1','中2','中3','高校'];
 const app=document.getElementById('app'), ov=document.getElementById('ov'), ts=document.getElementById('ts');
@@ -51,7 +51,7 @@ const go=(a,t,cls='',d='')=>`<button class="go ${cls}" data-a="${a}" ${d}>${R(t)
 
 /* ── 声 ── 日本語の言葉 w・文 s と 英語の意味 e は漢字カードの音声、英語の文 E は audio/ */
 const AUDIO_V=1,KAUD=/github\.io$/.test(location.hostname)?'../kanji/audio/':'../漢字カード/audio/';
-const aud=(i,k)=>(k==='E'?'audio/'+i+'_e':KAUD+i+'_'+k)+'.mp3?v='+AUDIO_V;
+const aud=(i,k)=>k==='E'?'audio/'+i+'_e.mp3?v='+AUDIO_V:KAUD+(BY[i]&&BY[i].a||i)+'_'+k+'.mp3?v='+((window.KMOTO||{}).v||1);
 const player=new Audio();let seq=0;
 function stopPlay(){seq++;try{player.pause()}catch(e){}document.querySelectorAll('.say.on').forEach(b=>b.classList.remove('on'))}
 /* 何本か続けて読む。画面が変わるか、ほかのボタンで止まる */
@@ -84,15 +84,19 @@ const blankText=c=>c.p.map(p=>typeof p==='string'?p:p[2]+'（'+p[1]+'）').join(
 /* ── ホーム ── */
 const doneR=(u,d)=>(u.log[d]||[]).length;
 const pend=u=>new Set(u.W.filter(x=>x.st<2).map(x=>x.i));
-const dueN=(st,skip)=>{const t=today();return Object.keys(st).filter(i=>BY[i]&&st[i].due<=t&&!(skip&&skip.has(i))).length};
+const dueN=(st,skip)=>{const t=today();return Object.keys(st).filter(i=>BY[i]&&!BY[i].z&&st[i].due<=t&&!(skip&&skip.has(i))).length};
 function prog(cards,st,g){const a=cards.filter(c=>c.g===g),s=a.filter(c=>st[c.i]).length,m=a.filter(c=>st[c.i]&&st[c.i].b>=C.MASTER).length;return {all:a.length,s,m}}
+/* 上の切りかえ「読み書き ｜ メモリーカード」。メモリーカードは別のアプリ（漢字アプリ_メモリーカード、公開先 kanji-card/）。
+   あちらが公開されたら CARD_OPEN を true にして、こちらも公開しなおす。それまで公開版では何も出さない（切れたリンクにしない） */
+const CARD_OPEN=true, WEB=/github\.io$/.test(location.hostname);
+const sw=()=>WEB&&!CARD_OPEN?'':`<nav class="sw" aria-label="漢字アプリ"><span class="on" aria-current="page">${R('{読|よ}み{書|か}き')}</span><a href="${WEB?'../kanji-card/':'../漢字アプリ_メモリーカード/index.html'}">メモリーカード</a></nav>`;
 function home(){
   DB=load();S=null;
   const u=me();if(!u)return welcome();SID=u.id;
   const t=today(),pr=prog(CARDS,u.r,u.gr),pw=prog(WCARDS,u.w,u.gw),dr=doneR(u,t),left=Math.max(0,u.n-dr);
   const w0=u.W.filter(x=>x.st===0),w1=u.W.filter(x=>x.st===1),tw=u.W.filter(x=>x.d===t);
   const old=w0.filter(x=>x.d!==t);
-  let h=`<div class="top"><a class="nav" href="../">← えいごカード</a><span class="sp"></span><button class="nav" data-a="users">👤 ${esc(u.name)}</button><button class="nav" data-a="setting">${R('せってい')}</button></div>
+  let h=`<div class="top"><a class="nav" href="../">← えいごカード</a><span class="sp"></span><button class="nav" data-a="users">👤 ${esc(u.name)}</button><button class="nav" data-a="setting">${R('せってい')}</button></div>${sw()}
   <h1>${R('{漢字|かんじ} よみかき')}</h1><p class="sub">${mdw(t)}</p>`;
   if(w1.length)h+=`<div class="box wait"><b>${R('{採点|さいてん}まち')} ${w1.length}${R('{問|もん}')}</b>（${[...new Set(w1.map(x=>x.d))].map(md).join('、')}）${go('grade','{書|か}いた {漢字|かんじ}を {採点|さいてん}する')}</div>`;
   h+=`<div class="two"><div class="box"><div class="big">${R('よみ')} <small>${GN[u.gr]}</small></div>
@@ -282,7 +286,7 @@ function day(d){
 const canFix=x=>x.st===2&&!me().W.some(y=>y!==x&&y.i===x.i&&y.st===2&&(y.d>x.d||(y.d===x.d&&y.n>x.n)));
 function wfix(n){const d=day.d;mutMe(u=>{const x=u.W.find(y=>y.d===d&&y.n===n&&y.st===2);if(!x)return;x.m=x.m?0:1;u.w[x.i]=C.next(x.p||null,!!x.m,x.gd)});day(d);toast('なおしました。')}
 function weak(){
-  const u=me(),f=st=>Object.keys(st).filter(i=>BY[i]&&st[i].x>0&&st[i].b<C.MASTER).sort((a,b)=>st[a].b-st[b].b||st[b].x-st[a].x).slice(0,100);
+  const u=me(),f=st=>Object.keys(st).filter(i=>BY[i]&&!BY[i].z&&st[i].x>0&&st[i].b<C.MASTER).sort((a,b)=>st[a].b-st[b].b||st[b].x-st[a].x).slice(0,100);
   const sec=(t,st)=>{const a=f(st);return `<h2>${R(t)}</h2>`+(a.length?a.map(i=>`<details class="box"><summary><span style="font-size:24px">${wordRuby(BY[i])}</span> <span class="nx">${R('まちがい ')+st[i].x+R('{回|かい}・つぎは ')+md(st[i].due)}</span></summary>${explain(BY[i])}</details>`).join(''):`<div class="box">${R('いまは ありません。')}</div>`)};
   show(top_()+`<h1>${R('にがてな {漢字|かんじ}')}</h1><p class="sub">${R('まちがえた ことが あり、まだ おぼえた に なっていない もの')}</p>`+sec('よみ',u.r)+sec('かき',u.w),'weak');
 }
