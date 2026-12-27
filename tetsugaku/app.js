@@ -7,10 +7,10 @@ const POS={名:'名詞 noun',動:'動詞 verb',形:'形容詞 adjective',副:'�
 const STEPS=[['w','ことば','Words'],['s','まとめ','Summary'],['v','動画','Video'],['q','クイズ','Quiz'],['t','考える','Think']],MUST=['w','s','v'],EXTRA={q:1,t:1}; // クイズと考えるは、おまけ（やらなくても 1 話おわり）
 
 /* ── 記録 ── */
-const BASE={otona:{name:'大人',en:'Adult'},rina:{name:'理奈',en:'Rina'}};
+const BASE={otona:1}; // 使う人は 1 人（12/27 に切りかえを外した）
 let broken=false;
 const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
-function fix(d){d=obj(d);const o={cur:BASE[d.cur]?d.cur:'otona',u:{}};
+function fix(d){d=obj(d);const o={cur:'otona',u:{...obj(d.u)}}; // 前の版のもう 1 人の記録は、消さずに持っておく
   for(const k in BASE){const u=obj(obj(d.u)[k]),st={},log={},step={},es={};
     for(const i in obj(u.st)){const s=u.st[i];if(BY[i]&&s&&C.STEP[s.b]&&DAY.test(s.due))st[i]=s}
     for(const t in obj(u.log))if(DAY.test(t)&&Array.isArray(u.log[t]))log[t]=u.log[t].filter(Array.isArray);
@@ -58,7 +58,6 @@ function home(){flush();V=S=null;D=load();const u=me(),t=today(),nx=LIVE.find(e=
   show(`
   <h1>てつがくノート <small lang="en">Philosophy Notebook</small></h1>
   <p class="sub">1日1話。ことば → まとめ → 動画 の順に。<br><span lang="en">One episode a day: words, then the summary, then the video.</span></p>
-  <div class="seg" role="group" aria-label="使う人 User" style="margin:12px 0">${Object.keys(BASE).map(k=>`<button data-a="user" data-k="${k}" aria-pressed="${k===D.cur}">${two(BASE[k].name,BASE[k].en)}</button>`).join('')}</div>
   <div class="box today">${card}</div>
   <button class="go sec" data-a="review" ${due?'':'disabled style="opacity:.6"'}>${due?two(`復習する　${due}問`,`Review ${due}`):two('今日の復習はありません','No review today')}</button>
   <h2>${two('設定','Settings')}</h2><div class="box set">
@@ -204,7 +203,7 @@ function days(u){const o={};const g=d=>o[d]=o[d]||{st:[],q:0,ok:0};
   return Object.entries(o).sort((a,b)=>a[0]<b[0]?1:-1)}
 const stTxt=l=>{const m={};l.forEach(([n,j])=>(m[n]=m[n]||[]).push(j));return Object.entries(m).map(([n,a])=>`#${n} ${a.join('・')}`).join(' ／ ')};
 function hist(){const u=me(),l=days(u),w=Object.entries(u.es);
-  show(back('もどる','Back','home')+`<h1>${two('毎日の記録','My record')}</h1><p class="sub">${BASE[D.cur].name}　${l.length}日分</p>
+  show(back('もどる','Back','home')+`<h1>${two('毎日の記録','My record')}</h1><p class="sub">${l.length}日分</p>
   ${l.length?`<table><tr><th>日 Date</th><th>やったこと Steps</th><th>クイズ Quiz</th></tr>${l.map(([d,r])=>`<tr><td>${md(d)}</td><td>${stTxt(r.st)||'復習など'}</td><td>${r.q?`${r.q}問中 ${r.ok}問 正解`:'—'}</td></tr>`).join('')}</table>`:'<div class="box">まだ記録がありません。No record yet.</div>'}
   <h2>${two('書いた意見','What I wrote')}</h2>${w.length?w.map(([n,x])=>`<div class="card"><div class="hd"><b>#${n}</b><span class="tm">${md(x.d)}</span></div><p class="sub" lang="en">${esc(EP(n).t[0][0])}</p>${x.en?`<p lang="en" style="white-space:pre-wrap;margin-top:6px">${esc(x.en)}</p>`:''}${x.ja?`<p style="white-space:pre-wrap;margin-top:6px">${esc(x.ja)}</p>`:''}</div>`).join(''):'<div class="box">まだありません。Nothing yet.</div>'}
   <h2>${two('記録をファイルに出す','Export')}</h2><p class="sub">記録は、この機械のこのブラウザの中だけにあります。ときどきファイルに出しておくと安心です。</p>
@@ -212,7 +211,7 @@ function hist(){const u=me(),l=days(u),w=Object.entries(u.es);
   $('#rf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)f.text().then(t=>{let d;try{d=JSON.parse(t)}catch(x){}if(!d||d.app!==KEY)return alert('このアプリの記録のファイルではありません。');
     if(confirm('今の2人分の記録を消して、ファイルの記録と入れかえます。よいですか。')){save((u,all)=>Object.assign(all,fix(d.data)));home()}})}}
 function weak(){const u=me(),a=Q.filter(q=>u.st[q.i]&&u.st[q.i].x>0).sort((p,q)=>u.st[p.i].b-u.st[q.i].b||u.st[q.i].x-u.st[p.i].x);
-  show(back('もどる','Back','home')+`<h1>${two('まちがえた問題','My mistakes')}</h1><p class="sub" style="margin-bottom:10px">${BASE[D.cur].name}　${a.length}問</p>${a.map(q=>{const s=u.st[q.i];return row(q,'',`${s.n}回中 まちがい ${s.x}回　次は ${md(s.due)}${s.b>=C.MASTER?'　おぼえた':''}`)}).join('')||'<div class="box">まだありません。Nothing yet.</div>'}`)}
+  show(back('もどる','Back','home')+`<h1>${two('まちがえた問題','My mistakes')}</h1><p class="sub" style="margin-bottom:10px">${a.length}問</p>${a.map(q=>{const s=u.st[q.i];return row(q,'',`${s.n}回中 まちがい ${s.x}回　次は ${md(s.due)}${s.b>=C.MASTER?'　おぼえた':''}`)}).join('')||'<div class="box">まだありません。Nothing yet.</div>'}`)}
 function file(n,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 function csv(){const u=me(),r=[['日','回','種類','問題','正解','選んだ答え']];for(const d of Object.keys(u.log).sort())for(const x of u.log[d]){const q=BY[x[0]];if(q)r.push([d,q.n,{q:'内容',w:'英語の言葉',j:'日本語の言葉'}[q.k],name(q),x[1]?'○':'×',x[2]])}
   for(const n in u.es)r.push([u.es[n].d,n,'意見',EP(n).t[0][0],'',[u.es[n].en,u.es[n].ja].filter(Boolean).join('\n')]);
@@ -222,7 +221,7 @@ function csv(){const u=me(),r=[['日','回','種類','問題','正解','選ん�
 const reveal=b=>{const m=b.nextElementSibling;m.hidden=false;b.hidden=true};
 const set=(k,v)=>{save(u=>{u[k]=v});home()};
 const A={home,review,quiz,hist,weak,luck,slip,next:()=>{S.at++;ask()},
-  open:k=>open(+k),step:k=>{flush();S=null;V.s=k;page()},fin,user:k=>{save((u,d)=>{d.cur=k});home()},learn:k=>set('learn',k),ruby:k=>set('ruby',k==='1'),snd:k=>set('snd',k==='1'),
+  open:k=>open(+k),step:k=>{flush();S=null;V.s=k;page()},fin,learn:k=>set('learn',k),ruby:k=>set('ruby',k==='1'),snd:k=>set('snd',k==='1'),
   view:k=>{save(u=>{u.view=k});$('#wrap').className=k==='both'?'':'only-'+k;document.querySelectorAll('[data-a=view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k))},
   mean:(k,b)=>reveal(b),allmean:(k,b)=>{document.querySelectorAll('.op').forEach(reveal);b.hidden=true},
   snd1:k=>snd(k),line:k=>{snd(V.n+k);btnAll();mark(k);au.onended=()=>mark(-1)},all:playAll,
@@ -230,7 +229,7 @@ const A={home,review,quiz,hist,weak,luck,slip,next:()=>{S.at++;ask()},
   from:k=>A.jump(k,null,0),
   jump:(k,b,back=3)=>{const e=EP(V.n),[m,s]=k.split(':').map(Number),t=Math.max(0,m*60+s-back),v=$('#vbox');if(!v.hidden){ytGo(e.v,t);v.scrollIntoView({block:'center'})}else window.open(yt(e,t),'_blank','noopener')},
   ans:k=>answer(+k),quit:()=>{const n=S.from;S=null;n?open(n,'q'):home()},
-  csv:()=>file(`てつがくノート_${BASE[D.cur].name}_${today()}.csv`,csv(),'text/csv'),backup:()=>file(`てつがくノート_記録_${today()}.json`,JSON.stringify({app:KEY,data:load()}),'application/json'),restore:()=>$('#rf').click()};
+  csv:()=>file(`てつがくノート_${today()}.csv`,csv(),'text/csv'),backup:()=>file(`てつがくノート_記録_${today()}.json`,JSON.stringify({app:KEY,data:load()}),'application/json'),restore:()=>$('#rf').click()};
 function hit(e){const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
   if(['next','luck','slip'].includes(a)&&(!S||S.ans===null||Date.now()-S.t<400))return; // 答えてすぐの 2 回目は受けない
   A[a](b.dataset.k,b)}
