@@ -49,7 +49,7 @@ function home(){
    ${pts.slice(0,10).map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="${8-i*.35}" fill="${i<=n%10?'#17332E':'#fff'}" stroke="#17332E" stroke-width="2.5"/>`).join('')}
    <path d="M196 238v-38" stroke="#17332E" stroke-width="3"/><path d="M197 201l22 8-22 9Z" fill="#D9442B"/>
    <g transform="translate(${p[0]-17-(n%10)*-.5} ${p[1]-50})">${MAN}</g></svg></div>
-   <a class="back" href="../">← えいごカード</a><header><h1>イーリン</h1><p>${n?`${R('ここまで')} ${n}${R('{歩|ぽ}')}　${R('{今日|きょう}')} ${doneToday()}${R('{歩|ぽ}')}`:R('1{問|もん}で {1歩|いっぽ} {進|すす}む')}</p></header>
+   <header><h1>イーリン</h1><p>${n?`${R('ここまで')} ${n}${R('{歩|ぽ}')}　${R('{今日|きょう}')} ${doneToday()}${R('{歩|ぽ}')}`:R('1{問|もん}で {1歩|いっぽ} {進|すす}む')}</p></header>
    <footer><button class="start" data-a="go">${n?'つづきから':'はじめる'}</button><p>${n?R(`{次|つぎ}の{旗|はた}まで あと${to}{歩|ぽ}`):'&nbsp;'}</p><button class="quiet" data-a="rec">${R('{記録|きろく}と{設定|せってい}')}</button></footer></div>`,'home')}
 
 /* ── 声 ── もとのアプリの録音を使う。ないときだけ、機械の声 */
