@@ -18,14 +18,36 @@ rt{font-size:.52em;font-weight:400;color:var(--sub)}
 [lang=en]{font-family:"Segoe UI","Hiragino Sans",Verdana,sans-serif}
 small{font-size:14px;color:var(--sub)}
 .warn{background:var(--ngb);margin:0;padding:8px 16px;font-size:15px}
-/* はじめの画面：道の絵 1 まいだけ */
-.home{position:relative;min-height:100dvh;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+/* はじめの画面：おまかせ と アプリを選ぶボタン */
+.home{position:relative;min-height:100dvh;overflow:hidden}
 .home>svg{position:absolute;inset:0;width:100%;height:100%}
-.path{position:absolute;left:0;right:0;top:142px;bottom:222px}.path svg{width:100%;height:100%}
-.home header,.home footer{position:relative;text-align:center;padding:max(40px,env(safe-area-inset-top)) 18px 10px}
-.home h1{font-size:clamp(34px,8vw,54px);line-height:1.2;margin:0;letter-spacing:.06em}
-.home p{margin:6px 0 0;font-weight:700}
-.home footer{padding-bottom:max(18px,env(safe-area-inset-bottom))}
+.inner{position:relative;max-width:640px;margin:0 auto;padding:max(26px,env(safe-area-inset-top)) 18px max(22px,env(safe-area-inset-bottom))}
+.home header{text-align:center;margin-bottom:18px}.home h1{font-size:clamp(32px,7.5vw,48px);line-height:1.2;margin:0;letter-spacing:.06em}
+.home header p{margin:4px 0 0;font-weight:700}.home rt{color:var(--ink)}
+.michi{position:relative;height:66px;margin:6px 0 16px}
+.kumi{display:grid;grid-template-columns:auto 1fr auto;column-gap:12px;align-items:center;width:100%;background:#fff;border-radius:18px;padding:12px 14px;margin:0 0 12px;text-align:left;min-height:76px}
+.kumi>i{width:46px;height:46px;border-radius:12px;background:var(--c);color:#fff;font:700 21px/46px "Segoe UI","BIZ UDPGothic","Hiragino Sans",sans-serif;text-align:center}
+.kumi>b,.home .kumi h2{font-size:23px;line-height:1.6;margin:0;padding:0;background:none;font-weight:700}.kumi rt{color:var(--sub)}button.kumi:active,.kumi button:active{background:#F1F6F4}
+.kumi>div{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.kumi div button{border:2px solid var(--c);border-radius:14px;min-height:60px;padding:4px 6px;font-size:18px;line-height:1.5}.kumi div button{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 10px 4px 12px;text-align:left}
+.kai{flex:none;display:inline-grid;grid-template-columns:auto auto;align-items:baseline;justify-items:end;column-gap:2px;font-size:14px;line-height:1.25;color:var(--sub)}.kai small{grid-column:1/-1;justify-self:center;font-size:12px}.kai strong{font-size:23px}.kai.on{color:var(--ok)}
+.kaime{font-size:24px;font-weight:700;margin:6px 0 18px}.kaime strong{font-size:64px;line-height:1.1;color:var(--go);padding:0 6px}.lt small{display:block;font-size:17px;color:var(--ink)}.kumi div button:first-child:nth-last-child(odd){grid-column:1/-1}
+.dk.wk{background:#FFE07A;border:3px solid #B77900;border-radius:999px;color:var(--ink);font-weight:700;font-size:20px;padding:8px 34px;margin-top:18px;text-decoration:none}.dk.wk:active{background:#F2C93F}
+.modoru{background:rgba(255,255,255,.85);border-radius:999px;padding:4px 18px;font-weight:700;font-size:17px}
+.home .lt{font-size:clamp(25px,6vw,34px);text-align:center;margin:14px 0 18px;line-height:1.5;letter-spacing:0}
+.lvs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.lvs button{background:#fff;border-radius:16px;padding:10px 16px;text-align:left;display:grid;grid-template-columns:1fr auto;align-items:baseline;line-height:1.5}
+.lvs button:active{background:#F1F6F4}.lvs b{font-size:22px}.lvs span{font-size:15px;color:var(--sub)}.lvs b,.lvs u{grid-column:1/-1}.lvs b{white-space:nowrap}.lvs u{height:7px;border-radius:4px;background:var(--line);overflow:hidden;text-decoration:none;margin:4px 0}.lvs u i{display:block;height:100%;background:var(--ok)}.lvs small{color:var(--ng);font-weight:700}
+/* 哲学 */
+.wa{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;align-items:center;width:100%;background:#fff;border-radius:16px;padding:10px 14px;margin:0 0 10px;text-align:left;line-height:1.5}
+.wa>b{font-size:17px;color:#7A5A12;white-space:nowrap}.wa span{font-weight:700;font-size:19px}.wa span small{display:block;font-weight:400}.wa u{color:var(--ok);font-weight:700;text-decoration:none;white-space:nowrap}.wa em{grid-column:2/-1;font-style:normal;font-size:14px;color:var(--ng)}
+.steps{display:flex;gap:6px;overflow-x:auto;margin:0 0 18px}.steps button{flex:1 0 auto;border-bottom:4px solid var(--line);padding:4px 8px;font-weight:700;font-size:16px;color:var(--sub)}.steps [aria-current=step]{border-color:var(--go);color:var(--ink)}
+.th{font-size:23px;line-height:1.6;margin:4px 0 2px}.tan{border-bottom:1px solid var(--line);padding:12px 0}.tan p{margin:4px 0}.tan .t{font-size:24px;font-weight:700}
+.bun{padding:12px 0;border-bottom:1px solid var(--line)}.bun p{margin:0 0 6px}.bun [lang=en]{font-size:20px;line-height:1.6}
+.yomu [lang=en]{font-size:clamp(25px,5vw,34px);line-height:1.55;font-weight:700;margin:14px 0 8px}.yomu .nj{font-size:clamp(22px,4.4vw,28px);line-height:1.95;margin:22px 0 8px}
+.yt{display:inline-block;background:#C4170C;color:#fff;font-weight:700;font-size:22px;border-radius:999px;padding:14px 34px;text-decoration:none;margin:14px 0}.chui{background:var(--ngb);border-radius:12px;padding:10px 14px}
+.next.two{display:flex;gap:10px;justify-content:center}.next.two button{max-width:320px}.next.two button:first-child{flex:0 0 96px;background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.yt rt{color:#fff}.koe{margin:0 0 4px}.warn2{color:var(--ng);font-size:15px}
+.home .quiet{background:rgba(255,255,255,.8);border-radius:999px;margin-top:4px}
 .start{background:var(--go);color:#fff;font-weight:700;font-size:26px;border-radius:999px;padding:14px 56px;box-shadow:0 5px 0 #97290F}
 .start:active{transform:translateY(4px);box-shadow:0 1px 0 #97290F}
 .quiet{display:block;margin:14px auto 0;padding:4px 18px;font-size:16px;text-decoration:underline;text-underline-offset:4px}
@@ -62,9 +84,15 @@ main{max-width:680px;margin:0 auto;padding:18px 18px 120px}
 .next{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 18px max(10px,env(safe-area-inset-bottom));text-align:center}
 .next button{background:var(--go);color:#fff;font-weight:700;font-size:21px;border-radius:999px;width:100%;max-width:420px;padding:9px}
 .next rt,.start rt{color:#fff}
-.home footer p{margin-top:16px}.home rt{color:var(--ink)}
 .rest{text-align:center;padding-top:36px}.rest h2{font-size:27px;line-height:1.5}
 .rest .start{display:block;margin:22px auto}
+/* 漢字の読み書き */
+.yf{display:flex;gap:10px}.yf input{flex:1;min-width:0;font:inherit;font-size:24px;padding:8px 14px;border:2px solid var(--ink);border-radius:14px;color:inherit;background:#fff}.yf button{background:var(--go);color:#fff;font-weight:700;border-radius:14px;padding:0 20px}.yf rt{color:#fff}.yf button:disabled{opacity:.4}
+.ym{color:var(--ng);font-weight:700;min-height:1.7em;margin:6px 0 0}
+.sq{display:inline-block;width:1.25em;height:1.25em;border:2px solid var(--go);border-radius:4px;margin:0 2px;vertical-align:-.25em}.bl rt{color:var(--go);font-weight:700}
+.big{font-size:clamp(56px,16vw,92px);line-height:1.25;text-align:center;margin:0 0 8px;font-weight:400;font-family:"BIZ UDPGothic","UD Digi Kyokasho N-R","YuKyokasho","Hiragino Sans",sans-serif}
+.maru{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}.maru button{border:2px solid var(--ink);border-radius:16px;padding:8px;font-weight:700}.maru b{display:block;font-size:34px;line-height:1.2}.maru button:disabled{opacity:.4}.maru button.on{opacity:1;background:var(--okb)}.maru button.on:last-child{background:var(--ngb)}
+.hint{margin-top:10px}.hint summary{padding:8px 0;cursor:pointer}
 /* きろく */
 .rec h2{font-size:21px;margin:30px 0 6px}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:16px;white-space:nowrap}
@@ -80,8 +108,10 @@ select{font:inherit;padding:6px 10px;border:2px solid var(--ink);border-radius:1
 </head>
 <body>
 <div id="app"></div>
-<script src="core.js?v=42faaecc"></script>
+<script src="core.js?v=84482af0"></script>
 <script src="data.js?v=66ab021e"></script>
-<script src="app.js?v=7ebead7d"></script>
+<script src="yomikaki.js?v=2287d998"></script>
+<script src="tetsu.js?v=5b51f973"></script>
+<script src="app.js?v=652bc937"></script>
 </body>
 </html>
