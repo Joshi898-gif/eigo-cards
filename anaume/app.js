@@ -42,7 +42,7 @@ function home(){
    ${n?`<button class="go" data-a="start">${n}問 はじめる</button>`:`<p>今日出す問題は、もうありません。${nextDue?`次は ${md(nextDue)} に出ます。`:''}下で別の級を選ぶと、新しい問題ができます。</p>`}</div>
   <h2>新しく出す単語</h2><div class="lvs">${LV.map((x,i)=>{const a=Q.filter(q=>q.s.includes(i)),s=a.filter(q=>u.st[q.i]),m=s.filter(q=>u.st[q.i].b>=C.MASTER).length;
     return `<button data-a="lv" data-k="${i}" aria-pressed="${i===u.lv}"><b>${x}</b><span class="bar"><i class="m" style="width:${m/a.length*100}%"></i><i style="width:${(s.length-m)/a.length*100}%"></i></span><small>やった ${s.length}／${a.length}　おぼえた ${m}</small></button>`}).join('')}</div>
-  <p class="sub nt">ICU は、ICU の形に合わせて作った練習問題に出てきた単語。東大は、東大の過去問に出てきた単語。文はどれも、このアプリのために書いたもので、本物の試験の文ではありません。</p>
+  <p class="sub nt">ICU は、ICU の形に合わせて作った練習問題に出てきた単語。東大は、東大の過去問に出てきた単語。${LV.includes('哲学')?'哲学は、哲学の入門の動画に出てきた単語。':''}文はどれも、このアプリのために書いたもので、本物の試験や動画の文ではありません。</p>
   <div class="rows"><button class="go sec" data-a="hist">毎日の記録</button><button class="go sec" data-a="weak">まちがえた単語</button></div>
   <h2>設定</h2><div class="box set">
    <div><span>1回の問題数</span><span class="seg s">${[5,10,20].map(x=>`<button data-a="n" data-k="${x}" aria-pressed="${x===u.n}">${x}</button>`).join('')}</span></div>
