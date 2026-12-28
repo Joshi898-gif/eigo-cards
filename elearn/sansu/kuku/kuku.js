@@ -2,27 +2,26 @@
 (() => { 'use strict';
 const YOMI = ['いんいち いんに いんさん いんし いんご いんろく いんしち いんはち いんく', 'にいち ににん にさん にし にご にろく にしち にはち にく', 'さんいち さんに さざん さんし さんご さぶろく さんしち さんぱ さんく', 'しいち しに しさん しし しご しろく ししち しは しく', 'ごいち ごに ごさん ごし ごご ごろく ごしち ごは ごっく', 'ろくいち ろくに ろくさん ろくし ろくご ろくろく ろくしち ろくは ろっく', 'しちいち しちに しちさん しちし しちご しちろく しちしち しちは しちく', 'はちいち はちに はちさん はちし はちご はちろく はちしち はっぱ はっく', 'くいち くに くさん くし くご くろく くしち くは くく'].map(s => s.split(' '));
 const KZ = ['', 'いち', 'に', 'さん', 'し', 'ご', 'ろく', 'しち', 'はち', 'く'];
-const kazu = n => (n > 9 ? (n > 19 ? KZ[n / 10 | 0] : '') + 'じゅう' : '') + KZ[n % 10];
+/* 40 台・70 台は「よんじゅう」「ななじゅう」（12/28 本人「ごはよんじゅう、他もなおして」）。学校では「しじゅう」「しちじゅう」と習うことが多い。もどすなら JU を消して KZ を使う */
+const JU = { 4: 'よん', 7: 'なな' };
+const kazu = n => (n > 9 ? (n > 19 ? JU[n / 10 | 0] || KZ[n / 10 | 0] : '') + 'じゅう' : '') + KZ[n % 10];
 const yomi = (a, b) => [YOMI[a - 1][b - 1] + (a * b < 10 ? 'が' : ''), kazu(a * b)];
-const JUN = [5, 2, 3, 4, 6, 7, 8, 9, 1], AIDA = [0, 1, 2, 4, 7, 14, 30], KEY = 'kuku-v1';
+const JUN = [1, 2, 3, 4, 5, 6, 7, 8, 9], AIDA = [0, 1, 2, 4, 7, 14, 30], KEY = 'kuku-v1';
 const $ = s => document.querySelector(s), app = $('#app'), r = (k, y) => `<ruby>${k}<rt>${y}</rt></ruby>`;
 const DAN = r('段', 'だん'), MON = r('問', 'もん'), OBO = r('覚', 'おぼ'), KOTAE = r('答', 'こた') + 'え';
 /* 2 けた：覚えると べんりなものだけ。[名前, ひとこと, 組] */
 const NI = { g1: [`${r('同', 'おな')}じ ${r('数', 'かず')}どうし`, `${r('正方形', 'せいほうけい')}の ${r('面積', 'めんせき')}で、よく ${r('出', 'で')}ます。`, '11x11 12x12 13x13 14x14 15x15 16x16 17x17 18x18 19x19 25x25'],
-  g2: [`12 の${DAN}`, `1 ${r('年', 'ねん')}は 12 か${r('月', 'げつ')}、1 ダースは 12 ${r('本', 'ほん')}です。12 × 7 は、10 × 7 と 2 × 7 を たして 70 ＋ 14 です。`, '12x2 12x3 12x4 12x5 12x6 12x7 12x8 12x9'],
   g3: [`15 の${DAN}`, `15 ${r('分', 'ふん')}が 4 つで 60 ${r('分', 'ぷん')}です。`, '15x2 15x3 15x4 15x5 15x6 15x8'],
-  g4: ['25 と 75', '25 × 4 ＝ 100 を もとに します。', '25x2 25x3 25x4 25x6 25x8 25x12 75x2 75x4'],
-  g5: [`${r('約分', 'やくぶん')}で ${r('使', 'つか')}う ${r('数', 'かず')}`, `51、57、91 は、わり${r('切', 'き')}れることに ${r('気', 'き')}づきにくい ${r('数', 'かず')}です。`, '13x3 13x4 13x5 13x6 13x7 17x3 17x4 17x5 19x3 19x4 19x5'] };
+  g4: ['25 と 75', '25 × 4 ＝ 100 を もとに します。', '25x2 25x3 25x4 25x6 25x8 25x12 75x2 75x4'] }; // 12 の段と約分で使う数は、本人（12/28）「いらない」で外した
 const G = Object.keys(NI), nl = g => NI[g][2].split(' '), KUKUL = KZ.slice(1).flatMap((_, a) => KZ.slice(1).map((_, b) => (a + 1) + 'x' + (b + 1))), NIL = G.flatMap(nl), ALL = [...KUKUL, ...NIL];
 const ab = k => k.split('x').map(Number);
 /* 2 けたの思い出し方 */
-const KOTU = { '15x4': '30 × 2', '15x6': '30 × 3', '15x8': '30 × 4', '25x4': '50 × 2', '25x6': '100 ＋ 50', '25x8': '100 × 2', '25x12': '100 × 3', '75x4': '150 × 2', '19x3': '60 − 3', '19x4': '80 − 4', '19x5': '100 − 5', '19x19': '380 − 19', '25x25': '500 ＋ 125' };
+const KOTU = { '15x4': '30 × 2', '15x6': '30 × 3', '15x8': '30 × 4', '25x4': '50 × 2', '25x6': '100 ＋ 50', '25x8': '100 × 2', '25x12': '100 × 3', '75x4': '150 × 2', '19x19': '380 − 19', '25x25': '500 ＋ 125' };
 const kotu = (a, b) => KOTU[a + 'x' + b] || (b > 10 ? `${a * 10} ＋ ${a * (b - 10)}` : `${(a - a % 10) * b} ＋ ${a % 10 * b}`);
 /* 計算のわけ。考え方は 4 つ：引く（19 は 20 より 1 小さい）、組にする、25 が 4 つで 100、分けてたす */
 const ko = n => n < 10 ? `${n} つ` : `${n} こ`, HIKU = `${r('引', 'ひ')}き`, KUMI = r('組', 'くみ');
 const wake = (a, b) => { const n = a * b, owari = `${kotu(a, b)} ＝ ${n}`;
   if (a === 19 && b === 19) return [`19 が 20 こなら、19 × 20 ＝ 380`, `ほしいのは 19 こです。1 こ ${r('多', 'おお')}いので、19 を 1 ${r('回', 'かい')} ${HIKU}ます。`, owari];
-  if (a === 19) return [`19 は、20 より 1 ${r('小', 'ちい')}さい ${r('数', 'かず')}です。`, `${r('計算', 'けいさん')}しやすい 20 に かえると、20 × ${b} ＝ ${20 * b}`, `1 ${r('多', 'おお')}い ${r('数', 'かず')}を ${ko(b)} たしたので、${b} ${r('多', 'おお')}すぎます。だから ${b} を ${HIKU}ます。`, owari];
   if (a === 25 && b % 4 === 0 && b > 4) return ['25 × 4 ＝ 100 を 使います。'.replace('使', r('使', 'つか')), `${ko(b)}は、4 つの ${KUMI}が ${b / 4} つです。`, owari];
   if (a === 25 && b === 6) return ['25 が 4 つで、25 × 4 ＝ 100', 'あと 2 つで、25 × 2 ＝ 50', owari];
   if (/^\d+ × \d+$/.test(kotu(a, b))) return [`${a} を 2 つずつ ${KUMI}に します。${a} ＋ ${a} ＝ ${2 * a}`, `${ko(b)}は、2 つの ${KUMI}が ${b / 2} つです。`, owari];
@@ -94,7 +93,7 @@ const tsugi = () => { S.l.shift(); if (S.l.length) return mon(); const s = S; S 
   show(`<div class="wrap">${top(s.t)}<div class="kek"><div>${r('正答率', 'せいとうりつ')}<b>${ritu(c)}</b><small>${c.n} ${MON}の うち ${c.g} ${MON}</small></div><div>${r('時間', 'じかん')}<b>${jikan(c.s)}</b><small>1 ${MON} ${(c.s / c.n).toFixed(1)} ${r('秒', 'びょう')}</small></div></div>${mae.length && !s.re ? `<h2>${r('前', 'まえ')}の ${r('結果', 'けっか')}</h2><table class="mae">${mae.map(x => `<tr><td>${+x.d.slice(5, 7)}/${+x.d.slice(8)}</td><td>${ritu(x)}</td><td>${jikan(x.s)}</td>${c.k === 'o' ? `<td>${x.n} ${MON}</td>` : ''}</tr>`).join('')}</table>` : ''}${s.ng.length ? `<h2>もう 1 ${r('度', 'ど')} ${OBO}える ${r('九九', 'くく')}</h2>${s.ng.map(k => { const [a, b] = k.split('x').map(Number); return `<div class="ln${a > 9 ? ' l2' : ''}"><span class="q" style="line-height:56px">${a} × ${b} ＝ <u>${a * b}</u></span><span class="yo">${yl(a, b)}</span>${SP(a, b)}</div>`; }).join('')}<p>${r('明日', 'あした')}から、おさらいに ${r('出', 'で')}ます。</p>` : ''}<div class="row">${s.ng.length ? `<button class="btn" id="mo">まちがえた ${s.ng.length} ${MON}を もう 1 ${r('度', 'ど')}</button>` : ''}${/^ran/.test(s.a) ? `<button class="btn${s.ng.length ? ' w' : ''}" data-go="${s.a}">もう 20 ${MON}</button>` : ''}${d ? `<button class="btn w" data-dan="${s.a}">${na(s.a)}を ${r('見', 'み')}る</button>` : ''}<button class="btn w" data-go="home">はじめの ${r('画面', 'がめん')}へ</button></div></div>`);
   if (s.ng.length) $('#mo').onclick = () => start(s.t, maze(s.ng), s.a, 1); };
 const kami = w => { const t = /2$/.test(w), kaku = (h, l) => `<section><h2>${h}</h2>${l.map(k => { const [a, b] = ab(k); return `<p><span>${a} × ${b} ＝ ${a * b}</span><small>${t ? kotu(a, b) : yomi(a, b).join('')}</small></p>`; }).join('')}</section>`, D = t ? NIL : KUKUL, nm = t ? `2 けたの かけ${r('算', 'ざん')}` : r('九九', 'くく');
-  $('#sheet').innerHTML = /^hyo/.test(w) ? `<h1>${nm}の ${r('表', 'ひょう')}</h1><div class="g3">${t ? G.map(g => kaku(NI[g][0], nl(g))).join('') : KZ.slice(1).map((_, a) => kaku(na(String(a + 1)), narabi(String(a + 1)))).join('')}</div>${t ? `<div class="g2">${[[12, 7], [19, 3], [15, 4], [25, 8]].map(([a, b]) => `<section><h2>なぜ？　${a} × ${b} ＝ ${kotu(a, b)}</h2>${wl(a, b)}</section>`).join('')}</div>` : ''}` : `<h1>${nm}の れんしゅう（${D.length} ${MON}）</h1><div class="g4" style="--n:${Math.ceil(D.length / 3)};--h:${t ? 13 : 8.8}mm">${maze(D).map((k, i) => `<p><i>${i + 1}</i>${ab(k).join(' × ')} ＝<u></u></p>`).join('')}</div>`; };
+  $('#sheet').innerHTML = /^hyo/.test(w) ? `<h1>${nm}の ${r('表', 'ひょう')}</h1><div class="g3">${t ? G.map(g => kaku(NI[g][0], nl(g))).join('') : KZ.slice(1).map((_, a) => kaku(na(String(a + 1)), narabi(String(a + 1)))).join('')}</div>${t ? `<div class="g2">${[[13, 13], [19, 19], [15, 4], [25, 8]].map(([a, b]) => `<section><h2>なぜ？　${a} × ${b} ＝ ${kotu(a, b)}</h2>${wl(a, b)}</section>`).join('')}</div>` : ''}` : `<h1>${nm}の れんしゅう（${D.length} ${MON}）</h1><div class="g4" style="--n:${Math.ceil(D.length / 3)};--h:${t ? 13 : 8.8}mm">${maze(D).map((k, i) => `<p><i>${i + 1}</i>${ab(k).join(' × ')} ＝<u></u></p>`).join('')}</div>`; };
 app.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
   if (d.go) V[d.go](); else if (d.dan) V.dan(d.dan); else if (d.test) start(na(d.test), maze(narabi(d.test)), d.test);
   else if (d.say) { const m = $('[data-tosu]'); if (m && m.dataset.on) tosu(m); say([d.say.split('x').map(Number)], t.parentElement.querySelector('.yo')); }
