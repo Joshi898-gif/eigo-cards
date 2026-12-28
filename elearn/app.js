@@ -58,9 +58,10 @@ const nameOf=g=>{for(const [t,,l] of APPS)for(const [k,s] of l)if(k===g)return '
    英語・漢字・算数を 10 問ずつ（NORMA の数を変えれば変わる）。もう一度も数える（10 問で 1 回と同じ数え方）。算数は 算数ノートと九九ノートの記録を読むだけで、書かない */
 const NORMA=[['{英語|えいご}','cag',10],['{漢字|かんじ}','kyw',10],['{算数|さんすう}','s',10],['{暗算|あんざん}','z',10]]; // 暗算（四則計算）は 12/28 本人「毎日やって、暗算を得意にしたい。中学生向け」
 const yomu=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}},arr=x=>Array.isArray(x)?x:[];
-function sansuBy(){const o={},add=(d,n)=>{if(isDay(d)&&n>0)o[d]=(o[d]||0)+n};
-  for(const x of arr(yomu('elim-sansu-v1').log))if(x&&'srfkmn'.includes(x.m)&&!x.sk)add(x.d,1);
-  for(const x of arr(yomu('kuku-v1').r))if(x)add(x.d,+x.n);return o}
+function sansuBy(dore=0){ // dore：0＝両方　1＝算数ノートだけ　2＝九九ノートだけ
+  const o={},add=(d,n)=>{if(isDay(d)&&n>0)o[d]=(o[d]||0)+n};
+  if(dore!==2)for(const x of arr(yomu('elim-sansu-v1').log))if(x&&'srfkmn'.includes(x.m)&&!x.sk)add(x.d,1);
+  if(dore!==1)for(const x of arr(yomu('kuku-v1').r))if(x)add(x.d,+x.n);return o}
 /* 暗算（イーリン_暗算）の記録も読むだけ。終わった回の問題数 */
 const anzanN=t=>arr(yomu('anzan-v1').r).reduce((s,x)=>s+(x&&x.d===t&&+x.n>0?+x.n:0),0);
 const norma=(t,S=sansuBy())=>NORMA.map(([na,g,n])=>{const c=g==='z'?anzanN(t):g==='s'?S[t]||0:[...g].reduce((s,x)=>s+cntOf(D.u.log[t],x),0);return {na,g,n,c,ok:c>=n,ato:Math.max(0,n-c)}});
@@ -68,8 +69,12 @@ const konshu=()=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()-(d.get
 const YOBI={月:'げつ',火:'か',水:'すい',木:'もく',金:'きん',土:'ど',日:'にち'};
 function normaH(){const S=sansuBy(),z=norma(today(),S),ato=z.filter(x=>!x.ok),t0=today();
   return `<section class="norma${ato.length?'':' owa'}"><h2>${R(!ato.length?'{今日|きょう}の {分|ぶん}、ぜんぶ おわり！':ato.length===NORMA.length&&!z.some(x=>x.c)?'{今日|きょう}は、この 4つを しよう':`{今日|きょう}は、あと ${ato.length}つ`)}</h2>
-   ${z.map(x=>`<button data-a="norma" data-k="${x.g}" class="${x.ok?'ok':''}"><i aria-hidden="true">${x.ok?'✓':''}</i><b>${R(x.na)}</b><u><s style="width:${Math.min(100,x.c/x.n*100)}%"></s></u><span>${R(x.ok?'おわり':`あと <${x.ato}>{問|もん}`).replace('&lt;','<strong>').replace('&gt;','</strong>')}</span></button>`).join('')}
+   ${z.map(x=>`<button data-a="norma" data-k="${x.g}" class="${x.ok?'ok':''}"><i aria-hidden="true">${x.ok?'✓':''}</i><b>${R(x.na)}</b><u><s style="width:${Math.min(100,x.c/x.n*100)}%"></s></u><span>${R(x.ok?'おわり':`あと <${x.ato}>{問|もん}`).replace('&lt;','<strong>').replace('&gt;','</strong>')}</span></button>${uchi(x.g)}`).join('')}
    <ol aria-label="今週">${konshu().map(([y,t])=>{const k=norma(t,S),n=k.filter(x=>x.ok).length;return `<li class="${t===t0?'ima ':''}${n===k.length?'zen':k.some(x=>x.c)?'han':''}"><i>${n===k.length?'✓':''}</i>${R(`{${y}|${YOBI[y]}}`)}</li>`}).join('')}</ol></section>`}
+/* 科目の下に、各アプリで今日した問題数。本人（12/28）「ノルマのところも直して。書く（各）アプリの進捗が見えるようにしたい」。棒は 10 問でいっぱい */
+const UCHI={s:['{小|しょう}5・{小|しょう}6','{九九|くく}'],z:['{毎日|まいにち} {暗算|あんざん}']};
+function uchi(g){const t=today(),L=D.u.log[t],l=UCHI[g]?UCHI[g].map((na,j)=>[na,g==='z'?anzanN(t):sansuBy(j+1)[t]||0]):[...g].map(k=>[APPS.flatMap(a=>a[2]).find(a=>a[0]===k)[1],cntOf(L,k)]);
+  return `<ul class="uchi">${l.map(([na,c])=>`<li class="${c?'on':''}"><b>${R(na)}</b><u><s style="width:${Math.min(100,c/SET*100)}%"></s></u><span><strong>${c}</strong>${R('{問|もん}')}</span></li>`).join('')}</ul>`}
 /* 10 問おわりの画面に、まだのものを出す */
 const normaO=()=>{const a=norma(today()).filter(x=>!x.ok);return a.length?`<div class="ato"><p>${R('{今日|きょう}は、あと これだけ')}</p>${a.map(x=>`<button data-a="norma" data-k="${x.g}">${R(x.na)} <strong>${x.ato}</strong>${R('{問|もん}')}</button>`).join('')}</div>`:`<p class="ato zen">✓ ${R('{今日|きょう}の {分|ぶん}、ぜんぶ おわり！')}</p>`};
 /* 押すと、その科目へ。英語・漢字は、いちばん最近したものを開く */
