@@ -264,14 +264,32 @@ function mada(o){const l=[];for(const k of hkeys()){const m=k.slice(HK.length),a
     if(P&&P.ans!==null&&P.undo&&!P.ok&&m===today().slice(0,7))a.pop();                 // 「押しまちがえた」で消せる間は、まだ送らない
     for(let n=o.done[m]||0;n<a.length;n++)l.push([m,n,a[n]])}return l}
 let okuri=null;
+async function okPost(o,r){let e='net';const body=JSON.stringify({k:o.k,n:o.n,r});try{const z=await (await fetch(o.u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,keepalive:body.length<20000})).json();e=z.ok?'':z.e||'net'}catch(x){}return e}
+/* 算数ノート・九九・暗算・理科の記録も、同じ表に送る（12/28 本人「毎週月曜日に先週の成果をまとめて」）。ほかのアプリの記録は読むだけ。
+   送ったしるしは elearn-okuri の so：s＝算数の記録を送った数、q・z＝送った九九・暗算の回、f＝おぼえた九九（lv 2 以上）、r＝理科の問題ごとの日と結果。九九の「おぼえた」の日は、この画面で気づいた日 */
+function sotoMada(o){
+  const so=o.so||{},rows=[],n={s:0,q:[],z:[],f:{...so.f},r:{...so.r}},t=today(),add=(d,h,k,lv,q,m,res,sec,c,id,i)=>rows.push([d,h||'',k,lv,q,m,res,sec,c||'',o.id+'-'+id,i]);
+  const lg=arr(yomu('elim-sansu-v1').log);let j=so.s<=lg.length?so.s:0;
+  for(;j<lg.length&&rows.length<100;j++){const x=lg[j];if(!x||!isDay(x.d)||!x.m||!'srfkmn'.includes(x.m)||x.sk)continue;
+    add(x.d,x.t,'算数',x.m==='m'?'前の学年':/^\d-/.test(x.id)?'小'+x.id[0]:'小5',x.q,x.m==='f'?'復習':'はじめて',x.res==='ok'?'正解':x.res==='hint'?'ヒントで正解':'まちがい','',x.res==='ok'?'':arr(x.in).join('、'),`s|${x.d}|${x.t}|${j}`,`s:${x.id}:${x.ty}`)}
+  n.s=j;if(j<lg.length)return {rows,n:{...so,s:j}};
+  const kai=(key,g,na)=>{const c={};for(const x of arr(yomu(key).r)){if(!x||!isDay(x.d)||!(x.n>0))continue;const b=[g,x.d,x.k,x.n,x.g,x.s].join('|'),id=b+'|'+(c[b]=(c[b]||0)+1);n[g].push(id);if(!arr(so[g]).includes(id))add(x.d,'',na,'',String(x.k),'まとめ',`${x.g}／${x.n}`,+x.s||'','',id,`${g}:${x.k}`)}};
+  kai('kuku-v1','q','九九（回）');kai('anzan-v1','z','暗算（回）');
+  const f=yomu('kuku-v1').f||{};for(const k in f){const on=f[k]&&f[k].lv>1?1:0;if(on===(n.f[k]||0))continue;n.f[k]=on;const [a,b]=k.split('x');add(t,'','九九','',`${a} × ${b} ＝ ${a*b}`,'おぼえた',on?'正解':'まちがい','','',`f|${k}|${t}|${on}`,'q:'+k)}
+  const q=yomu('rika-v1').q||{};for(const k in q){const x=q[k],v=x&&isDay(x.d)?x.d+'|'+(x.o?1:0):'';if(!v||n.r[k]===v)continue;const [a,b]=k.split(':');add(x.d,'','理科',a[0]<'7'?'小'+a[0]:'中'+(a[0]-6),`${a} の ${+b+1}問目`,n.r[k]?'復習':'はじめて',x.o?'正解':'まちがい','','',`r|${k}|${v}`,'r:'+k);n.r[k]=v}
+  return {rows,n}}
+async function sotoOkuru(){for(let t=0;t<50;t++){const o=okLoad();if(!o)return;const {rows,n}=sotoMada(o);
+    for(let k=0;k<rows.length;k+=100){const e=await okPost(o,rows.slice(k,k+100)),c=okLoad();if(!c||c.id!==o.id||c.k!==o.k)return;if(e){c.err=e;okSave(c);return}}
+    const c=okLoad();if(!c||c.id!==o.id||c.k!==o.k)return;const nx=JSON.stringify(n);if(rows.length||JSON.stringify(c.so)!==nx){c.so=n;c.err='';if(rows.length)c.at=Date.now();okSave(c)}
+    if(rows.length<100)return}}
 function okuru(){return okuri=okuri||(async()=>{
-  for(let t=0;t<200;t++){const o=okLoad();if(!o)return;const l=mada(o).slice(0,100);if(!l.length)return;
+  for(let t=0;t<200;t++){const o=okLoad();if(!o)return;const l=mada(o).slice(0,100);if(!l.length)return sotoOkuru();
     const r=l.map(([,,s])=>{const a=s.split('|'),d=new Date(parseInt(a[0],36)*1000),v=a[2]==='v';return [C.dayOf(d),`${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`,NAME[a[1][0]],kyu(a[1]),label(a[1]),MODE[a[2]],v?'動画を見た':a[3]==='1'?'正解':'まちがい',v?'':+a[4],a[5]||'',o.id+'-'+a.slice(0,3).join('|'),a[1]]});
-    let e='net';const body=JSON.stringify({k:o.k,n:o.n,r});try{const z=await (await fetch(o.u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,keepalive:body.length<20000})).json();e=z.ok?'':z.e||'net'}catch(x){}
+    const e=await okPost(o,r);
     const c=okLoad();if(!c||c.id!==o.id||c.k!==o.k)return;if(e){c.err=e;okSave(c);return}
     for(const [m,n] of l)c.done[m]=Math.max(c.done[m]||0,n+1);c.err='';c.at=Date.now();okSave(c)}
 })().finally(()=>{okuri=null;const e=$('#okst');if(e)e.innerHTML=okst()})}
-const okst=()=>{const o=okLoad();if(!o)return '';const n=mada(o).length;return `「${esc(o.n)}」の記録を送っています。${o.at?`<br>最後に送った時刻：${jikan(new Date(o.at))}`:''}<br>${n?`まだ送っていない記録：${n}件`:'全部 送ってあります。'}${o.err&&n?`<br><b class="bt">${o.err==='key'?'合い言葉が合いません。つなぐリンクを作り直してください。':'今は送れませんでした。あとで自動で送ります。'}</b>`:''}`};
+const okst=()=>{const o=okLoad();if(!o)return '';const n=mada(o).length+sotoMada(o).rows.length;return `「${esc(o.n)}」の記録を送っています。${o.at?`<br>最後に送った時刻：${jikan(new Date(o.at))}`:''}<br>${n?`まだ送っていない記録：${n}件`:'全部 送ってあります。'}${o.err&&n?`<br><b class="bt">${o.err==='key'?'合い言葉が合いません。つなぐリンクを作り直してください。':'今は送れませんでした。あとで自動で送ります。'}</b>`:''}`};
 const okRow=()=>okLoad()?`<p id="okst">${okst()}</p><button class="btn" data-a="oknow">今すぐ送る</button><button class="btn" data-a="okoff">送るのをやめる</button>`:`<p><small>先生からもらった「つなぐリンク」を貼ると、記録が先生の表に送られます。つないでいない間は、どこにも送りません。</small></p><input id="okin" class="okin" type="text" autocomplete="off" aria-label="つなぐリンク" placeholder="つなぐリンク"><button class="btn" data-a="okin">つなぐ</button>`;
 function tsunagu(s){let z=null;try{const b=(s.split('#tsunagu=')[1]||'').trim().replace(/-/g,'+').replace(/_/g,'/');z=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))))}catch(e){}
   if(!z||!okUrl(z.u)||!z.k||!z.n)return show(`<main class="rest"><h2>つなぐリンクが 正しくないようです</h2><button class="start" data-a="home">${R('{戻|もど}る')}</button></main>`,'rec');
