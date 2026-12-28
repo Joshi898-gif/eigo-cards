@@ -51,7 +51,9 @@ let shownAt=0,lockT=0;
 function keys(){const s=(q,k)=>{const e=[...document.querySelectorAll(q)].find(e=>!e.disabled);if(e)e.dataset.key=k},x=P&&P.x,q=x&&P.ans===null;document.querySelectorAll('[data-key]').forEach(e=>e.removeAttribute('data-key'));
   if(q){s('.dk.wk','5');s('[data-a=see],.yf button','Enter');s('.maru [data-k="0"]','1');s('.maru [data-k="1"]','2')}
   s('.next [data-a=next],.next [data-a=yomeru][data-k="1"],.next [data-a=step]:only-child,.next [data-a=go]:only-child,.rest .start:not([data-a=home])','Enter');s('.next [data-a=yomeru][data-k="-1"]','←');
-  s(document.querySelector('.ex .say')?'.ex .say':x?'main .say':'.yomu .say','スペース');s('.yomu .say[data-k^=B],.yomu .say[data-k=m1]','J')}
+  s(document.querySelector('.ex .say')?'.ex .say':x?'main .say':'.yomu .say','スペース');s('[data-a=hide]','K');
+  s(['.rest [data-a=home]','.modoru','main>.btn[data-a=home],main>.btn[data-a=tetsu],main>.btn[data-a=levels]','.bar button'].find(q=>document.querySelector(q))||'.modoru','Esc');[...document.querySelectorAll('.lvs button')].slice(0,10).forEach((e,n)=>e.dataset.key=(n+1)%10);   // 戻る・やめる・おわる＝Esc、レベルは上から 1〜9・0（12/28 本人「ここもショートカットつけて、戻るも」）
+  s('.yomu .say[data-k^=B],.yomu .say[data-k=m1]','J')}
 function show(h,name){app.innerHTML=(broken?'<p class="warn">この画面では、記録を残せません（プライベートモードなど）。</p>':'')+h;scrollTo(0,0);shownAt=Date.now();lockT=shownAt+400;keys();
   if(name!=='home'&&show.k==='home')history.pushState({k:1},'');show.k=name}
 addEventListener('popstate',()=>{const k=show.k;if(k==='q'&&only==='p'){show.k='home';wa()}else if(k==='wa'){show.k='home';tetsu()}else if(k==='mi'||k==='q'&&lvl!==null){show.k='home';levels()}else if(show.k!=='home')home()});
@@ -91,8 +93,8 @@ function uchi(g){const t=today(),L=D.u.log[t],l=UCHI[g]?UCHI[g].map(([k,na])=>['
   const kz=(c,n)=>`${n?`<u><s style="width:${Math.min(100,c/n/SET*100)}%"></s></u>`:'<u class="nai"></u>'}<span><strong>${Math.floor(c/SET)}</strong>${n?'／'+n:''}${R('{回|かい}')}</span>`,sumi=(c,n)=>(c?'on':'')+(n&&c>=n*SET?' sumi':''),aw=!KUCHI.includes(g)&&KAISU[g].find(x=>x[0].length>1);
   return `<div class="uchi">${l.map(([a,k,na,c])=>{const n=KUCHI.includes(g)?0:(KAISU[g].find(x=>x[0]===k)||[])[1],m=aw&&aw[0].includes(k),s=aw?monN(aw[0],t):0;
     return `${aw&&aw[0][0]===k?`<div class="awa ${sumi(s,aw[1])}"><b>${R('4{択|たく}（{合|あ}わせて）')}</b>${kz(s,aw[1])}</div>`:''}<button data-a="${a}" data-k="${k}" class="${sumi(c,n)}${m?' naka':''}"><b>${R(na)}</b>${kz(c,n)}<em aria-hidden="true">›</em></button>`}).join('')}</div>`}
-/* 10 問おわりの画面に、まだのものを出す */
-const normaO=()=>{const a=norma(today()).filter(x=>!x.ok);return a.length?`<div class="ato"><p>${R('まだの {最低限|さいていげん}')}</p>${a.map(x=>`<button data-a="norma" data-k="${x.g}">${R(x.na)}</button>`).join('')}</div>`:`<p class="ato zen">✓ ${R(DEKITA)}</p>`};
+/* 10 問おわりの画面：最低限が全部おわったときだけ「できた」を出す。まだのものは出さない（12/28 本人「まだの最低限はけして」） */
+const normaO=()=>norma(today()).some(x=>!x.ok)?'':`<p class="ato zen">✓ ${R(DEKITA)}</p>`;
 function home(){
   setTimeout(okuru,300);
   stop();P=null;if(!broken)D=load();const n=D.u.n,L=D.u.log[today()],all=kaiAll(L),kazu=g=>`<span class="kai${kaiOf(L,g)?' on':''}"><small>${R('{今日|きょう}')}</small><strong>${kaiOf(L,g)}</strong>${R('{回|かい}')}</span>`;
@@ -165,7 +167,7 @@ function mita(){if(Date.now()<lockT)return;stop();tset(lvl,(t,L)=>{t.c=(t.c||0)+
   show(`<main class="rest"><p class="kind">${R(`{哲学|てつがく}　${WN(lvl)}`)}</p><h2>${DAIM(EP(lvl))}</h2><p class="kaime">${R(`{今日|きょう}`)} <strong>${mitaN(+RI(lvl))}</strong>${R(RI(lvl)?'つめ':'{話|わ}め')}</p><button class="start" data-a="step" data-k="y">${R('つぎへ：{音読|おんどく}')}</button><button class="quiet" data-a="tetsu">${R(RI(lvl)?'{次|つぎ}の {理論|りろん}を {選|えら}ぶ':'{次|つぎ}の {話|はなし}を {選|えら}ぶ')}</button><button class="quiet" data-a="home">おわる</button></main>`,'wa')}
 
 /* ── 算数の言葉 ── 本人（12/28）「漢字のところに、算数の言葉を追加。まず、日本語の意味を理解させたい」「英語はできるので、英語の説明も」。まとまりを選ぶ → 意味を見る → 問題 */
-const zuH=x=>x.z?DD.mz[x.z]:'',tango=x=>`${zuH(x)}<p class="im">${F(x.m)}</p>${x.e?`<p class="re"><b>${R('{例|れい}')}</b>${F(x.e)}</p>`:''}<p class="e" lang="en"><b>${esc(x.me)}</b>: ${esc(x.d)}</p>`;
+const zuH=x=>x.z?DD.mz[x.z]:'',tango=(x,ks)=>`${zuH(x)}<p class="im">${F(x.m)}</p>${x.e?`<p class="re"><b>${R('{例|れい}')}</b>${F(x.e)}</p>`:''}<p class="e" lang="en"><b>${esc(x.me)}</b>${ks?'':': '+esc(x.d)}</p>`;
 function imi(){stop();P=null;if(!broken)D=load();const l=IX.lv['m'+lvl];
   show(`<main class="imi"><button class="btn" style="margin:0 0 10px" data-a="levels">← ${R('{戻|もど}る')}</button><h1 class="th">${R(lvName(lvl))}</h1><p class="kind">${R('{先|さき}に {意味|いみ}を {見|み}てから、{問題|もんだい}を しよう。')}</p>
    ${l.map(x=>`<div class="tan"><p><span class="t">${R(x.wr)}</span></p>${tango(x)}<button class="say" data-a="ms" data-k="${esc(x.i)}">🔊 ${R('{言葉|ことば}と {意味|いみ}')}</button></div>`).join('')}</main><div class="next"><button data-a="go">${R('{問題|もんだい}を する')}</button></div>`,'mi')}
@@ -252,20 +254,24 @@ function result(){
   document.querySelectorAll('.opts button').forEach((e,n)=>{e.disabled=true;const o=P.o[n],m=o[0]===0?'o':n===P.ans?'x':'';if(m){e.className=m;e.firstChild.textContent=m==='o'?'○':'×'}
     if('cam'.includes(x.g)&&(m||x.g==='a'))e.lastElementChild.insertAdjacentHTML('beforeend',x.g==='c'?`<small lang="en">${esc(o[2])}</small>`:x.g==='m'?`<small>（${esc(o[2])}）</small>`:`<small>${R(x.m[o[0]])}</small>`)});
   const g=$('#gap');if(g)g.outerHTML=`<span class="hit">${esc(x.o[0])}</span>`;
+  /* 文の訳は、文のすぐ下（12/28 本人「やくが離れすぎ」） */
+  const yk='ag'.includes(x.g)?H(x.j):'kyw'.includes(x.g)&&x.e?`<span lang="en">${esc(x.e)}</span>`:'',qe=document.querySelector('main>.q');if(yk&&qe)qe.insertAdjacentHTML('afterend',`<p class="yaku">${yk}</p>`);
   const day=t=>{const a=t.split('-').map(Number);return `${a[1]}月${a[2]}日`};
   const nx=P.m==='again'?(P.ok?'おぼえなおした。':D.u.rq.some(r=>r.i===P.i)?'すこし あとで、また{出|で}ます。':'また あした {出|で}ます。'):P.ok?`つぎは ${day(st.due)}に たしかめます。`:'すこし あとで、もう{一度|いちど}{出|で}ます。';
   P.nx=nx;
-  const ex=x.g==='m'?`${b('mw','ことばと いみ')}<p><b>${R(x.wr)}</b></p>${tango(x)}`:x.g==='c'?`${b('cw','単語')}${x.e?b('cs','文'):''}<p><b lang="en">${esc(x.w)}</b> <small>${esc(x.ip)}</small>　${R(x.j)}</p>${x.d?`<p class="e" lang="en">${esc(x.d)}</p>`:''}${x.e?`<p lang="en">${esc(x.e)}</p><p class="e">${R(x.ej)}</p>`:''}${x.t?`<p>${R(x.t)}</p>`:''}`
-   :x.g==='a'?`${b('as','文')}<p>${H(x.j)}</p><p class="e" lang="en"><b>${esc(x.w[0])}</b>: ${esc(x.d)}</p><p>${R(x.t)}</p>`
-   :x.g==='g'?`${b('as','文')}<p>${H(x.j)}</p><p>${R(x.w)}</p>${!P.ok&&P.ans>=0?`<p><b lang="en">${esc(P.o[P.ans][1])}</b> は：${R(x.x[P.o[P.ans][0]-1])}</p>`:''}<p class="e" lang="en">${esc(x.d)}</p><p>${R(x.t)}</p>`
-   :'kyw'.includes(x.g)?`${b('kw','ことば')}${b('ks','文')}<p><b>${esc(x.w)}</b>（${esc(x.r)}）　${R(x.m)}</p><p class="e" lang="en">${esc(x.me)}. ${esc(x.e)}</p><p>${R(x.cj)}</p><p class="e" lang="en">${esc(x.ce)}</p>`
+  const ex=x.g==='m'?`${b('mw','ことばと いみ')}<p><b>${R(x.wr)}</b></p>${tango(x,1)}`:x.g==='c'?`${b('cw','単語')}${x.e?b('cs','文'):''}<p><b lang="en">${esc(x.w)}</b> <small>${esc(x.ip)}</small>　${R(x.j)}</p>${x.d?`<p class="e" lang="en">${esc(x.d)}</p>`:''}${x.e?`<p lang="en">${esc(x.e)}</p><p class="e">${R(x.ej)}</p>`:''}${x.t?`<p>${R(x.t)}</p>`:''}`
+   :x.g==='a'?`${b('as','文')}<p class="e" lang="en"><b>${esc(x.w[0])}</b>: ${esc(x.d)}</p><p>${R(x.t)}</p>`
+   :x.g==='g'?`${b('as','文')}<p>${R(x.w)}</p>${!P.ok&&P.ans>=0?`<p><b lang="en">${esc(P.o[P.ans][1])}</b> は：${R(x.x[P.o[P.ans][0]-1])}</p>`:''}<p>${R(x.t)}</p>`
+   :'kyw'.includes(x.g)?`${b('kw','ことば')}${b('ks','文')}<p><b>${esc(x.w)}</b>（${esc(x.r)}）　${R(x.m)}</p><p class="e" lang="en">${esc(x.me)}</p><p>${R(x.cj)}</p>`   // 解説の英語訳（ce・英文法の d・算数の言葉の d）は出さない（12/28 本人「ここの訳は不要」「他の問題も同じ形式にして」）
+   
    :`${b('px','英語')}<p>${R(x.xj)}</p><p class="e" lang="en">${esc(x.x)}</p>`;
   $('#res').innerHTML=`<p class="fb ${P.ok?'ok':'ng'}" role="status">${P.ok?R('{正解|せいかい}'):'cmp'.includes(x.g)?R('{答|こた}えは これ'):R('{答|こた}えは ')+esc(x.g==='y'?[x.r,...(x.ar||[])].join('・'):x.g==='w'?x.w:P.o.find(o=>o[0]===0)[1])}<small id="nx">${R(nx)}</small></p>${P.ok?`<button class="dk mo" data-a="hide">${MO[0]}</button>`:''}<div class="ex">${ex}</div>${!P.ok&&P.ans>=0?`<button class="dk" data-a="slip">${R('{押|お}しまちがえた（{取|と}り{消|け}す）')}</button>`:''}`;
   document.querySelectorAll('.maru button').forEach((e,n)=>{e.disabled=true;if(n===P.ans)e.className='on'});const yi=$('#yi');if(yi){yi.disabled=true;yi.form.lastElementChild.disabled=true;$('#ym').textContent=''}
   document.querySelector('main').insertAdjacentHTML('afterend',`<div class="next"><button data-a="next">つぎへ</button></div>`);
   const n=only==='p'?waDid()*2%SET:cnt()%SET,me=$('.road .me'),d=document.querySelectorAll('.road i')[n];
   if(me)me.style.left=(n||SET)*10+'%';if(d&&n)d.className='d';$('.bar span').innerHTML=barTxt();
-  const r=$('#res').getBoundingClientRect();if(r.top>innerHeight-230)scrollTo({top:scrollY+r.top-innerHeight*.35,behavior:'smooth'});}
+  const r=$('#res').getBoundingClientRect();if(r.top>innerHeight-230){let dy=r.top-innerHeight*.35;const y=yk&&qe?qe.getBoundingClientRect().top-10:dy;if(y<dy&&r.top-y<innerHeight-150)dy=y;scrollTo({top:scrollY+dy,behavior:'smooth'})}   // できるだけ、文と訳も画面に残す
+  }
 /* かんたんすぎる問題：正解したあとに押すと、もう出さない。もう一度押すと取り消し */
 const MO=[R('かんたん。もう {出|だ}さない'),R('{取|と}り{消|け}す')];
 function hide(e){if(!P||!P.ok||Date.now()<lockT)return;save(u=>C.hide(u,P.i));const off=!!(D.u.st[P.i]||{}).off;e.innerHTML=MO[+off];$('#nx').innerHTML=R(off?'この{問題|もんだい}は、もう {出|で}ません。':P.nx)}
@@ -374,11 +380,11 @@ const ACT={home,tetsuk:k=>{rr=+k;only='p';tetsu()},norma:k=>normaP(k),soto:k=>{l
   set(k,e){save((u,d)=>{d.set[k]=e.dataset.v==='1'});const y=scrollY;rec();scrollTo(0,y)},csv:()=>dl('イーリン_記録_'+today()+'.csv',csv(),'text/csv'),csv1:()=>dl('イーリン_1問ずつの記録_'+today()+'.csv',csv1(),'text/csv'),bak:()=>dl('イーリン_控え_'+today()+'.json',JSON.stringify({...D,h:hget()}),'application/json'),res:()=>$('#f').click()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)ACT[b.dataset.a](b.dataset.k,b)});
 document.addEventListener('click',e=>{const a=document.activeElement;if(e.detail>0&&a&&a.matches('button'))a.blur()});
-document.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||Date.now()<lockT)return;const t=e.target,yi=t.id==='yi'&&!t.disabled,go5=/^(Digit|Numpad)5$/.test(e.code)||e.key==='5';
-  if(yi){if(go5&&!t.value&&P&&P.ans===null){e.preventDefault();answer(-1)}return}                 // 漢字の読み：何も入れていないときの 5 は「わからない」
-  if(t.matches&&t.matches('input,textarea,select')&&!t.disabled)return;
+document.addEventListener('keydown',e=>{if(e.repeat||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||Date.now()<lockT)return;const t=e.target,yi=t.id==='yi'&&!t.disabled,go5=/^(Digit|Numpad)5$/.test(e.code)||e.key==='5';
+  if(yi&&!(e.key==='Escape'&&!t.value)){if(go5&&!t.value&&P&&P.ans===null){e.preventDefault();answer(-1)}return}                 // 漢字の読み：何も入れていないときの 5 は「わからない」
+  if(t.matches&&t.matches('input,textarea,select')&&!t.disabled&&!yi)return;
   if(P&&P.ans===null&&!'yw'.includes(P.x.g)&&/^[1-5]$/.test(e.key))return answer(e.key==='5'?-1:+e.key-1);
-  const k=e.key===' '?'スペース':e.key==='ArrowLeft'?'←':e.key==='j'||e.code==='KeyJ'?'J':e.key,b=[...document.querySelectorAll('[data-key]')].find(b=>b.dataset.key===k);
+  const k=e.key===' '?'スペース':e.key==='ArrowLeft'?'←':e.key==='j'||e.code==='KeyJ'?'J':e.key==='k'||e.code==='KeyK'?'K':e.key==='Escape'?'Esc':(/^(?:Digit|Numpad)(\d)$/.exec(e.code)||[])[1]||e.key,b=[...document.querySelectorAll('[data-key]')].find(b=>b.dataset.key===k);
   if(!b||(k==='Enter'||k==='スペース')&&t.matches&&t.matches('button,a,summary'))return;e.preventDefault();b.click()});
 const normaNaoshi=()=>show.k==='home'?home():show.k==='norma'&&normaP(normaP.g);
 addEventListener('online',()=>okuru());document.addEventListener('visibilitychange',()=>{okuru();if(!document.hidden)normaNaoshi()});addEventListener('pageshow',e=>{if(e.persisted)normaNaoshi()}); // 算数から戻ったとき・日が変わったときに、残りを新しくする

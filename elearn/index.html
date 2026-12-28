@@ -50,6 +50,7 @@ small{font-size:14px;color:var(--sub)}
 .kai{flex:none;display:inline-grid;grid-template-columns:auto auto;align-items:baseline;justify-items:end;column-gap:2px;font-size:14px;line-height:1.25;color:var(--sub)}.kai small{grid-column:1/-1;justify-self:center;font-size:12px}.kai strong{font-size:23px}.kai.on{color:var(--ok)}
 .kaime{font-size:24px;font-weight:700;margin:6px 0 18px}.kaime strong{font-size:64px;line-height:1.1;color:var(--go);padding:0 6px}.lt small{display:block;font-size:17px;color:var(--ink)}.kumi div button:first-child:nth-last-child(odd){grid-column:1/-1}
 .dk.wk{background:#FFE07A;border:3px solid #B77900;border-radius:999px;color:var(--ink);font-weight:700;font-size:20px;padding:8px 34px;margin-top:18px;text-decoration:none}.dk.wk:active{background:#F2C93F}
+.yaku{margin:-6px 0 12px;font-size:17px;line-height:1.7;color:var(--sub)}
 .modoru{background:rgba(255,255,255,.85);border-radius:999px;padding:4px 18px;font-weight:700;font-size:17px}
 .home .lt{font-size:clamp(25px,6vw,34px);text-align:center;margin:14px 0 18px;line-height:1.5;letter-spacing:0}
 .lvs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.lvs button{background:#fff;border-radius:16px;padding:10px 16px;text-align:left;display:grid;grid-template-columns:1fr auto;align-items:baseline;line-height:1.5}
@@ -144,7 +145,7 @@ select{font:inherit;padding:6px 10px;border:2px solid var(--ink);border-radius:1
 @media(prefers-reduced-motion:reduce){.road .me{transition:none}}
 /* キーの しるし：マウスのある PC だけ、ボタンに小さく出す（12/28 本人「ショートカットキーを小さく書いといて（覚えられない）」） */
 .kh{display:none}
-@media(hover:hover) and (pointer:fine){[data-key]::after{content:attr(data-key);display:inline-block;margin-left:.6em;padding:0 6px;border:1px solid currentColor;border-radius:5px;font:400 12px/18px "Segoe UI","BIZ UDPGothic",sans-serif;vertical-align:middle;white-space:nowrap;opacity:.8}.kh{display:block;font-size:13px;color:var(--sub);text-align:center}}
+@media(hover:hover) and (pointer:fine){[data-key]::after{content:attr(data-key);display:inline-block;margin-left:.6em;padding:0 6px;border:1px solid currentColor;border-radius:5px;font:400 12px/18px "Segoe UI","BIZ UDPGothic",sans-serif;vertical-align:middle;white-space:nowrap;opacity:.8}.lvs button{position:relative}.lvs [data-key]::after{position:absolute;right:12px;top:12px}.kh{display:block;font-size:13px;color:var(--sub);text-align:center}}
 </style>
 </head>
 <body>
@@ -156,6 +157,6 @@ select{font:inherit;padding:6px 10px;border:2px solid var(--ink);border-radius:1
 <script src="tetsu.js?v=39970390"></script>
 <script src="sansu_kotoba.js?v=7aa44ab2"></script>
 <script src="sansu_zu.js?v=00b48281"></script>
-<script src="app.js?v=507956e9"></script>
+<script src="app.js?v=158803b2"></script>
 </body>
 </html>
