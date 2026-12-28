@@ -1,10 +1,11 @@
 'use strict';
-const C=window.Core,KEY='tetsugaku-note-v1',Q=C.items(E),BY=Object.fromEntries(Q.map(q=>[q.i,q])),EP=n=>E[n-1],LIVE=E.filter(e=>e.w);
+const C=window.Core,KEY='tetsugaku-note-v1',Q=C.items(E.concat(G)),BY=Object.fromEntries(Q.map(q=>[q.i,q])),EP=n=>n>100?G[n-101]:E[n-1],LIVE=E.filter(e=>e.w),GL=G.filter(e=>e.w); // G＝ディベートの理論（番号は 101〜123、画面では D1〜D23）
+const no=n=>n>100?'D'+(n-100):'#'+n;
 const app=document.getElementById('app'),app2=document.getElementById('app2'),dlg=document.getElementById('dlg'),$=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const today=()=>C.dayOf(new Date()),DAY=/^\d{4}-\d\d-\d\d$/,ROUND=10;
 const POS={名:'名詞 noun',動:'動詞 verb',形:'形容詞 adjective',副:'副詞 adverb',句:'句 phrase'};
-const STEPS=[['w','ことば','Words'],['s','まとめ','Summary'],['v','動画','Video'],['q','クイズ','Quiz'],['t','考える','Think']],MUST=['w','s','v'],EXTRA={q:1,t:1}; // クイズと考えるは、おまけ（やらなくても 1 話おわり）
+const STEPS=[['w','ことば','Words'],['s','まとめ','Summary'],['v','動画','Video'],['q','クイズ','Quiz'],['t','考える','Think']],GSTEPS=[['w','ことば','Words'],['s','理論','Theory'],['v','賛成と反対','Both sides'],['q','クイズ','Quiz'],['t','考える','Think']],stepsOf=n=>n>100?GSTEPS:STEPS,MUST=['w','s','v'],EXTRA={q:1,t:1}; // クイズと考えるは、おまけ（やらなくても 1 話おわり）
 
 /* ── 記録 ── */
 const BASE={otona:1}; // 使う人は 1 人（12/27 に切りかえを外した）
@@ -14,7 +15,7 @@ function fix(d){d=obj(d);const o={cur:'otona',u:{...obj(d.u)}}; // 前の版の�
   for(const k in BASE){const u=obj(obj(d.u)[k]),st={},log={},step={},es={};
     for(const i in obj(u.st)){const s=u.st[i];if(BY[i]&&s&&C.STEP[s.b]&&DAY.test(s.due))st[i]=s}
     for(const t in obj(u.log))if(DAY.test(t)&&Array.isArray(u.log[t]))log[t]=u.log[t].filter(Array.isArray);
-    for(const e of LIVE){const p=obj(obj(u.step)[e.n]),q={};for(const [s] of STEPS)if(DAY.test(p[s]))q[s]=p[s];if(Object.keys(q).length)step[e.n]=q;
+    for(const e of LIVE.concat(GL)){const p=obj(obj(u.step)[e.n]),q={};for(const [s] of STEPS)if(DAY.test(p[s]))q[s]=p[s];if(Object.keys(q).length)step[e.n]=q;
       const w=obj(obj(u.es)[e.n]);if(w.en||w.ja)es[e.n]={en:String(w.en||''),ja:String(w.ja||''),d:DAY.test(w.d)?w.d:today()}}
     o.u[k]={learn:['en','ja','both'].includes(u.learn)?u.learn:'both',ruby:u.ruby!==false,snd:u.snd!==false,view:['both','en','ja'].includes(u.view)?u.view:'both',st,log,step,es}}
   return o}
@@ -49,6 +50,8 @@ const doneDay=n=>{const p=stepOf(n);return MUST.every(s=>p[s])?MUST.map(s=>p[s])
 const did=(n,s)=>{if(!stepOf(n)[s])save(u=>{(u.step[n]=u.step[n]||{})[s]=today()})};
 let V=null,S=null; // V＝見ている回、S＝クイズ
 
+const item=(e,t)=>{const p=stepOf(e.n),d=e.w&&doneDay(e.n),c=STEPS.filter(([s])=>p[s]).length,x=`<b class="n">${t}</b><span class="x"><span lang="en">${esc(e.en)}</span><small class="ja">${J(e.ja)}${e.c?'　<span class="tag">見る前に注意 See note</span>':''}</small></span>`;
+    return `<li>${e.w?`<button data-a="open" data-k="${e.n}">${x}<span class="m ${d?'d':''}">${d?'✓ '+md(d):c?`${c}／5`:'まだ new'}</span></button>`:`<div class="off">${x}<span class="m">準備中 soon</span></div>`}</li>`};
 function home(){flush();V=S=null;D=load();const u=me(),t=today(),nx=LIVE.find(e=>!doneDay(e.n)),td=LIVE.filter(e=>doneDay(e.n)===t),due=C.due(Q,u.st,u.learn,t).length;
   const card=nx?`<p class="no">${td.length?two('次の1話','Next episode'):two('今日の1話','Today’s episode')}　#${nx.n}</p><p class="t" lang="en">${esc(nx.en)}</p><p class="ja">${J(nx.ja)}</p>
     <p class="sub" style="margin:6px 0 12px">${STEPS.map(([s,j])=>(stepOf(nx.n)[s]?'✓':'・')+j+(EXTRA[s]?'（おまけ）':'')).join('　')}</p>
@@ -64,35 +67,36 @@ function home(){flush();V=S=null;D=load();const u=me(),t=today(),nx=LIVE.find(e=
    <div><span>${two('学ぶ言葉','I’m learning')}</span><span class="seg">${[['en','英語','English'],['ja','日本語','Japanese'],['both','両方','Both']].map(([k,j,e])=>`<button data-a="learn" data-k="${k}" aria-pressed="${k===u.learn}">${two(j,e)}</button>`).join('')}</span></div>
    <div><span>${two('ふりがな','Furigana')}</span><span class="seg"><button data-a="ruby" data-k="1" aria-pressed="${u.ruby}">${two('あり','On')}</button><button data-a="ruby" data-k="0" aria-pressed="${!u.ruby}">${two('なし','Off')}</button></span></div>
    <div><span>${two('クイズの英語の音','Quiz sound')}</span><span class="seg"><button data-a="snd" data-k="1" aria-pressed="${u.snd}">${two('あり','On')}</button><button data-a="snd" data-k="0" aria-pressed="${!u.snd}">${two('なし','Off')}</button></span></div></div>
-  <h2>${two('46話の一覧','All 46 episodes')}</h2><ul class="eps">${E.map(e=>{const p=stepOf(e.n),d=e.w&&doneDay(e.n),c=STEPS.filter(([s])=>p[s]).length,x=`<b class="n">${e.n}</b><span class="x"><span lang="en">${esc(e.en)}</span><small class="ja">${J(e.ja)}${e.c?'　<span class="tag">見る前に注意 See note</span>':''}</small></span>`;
-    return `<li>${e.w?`<button data-a="open" data-k="${e.n}">${x}<span class="m ${d?'d':''}">${d?'✓ '+md(d):c?`${c}／5`:'まだ new'}</span></button>`:`<div class="off">${x}<span class="m">準備中 soon</span></div>`}</li>`}).join('')}</ul>
+  <h2>${two('46話の一覧','All 46 episodes')}</h2><ul class="eps">${E.map(e=>item(e,e.n)).join('')}</ul>
+  <h2>${two('ディベートの理論 23','Debate theories')}</h2><p class="sub" style="margin-bottom:8px">議論で使う考え方です。動画はありません。好きなものから読めます。<br><span lang="en">Ideas to use in debate. No videos. Start with any topic.</span></p>
+  <ul class="eps" id="gl">${G.map(e=>item(e,no(e.n))).join('')}</ul>
   <div class="rows"><button class="go sec" data-a="hist">${two('毎日の記録','My record')}</button><button class="go sec" data-a="weak">${two('まちがえた問題','My mistakes')}</button></div>
-  <div class="foot"><p>「Crash Course Philosophy」を見ながら使う、個人が作った学習用アプリです。Crash Course の公式のアプリではありません。動画は、公式の YouTube をそのまま表示しています。まとめ・例文・クイズは、このアプリのために書いたものです。</p>
-  <p lang="en">A personal study app to use along with Crash Course Philosophy. It is not an official Crash Course app. Videos are shown from the official YouTube channel. The summaries, example sentences, and quizzes were written for this app.</p>
+  <div class="foot"><p>「Crash Course Philosophy」を見ながら使う、個人が作った学習用アプリです。Crash Course の公式のアプリではありません。動画は、公式の YouTube をそのまま表示しています。まとめ・例文・クイズは、このアプリのために書いたものです。「ディベートの理論」は、Crash Course とは別の教材です。</p>
+  <p lang="en">A personal study app to use along with Crash Course Philosophy. It is not an official Crash Course app. Videos are shown from the official YouTube channel. The summaries, example sentences, and quizzes were written for this app. “Debate theories” is separate material, not part of Crash Course.</p>
   <p><a href="https://thecrashcourse.com/topic/philosophy/" target="_blank" rel="noopener">公式ページ Official page</a>　© Crash Course</p></div>`)}
 
 /* ── 1 話分 ── */
 function open(n,s){flush();S=null;D=load();const p=stepOf(n);V={n,s:s||(STEPS.find(([k])=>!p[k])||['w'])[0]};page()}
 function page(){const e=EP(V.n),p=stepOf(V.n);
-  const head=`<div class="top"><button class="nav" data-a="home">← ${two('一覧','Home')}</button><span class="sub">#${e.n}</span></div><h1 lang="en" style="font-size:24px">${esc(e.en)}</h1><p class="ja sub">${J(e.ja)}</p>
-  <div class="steps">${STEPS.map(([k,j,en],i)=>`<button data-a="step" data-k="${k}" aria-pressed="${k===V.s}" class="${p[k]?'d':''}">${p[k]?'✓':EXTRA[k]?'':i+1} ${j}<small lang="en">${EXTRA[k]?'おまけ extra':en}</small></button>`).join('')}</div>`;
+  const head=`<div class="top"><button class="nav" data-a="home">← ${two('一覧','Home')}</button><span class="sub">${no(e.n)}</span></div><h1 lang="en" style="font-size:24px">${esc(e.en)}</h1><p class="ja sub">${J(e.ja)}</p>
+  <div class="steps">${stepsOf(e.n).map(([k,j,en],i)=>`<button data-a="step" data-k="${k}" aria-pressed="${k===V.s}" class="${p[k]?'d':''}">${p[k]?'✓':EXTRA[k]?'':i+1} ${j}<small lang="en">${EXTRA[k]?'おまけ extra':en}</small></button>`).join('')}</div>`;
   const chui=e.c?`<div class="warn chui"><p class="ja"><b>${two('見る前に','Before you watch')}</b>　${J(e.c[1])}</p><p class="sub" lang="en">${esc(e.c[0])}</p>${/:/.test(e.c[2])&&V.s==='v'?`<button class="nav" data-a="from" data-k="${e.c[2]}">▶ ${two(e.c[2]+' から見る','Start at '+e.c[2])}</button>`:''}</div>`:'';
-  if(V.s==='v')show(head+chui,video(e),noEmbed(e)?0:V.n);else show(head+(V.s==='w'||V.s==='s'?chui:'')+({w:words,s:summary,q:quizTop,t:think}[V.s])(e));if(V.s==='t')wire()}
+  if(V.s==='v'&&e.n<101)show(head+chui,video(e),noEmbed(e)?0:V.n);else show(head+(V.s==='w'||V.s==='s'?chui:'')+({w:words,s:e.n>100?theory:summary,v:sides,q:quizTop,t:think}[V.s])(e));if(V.s==='t')wire()}
 const nextBtn=(s,j,e)=>`<div class="stick"><button class="go" data-a="fin" data-k="${s}">${two(j,e)}</button></div>`;
 function words(e){const l=me().learn,en=l!=='ja',ja=l!=='en';
-  const W=e.w.map((x,i)=>`<div class="card"><div class="hd"><span class="wd" lang="en">${esc(x.w)}</span><button class="sp" data-a="snd1" data-k="${e.n}w${i}" aria-label="${esc(x.w)} の発音">🔊</button><span class="ip">/${x.ip}/</span><span class="tm">🎬 ${x.at}</span></div>
+  const W=e.w.map((x,i)=>`<div class="card"><div class="hd"><span class="wd" lang="en">${esc(x.w)}</span><button class="sp" data-a="snd1" data-k="${e.n}w${i}" aria-label="${esc(x.w)} の発音">🔊</button><span class="ip">/${x.ip}/</span>${x.at?`<span class="tm">🎬 ${x.at}</span>`:''}</div>
    <p class="sn" lang="en">${esc(x.e)} <button class="sp" style="width:38px;height:38px;font-size:15px" data-a="snd1" data-k="${e.n}e${i}" aria-label="例文を聞く">🔊</button></p>
    <button class="op" data-a="mean">${two('意味を見る','Show meaning')}</button>
    <div class="mean" hidden><p class="ja"><span class="tag">${POS[x.p]}</span><span class="big">${J(x.m)}</span></p><p lang="en">${esc(x.d)}</p><p class="ja">${J(x.j)}</p><p class="ja"><b>覚える Tips</b>　${J(x.t)}</p></div></div>`).join('');
   const K=e.j.map(x=>`<div class="card"><div class="hd"><span class="wd" lang="ja">${jw(x)}</span><span class="ip">${x.y}・${x.r}</span></div><p class="sn ja" lang="ja">${J(x.e)}</p>
    <button class="op" data-a="mean">Show meaning<small style="margin-left:6px;font-weight:500">意味を見る</small></button><div class="mean" hidden>${jm(x)}</div></div>`).join('');
-  return `<p class="sub">動画に出てくる、むずかしい言葉です。文を読んで意味を考えてから、「意味を見る」を押してください。<br><span lang="en">Read the sentence, guess the meaning, and then check it.</span></p>
+  return `<p class="sub">${e.n>100?'このトピックの':'動画に出てくる、'}むずかしい言葉です。文を読んで意味を考えてから、「意味を見る」を押してください。<br><span lang="en">Read the sentence, guess the meaning, and then check it.</span></p>
   <button class="lk" style="margin:0 0 6px" data-a="allmean">全部の意味を見る Show all</button>
-  ${en?`<h2>${two('英語の言葉','English words')}　${e.w.length}</h2><p class="sub" style="margin-bottom:8px">🎬 は、動画に出てくる時間です。例文は、このアプリのために書きました。</p>${W}`:''}
-  ${ja?`<h2>${two('日本語の言葉','Japanese words')}　${e.j.length}</h2><p class="sub" style="margin-bottom:8px" lang="en">These words are in the Japanese summary. Read them aloud.</p>${K}`:''}
-  ${nextBtn('w','つぎへ：まとめ','Next: Summary')}`}
+  ${en?`<h2>${two('英語の言葉','English words')}　${e.w.length}</h2><p class="sub" style="margin-bottom:8px">${e.n>100?'':'🎬 は、動画に出てくる時間です。'}例文は、このアプリのために書きました。</p>${W}`:''}
+  ${ja?`<h2>${two('日本語の言葉','Japanese words')}　${e.j.length}</h2><p class="sub" style="margin-bottom:8px" lang="en">These words are in the Japanese text. Read them aloud.</p>${K}`:''}
+  ${e.n>100?nextBtn('w','つぎへ：理論','Next: Theory'):nextBtn('w','つぎへ：まとめ','Next: Summary')}`}
 const jm=x=>`<p class="big" lang="en">${esc(x.m)}</p><p lang="en">${esc(x.d)}</p><p lang="en">${esc(x.j)}</p><p class="ja"><span class="tag">やさしい日本語</span>${J(x.dj)}</p>`;
-const lines=(l,c,n)=>l.map((x,i)=>`<div class="ln"><button class="sp" data-a="line" data-k="${c}${i}" aria-label="英語を聞く">🔊</button><div><p class="en" lang="en">${esc(x[0])}</p><p class="ja">${J(x[1],n)}</p></div></div>`).join('');
+const lines=(l,c,n)=>l.map((x,i)=>`${(x[2]||[]).map(([k,a,b])=>`<h${k+1}>${J(b)}<small lang="en">${esc(a)}</small></h${k+1}>`).join('')}<div class="ln"><button class="sp" data-a="line" data-k="${c}${i}" aria-label="英語を聞く">🔊</button><div><p class="en" lang="en">${esc(x[0])}</p><p class="ja">${J(x[1],n)}</p></div></div>`).join('');
 function summary(e){const v=me().view;
   return `<p class="sub">動画の流れにそって、自分の言葉で書いたまとめです。動画のセリフそのものではありません。日本語は、声に出して読んでみましょう。<br><span lang="en">This summary follows the video in our own words. It is not the script. Try reading the Japanese aloud. Tap a dotted word for help.</span></p>
   <div class="seg" style="margin:12px 0">${[['both','両方','Both'],['en','英語だけ','English'],['ja','日本語だけ','Japanese']].map(([k,j,x])=>`<button data-a="view" data-k="${k}" aria-pressed="${k===v}">${two(j,x)}</button>`).join('')}</div>
@@ -101,6 +105,18 @@ function summary(e){const v=me().view;
   <button class="nav" id="all" data-a="all">🔊 ${two('英語を通して聞く','Play all')}</button>
   <div class="box" id="sum">${lines(e.s,'s',e.n)}</div></div>
   ${nextBtn('s','つぎへ：動画','Next: Video')}`}
+const views=()=>`<div class="seg" style="margin:12px 0">${[['both','両方','Both'],['en','英語だけ','English'],['ja','日本語だけ','Japanese']].map(([k,j,x])=>`<button data-a="view" data-k="${k}" aria-pressed="${k===me().view}">${two(j,x)}</button>`).join('')}</div>`;
+const wrap=h=>`<div class="${me().view==='both'?'':'only-'+me().view}" id="wrap">${h}</div>`;
+function theory(e){return `<p class="sub">日本語は、声に出して読んでみましょう。点線の言葉を押すと、説明が出ます。<br><span lang="en">Try reading the Japanese aloud. Tap a dotted word for help.</span></p>${views()}
+  <button class="nav" id="all" data-a="all">🔊 ${two('英語を通して聞く','Play all')}</button>
+  ${wrap(`<div class="box th">${lines(e.s,'s',e.n)}</div>`)}
+  ${e.rel.length?`<h2>${two('つながる動画の回','Related episodes')}</h2><div class="rows">${e.rel.map(n=>`<button class="go sec" data-a="open" data-k="${n}">#${n} <span lang="en">${esc(EP(n).en)}</span></button>`).join('')}</div>`:''}
+  ${nextBtn('s','つぎへ：賛成と反対','Next: Both sides')}`}
+function sides(e){return `<p class="sub">賛成と反対の両方の理由を読んで、自分ならどう言うかを考えましょう。例は、2026年12月の時点のものです。<br><span lang="en">Read the reasons on both sides. The example is as of December 2026.</span></p>${views()}
+  ${wrap(`<div class="box th">${lines(e.vs,'v',e.n)}</div>`)}
+  <p class="sub">資料 Sources：${e.ref.map(x=>`<a href="${x[1]}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join('、')}</p>
+  ${e.note?`<div class="note"><h2>${two('おぎない','Notes')}</h2><ul>${e.note.map(x=>`<li><p class="ja">${J(x[1])}</p><p class="sub" lang="en">${esc(x[0])}</p></li>`).join('')}</ul></div>`:''}
+  ${nextBtn('v','読みおわった','I read it')}`}
 const yt=(e,s)=>`https://www.youtube.com/watch?v=${e.v}${s?'&t='+s+'s':''}`;
 // 動画の枠は 1 つだけ作って使い回す（作り直すと黒くなることがあった）。回をかえるときは YouTube の正式な命令で入れかえる
 const YT={o:'https://www.youtube-nocookie.com',f:null,v:'',ready:false,want:null};
@@ -126,7 +142,7 @@ function video(e){const file=location.protocol==='file:';
   <p class="sub">調べた資料 Sources（英語）：${e.ref.map(x=>`<a href="${x[1]}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join('、')}</p></div>
   ${nextBtn('v','見おわった','I watched it')}`}
 function quizTop(e){const f=C.fresh(Q,me().st,me().learn,e.n),n=Math.min(ROUND,f.length);
-  return `<div class="box"><p>${f.length?`内容と言葉の4択です。残り <b>${f.length}</b>問。${f.length>ROUND?`1回 ${ROUND}問ずつ進みます。`:''}<br><span class="sub" lang="en">Questions about the video and the words. ${f.length} left.</span>`:`この回の問題は、全部答えました。これからは「復習」に、日をあけて出ます。<br><span class="sub" lang="en">You have answered all of them. They will come back in Review.</span>`}</p>
+  return `<div class="box"><p>${f.length?`内容と言葉の4択です。残り <b>${f.length}</b>問。${f.length>ROUND?`1回 ${ROUND}問ずつ進みます。`:''}<br><span class="sub" lang="en">Questions about the content and the words. ${f.length} left.</span>`:`この回の問題は、全部答えました。これからは「復習」に、日をあけて出ます。<br><span class="sub" lang="en">You have answered all of them. They will come back in Review.</span>`}</p>
   <p class="sub" style="margin-top:8px">まちがえた問題は、すぐあとと翌日に、また出ます。正解した問題は、7日後・14日後・30日後…と、間をあけて出ます。<br><span lang="en">Mistakes come back soon and again tomorrow. Correct answers come back after 7, 14, 30 days, and so on.</span></p></div>
   ${f.length?`<button class="go" data-a="quiz">${two(`${n}問 はじめる`,'Start')}</button>`:nextBtn('q','つぎへ：考える','Next: Think')}`}
 function think(e){const w=me().es[e.n]||{en:'',ja:''};
@@ -145,8 +161,8 @@ addEventListener('pagehide',flush);document.addEventListener('visibilitychange',
 function fin(s){flush();did(V.n,s);const i=STEPS.findIndex(x=>x[0]===s);if(s==='t'||s==='v')return doneV(s);V.s=STEPS[i+1][0];page()}
 
 // 動画まで見たら 1 話おわり。クイズと考えるは、やりたいときだけ
-function doneV(s){if(s==='t')return home();const n=V.n;show(back('一覧','Home','home')+`<h1>${two(doneDay(n)?`#${n} 今日の1話、おわり`:`#${n} 動画を見ました`,'Well done')}</h1>
-  ${doneDay(n)?'':'<p class="box">ことばとまとめも見ると、1話おわりになります。<br><span lang="en">Finish Words and Summary to complete this episode.</span></p>'}
+function doneV(s){if(s==='t')return home();const n=V.n;show(back('一覧','Home','home')+`<h1>${two(doneDay(n)?n>100?`${no(n)} おわり`:`#${n} 今日の1話、おわり`:n>100?`${no(n)} 賛成と反対を読みました`:`#${n} 動画を見ました`,'Well done')}</h1>
+  ${doneDay(n)?'':'<p class="box">ことばと'+(n>100?'理論':'まとめ')+'も見ると、おわりになります。<br><span lang="en">Finish the first two steps to complete it.</span></p>'}
   <h2>${two('おまけ','Extra')}</h2><p class="sub">やりたいときだけで、だいじょうぶです。<span lang="en"> Only if you feel like it.</span></p>
   <div class="rows"><button class="go sec" data-a="step" data-k="q">${two('クイズ','Quiz')}</button><button class="go sec" data-a="step" data-k="t">${two('考える','Think')}</button></div><button class="go" data-a="home">${two('今日はここまで','Done for today')}</button>`)}
 
@@ -162,7 +178,7 @@ function ask(){
   const h=q.k==='q'?`<p class="en" lang="en">${esc(x.q)}</p><p class="ja">${J(x.qj)}</p>`
    :q.k==='w'?`<p class="sub">この言葉の意味は？ What does this word mean?</p><p class="wd" lang="en">${esc(x.w)}</p><p lang="en" style="font-size:19px">${esc(x.e)}</p>`
    :`<p class="sub" lang="en">What does this Japanese word mean? この言葉の意味は？</p><p class="wd" lang="ja">${jw(x)}</p><p class="ja" lang="ja" style="font-size:19px">${J(x.e)}</p>`;
-  show(`<div class="top"><button class="nav" data-a="quit">${two('やめる','Quit')}</button><b>${it.again?two('もう一度','Again'):`${S.done+1}／${S.total}`}</b><span class="sub" style="margin-left:auto">#${q.n}</span></div>
+  show(`<div class="top"><button class="nav" data-a="quit">${two('やめる','Quit')}</button><b>${it.again?two('もう一度','Again'):`${S.done+1}／${S.total}`}</b><span class="sub" style="margin-left:auto">${no(q.n)}</span></div>
   <div class="prog"><i style="width:${S.done/S.total*100}%"></i></div><div class="ask">${h}</div>
   <div class="opts ${q.k==='q'?'long':''}">${S.ord.map((o,i)=>`<button data-a="ans" data-k="${o}"><i>${i+1}</i>${opt(S.o[o])}</button>`).join('')}</div>
   <div id="res"><button class="lk" data-a="ans" data-k="-1">わからない I don’t know</button></div>`);
@@ -189,7 +205,7 @@ function luck(){const it=S.cur;save(u=>{u.st[it.q.i]=C.next(it.prev,false,it.day
 function slip(){const it=S.cur;save(u=>{if(it.prev)u.st[it.q.i]=it.prev;else delete u.st[it.q.i];const [l,i]=lastLog(u,it);if(i>=0)l.splice(i,1);if(!l.length)delete u.log[it.day]},S.who);
   S.list=S.list.filter((x,i)=>i<=S.at||x.q!==it.q);S.ng=S.ng.filter(x=>x!==it.q);S.done--;put({q:it.q});S.at++;ask()}
 const name=q=>q.k==='q'?q.x.q:q.x.w;
-const row=(q,m,sub)=>`<div class="card"><div class="hd">${m||''}<b lang="${q.k==='j'?'ja':'en'}" style="font-size:19px">${q.k==='j'?jw(q.x):esc(name(q))}</b><span class="tm">#${q.n}</span></div><p class="ja">${q.k==='q'?opt(q.x.o[0]):J(q.x.m)}</p>${sub?`<p class="sub">${sub}</p>`:''}</div>`;
+const row=(q,m,sub)=>`<div class="card"><div class="hd">${m||''}<b lang="${q.k==='j'?'ja':'en'}" style="font-size:19px">${q.k==='j'?jw(q.x):esc(name(q))}</b><span class="tm">${no(q.n)}</span></div><p class="ja">${q.k==='q'?opt(q.x.o[0]):J(q.x.m)}</p>${sub?`<p class="sub">${sub}</p>`:''}</div>`;
 function end(){const s=S;S=null;let left=0,done=false;
   if(s.from){left=C.fresh(Q,me().st,me().learn,s.from).length;if(!left){did(s.from,'q');done=true}}
   show(`<h1>${two('おわり','Finished')}</h1><div class="box"><p style="font-size:22px">${s.total}問のうち <b style="font-size:32px;color:var(--main)">${s.ok}</b>問 正解</p><p class="sub" lang="en">${s.ok} of ${s.total} correct</p></div>
@@ -198,23 +214,23 @@ function end(){const s=S;S=null;let left=0,done=false;
 
 /* ── 記録を見る ── */
 function days(u){const o={};const g=d=>o[d]=o[d]||{st:[],q:0,ok:0};
-  for(const n in u.step)for(const [s,j] of STEPS)if(u.step[n][s])g(u.step[n][s]).st.push([+n,j]);
+  for(const n in u.step)for(const [s,j] of stepsOf(+n))if(u.step[n][s])g(u.step[n][s]).st.push([+n,j]);
   for(const d in u.log)for(const x of u.log[d])if(BY[x[0]]){const r=g(d);r.q++;if(x[1])r.ok++}
   return Object.entries(o).sort((a,b)=>a[0]<b[0]?1:-1)}
-const stTxt=l=>{const m={};l.forEach(([n,j])=>(m[n]=m[n]||[]).push(j));return Object.entries(m).map(([n,a])=>`#${n} ${a.join('・')}`).join(' ／ ')};
+const stTxt=l=>{const m={};l.forEach(([n,j])=>(m[n]=m[n]||[]).push(j));return Object.entries(m).map(([n,a])=>`${no(+n)} ${a.join('・')}`).join(' ／ ')};
 function hist(){const u=me(),l=days(u),w=Object.entries(u.es);
   show(back('もどる','Back','home')+`<h1>${two('毎日の記録','My record')}</h1><p class="sub">${l.length}日分</p>
   ${l.length?`<table><tr><th>日 Date</th><th>やったこと Steps</th><th>クイズ Quiz</th></tr>${l.map(([d,r])=>`<tr><td>${md(d)}</td><td>${stTxt(r.st)||'復習など'}</td><td>${r.q?`${r.q}問中 ${r.ok}問 正解`:'—'}</td></tr>`).join('')}</table>`:'<div class="box">まだ記録がありません。No record yet.</div>'}
-  <h2>${two('書いた意見','What I wrote')}</h2>${w.length?w.map(([n,x])=>`<div class="card"><div class="hd"><b>#${n}</b><span class="tm">${md(x.d)}</span></div><p class="sub" lang="en">${esc(EP(n).t[0][0])}</p>${x.en?`<p lang="en" style="white-space:pre-wrap;margin-top:6px">${esc(x.en)}</p>`:''}${x.ja?`<p style="white-space:pre-wrap;margin-top:6px">${esc(x.ja)}</p>`:''}</div>`).join(''):'<div class="box">まだありません。Nothing yet.</div>'}
+  <h2>${two('書いた意見','What I wrote')}</h2>${w.length?w.map(([n,x])=>`<div class="card"><div class="hd"><b>${no(+n)}</b><span class="tm">${md(x.d)}</span></div><p class="sub" lang="en">${esc(EP(n).t[0][0])}</p>${x.en?`<p lang="en" style="white-space:pre-wrap;margin-top:6px">${esc(x.en)}</p>`:''}${x.ja?`<p style="white-space:pre-wrap;margin-top:6px">${esc(x.ja)}</p>`:''}</div>`).join(''):'<div class="box">まだありません。Nothing yet.</div>'}
   <h2>${two('記録をファイルに出す','Export')}</h2><p class="sub">記録は、この機械のこのブラウザの中だけにあります。ときどきファイルに出しておくと安心です。</p>
-  <div class="rows"><button class="go sec" data-a="csv">${two('エクセル用','CSV')}</button><button class="go sec" data-a="backup">${two('2人分を保存','Backup')}</button><button class="go sec" data-a="restore">${two('ファイルからもどす','Restore')}</button></div><input type="file" id="rf" accept=".json,application/json" hidden>`);
+  <div class="rows"><button class="go sec" data-a="csv">${two('エクセル用','CSV')}</button><button class="go sec" data-a="backup">${two('全部を保存','Backup')}</button><button class="go sec" data-a="restore">${two('ファイルからもどす','Restore')}</button></div><input type="file" id="rf" accept=".json,application/json" hidden>`);
   $('#rf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)f.text().then(t=>{let d;try{d=JSON.parse(t)}catch(x){}if(!d||d.app!==KEY)return alert('このアプリの記録のファイルではありません。');
-    if(confirm('今の2人分の記録を消して、ファイルの記録と入れかえます。よいですか。')){save((u,all)=>Object.assign(all,fix(d.data)));home()}})}}
+    if(confirm('今の記録を消して、ファイルの記録と入れかえます。よいですか。')){save((u,all)=>Object.assign(all,fix(d.data)));home()}})}}
 function weak(){const u=me(),a=Q.filter(q=>u.st[q.i]&&u.st[q.i].x>0).sort((p,q)=>u.st[p.i].b-u.st[q.i].b||u.st[q.i].x-u.st[p.i].x);
   show(back('もどる','Back','home')+`<h1>${two('まちがえた問題','My mistakes')}</h1><p class="sub" style="margin-bottom:10px">${a.length}問</p>${a.map(q=>{const s=u.st[q.i];return row(q,'',`${s.n}回中 まちがい ${s.x}回　次は ${md(s.due)}${s.b>=C.MASTER?'　おぼえた':''}`)}).join('')||'<div class="box">まだありません。Nothing yet.</div>'}`)}
 function file(n,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-function csv(){const u=me(),r=[['日','回','種類','問題','正解','選んだ答え']];for(const d of Object.keys(u.log).sort())for(const x of u.log[d]){const q=BY[x[0]];if(q)r.push([d,q.n,{q:'内容',w:'英語の言葉',j:'日本語の言葉'}[q.k],name(q),x[1]?'○':'×',x[2]])}
-  for(const n in u.es)r.push([u.es[n].d,n,'意見',EP(n).t[0][0],'',[u.es[n].en,u.es[n].ja].filter(Boolean).join('\n')]);
+function csv(){const u=me(),r=[['日','回','種類','問題','正解','選んだ答え']];for(const d of Object.keys(u.log).sort())for(const x of u.log[d]){const q=BY[x[0]];if(q)r.push([d,no(q.n),{q:'内容',w:'英語の言葉',j:'日本語の言葉'}[q.k],name(q),x[1]?'○':'×',x[2]])}
+  for(const n in u.es)r.push([u.es[n].d,no(+n),'意見',EP(n).t[0][0],'',[u.es[n].en,u.es[n].ja].filter(Boolean).join('\n')]);
   return '\ufeff'+r.map(x=>x.map(C.csvCell).join(',')).join('\r\n')+'\r\n'}
 
 /* ── ボタン ── */
