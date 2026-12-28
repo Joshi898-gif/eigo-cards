@@ -56,8 +56,8 @@ let only='',lvl=null;const LEVELED=['c','a','g','k','y','w','m'],EN='cag',short=
 const APPS=[['{英語|えいご}','#2A5DA8',[['c','{英単語|えいたんご}メモリーカード'],['a','4{択|たく} {英文|えいぶん}'],['g','4{択|たく} {英文法|えいぶんぽう}']]],['{漢字|かんじ}','#B0471F',[['k','メモリーカード'],['y','{読|よ}み'],['w','{書|か}き'],['m','{算数|さんすう}の {言葉|ことば}']]],['{哲学|てつがく}','#7A5A12',[['p','']]]];
 const nameOf=g=>{for(const [t,,l] of APPS)for(const [k,s] of l)if(k===g)return 'kyw'.includes(g)?t+' '+s:s||t;return ''};
 /* ── 毎日の最低限 ── 本人（12/28）「毎日、勉強させたいので、毎日の最低限のノルマを作って、まだ未達の場合、教えてあげるように見せて。哲学は省く」
-   英語・漢字・算数を 10 問ずつ（NORMA の数を変えれば変わる）。もう一度も数える（10 問で 1 回と同じ数え方）。算数は 算数ノートと九九ノートの記録を読むだけで、書かない */
-const NORMA=[['{英語|えいご}','cag',10],['{漢字|かんじ}','kywm',10],['{算数|さんすう}','s',10],['{暗算|あんざん}','z',10]]; // 暗算（四則計算）は 12/28 本人「毎日やって、暗算を得意にしたい。中学生向け」
+   回数は本人の案（12/28「毎日の回数の案で行きます。無理そうなら、変更します」）：英単語 5・4択 3（英文と英文法を合わせて）・漢字カード 10・読み 10・書き 3。1 回＝10 問。KAISU の数を変えれば変わる。算数の言葉は数えない。算数と暗算は、本人が口頭で伝える（12/28「九九と暗算は口頭」）ので、画面に回数を出さず（KUCHI）、10 問で ✓。もう一度も数える（10 問で 1 回と同じ数え方）。算数は 算数ノートと九九ノートの記録を読むだけで、書かない */
+const KAISU={cag:[['c',5],['ag',3]],kywm:[['k',10],['y',10],['w',3]],s:[['sq',1]],z:[['z',1]]},KUCHI='sz',NORMA=[['{英語|えいご}','cag'],['{漢字|かんじ}','kywm'],['{算数|さんすう}','s'],['{暗算|あんざん}','z']]; // 暗算（四則計算）は 12/28 本人「毎日やって、暗算を得意にしたい。中学生向け」
 const yomu=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}},arr=x=>Array.isArray(x)?x:[];
 function sansuBy(dore=0){ // dore：0＝両方　1＝算数ノートだけ　2＝九九ノートだけ
   const o={},add=(d,n)=>{if(isDay(d)&&n>0)o[d]=(o[d]||0)+n};
@@ -65,23 +65,27 @@ function sansuBy(dore=0){ // dore：0＝両方　1＝算数ノートだけ　2�
   if(dore!==1)for(const x of arr(yomu('kuku-v1').r))if(x)add(x.d,+x.n);return o}
 /* 暗算（イーリン_暗算）の記録も読むだけ。終わった回の問題数 */
 const anzanN=t=>arr(yomu('anzan-v1').r).reduce((s,x)=>s+(x&&x.d===t&&+x.n>0?+x.n:0),0);
-const norma=(t,S=sansuBy())=>NORMA.map(([na,g,n])=>{const c=g==='z'?anzanN(t):g==='s'?S[t]||0:[...g].reduce((s,x)=>s+cntOf(D.u.log[t],x),0);return {na,g,n,c,ok:c>=n,ato:Math.max(0,n-c)}});
+const monN=(k,t,S)=>k==='z'?anzanN(t):k==='sq'?(S||sansuBy())[t]||0:[...k].reduce((s,x)=>s+cntOf(D.u.log[t],x),0);
+/* c：できた問題数（決めた数まで）　ato：あと何回 */
+const norma=(t,S=sansuBy())=>NORMA.map(([na,g])=>{const l=KAISU[g].map(([k,n])=>[monN(k,t,S),n]),c=l.reduce((s,[m,n])=>s+Math.min(m,n*SET),0),n=l.reduce((s,x)=>s+x[1]*SET,0);return {na,g,n,c,ok:c>=n,ato:l.reduce((s,[m,k])=>s+Math.max(0,k-Math.floor(m/SET)),0)}});
 /* 本人（12/28）「ノルマは大項目だけまず表示…タップすることによって、より詳細なページに」「今日はこの4つをしようだと、これだけやればいいように見える」「月火水木金土日は必要ない」「面積を小さく」 */
 const KANARAZU='かならず すること（{最低限|さいていげん}）',DEKITA='{最低限|さいていげん}は できました';
-const atoH=x=>R(x.ok?'できた':`あと <${x.ato}>{問|もん}`).replace('&lt;','<strong>').replace('&gt;','</strong>');
+const atoH=x=>R(x.ok?'できた':KUCHI.includes(x.g)?'まだ':`あと <${x.ato}>{回|かい}`).replace('&lt;','<strong>').replace('&gt;','</strong>');
 /* はじめの画面：大項目だけ。数は出さない（12/28 本人「あと10問とかは必要ない…終わってるか終わってないかが分かればいい」） */
 function normaH(){const z=norma(today()),all=z.every(x=>x.ok);
   return `<section class="norma${all?' owa':''}"><h2>${R(all?'✓ '+DEKITA:KANARAZU)}</h2><div>${z.map(x=>`<button data-a="norma" data-k="${x.g}" class="${x.ok?'ok':''}"><b>${R(x.na)}</b><span${x.ok?' aria-label="できた">✓':'>まだ'}</span></button>`).join('')}</div></section>`}
 /* 詳しいページ：大項目と、各アプリの今日の問題数。アプリの行を押すと、そのアプリへ */
 function normaP(g){stop();P=null;if(!broken)D=load();normaP.g=g;const z=norma(today()),all=z.every(x=>x.ok);
   show(`<div class="home"><svg viewBox="0 0 900 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${hills(land(D.u.n),900,900)}</svg><div class="inner"><button class="modoru" data-a="home">← ${R('{戻|もど}る')}</button>
-   <section class="shosai${all?' owa':''}"><h1>${R(KANARAZU)}</h1><p>${R(all?`✓ ${DEKITA}。もっと しても いいです。`:'{毎日|まいにち}、どの{科目|かもく}も 10{問|もん}は かならず します。もっと しても いいです。')}</p>
+   <section class="shosai${all?' owa':''}"><h1>${R(KANARAZU)}</h1><p>${R(all?`✓ ${DEKITA}。もっと しても いいです。`:'{毎日|まいにち}、この{回数|かいすう}は かならず します。もっと しても いいです。1{回|かい}は 10{問|もん}です。')}</p>
    ${z.map(x=>`<div class="${x.ok?'ok':''}${x.g===g?' ima':''}" data-g="${x.g}"><h2><i aria-hidden="true">${x.ok?'✓':''}</i><b>${R(x.na)}</b><u><s style="width:${Math.min(100,x.c/x.n*100)}%"></s></u><span>${atoH(x)}</span></h2>${uchi(x.g)}</div>`).join('')}</section></div></div>`,'norma');
   const e=$(`[data-g="${g}"]`);if(e&&e.getBoundingClientRect().bottom>innerHeight)e.scrollIntoView({block:'center'})}
-/* 科目の下に、各アプリで今日した問題数。本人（12/28）「ノルマのところも直して。書く（各）アプリの進捗が見えるようにしたい」。棒は 10 問でいっぱい */
+/* 科目の下に、各アプリで今日した問題数。本人（12/28）「ノルマのところも直して。書く（各）アプリの進捗が見えるようにしたい」。数は 回（10 問で 1 回）、決めた回数があるものは「できた回／決めた回」。英文と英文法は合わせて数えるので、上に合計の行を出す */
 const SOTO={s:'sansu/?e',q:'sansu/kuku/?e',z:'anzan/',r:'rika/'},UCHI={s:[['s','{小|しょう}5・{小|しょう}6'],['q','{九九|くく}']],z:[['z','{毎日|まいにち} {暗算|あんざん}']]};
 function uchi(g){const t=today(),L=D.u.log[t],l=UCHI[g]?UCHI[g].map(([k,na])=>['soto',k,na,k==='z'?anzanN(t):sansuBy(k==='s'?1:2)[t]||0]):[...g].map(k=>['go',k,APPS.flatMap(a=>a[2]).find(a=>a[0]===k)[1],cntOf(L,k)]);
-  return `<div class="uchi">${l.map(([a,k,na,c])=>`<button data-a="${a}" data-k="${k}" class="${c?'on':''}"><b>${R(na)}</b><u><s style="width:${Math.min(100,c/SET*100)}%"></s></u><span><strong>${c}</strong>${R('{問|もん}')}</span><em aria-hidden="true">›</em></button>`).join('')}</div>`}
+  const kz=(c,n)=>`${n?`<u><s style="width:${Math.min(100,c/n/SET*100)}%"></s></u>`:'<u class="nai"></u>'}<span><strong>${Math.floor(c/SET)}</strong>${n?'／'+n:''}${R('{回|かい}')}</span>`,sumi=(c,n)=>(c?'on':'')+(n&&c>=n*SET?' sumi':''),aw=!KUCHI.includes(g)&&KAISU[g].find(x=>x[0].length>1);
+  return `<div class="uchi">${l.map(([a,k,na,c])=>{const n=KUCHI.includes(g)?0:(KAISU[g].find(x=>x[0]===k)||[])[1],m=aw&&aw[0].includes(k),s=aw?monN(aw[0],t):0;
+    return `${aw&&aw[0][0]===k?`<div class="awa ${sumi(s,aw[1])}"><b>${R('4{択|たく}（{合|あ}わせて）')}</b>${kz(s,aw[1])}</div>`:''}<button data-a="${a}" data-k="${k}" class="${sumi(c,n)}${m?' naka':''}"><b>${R(na)}</b>${kz(c,n)}<em aria-hidden="true">›</em></button>`}).join('')}</div>`}
 /* 10 問おわりの画面に、まだのものを出す */
 const normaO=()=>{const a=norma(today()).filter(x=>!x.ok);return a.length?`<div class="ato"><p>${R('まだの {最低限|さいていげん}')}</p>${a.map(x=>`<button data-a="norma" data-k="${x.g}">${R(x.na)}</button>`).join('')}</div>`:`<p class="ato zen">✓ ${R(DEKITA)}</p>`};
 function home(){
@@ -305,7 +309,7 @@ function rec(k,e,open=false){
   const sw=(k,a,b)=>`<span class="sw"><button data-a="set" data-k="${k}" data-v="1" aria-pressed="${D.set[k]}">${a}</button><button data-a="set" data-k="${k}" data-v="0" aria-pressed="${!D.set[k]}">${b}</button></span>`;
   const hs=hall(),SB=sansuBy();
   show(`<main class="rec"><button class="btn" data-a="home">← 戻る</button><h2>毎日の記録</h2>
-  ${ds.length?`<div class="scroll"><table><tr><th>日付</th><th>最低限</th><th>時間</th>${[...GS].map(g=>`<th>${NAME[g]}</th>`).join('')}<th>もう一度</th><th>回数</th></tr>${ds.slice(0,31).map(t=>{const L=u.log[t];return `<tr><td>${mdw(t)}</td><td>${(n=>n===NORMA.length?'✓':`${n}／${NORMA.length}`)(norma(t,SB).filter(x=>x.ok).length)}</td><td>${Math.max(1,Math.round(L.s/60))}分</td>${[...GS].map(g=>`<td>${cell(L[g])}</td>`).join('')}<td>${[...GS].reduce((s,g)=>s+(L[g]?L[g][2]:0),0)||''}</td><td>${kaiAll(L)}回</td></tr>`}).join('')}</table></div><p><small>正解／問題数。「もう一度」は、まちがえたあとの出し直しで、正解の数には入れていません。10問（もう一度も入れて）で 1回です。哲学は、1話を見たら 1回です。「最低限」は、英語・漢字・算数・暗算を 10問ずつ。4つとも できた日は ✓ です。</small></p>`:'<p>まだ記録はありません。</p>'}
+  ${ds.length?`<div class="scroll"><table><tr><th>日付</th><th>最低限</th><th>時間</th>${[...GS].map(g=>`<th>${NAME[g]}</th>`).join('')}<th>もう一度</th><th>回数</th></tr>${ds.slice(0,31).map(t=>{const L=u.log[t];return `<tr><td>${mdw(t)}</td><td>${(n=>n===NORMA.length?'✓':`${n}／${NORMA.length}`)(norma(t,SB).filter(x=>x.ok).length)}</td><td>${Math.max(1,Math.round(L.s/60))}分</td>${[...GS].map(g=>`<td>${cell(L[g])}</td>`).join('')}<td>${[...GS].reduce((s,g)=>s+(L[g]?L[g][2]:0),0)||''}</td><td>${kaiAll(L)}回</td></tr>`}).join('')}</table></div><p><small>正解／問題数。「もう一度」は、まちがえたあとの出し直しで、正解の数には入れていません。10問（もう一度も入れて）で 1回です。哲学は、1話を見たら 1回です。「最低限」は、1日に 英単語 5回・4択 3回（英文と英文法を合わせて）・漢字メモリーカード 10回・読み 10回・書き 3回。算数と暗算は 10問ずつ。英語・漢字・算数・暗算の 4つとも できた日は ✓ です。</small></p>`:'<p>まだ記録はありません。</p>'}
   ${ds.some(t=>u.log[t].ng.length)?`<h2>まちがえたもの</h2>${ds.filter(t=>u.log[t].ng.length).slice(0,31).map((t,n)=>`<details ${n?'':'open'}><summary>${mdw(t)}　${u.log[t].ng.length}問</summary><ul>${u.log[t].ng.map(([i,c])=>`<li>${esc(label(i))}<br><small>${NAME[i[0]]}／えらんだ答え：${esc(c)}</small></li>`).join('')}</ul></details>`).join('')}`:''}
   ${offs.length?`<h2>もう出さない問題</h2><details ${open?'open':''} id="offs"><summary>${offs.length}問</summary><ul class="offs">${offs.map(i=>`<li><span>${esc(label(i))}<br><small>${NAME[i[0]]}</small></span><button class="btn" data-a="back" data-k="${esc(i)}">また出す</button></li>`).join('')}</ul></details>`:''}
   ${hs.length?`<h2>1問ずつの記録</h2><p><small>いつ、どの問題をといて、正解だったかを、${hs.length}件 残しています。下の「1問ずつの記録を表で出す」で、全部を出せます。</small></p><details><summary>新しい 50件</summary><ul>${hs.slice(-50).reverse().map(h=>`<li>${jikan(h.t)}　${h.m==='v'?'動画を見た':h.ok?'<b class="mr">○</b>':'<b class="bt">×</b>'}　${esc(label(h.i))}<br><small>${NAME[h.i[0]]} ${esc(kyu(h.i))}／${MODE[h.m]}${h.m==='v'?'':`／${h.s}秒`}${h.c?'／えらんだ答え：'+esc(h.c):''}</small></li>`).join('')}</ul></details>`:''}
