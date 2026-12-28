@@ -54,14 +54,35 @@ addEventListener('popstate',()=>{const k=show.k;if(k==='q'&&only==='p'){show.k='
 let only='',lvl=null;const LEVELED=['c','a','g','k','y','w'],EN='cag',short={a:'4{択|たく} {英文|えいぶん}',g:'4{択|たく} {英文法|えいぶんぽう}',c:'{英単語|えいたんご}',k:'{漢字|かんじ}',y:'{漢字|かんじ} {読|よ}み',w:'{漢字|かんじ} {書|か}き'},lvOf=(g,v)=>EN.includes(g)?g==='a'&&v===7?'ICU・東大':DD.EL[v]:GN[v],lvName=v=>lvOf(only,v);
 const APPS=[['{英語|えいご}','#2A5DA8',[['c','{英単語|えいたんご}メモリーカード'],['a','4{択|たく} {英文|えいぶん}'],['g','4{択|たく} {英文法|えいぶんぽう}']]],['{漢字|かんじ}','#B0471F',[['k','メモリーカード'],['y','{読|よ}み'],['w','{書|か}き']]],['{哲学|てつがく}','#7A5A12',[['p','']]]];
 const nameOf=g=>{for(const [t,,l] of APPS)for(const [k,s] of l)if(k===g)return 'kyw'.includes(g)?t+' '+s:s||t;return ''};
+/* ── 毎日の最低限 ── 本人（12/28）「毎日、勉強させたいので、毎日の最低限のノルマを作って、まだ未達の場合、教えてあげるように見せて。哲学は省く」
+   英語・漢字・算数を 10 問ずつ（NORMA の数を変えれば変わる）。もう一度も数える（10 問で 1 回と同じ数え方）。算数は 算数ノートと九九ノートの記録を読むだけで、書かない */
+const NORMA=[['{英語|えいご}','cag',10],['{漢字|かんじ}','kyw',10],['{算数|さんすう}','s',10],['{暗算|あんざん}','z',10]]; // 暗算（四則計算）は 12/28 本人「毎日やって、暗算を得意にしたい。中学生向け」
+const yomu=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}},arr=x=>Array.isArray(x)?x:[];
+function sansuBy(){const o={},add=(d,n)=>{if(isDay(d)&&n>0)o[d]=(o[d]||0)+n};
+  for(const x of arr(yomu('elim-sansu-v1').log))if(x&&'srfkmn'.includes(x.m)&&!x.sk)add(x.d,1);
+  for(const x of arr(yomu('kuku-v1').r))if(x)add(x.d,+x.n);return o}
+/* 暗算（イーリン_暗算）の記録も読むだけ。終わった回の問題数 */
+const anzanN=t=>arr(yomu('anzan-v1').r).reduce((s,x)=>s+(x&&x.d===t&&+x.n>0?+x.n:0),0);
+const norma=(t,S=sansuBy())=>NORMA.map(([na,g,n])=>{const c=g==='z'?anzanN(t):g==='s'?S[t]||0:[...g].reduce((s,x)=>s+cntOf(D.u.log[t],x),0);return {na,g,n,c,ok:c>=n,ato:Math.max(0,n-c)}});
+const konshu=()=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()-(d.getDay()+6)%7);return [...'月火水木金土日'].map(y=>{const t=C.dayOf(d);d.setDate(d.getDate()+1);return [y,t]})};
+const YOBI={月:'げつ',火:'か',水:'すい',木:'もく',金:'きん',土:'ど',日:'にち'};
+function normaH(){const S=sansuBy(),z=norma(today(),S),ato=z.filter(x=>!x.ok),t0=today();
+  return `<section class="norma${ato.length?'':' owa'}"><h2>${R(!ato.length?'{今日|きょう}の {分|ぶん}、ぜんぶ おわり！':ato.length===NORMA.length&&!z.some(x=>x.c)?'{今日|きょう}は、この 4つを しよう':`{今日|きょう}は、あと ${ato.length}つ`)}</h2>
+   ${z.map(x=>`<button data-a="norma" data-k="${x.g}" class="${x.ok?'ok':''}"><i aria-hidden="true">${x.ok?'✓':''}</i><b>${R(x.na)}</b><u><s style="width:${Math.min(100,x.c/x.n*100)}%"></s></u><span>${R(x.ok?'おわり':`あと <${x.ato}>{問|もん}`).replace('&lt;','<strong>').replace('&gt;','</strong>')}</span></button>`).join('')}
+   <ol aria-label="今週">${konshu().map(([y,t])=>{const k=norma(t,S),n=k.filter(x=>x.ok).length;return `<li class="${t===t0?'ima ':''}${n===k.length?'zen':k.some(x=>x.c)?'han':''}"><i>${n===k.length?'✓':''}</i>${R(`{${y}|${YOBI[y]}}`)}</li>`}).join('')}</ol></section>`}
+/* 10 問おわりの画面に、まだのものを出す */
+const normaO=()=>{const a=norma(today()).filter(x=>!x.ok);return a.length?`<div class="ato"><p>${R('{今日|きょう}は、あと これだけ')}</p>${a.map(x=>`<button data-a="norma" data-k="${x.g}">${R(x.na)} <strong>${x.ato}</strong>${R('{問|もん}')}</button>`).join('')}</div>`:`<p class="ato zen">✓ ${R('{今日|きょう}の {分|ぶん}、ぜんぶ おわり！')}</p>`};
+/* 押すと、その科目へ。英語・漢字は、いちばん最近したものを開く */
+function normaGo(g){if(g==='s'){location.href='sansu/?e';return}if(g==='z'){location.href='anzan/';return}const h=hall().reverse().find(x=>g.includes(x.i[0]));ACT.go(h?h.i[0]:g[0])}
 function home(){
   setTimeout(okuru,300);
   stop();P=null;if(!broken)D=load();const n=D.u.n,L=D.u.log[today()],all=kaiAll(L),kazu=g=>`<span class="kai${kaiOf(L,g)?' on':''}"><small>${R('{今日|きょう}')}</small><strong>${kaiOf(L,g)}</strong>${R('{回|かい}')}</span>`;
+  const zu=norma(today()),san=`<section class="kumi" style="--c:#2F7D5B"><h2>${R('{算数|さんすう}')}</h2><div>${[['s','{小|しょう}5・{小|しょう}6'],['z','{毎日|まいにち} {暗算|あんざん}']].map(([g,na])=>{const k=Math.floor(zu.find(x=>x.g===g).c/10);return `<button data-a="norma" data-k="${g}"><b>${R(na)}</b><span class="kai${k?' on':''}"><small>${R('{今日|きょう}')}</small><strong>${k}</strong>${R('{回|かい}')}</span></button>`}).join('')}</div></section>`;
   show(`<div class="home"><svg viewBox="0 0 900 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${hills(land(n),900,900)}</svg>
    <div class="inner"><header><h1>イーリン</h1>${all?`<p>${R(`{今日|きょう}は ぜんぶで ${all}{回|かい}`)}</p>`:''}</header>
-   ${APPS.map(([t,c,l])=>l.length===1?`<button class="kumi" style="--c:${c}" data-a="go" data-k="${l[0][0]}"><b>${R(t)}</b>${kazu(l[0][0])}</button>`
+   ${normaH()}
+   ${/* 本人（12/28）「哲学を一番した、算数の中に、毎日暗算をいれる」 */APPS.map(([t,c,l])=>l.length===1?`${san}<button class="kumi" style="--c:${c}" data-a="go" data-k="${l[0][0]}"><b>${R(t)}</b>${kazu(l[0][0])}</button>`
     :`<section class="kumi" style="--c:${c}"><h2>${R(t)}</h2><div>${l.map(([k,s])=>`<button data-a="go" data-k="${k}"><b>${R(s)}</b>${kazu(k)}</button>`).join('')}</div></section>`).join('')}
-   <a class="kumi" style="--c:#2F7D5B" href="sansu/?e"><b>${R('{算数|さんすう}')}</b><span style="font-size:15px;white-space:nowrap">${R('{小|しょう}5・{小|しょう}6')}</span></a>
    <button class="kumi dekib" data-a="deki"><b>できるように なったこと</b><span><strong>${dekiru().flip.length}</strong>こ</span></button>
    <button class="quiet" data-a="rec">${R('{記録|きろく}と{設定|せってい}')}</button></div></div>`,'home')}
 
@@ -233,7 +254,7 @@ function owari(){
   okuru();
   const k=Math.floor(cnt()/SET),rest=active>=REST,chg=D.u.n%100===0;if(rest)active=0;stop();P=null;
   show(strip(SET).replace(/<span>.*?<\/span>/,'<span></span>')+`<main class="rest"><p class="kind">${only?R(nameOf(only))+(lvl!==null?' '+esc(lvName(lvl)):''):''}</p><h2>${R(`${SET}{問|もん} おわり！`)}</h2><p class="kaime">${R(`{今日|きょう} <${k}>{回目|かいめ}`).replace('&lt;','<strong>').replace('&gt;','</strong>')}</p>
-   ${rest?`<p>${R('20{分|ぷん} {続|つづ}けました。{水|みず}を{飲|の}んで、{遠|とお}くを{見|み}よう。')}</p>`:''}${chg?`<p>${R('けしきが かわるよ：')}${esc(land(D.u.n)[0])}</p>`:''}
+   ${rest?`<p>${R('20{分|ぷん} {続|つづ}けました。{水|みず}を{飲|の}んで、{遠|とお}くを{見|み}よう。')}</p>`:''}${normaO()}${chg?`<p>${R('けしきが かわるよ：')}${esc(land(D.u.n)[0])}</p>`:''}
    <button class="start" data-a="go">${R('もう 1{回|かい}')}</button><button class="quiet" data-a="home">${R('おわる')}</button></main>`,'q')}
 function empty(){P=null;show(strip()+`<main class="rest"><h2>${only?R(nameOf(only))+(lvl!==null?' '+(only==='p'?R(`{第|だい}${lvl}{話|わ}`):esc(lvName(lvl))):'')+'<br>':''}${R('{今日|きょう}{出|だ}せる{問題|もんだい}は、{全部|ぜんぶ}おわりました')}</h2><button class="start" data-a="${only==='p'?'wa':lvl!==null?'levels':'home'}">${R('{戻|もど}る')}</button></main>`,'q')}
 
@@ -264,9 +285,9 @@ function rec(k,e,open=false){
   stop();P=null;if(!broken)D=load();const u=D.u,ds=Object.keys(u.log).sort().reverse(),offs=Object.keys(u.st).filter(i=>u.st[i].off&&BY[i]);
   const cell=v=>v?`${v[1]}／${v[0]}`:'';
   const sw=(k,a,b)=>`<span class="sw"><button data-a="set" data-k="${k}" data-v="1" aria-pressed="${D.set[k]}">${a}</button><button data-a="set" data-k="${k}" data-v="0" aria-pressed="${!D.set[k]}">${b}</button></span>`;
-  const hs=hall();
+  const hs=hall(),SB=sansuBy();
   show(`<main class="rec"><button class="btn" data-a="home">← 戻る</button><h2>毎日の記録</h2>
-  ${ds.length?`<div class="scroll"><table><tr><th>日付</th><th>時間</th>${[...GS].map(g=>`<th>${NAME[g]}</th>`).join('')}<th>もう一度</th><th>回数</th></tr>${ds.slice(0,31).map(t=>{const L=u.log[t];return `<tr><td>${mdw(t)}</td><td>${Math.max(1,Math.round(L.s/60))}分</td>${[...GS].map(g=>`<td>${cell(L[g])}</td>`).join('')}<td>${[...GS].reduce((s,g)=>s+(L[g]?L[g][2]:0),0)||''}</td><td>${kaiAll(L)}回</td></tr>`}).join('')}</table></div><p><small>正解／問題数。「もう一度」は、まちがえたあとの出し直しで、正解の数には入れていません。10問（もう一度も入れて）で 1回です。哲学は、1話を見たら 1回です。</small></p>`:'<p>まだ記録はありません。</p>'}
+  ${ds.length?`<div class="scroll"><table><tr><th>日付</th><th>最低限</th><th>時間</th>${[...GS].map(g=>`<th>${NAME[g]}</th>`).join('')}<th>もう一度</th><th>回数</th></tr>${ds.slice(0,31).map(t=>{const L=u.log[t];return `<tr><td>${mdw(t)}</td><td>${(n=>n===NORMA.length?'✓':`${n}／${NORMA.length}`)(norma(t,SB).filter(x=>x.ok).length)}</td><td>${Math.max(1,Math.round(L.s/60))}分</td>${[...GS].map(g=>`<td>${cell(L[g])}</td>`).join('')}<td>${[...GS].reduce((s,g)=>s+(L[g]?L[g][2]:0),0)||''}</td><td>${kaiAll(L)}回</td></tr>`}).join('')}</table></div><p><small>正解／問題数。「もう一度」は、まちがえたあとの出し直しで、正解の数には入れていません。10問（もう一度も入れて）で 1回です。哲学は、1話を見たら 1回です。「最低限」は、英語・漢字・算数・暗算を 10問ずつ。4つとも できた日は ✓ です。</small></p>`:'<p>まだ記録はありません。</p>'}
   ${ds.some(t=>u.log[t].ng.length)?`<h2>まちがえたもの</h2>${ds.filter(t=>u.log[t].ng.length).slice(0,31).map((t,n)=>`<details ${n?'':'open'}><summary>${mdw(t)}　${u.log[t].ng.length}問</summary><ul>${u.log[t].ng.map(([i,c])=>`<li>${esc(label(i))}<br><small>${NAME[i[0]]}／えらんだ答え：${esc(c)}</small></li>`).join('')}</ul></details>`).join('')}`:''}
   ${offs.length?`<h2>もう出さない問題</h2><details ${open?'open':''} id="offs"><summary>${offs.length}問</summary><ul class="offs">${offs.map(i=>`<li><span>${esc(label(i))}<br><small>${NAME[i[0]]}</small></span><button class="btn" data-a="back" data-k="${esc(i)}">また出す</button></li>`).join('')}</ul></details>`:''}
   ${hs.length?`<h2>1問ずつの記録</h2><p><small>いつ、どの問題をといて、正解だったかを、${hs.length}件 残しています。下の「1問ずつの記録を表で出す」で、全部を出せます。</small></p><details><summary>新しい 50件</summary><ul>${hs.slice(-50).reverse().map(h=>`<li>${jikan(h.t)}　${h.m==='v'?'動画を見た':h.ok?'<b class="mr">○</b>':'<b class="bt">×</b>'}　${esc(label(h.i))}<br><small>${NAME[h.i[0]]} ${esc(kyu(h.i))}／${MODE[h.m]}${h.m==='v'?'':`／${h.s}秒`}${h.c?'／えらんだ答え：'+esc(h.c):''}</small></li>`).join('')}</ul></details>`:''}
@@ -283,11 +304,11 @@ const hget=()=>Object.fromEntries(hkeys().map(k=>[k,localStorage.getItem(k)])),h
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='f'&&t.files[0])t.files[0].text().then(s=>{let d=null;try{d=JSON.parse(s)}catch(e){}if(!d||d.v!==1||!d.u||!d.u.st)return alert('このファイルは、控えではないようです。');
     if(confirm(`控えには ${Object.keys(d.u.st).length}問の記録があります。今の記録と入れかえますか。`)){if(d.h&&typeof d.h==='object'){hset(d.h);const o=okLoad();if(o){o.done={};okSave(o)}}d=fix(d);save((u,x)=>{x.u=d.u;x.set=d.set})}rec()})});
-const ACT={home,deki:k=>deki(!!k),okin(){tsunagu($('#okin').value)},okyes(){const z=tsunagu.z;if(!z)return home();okSave({u:z.u,k:String(z.k),n:String(z.n).slice(0,20),id:Math.random().toString(36).slice(2,8),done:{},at:0,err:''});tsunagu.z=null;home()},oknow(){$('#okst').textContent='送っています…';okuru()},okoff(){if(confirm('この端末の記録を、先生の表に送るのを やめますか。（記録は この端末に残ります）')){okSave(null);rec()}},go(k){if(k!==undefined){only=k;lvl=null;if(k==='p')return tetsu();if(LEVELED.includes(k))return levels()}go()},tetsu,wa:k=>wa(k),step:k=>step(k),ts:(k,e)=>tsay(k,e),yomeru:k=>yomeru(+k),mita,levels,lv(k){lvl=+k;go()},rec,next,slip,hide:(k,e)=>hide(e),back(k){save(u=>{if(u.st[k]&&u.st[k].off)C.hide(u,k)});const y=scrollY;rec(null,null,true);scrollTo(0,y)},see(){if(!P||Date.now()<lockT)return;tick();stop();P.see=true;P.o=[[0,'書けた'],[1,'書けなかった']];draw()},ans:k=>answer(+k),say:(k,e)=>say(P.x,[k],e),
+const ACT={home,norma:k=>normaGo(k),deki:k=>deki(!!k),okin(){tsunagu($('#okin').value)},okyes(){const z=tsunagu.z;if(!z)return home();okSave({u:z.u,k:String(z.k),n:String(z.n).slice(0,20),id:Math.random().toString(36).slice(2,8),done:{},at:0,err:''});tsunagu.z=null;home()},oknow(){$('#okst').textContent='送っています…';okuru()},okoff(){if(confirm('この端末の記録を、先生の表に送るのを やめますか。（記録は この端末に残ります）')){okSave(null);rec()}},go(k){if(k!==undefined){only=k;lvl=null;if(k==='p')return tetsu();if(LEVELED.includes(k))return levels()}go()},tetsu,wa:k=>wa(k),step:k=>step(k),ts:(k,e)=>tsay(k,e),yomeru:k=>yomeru(+k),mita,levels,lv(k){lvl=+k;go()},rec,next,slip,hide:(k,e)=>hide(e),back(k){save(u=>{if(u.st[k]&&u.st[k].off)C.hide(u,k)});const y=scrollY;rec(null,null,true);scrollTo(0,y)},see(){if(!P||Date.now()<lockT)return;tick();stop();P.see=true;P.o=[[0,'書けた'],[1,'書けなかった']];draw()},ans:k=>answer(+k),say:(k,e)=>say(P.x,[k],e),
   set(k,e){save((u,d)=>{d.set[k]=e.dataset.v==='1'});const y=scrollY;rec();scrollTo(0,y)},csv:()=>dl('イーリン_記録_'+today()+'.csv',csv(),'text/csv'),csv1:()=>dl('イーリン_1問ずつの記録_'+today()+'.csv',csv1(),'text/csv'),bak:()=>dl('イーリン_控え_'+today()+'.json',JSON.stringify({...D,h:hget()}),'application/json'),res:()=>$('#f').click()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)ACT[b.dataset.a](b.dataset.k,b)});
 document.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||!P)return;if(P.ans===null&&!'yw'.includes(P.x.g)&&/^[1-5]$/.test(e.key))answer(e.key==='5'?-1:+e.key-1);
   else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'&&!(e.target.id==='yi'&&P.ans===null)){if(P.ans!==null)next()}});
-addEventListener('online',()=>okuru());document.addEventListener('visibilitychange',()=>{okuru()});
+addEventListener('online',()=>okuru());document.addEventListener('visibilitychange',()=>{okuru();if(!document.hidden&&show.k==='home')home()});addEventListener('pageshow',e=>{if(e.persisted&&show.k==='home')home()}); // 算数から戻ったとき・日が変わったときに、残りを新しくする
 const hiraku=()=>{if(!location.hash.startsWith('#tsunagu='))return false;const s=location.hash;history.replaceState(null,'',location.pathname+location.search);tsunagu(s);return true};
 addEventListener('hashchange',hiraku);home();hiraku();
