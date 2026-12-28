@@ -155,7 +155,7 @@ SN.review = (S, t, res, isReview) => {
 SN.due = S => Object.keys(S.rev).filter(t => SN.typeOf(t) && S.rev[t].due <= SN.day()).sort((a, b) => S.rev[a].due < S.rev[b].due ? -1 : 1);
 
 /* ---------- 記録 ---------- */
-SN.blank = () => ({ v: 1, set: { furi: true, grade: 5 }, kai: {}, rev: {}, log: [], recent: {}, kk: null, kkd: null, q: [], hen: {}, tsu: null });
+SN.blank = () => ({ v: 1, set: { furi: true, grade: 0 }, kai: {}, rev: {}, log: [], recent: {}, kk: null, kkd: null, q: [], hen: {}, tsu: null });
 SN.fix = o => {
   const b = SN.blank(); if (!o || typeof o !== 'object' || o.v !== 1 || !Array.isArray(o.log)) return null;
   for (const k of ['kai', 'rev', 'recent', 'set']) b[k] = o[k] && typeof o[k] === 'object' ? o[k] : b[k];

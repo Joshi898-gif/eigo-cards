@@ -26,17 +26,32 @@ const go = (v, x = {}) => { if (G.speechSynthesis) speechSynthesis.cancel(); ov.
 const kaiS = id => S.kai[id] = S.kai[id] || { st: 0, at: 0, si: 0, n: 0 };
 
 const obi = () => SN.niseObi();
+/* ---------- まず最初にやること（12/28 本人の言った順：九九 → 2 けたの × ÷ → 倍数と約数 → 分数 → 割合 → 小6）。3〜5 は 小5 の一覧（mokuji.js）と同じ回 ---------- */
+const NIKU = ['kakezan', 'kake22', 'wari21', 'warizan'], NINA = { warizan: 'わる数が 2 けたの わり算' }, niName = i => NINA[i] || SN.mae[i].name;
+const KUKU = `location.href='${location.protocol === 'file:' ? '九九/index.html' : 'kuku/'}'+location.search`;
+const line = (no, name, st, at) => `<button class="kai open" ${at}><i>${no}</i><span>${md(name)}</span><small>${md(st || 'はじめる')}</small></button>`;
+const saisho = row => { const by = u => SN.mokuji[5].find(x => x.u === u).k.map(k => row(5, k)).join('');
+  return `<div class="jun">${[['{九九|くく}', line('', '{九九|くく}を おぼえる・ためす', '', `onclick="${KUKU}"`)],
+    ['2 けたの かけ算・わり算', NIKU.map((i, n) => { const s = S.kai['m-' + i]; return line(n + 1, niName(i), s && s.i ? 'とちゅう' : s && s.fin ? '練習まで終わり' : '', `data-a="ni" data-id="${i}"`); }).join('')],
+    ['倍数と約数', by('倍数と約数')], ['分数', by('分数')], ['割合', by('割合')], ['小6 の内容', line('', '小6 の一覧を見る', '', 'data-a="grade" data-g="6"')]].map(([h, b], i) => `<section class="unit"><h2><i class="ban">${i + 1}</i>${md(h)}</h2>${b}</section>`).join('')}</div>`; };
 const views = {
+/* 2 けたの かけ算・わり算：説明 → 10 問。記録は「短い復習」と同じ形（m） */
+ni() { const id = V.id, m = SN.mae[id], s = S.kai['m-' + id] = S.kai['m-' + id] || { i: 0, ok: 0 }, t = 'm/' + id; save();
+  if (V.end) return show(`${top(md(niName(id)))}<main class="one wrap"><p class="lead">${md('練習が終わりました')}</p>${P(`10 問のうち ${V.end.ok} 問、1 回で合いました。`)}<div class="row"><button class="btn" data-a="home">${md('一覧へ')}</button><button class="btn w" data-a="ni" data-id="${id}">${md('もう 10 問')}</button></div></main>`);
+  const x = V.q = V.q || newQ(t), q = SN.make(x.t, x.s); q.diag = q.diag || (() => ({ k: 'keisan', head: 'ちがいます', msg: 'もう一度、計算をたしかめましょう。「やり方」とヒントも使えます。' }));
+  show(`${top(md(niName(id)))}<main class="one wrap"><details class="card" ${s.i ? '' : 'open'}><summary>${md('やり方')}</summary>${m.setsu.map(y => `<p>${md(y)}</p>`).join('')}</details><small>${s.i + 1} / 10</small><div id="q"></div></main>`);
+  SN.ask($('#q'), q, { next: s.i < 9 ? '次の問題' : '次へ', onDone: r => { rec('m', id, q, r); used(t, q); if (r.res === 'ok') s.ok++; s.i++; if (s.i > 9) { V.end = { ok: s.ok }; s.i = s.ok = 0; s.fin = SN.day(); } save(); }, onNext: () => { V.q = null; views.ni(); } }); },
 ...SN.shiV,
 home() {
   const g = S.set.grade, due = SN.due(S), k5 = S.kkd, rec5 = k5 ? k5.items.filter(x => x.r === 'x').map(x => SN.kakunin[x.i].kai) : [];
   const cont = S.last && SN.kai[S.last] && S.kai[S.last] && !S.kai[S.last].fin ? S.last : null;
+  const row = (g, k) => { const id = g + '-' + k.no, on = SN.kai[id], s = S.kai[id]; const r = rec5.includes(id) ? 'おすすめ' : ''; return `<button class="kai ${on ? 'open' : ''}" ${on ? `data-a="kai" data-id="${id}"` : 'disabled'}><i>${k.no}</i><span>${md(k.name)}</span><small>${on ? md([r, s && s.fin ? '練習まで終わり' : s && s.st ? 'とちゅう' : r ? '' : 'はじめる'].filter(Boolean).join('・')) : md(r ? 'おすすめ・準備中' : '準備中')}</small></button>`; };
   show(`<header class="hero"><div><h1>${md('算数ノート')}</h1><div class="links">${location.search === '?e' ? `<a href="../">← ${md('もどる')}</a>` : ''}<button data-a="furi" aria-pressed="${S.set.furi}">ふりがな ${S.set.furi ? 'あり' : 'なし'}</button><button data-a="log">${md('記録')}</button></div></div></header>${obi()}<main class="wrap"><div class="now">${SN.hako()}
   ${cont ? `<button data-a="kai" data-id="${cont}"><b>${md('続きから：' + SN.nameOf(cont))}</b></button>` : ''}
   ${due.length ? `<button class="rev" data-a="rev"><b>${md(due.length > 10 ? `復習が ${due.length} 問あります。1 回に 10 問ずつ出ます` : `復習が ${due.length} 問あります`)}</b></button>` : ''}
-  ${S.kk ? `<button class="chk" data-a="kaku"><b>${md(`小5 の確認の続き（あと ${S.kk.list.length - S.kk.res.length} 問）`)}</b></button>` : k5 ? '' : `<button class="chk" data-a="kaku0"><b>${md('小5 の確認（20 問）')}<br><small>${md('どの回から始めるとよいかが分かります。受けなくても始められます。')}</small></b></button>`}<button class="chk" onclick="location.href='${location.protocol === 'file:' ? '九九/index.html' : 'kuku/'}'+location.search"><b>${md('{九九|くく}・べんりな かけ算（おぼえる）')}</b></button></div>
-  <div class="tabs" role="tablist">${[5, 6].map(x => `<button role="tab" aria-selected="${x === g}" data-a="grade" data-g="${x}">${md('小' + x)}</button>`).join('')}</div>
-  <div class="units">${SN.mokuji[g].map(u => `<section class="unit"><h2>${md(u.u)}</h2>${u.k.map(k => { const id = g + '-' + k.no, on = SN.kai[id], s = S.kai[id]; const r = rec5.includes(id) ? 'おすすめ' : ''; return `<button class="kai ${on ? 'open' : ''}" ${on ? `data-a="kai" data-id="${id}"` : 'disabled'}><i>${k.no}</i><span>${md(k.name)}</span><small>${on ? md([r, s && s.fin ? '練習まで終わり' : s && s.st ? 'とちゅう' : r ? '' : 'はじめる'].filter(Boolean).join('・')) : md(r ? 'おすすめ・準備中' : '準備中')}</small></button>`; }).join('')}</section>`).join('')}</div>
+  ${S.kk ? `<button class="chk" data-a="kaku"><b>${md(`小5 の確認の続き（あと ${S.kk.list.length - S.kk.res.length} 問）`)}</b></button>` : k5 ? '' : `<button class="chk" data-a="kaku0"><b>${md('小5 の確認（20 問）')}<br><small>${md('どの回から始めるとよいかが分かります。受けなくても始められます。')}</small></b></button>`}<button class="chk" onclick="${KUKU}"><b>${md('{九九|くく}・べんりな かけ算（おぼえる）')}</b></button></div>
+  <div class="tabs" role="tablist">${[0, 5, 6].map(x => `<button role="tab" aria-selected="${x === g}" data-a="grade" data-g="${x}">${md(x ? '小' + x : 'まず{最初|さいしょ}にやること')}</button>`).join('')}</div>
+  ${g ? `<div class="units">${SN.mokuji[g].map(u => `<section class="unit"><h2>${md(u.u)}</h2>${u.k.map(k => row(g, k)).join('')}</section>`).join('')}</div>` : saisho(row)}
   ${k5 ? `<div class="row"><button class="btn w" data-a="kres">${md('小5 の確認の結果')}</button></div>` : ''}</main>`);
 },
 
@@ -134,6 +149,7 @@ const A = {
   ...SN.shiA,
   home: () => go('home'), log: () => go('log'), rev: () => go('rev'), kaku: () => go('kaku'), kaku0: () => go('kaku0'), kres: () => go('kres'),
   kai: b => { S = load(); const s = kaiS(b.dataset.id); go('kai', { id: b.dataset.id, at: s.at }); },
+  ni: b => go('ni', { id: b.dataset.id }),
   grade: b => { S.set.grade = +b.dataset.g; save(); views.home(); const t = $('.tabs [aria-selected=true]'); if (t) t.focus({ preventScroll: true }); },
   furi: b => { S.set.furi = !S.set.furi; save(); furi(); app.querySelectorAll('[data-a=furi]').forEach(x => { x.setAttribute('aria-pressed', S.set.furi); if (/[ありなし]{2}$/.test(x.textContent)) x.textContent = 'ふりがな ' + (S.set.furi ? 'あり' : 'なし'); }); },
   st: b => go('kai', { id: V.id, at: +b.dataset.i }), nx: () => go('kai', { id: V.id, at: V.at + 1 }),
