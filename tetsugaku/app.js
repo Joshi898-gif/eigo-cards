@@ -62,13 +62,14 @@ function home(){flush();V=S=null;D=load();const u=me(),t=today(),nx=LIVE.find(e=
   <h1>てつがくノート <small lang="en">Philosophy Notebook</small></h1>
   <p class="sub">1日1話。ことば → まとめ → 動画 の順に。<br><span lang="en">One episode a day: words, then the summary, then the video.</span></p>
   <div class="box today">${card}</div>
+  <button class="go sec" style="margin-bottom:12px;border-color:var(--main)" data-a="debate">${two('ディベートの理論 23','Debate theories')} ↓</button>
   <button class="go sec" data-a="review" ${due?'':'disabled style="opacity:.6"'}>${due?two(`復習する　${due}問`,`Review ${due}`):two('今日の復習はありません','No review today')}</button>
   <h2>${two('設定','Settings')}</h2><div class="box set">
    <div><span>${two('学ぶ言葉','I’m learning')}</span><span class="seg">${[['en','英語','English'],['ja','日本語','Japanese'],['both','両方','Both']].map(([k,j,e])=>`<button data-a="learn" data-k="${k}" aria-pressed="${k===u.learn}">${two(j,e)}</button>`).join('')}</span></div>
    <div><span>${two('ふりがな','Furigana')}</span><span class="seg"><button data-a="ruby" data-k="1" aria-pressed="${u.ruby}">${two('あり','On')}</button><button data-a="ruby" data-k="0" aria-pressed="${!u.ruby}">${two('なし','Off')}</button></span></div>
    <div><span>${two('クイズの英語の音','Quiz sound')}</span><span class="seg"><button data-a="snd" data-k="1" aria-pressed="${u.snd}">${two('あり','On')}</button><button data-a="snd" data-k="0" aria-pressed="${!u.snd}">${two('なし','Off')}</button></span></div></div>
   <h2>${two('46話の一覧','All 46 episodes')}</h2><ul class="eps">${E.map(e=>item(e,e.n)).join('')}</ul>
-  <h2>${two('ディベートの理論 23','Debate theories')}</h2><p class="sub" style="margin-bottom:8px">議論で使う考え方です。動画はありません。好きなものから読めます。<br><span lang="en">Ideas to use in debate. No videos. Start with any topic.</span></p>
+  <h2 id="dt">${two('ディベートの理論 23','Debate theories')}</h2><p class="sub" style="margin-bottom:8px">議論で使う考え方です。動画はありません。好きなものから読めます。<br><span lang="en">Ideas to use in debate. No videos. Start with any topic.</span></p>
   <ul class="eps" id="gl">${G.map(e=>item(e,no(e.n))).join('')}</ul>
   <div class="rows"><button class="go sec" data-a="hist">${two('毎日の記録','My record')}</button><button class="go sec" data-a="weak">${two('まちがえた問題','My mistakes')}</button></div>
   <div class="foot"><p>「Crash Course Philosophy」を見ながら使う、個人が作った学習用アプリです。Crash Course の公式のアプリではありません。動画は、公式の YouTube をそのまま表示しています。まとめ・例文・クイズは、このアプリのために書いたものです。「ディベートの理論」は、Crash Course とは別の教材です。</p>
@@ -236,7 +237,7 @@ function csv(){const u=me(),r=[['日','回','種類','問題','正解','選ん�
 /* ── ボタン ── */
 const reveal=b=>{const m=b.nextElementSibling;m.hidden=false;b.hidden=true};
 const set=(k,v)=>{save(u=>{u[k]=v});home()};
-const A={home,review,quiz,hist,weak,luck,slip,next:()=>{S.at++;ask()},
+const A={debate:()=>$('#dt').scrollIntoView(),home,review,quiz,hist,weak,luck,slip,next:()=>{S.at++;ask()},
   open:k=>open(+k),step:k=>{flush();S=null;V.s=k;page()},fin,learn:k=>set('learn',k),ruby:k=>set('ruby',k==='1'),snd:k=>set('snd',k==='1'),
   view:k=>{save(u=>{u.view=k});$('#wrap').className=k==='both'?'':'only-'+k;document.querySelectorAll('[data-a=view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k))},
   mean:(k,b)=>reveal(b),allmean:(k,b)=>{document.querySelectorAll('.op').forEach(reveal);b.hidden=true},
