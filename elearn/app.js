@@ -47,7 +47,12 @@ const barTxt=()=>only==='p'?R(`${WN(lvl)}　${Math.min(5,waDid()+(P&&P.ans!==nul
 const strip=at=>{const n=D.u.n;return `<div class="strip"><svg class="bg" viewBox="0 0 900 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${hills(land(n),900,130)}</svg>
  <div class="bar"><button data-a="${only==='p'?'wa':lvl!==null?'levels':'home'}">やめる</button><span>${barTxt()}</span></div>${road(at!==undefined?at:only==='p'?waDid()*2:cnt()%SET)}</div>`};
 let shownAt=0,lockT=0;
-function show(h,name){app.innerHTML=(broken?'<p class="warn">この画面では、記録を残せません（プライベートモードなど）。</p>':'')+h;scrollTo(0,0);shownAt=Date.now();lockT=shownAt+400;
+/* マウスなしの操作（12/28 本人「問題を解くときとか、マウスを頻繁に動かす場面で、マウスなしがいい」）。しるし data-key のあるボタンだけ、そのキーで押せる */
+function keys(){const s=(q,k)=>{const e=[...document.querySelectorAll(q)].find(e=>!e.disabled);if(e)e.dataset.key=k},x=P&&P.x,q=x&&P.ans===null;document.querySelectorAll('[data-key]').forEach(e=>e.removeAttribute('data-key'));
+  if(q){s('.dk.wk','5');s('[data-a=see],.yf button','Enter');s('.maru [data-k="0"]','1');s('.maru [data-k="1"]','2')}
+  s('.next [data-a=next],.next [data-a=yomeru][data-k="1"],.next [data-a=step]:only-child,.next [data-a=go]:only-child,.rest .start:not([data-a=home])','Enter');s('.next [data-a=yomeru][data-k="-1"]','←');
+  s(document.querySelector('.ex .say')?'.ex .say':x?'main .say':'.yomu .say','スペース');s('.yomu .say[data-k^=B],.yomu .say[data-k=m1]','J')}
+function show(h,name){app.innerHTML=(broken?'<p class="warn">この画面では、記録を残せません（プライベートモードなど）。</p>':'')+h;scrollTo(0,0);shownAt=Date.now();lockT=shownAt+400;keys();
   if(name!=='home'&&show.k==='home')history.pushState({k:1},'');show.k=name}
 addEventListener('popstate',()=>{const k=show.k;if(k==='q'&&only==='p'){show.k='home';wa()}else if(k==='wa'){show.k='home';tetsu()}else if(k==='mi'||k==='q'&&lvl!==null){show.k='home';levels()}else if(show.k!=='home')home()});
 
@@ -240,7 +245,7 @@ function answer(k){
   if(dup)return go();
   hadd(P.i,P.m,ok,spent,o?C.plain(o[1]):'わからない');
   spent=0;
-  lockT=Date.now()+400;shownAt=Date.now();result()}
+  lockT=Date.now()+400;shownAt=Date.now();result();keys()}
 function b(k,t){return `<button class="say" data-a="say" data-k="${k}">🔊 ${t}</button>`}
 function result(){
   const x=P.x,st=D.u.st[P.i];
@@ -368,8 +373,13 @@ document.addEventListener('change',e=>{const t=e.target;
 const ACT={home,tetsuk:k=>{rr=+k;only='p';tetsu()},norma:k=>normaP(k),soto:k=>{location.href=SOTO[k]},deki:k=>deki(!!k),okin(){tsunagu($('#okin').value)},okyes(){const z=tsunagu.z;if(!z)return home();okSave({u:z.u,k:String(z.k),n:String(z.n).slice(0,20),id:Math.random().toString(36).slice(2,8),done:{},at:0,err:''});tsunagu.z=null;home()},oknow(){$('#okst').textContent='送っています…';okuru()},okoff(){if(confirm('この端末の記録を、先生の表に送るのを やめますか。（記録は この端末に残ります）')){okSave(null);rec()}},go(k){if(k!==undefined){only=k;lvl=null;if(k==='p')return tetsu();if(LEVELED.includes(k))return levels()}go()},tetsu,wa:k=>wa(k),step:k=>step(k),ts:(k,e)=>tsay(k,e),yomeru:k=>yomeru(+k),mita,levels,lv(k){lvl=+k;only==='m'?imi():go()},ms:(k,e)=>say(BY[k],['mw'],e),rec,next,slip,hide:(k,e)=>hide(e),back(k){save(u=>{if(u.st[k]&&u.st[k].off)C.hide(u,k)});const y=scrollY;rec(null,null,true);scrollTo(0,y)},see(){if(!P||Date.now()<lockT)return;tick();stop();P.see=true;P.o=[[0,'書けた'],[1,'書けなかった']];draw()},ans:k=>answer(+k),say:(k,e)=>say(P.x,[k],e),
   set(k,e){save((u,d)=>{d.set[k]=e.dataset.v==='1'});const y=scrollY;rec();scrollTo(0,y)},csv:()=>dl('イーリン_記録_'+today()+'.csv',csv(),'text/csv'),csv1:()=>dl('イーリン_1問ずつの記録_'+today()+'.csv',csv1(),'text/csv'),bak:()=>dl('イーリン_控え_'+today()+'.json',JSON.stringify({...D,h:hget()}),'application/json'),res:()=>$('#f').click()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)ACT[b.dataset.a](b.dataset.k,b)});
-document.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||!P)return;if(P.ans===null&&!'yw'.includes(P.x.g)&&/^[1-5]$/.test(e.key))answer(e.key==='5'?-1:+e.key-1);
-  else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'&&!(e.target.id==='yi'&&P.ans===null)){if(P.ans!==null)next()}});
+document.addEventListener('click',e=>{const a=document.activeElement;if(e.detail>0&&a&&a.matches('button'))a.blur()});
+document.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||Date.now()<lockT)return;const t=e.target,yi=t.id==='yi'&&!t.disabled,go5=/^(Digit|Numpad)5$/.test(e.code)||e.key==='5';
+  if(yi){if(go5&&!t.value&&P&&P.ans===null){e.preventDefault();answer(-1)}return}                 // 漢字の読み：何も入れていないときの 5 は「わからない」
+  if(t.matches&&t.matches('input,textarea,select')&&!t.disabled)return;
+  if(P&&P.ans===null&&!'yw'.includes(P.x.g)&&/^[1-5]$/.test(e.key))return answer(e.key==='5'?-1:+e.key-1);
+  const k=e.key===' '?'スペース':e.key==='ArrowLeft'?'←':e.key==='j'||e.code==='KeyJ'?'J':e.key,b=[...document.querySelectorAll('[data-key]')].find(b=>b.dataset.key===k);
+  if(!b||(k==='Enter'||k==='スペース')&&t.matches&&t.matches('button,a,summary'))return;e.preventDefault();b.click()});
 const normaNaoshi=()=>show.k==='home'?home():show.k==='norma'&&normaP(normaP.g);
 addEventListener('online',()=>okuru());document.addEventListener('visibilitychange',()=>{okuru();if(!document.hidden)normaNaoshi()});addEventListener('pageshow',e=>{if(e.persisted)normaNaoshi()}); // 算数から戻ったとき・日が変わったときに、残りを新しくする
 const hiraku=()=>{if(!location.hash.startsWith('#tsunagu='))return false;const s=location.hash;history.replaceState(null,'',location.pathname+location.search);tsunagu(s);return true};

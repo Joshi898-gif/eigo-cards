@@ -43,5 +43,8 @@ h2{font-size:19px;border-left:6px solid var(--blue);padding-left:10px;margin:24p
 .dans [data-dan="1"]{background:#ECEEF0;border-color:#ECEEF0;color:#6A727C}.dans [data-dan="1"] *{color:#6A727C}
 /* 番号は ① の形（12/28 本人「1. 88 が 1.88 に見える」） */
 .wk{list-style:none;counter-reset:maru}.wk>li{position:relative;counter-increment:maru}.wk>li::before{content:counter(maru);position:absolute;right:100%;top:.42em;margin-right:.45em;box-sizing:border-box;width:1.45em;height:1.45em;border:1.5px solid currentColor;border-radius:50%;font-size:.72em;line-height:1.3;text-align:center;font-weight:700}
+/* キーの しるし：マウスのある PC だけ、ボタンに小さく出す（12/28 本人「ショートカットキーを小さく書いといて（覚えられない）」） */
+.kh{display:none}
+@media(hover:hover) and (pointer:fine){[data-key]::after{content:attr(data-key);display:inline-block;margin-left:.6em;padding:0 6px;border:1px solid currentColor;border-radius:5px;font:400 12px/18px "Segoe UI","BIZ UDPGothic",sans-serif;vertical-align:middle;white-space:nowrap;opacity:.8}.kh{display:block;font-size:13px;color:var(--sub);text-align:center}}
 </style></head><body><div id="app"></div><div class="sheet" id="sheet"></div>
-<script src="kuku.js?v=1ca66d14"></script></body></html>
+<script src="kuku.js?v=1f37e573"></script></body></html>

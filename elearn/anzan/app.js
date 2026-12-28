@@ -47,7 +47,7 @@ const start = (k, l, re) => { S = { k, l, all: l.length, v: '', st: 'q', ng: [],
 const na = k => k === 'day' ? '{今日|きょう}の {暗算|あんざん}' : k === 'ran' ? 'ランダム' : '{練習|れんしゅう}';
 /* st：q＝答える　n＝まちがえたので正しい答えを入れる　o＝次へ */
 const mon = () => { const p = S.l[0]; S.v = ''; S.st = 'q';
-  show(`<div class="wrap">${top(`${na(S.k)}　のこり ${S.l.length} {問|もん}`)}<div class="ask"><div class="f${p.q.length > 12 ? ' na' : ''}">${p.q} ＝</div><div class="v" id="v" aria-label="答え"></div><div class="msg" id="m" role="status"></div><div class="pad">${['7', '8', '9', 'c', '4', '5', '6', '1', '2', '3', 'ok', '0', 'wk'].map(n => `<button data-n="${n}" class="${n === 'c' ? 'ok' : n === 'ok' ? 'btn ok' : n === 'wk' ? 'wk2' : ''}"${n === 'wk' ? ' style="grid-column:span 2"' : ''}>${{ c: '<small>けす</small>', ok: 'OK', wk: 'わからない' }[n] || n}</button>`).join('')}</div></div></div>`); };
+  show(`<div class="wrap">${top(`${na(S.k)}　のこり ${S.l.length} {問|もん}`)}<div class="ask"><div class="f${p.q.length > 12 ? ' na' : ''}">${p.q} ＝</div><div class="v" id="v" aria-label="答え"></div><div class="msg" id="m" role="status"></div><div class="pad">${['7', '8', '9', 'c', '4', '5', '6', '1', '2', '3', 'ok', '0', 'wk'].map(n => `<button data-n="${n}"${{ c: ' data-key="⌫"', ok: ' data-key="Enter"', wk: ' data-key="W"' }[n] || ''} class="${n === 'c' ? 'ok' : n === 'ok' ? 'btn ok' : n === 'wk' ? 'wk2' : ''}"${n === 'wk' ? ' style="grid-column:span 2"' : ''}>${{ c: '<small>けす</small>', ok: 'OK', wk: 'わからない' }[n] || n}</button>`).join('')}</div></div></div>`); };
 const kaku = () => { $('#v').textContent = S.v; };
 const oshie = h => { const p = S.l[0], m = $('#m'); S.st = 'n'; S.v = ''; kaku(); m.className = 'msg n'; m.innerHTML = `<div>${h}<strong>${p.q} ＝ ${fmt(p.a)}</strong>${wake(p.s)}<small>${md('{答|こた}えを {入|い}れて、つぎへ')}</small></div>`; $('[data-n=wk]').style.visibility = 'hidden'; };
 /* 1 回のれんしゅうで、記録に付けるのは 1 問につき 1 回だけ */
@@ -70,6 +70,8 @@ const tsugi = () => { S.l.shift(); if (S.l.length) return mon(); const s = S; S 
   if (s.ng.length) $('#mo').onclick = () => start(s.k, maze(s.ng), 1); };
 app.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
   if (d.go) V[d.go](); else if (d.w) { D = load(); V.waza(d.w); } else if (d.st) { D = load(); const s = new Set(); d.st === 'day' ? start('day', kumi()) : d.st === 'ran' ? V.ran() : start(d.st, Array.from({ length: N }, () => dai(d.st, s))); } else if (d.n) osu(d.n); });
-addEventListener('keydown', e => { if (!S || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return; if (/^\d$/.test(e.key)) osu(e.key); else if (e.key === 'Enter') { e.preventDefault(); osu('ok'); } else if (e.key === 'Backspace') { e.preventDefault(); osu('c'); } });
+addEventListener('keydown', e => { if (!S || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return; if (/^\d$/.test(e.key)) osu(e.key); else if (e.key === 'Enter') { e.preventDefault(); osu('ok'); } else if (e.key === 'Backspace') { e.preventDefault(); osu('c'); } else if (e.code === 'KeyW' || e.key === 'w') { e.preventDefault(); osu('wk'); } });
+/* マウスなしの操作（12/28 本人「問題を解くときとか、マウスを頻繁に動かす場面で、マウスなしがいい」）。わからない＝W */
+document.addEventListener('click',e=>{const a=document.activeElement;if(e.detail>0&&a&&a.matches('button'))a.blur()});
 window.ANZAN = { get S() { return S; }, get D() { return D; }, kumi, kyou, load }; V.home();
 })();

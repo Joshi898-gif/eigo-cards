@@ -75,7 +75,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) toki(
 const start = (t, l, a, re) => { if (!l.length) return V.home(); S = { t, l, all: l.length, i: 0, a, v: '', st: 'q', ng: [], again: new Set(), re, ms: 0, at: document.hidden ? 0 : Date.now() }; mon(); };
 /* st：q＝答える　n＝まちがえたので正しい答えを入れる　o＝次へ */
 const mon = () => { const [a, b] = S.l[0].split('x').map(Number); S.x = a; S.y = b; S.v = ''; S.st = 'q'; const nk = S.l.length;
-  show(`<div class="wrap">${top(`${S.t}　のこり ${nk} ${MON}`)}<div class="ask"><div class="f${a > 9 ? ' f2' : ''}">${a} × ${b} ＝ <u id="v"></u></div><div class="msg" id="m" role="status"></div><div class="pad">${[7, 8, 9, 4, 5, 6, 1, 2, 3].map(n => `<button data-n="${n}">${n}</button>`).join('')}<button data-n="c"><small>けす</small></button><button data-n="0">0</button><button class="btn" data-n="ok">OK</button></div><div class="row" style="justify-content:center"><button class="btn w" data-n="wk">わからない</button></div></div></div>`); };
+  show(`<div class="wrap">${top(`${S.t}　のこり ${nk} ${MON}`)}<div class="ask"><div class="f${a > 9 ? ' f2' : ''}">${a} × ${b} ＝ <u id="v"></u></div><div class="msg" id="m" role="status"></div><div class="pad">${[7, 8, 9, 4, 5, 6, 1, 2, 3].map(n => `<button data-n="${n}">${n}</button>`).join('')}<button data-n="c" data-key="⌫"><small>けす</small></button><button data-n="0">0</button><button class="btn" data-n="ok" data-key="Enter">OK</button></div><div class="row" style="justify-content:center"><button class="btn w" data-n="wk" data-key="W">わからない</button></div></div></div>`); };
 const oshie = head => { const { x: a, y: b } = S; S.st = 'n'; S.v = ''; $('#v').textContent = ''; const m = $('#m'); m.className = 'msg n';
   m.innerHTML = `<div>${head}<strong>${a} × ${b} ＝ ${a * b}</strong> ${SP(a, b)}${a > 9 ? wl(a, b) : '<br>' + yo(a, b)}${b > 1 && a > 1 && a < 10 ? `<br><small>${a} × ${b - 1} ＝ ${a * (b - 1)} に ${a} を たすと ${a * b}</small>` : ''}${a > 9 ? '' : '<br>'}${KOTAE}を ${r('入', 'い')}れて、つぎへ</div>`; $('[data-n=wk]').style.visibility = 'hidden'; };
 const osu = n => { if (!S || !$('#v')) return; const k = S.l[0], good = +S.v === S.x * S.y;
@@ -103,6 +103,8 @@ app.addEventListener('click', e => { const t = e.target.closest('button'); if (!
   else if ('op' in d) t.parentElement.classList.toggle('op');
   else if (d.cell) { const [a, b] = d.cell.split('x').map(Number); document.querySelectorAll('[data-cell]').forEach(x => x.setAttribute('aria-pressed', x === t)); $('#say').innerHTML = `<b>${a} × ${b} ＝ ${a * b}</b><span class="yo">${yo(a, b)}</span>${SP(a, b)}`; }
   else if (d.pr) { kami(d.pr); print(); } else if (d.n) osu(d.n); });
-addEventListener('keydown', e => { if (!S || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return; if (/^\d$/.test(e.key)) osu(e.key); else if (e.key === 'Enter') { e.preventDefault(); osu('ok'); } else if (e.key === 'Backspace') { e.preventDefault(); osu('c'); } });
+addEventListener('keydown', e => { if (!S || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return; if (/^\d$/.test(e.key)) osu(e.key); else if (e.key === 'Enter') { e.preventDefault(); osu('ok'); } else if (e.key === 'Backspace') { e.preventDefault(); osu('c'); } else if (e.code === 'KeyW' || e.key === 'w') { e.preventDefault(); osu('wk'); } });
+/* マウスなしの操作（12/28 本人「問題を解くときとか、マウスを頻繁に動かす場面で、マウスなしがいい」）。わからない＝W */
+document.addEventListener('click',e=>{const a=document.activeElement;if(e.detail>0&&a&&a.matches('button'))a.blur()});
 window.KUKU = { yomi, kotu, wake, NIL, G, nl, kami, get S() { return S; } }; V.home();
 })();

@@ -14,14 +14,15 @@ const fields = q => { const p = q.inp; let i = 0; const f = c => `<button class=
   const w = p.plain ? '' : `<span class="wh"><small>${md('帯分数のとき')}</small>${f('whole')}</span>`; if (p.plain) i = 1;
   return `${p.pre ? `<span>${md(p.pre)}</span>` : ''}${w}<span class="fr"><span>${f()}</span><span>${f()}</span></span>${p.unit ? `<span>${md(p.unit)}</span>` : ''}`; };
 
+const F1 = q => (String(q.inp.tpl || '').match(/□/g) || []).length > 1;
 /* o: onDone(結果) 1 回だけ／onNext／onWrong(途中の記録)／prev／quiet（確認用：合っているか言わない）／fig（いま出ている図）／words／next（ボタンの字） */
 SN.ask = (host, q, o = {}) => {
   const hs = SN.isHs(q), pick = q.inp.t === 'pick', P = o.prev || {}, ins = P.ins ? [...P.ins] : [], ks = P.ks ? [...P.ks] : [];
   let asked = false, hint = P.hint || 0, wrong = ins.length, near = 0, over = false, figOn = null, H = null, cur = 0, v = [], fresh = new Set();
   const el = document.createElement('div'); el.className = 'ask'; host.replaceChildren(el);
   el.innerHTML = `<div class="big q">${md(q.text, o.words)} ${SN.sp(SN.toi(q))}</div>${q.svg ? `<div class="zu">${q.svg}</div>` : ''}<div class="fs"></div>` +
-    (pick ? `<div class="opts">${q.inp.opts.map((x, i) => `<button data-p="${i}" aria-pressed="false">${md(x)}</button>`).join('')}</div>` : hs ? '<div class="hs"></div>' : `<div class="inb">${fields(q)}</div>`) +
-    `<div class="fb" role="status"></div><div class="hz"></div><div class="sz"></div><div class="dock">${pick ? '' : pad(q)}<div class="acts"></div></div>`;
+    (pick ? `<div class="opts">${q.inp.opts.map((x, i) => `<button data-p="${i}" data-key="${i + 1}" aria-pressed="false">${md(x)}</button>`).join('')}</div>` : hs ? '<div class="hs"></div>' : `<div class="inb">${fields(q)}</div>`) +
+    `<div class="fb" role="status"></div><div class="hz"></div><div class="sz"></div><div class="dock">${pick ? '' : pad(q) + (hs || q.inp.t === 'frac' || F1(q) ? '<p class="kh">← → で マスを うごく</p>' : '')}<div class="acts"></div></div>`;
   const F = [...el.querySelectorAll('[data-f]')], fb = $(el, '.fb'), me = { el, key };
   const val = () => { const a = []; F.forEach(b => a[+b.dataset.f] = v[+b.dataset.f] || ''); return pick ? v[0] : q.inp.t === 'frac' ? [a[0] || '', a[1], a[2]] : a; };
   const paint = () => F.forEach((b, i) => { const n = +b.dataset.f; b.textContent = (v[n] || '').replace('-', '−'); b.classList.toggle('on', !over && i === cur); b.classList.toggle('fresh', fresh.has(n)); b.disabled = over; b.setAttribute('aria-label', `マス ${i + 1}：${v[n] || 'からっぽ'}`); });
@@ -30,8 +31,8 @@ SN.ask = (host, q, o = {}) => {
   const say = (c, h) => { fb.className = 'fb ' + c; fb.innerHTML = h; };
   const save = () => o.onWrong && o.onWrong({ ins, ks, hint });
   const kiku = () => SN.kiku({ ...o.kiku, q: SN.toi(q), a: q.hints.filter(Boolean).join(' ') || SN.right(q), in: [...ins], hints: q.hints, after: h => { if (!over) { hint = Math.max(hint, h || 0); asked = true; save(); hints(); acts(); } } });
-  const acts = () => { $(el, ':scope>.dock>.acts').innerHTML = over ? (o.onNext ? `<button class="btn" data-q="next">${md(o.next || '次へ')}</button>` : '') + (o.kiku ? SN.kikuBtn : '') :
-    `${o.quiet ? `<button class="lt" data-q="skip">${md('習っていない・分からない')}</button>` : q.hints.length && hint < 3 && !o.sub ? `<button class="lt" data-q="hint">ヒント ${hint + 1}/3</button>` : ''}${q.fig && !o.fig && !figOn && !o.quiet ? `<button class="lt" data-q="fig">${md('図を見る')}</button>` : ''}${o.kiku ? SN.kikuBtn : ''}${hint >= 3 || asked ? `<button class="lt" data-q="give">${md(hint >= 3 ? '答えを見たので、次へ' : '先に進む')}</button>` : ''}${hs ? '' : `<button class="btn" data-q="ok">${md(o.quiet ? '次へ' : '答える')}</button>`}`; };
+  const acts = () => { $(el, ':scope>.dock>.acts').innerHTML = over ? (o.onNext ? `<button class="btn" data-q="next" data-key="Enter">${md(o.next || '次へ')}</button>` : '') + (o.kiku ? SN.kikuBtn : '') :
+    `${o.quiet ? `<button class="lt" data-q="skip" data-key="W">${md('習っていない・分からない')}</button>` : q.hints.length && hint < 3 && !o.sub ? `<button class="lt" data-q="hint" data-key="H">ヒント ${hint + 1}/3</button>` : ''}${q.fig && !o.fig && !figOn && !o.quiet ? `<button class="lt" data-q="fig">${md('図を見る')}</button>` : ''}${o.kiku ? SN.kikuBtn : ''}${hint >= 3 || asked ? `<button class="lt" data-q="give" data-key="W">${md(hint >= 3 ? '答えを見たので、次へ' : '先に進む')}</button>` : ''}${hs ? '' : `<button class="btn" data-q="ok" data-key="Enter">${md(o.quiet ? '次へ' : '答える')}</button>`}`; };
   const hints = () => { $(el, '.hz').innerHTML = q.hints.slice(0, hint).map((h, i) => h ? `<div class="hint"><small>${md(['考え方', '式', 'とき方'][i])}</small><br>${md(h)} ${SN.sp(h)}</div>` : '').join(''); };
   const fig = s => { figOn = SN.zu($(el, '.fs'), s || q.fig); };
   const finish = (res, extra) => { if (over) return; over = true; SN.hold(300); if (H) H.stop(); fresh.clear(); paint(); $(el, '.sz').innerHTML = ''; const p = $(el, ':scope>.dock>.pad'); if (p) p.hidden = true; if (p) p.style.display = 'none'; el.querySelectorAll('[data-p]').forEach(b => b.disabled = true);
@@ -162,7 +163,8 @@ SN.mini = id => { const m = SN.mae[id], ov = document.getElementById('ov'); let 
 SN.toast = t => { const d = document.getElementById('warn'); d.innerHTML = `<p class="warn">${md(t)}</p>`; clearTimeout(SN.tt); SN.tt = setTimeout(() => d.innerHTML = '', 5000); };
 
 document.addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const a = SN.active(), f = document.activeElement, ta = f && f.matches('textarea,input[type=text]'), onBtn = f && f.matches('button,summary,input') && !f.matches('.f,[data-k],[data-h]'); if (!a || ta) return;
-  const k = e.key.normalize('NFKC'); if (/^[\d.\/-]$/.test(k)) { e.preventDefault(); a.key(k); } else if (k === 'Backspace') { e.preventDefault(); a.key('del'); } else if (k === 'Enter' && !onBtn) { e.preventDefault(); if (!e.repeat && SN.free()) a.key('Enter'); } else if (k === 'ArrowRight') a.key('Tab'); else if (k === 'ArrowLeft') a.key('back'); });
+  const k = e.key.normalize('NFKC'), L = { KeyH: 'H', KeyW: 'W' }[e.code] || k, D = a.el.classList.contains('busy') ? null : [...a.el.querySelectorAll('[data-key]')].find(b => b.dataset.key === L && b.offsetParent && !b.disabled);
+  if (D && L !== 'Enter') { e.preventDefault(); if (!e.repeat && SN.free()) D.click(); } else if (/^[\d.\/-]$/.test(k)) { e.preventDefault(); a.key(k); } else if (k === 'Backspace') { e.preventDefault(); a.key('del'); } else if (k === 'Enter' && !onBtn) { e.preventDefault(); if (!e.repeat && SN.free()) a.key('Enter'); } else if (k === 'ArrowRight') a.key('Tab'); else if (k === 'ArrowLeft') a.key('back'); });
 /* 画面が変わった直後の二度押しを受けない */
 let lock = 0; SN.hold = (ms = 350) => { lock = Date.now() + ms; }; SN.free = () => Date.now() >= lock;
 document.addEventListener('click', e => { if (!SN.free() && e.target.closest('[data-q],[data-a]')) { e.stopPropagation(); e.preventDefault(); return; } if (e.detail > 0 && document.activeElement && document.activeElement !== document.body && document.activeElement.matches('button')) document.activeElement.blur(); }, true);

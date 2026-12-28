@@ -142,6 +142,9 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}th:f
 select{font:inherit;padding:6px 10px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:inherit}
 @media(min-width:900px) and (min-height:640px){.strip{height:138px}main{padding-top:28px}}
 @media(prefers-reduced-motion:reduce){.road .me{transition:none}}
+/* キーの しるし：マウスのある PC だけ、ボタンに小さく出す（12/28 本人「ショートカットキーを小さく書いといて（覚えられない）」） */
+.kh{display:none}
+@media(hover:hover) and (pointer:fine){[data-key]::after{content:attr(data-key);display:inline-block;margin-left:.6em;padding:0 6px;border:1px solid currentColor;border-radius:5px;font:400 12px/18px "Segoe UI","BIZ UDPGothic",sans-serif;vertical-align:middle;white-space:nowrap;opacity:.8}.kh{display:block;font-size:13px;color:var(--sub);text-align:center}}
 </style>
 </head>
 <body>
@@ -153,6 +156,6 @@ select{font:inherit;padding:6px 10px;border:2px solid var(--ink);border-radius:1
 <script src="tetsu.js?v=39970390"></script>
 <script src="sansu_kotoba.js?v=7aa44ab2"></script>
 <script src="sansu_zu.js?v=00b48281"></script>
-<script src="app.js?v=aa4af3e4"></script>
+<script src="app.js?v=507956e9"></script>
 </body>
 </html>

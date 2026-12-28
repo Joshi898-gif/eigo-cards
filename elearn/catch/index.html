@@ -126,6 +126,9 @@ a{color:inherit}
 @media (max-width:600px),(max-height:560px){#s-start .rules{order:1}#s-start #btnGo~*{order:2}}
 @media (max-height:700px){.hero .run{font-size:36px}.hero h1{font-size:clamp(26px,7vw,36px)}}
 @media (prefers-reduced-motion: reduce){.count span{animation:none}}
+@media(hover:hover) and (pointer:fine){.runner::before{content:attr(data-n);position:absolute;left:4px;top:4px;z-index:2;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--paper);font:700 20px/34px var(--f-en);text-align:center;box-shadow:0 0 0 3px #fff}.runner.right::before,.runner.fade::before{display:none}
+[data-key]::after{content:attr(data-key);display:inline-block;margin-left:.6em;padding:0 6px;border:1px solid currentColor;border-radius:5px;font:400 12px/18px system-ui,sans-serif;vertical-align:middle;white-space:nowrap;opacity:.85}#again{width:auto;padding:0 10px;display:flex;align-items:center}
+.pc{display:flex!important}}.rules li.pc{display:none}
 </style>
 </head>
 <body>
@@ -143,11 +146,12 @@ a{color:inherit}
     <li><span>🔊</span>えいごが きこえて、しゃしんが 4まい でるよ</li>
     <li><span>💨</span>しゃしんは 4びょうで にげちゃう！</li>
     <li><span>👆</span>にげる まえに、ただしい しゃしんを タッチ</li>
+    <li class="pc"><span>⌨️</span>キーボード：しゃしんの ばんごう（1〜4）を おしても つかまえられるよ</li>
     <li><span>🏆</span>20もん。たくさん、はやく つかまえよう</li>
   </ul>
   <div class="h" id="grpH">どの ことばで やる？</div>
   <div class="names" id="grps"></div>
-  <button class="go" id="btnGo">▶ START</button>
+  <button class="go" id="btnGo" data-key="Enter">▶ START</button>
   <div class="h">🏆 いちばん いい きろく</div>
   <div class="rank" id="rankStart"></div>
   <p class="small" id="autoNote" hidden>🗓 こんげつの みなおしを しました（おうちのひとは「ことばの記録」を みてね）</p>
@@ -173,7 +177,7 @@ a{color:inherit}
     <div class="pill" id="prog">1/20</div>
     <div class="timebar"><i id="tbar"></i></div>
     <div class="pill" id="score">⭕ 0</div>
-    <button class="iconbtn" id="again" aria-label="もういちど きく">🔊</button>
+    <button class="iconbtn" id="again" data-key="スペース" aria-label="もういちど きく">🔊</button>
   </div>
   <div class="arena" id="arena"></div>
 </section>
@@ -194,7 +198,7 @@ a{color:inherit}
   <div class="chips" id="rMiss"></div>
   <div class="h">🏆 いちばん いい きろく</div>
   <div class="rank" id="rankResult"></div>
-  <button class="go sky" id="btnAgain">🔁 もういちど</button>
+  <button class="go sky" id="btnAgain" data-key="Enter">🔁 もういちど</button>
   <button class="ghost" id="btnHome">はじめの がめんへ</button>
   <a class="ghost" href="../">← もどる</a>
 </section>
@@ -276,7 +280,7 @@ document.addEventListener("visibilitychange",()=>{
 // back from a locked screen: the tap on this button also switches the sound on again (iPhone needs a tap)
 document.addEventListener("visibilitychange",()=>{
   if(document.hidden||!G||!G.paused||!$("#s-play").classList.contains("on"))return;
-  const a=$("#arena");a.innerHTML='<button class="resume" id="resumeBtn">▶ つづける</button>';
+  const a=$("#arena");a.innerHTML='<button class="resume" id="resumeBtn" data-key="Enter">▶ つづける</button>';
   $("#resumeBtn").onclick=()=>{if(!G||!G.paused)return;G.paused=false;newEngine();startRound()};
 });
 function loadWord(w){
@@ -294,7 +298,7 @@ function tone(freqs,type,gain,step){try{ac();const t=actx.currentTime;freqs.forE
 const sfxOK=()=>tone([880,1320],"triangle",.14,.08), sfxNG=()=>tone([220,180],"sine",.16,.12), sfxTick=()=>tone([660],"triangle",.1,0);
 
 /* ---------- start screen ---------- */
-function go(id){$$(".screen").forEach(s=>s.classList.remove("on"));$("#s-"+id).classList.add("on");window.scrollTo(0,0);if(id==="start")renderStart()}
+function go(id){$$(".screen").forEach(s=>s.classList.remove("on"));$("#s-"+id).classList.add("on");window.scrollTo(0,0);goAt=Date.now();if(id==="start")renderStart()}
 function renderStart(){
   autoCheck();$("#autoNote").hidden=!DB.auto.unseen;
   const gs=GROUPS.map((g,i)=>i).filter(i=>W.some(w=>GRP(w.cat)===i)),ge=$("#grps");ge.innerHTML="";$("#grpH").hidden=ge.hidden=gs.length<2;
@@ -354,7 +358,7 @@ async function startRound(){
   const exitDist=(px,py,ux,uy)=>{const tx=ux>0?(aw+cw*0.75-px)/ux:ux<0?(-cw*0.75-px)/ux:Infinity,ty=uy>0?(ah+ch*0.75-py)/uy:uy<0?(-ch*0.75-py)/uy:Infinity;return Math.min(tx,ty)};
   G.cards=r.opts.map((o,k)=>{
     const sx=k%2?1:-1,sy=k<2?-1:1;
-    const el=document.createElement("div");el.className="runner";el.dataset.id=o.id;
+    const el=document.createElement("div");el.className="runner";el.dataset.id=o.id;el.dataset.n=k+1;
     const left=sx<0?cx-cw-gap/2:cx+gap/2,top=sy<0?cy-ch-gap/2:cy+gap/2;
     el.style.cssText=`left:${left}px;top:${top}px;width:${cw}px;height:${ch}px`;
     el.innerHTML=`<img src="${imgSrc(o)}" alt="" draggable="false"><div class="lab"><b>${esc(o.en)}</b><small>${esc(o.ja)}</small></div>`;
@@ -506,7 +510,17 @@ $("#stReset").onclick=()=>{if(!confirm(($("#stReset").textContent)+"\nよろし�
 $("#btnGo").onclick=startGame;$("#btnAgain").onclick=startGame;$("#btnHome").onclick=()=>{stopWord();go("start")};
 document.addEventListener("contextmenu",e=>{if(e.target.closest(".arena"))e.preventDefault()});
 // runs before the photo's own listener (capture), so the touch that ends the hammering is the first one that counts
-$("#arena").addEventListener("pointerdown",()=>{const now=performance.now();if(G&&!G.done&&!G.armed&&now-G.t0>=GUARD&&now-lastTap>=GAP)G.armed=true;lastTap=now},true);
+const arm=()=>{const now=performance.now();if(G&&!G.done&&!G.armed&&now-G.t0>=GUARD&&now-lastTap>=GAP)G.armed=true;lastTap=now};
+$("#arena").addEventListener("pointerdown",arm,true);
+let goAt=0;
+document.addEventListener('click',e=>{const a=document.activeElement;if(e.detail>0&&a&&a.matches('button'))a.blur()});
+document.addEventListener("keydown",e=>{
+  if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;const t=e.target,on=t.matches&&t.matches("button,a,select,input");
+  const m=/^(?:Digit|Numpad)?([1-4])$/.exec(e.code)||/^([1-4])$/.exec(e.key);
+  if(m&&$("#s-play").classList.contains("on")){e.preventDefault();if(!G||G.done||!G.cards)return;arm();const c=G.cards[m[1]-1];if(c)pick(c.o,c.el);return}
+  if(on||e.key!=="Enter"&&e.key!==" ")return;
+  const b=[...document.querySelectorAll(".screen.on [data-key]")].find(b=>b.offsetParent&&b.dataset.key===(e.key===" "?"スペース":"Enter"));
+  if(!b||e.key==="Enter"&&Date.now()-goAt<700)return;e.preventDefault();b.click()});
 renderStart();
 // ブラウザの「もどる」で復元された古い画面や、別のタブで記録が進んだあとの画面は、読みなおす（古い記録で上書きしないため）
 {let stale=false;
