@@ -18,7 +18,7 @@
   const TODAI=8,has=(x,l)=>x.v===l||l===TODAI&&!!x.to; // m：算数の言葉（まとまり 1〜8 を v に入れる）
   function index(DD){
     const by={},lv={};
-    if(DD.T)DD.p=DD.T.flatMap(e=>e.q.map((q,n)=>({i:`p:${e.n}q-${n}`,v:e.n,n:e.n,...q})));   // 哲学の問題：46 話ぜんぶ
+    if(DD.T)DD.p=DD.T.concat(DD.G||[]).flatMap(e=>e.q.map((q,n)=>({i:`p:${e.n}q-${n}`,v:e.n,n:e.n,...q})));   // 哲学の問題：46 話ぜんぶ
     for(const g of 'cagkpm')for(const x of DD[g]||[]){by[x.i]=x;x.g=g;(lv[g+x.v]=lv[g+x.v]||[]).push(x)}
     if(DD.to){for(const x of DD.c)if(DD.to[x.i.slice(2)])x.to=DD.to[x.i.slice(2)];lv['c'+TODAI]=DD.c.filter(x=>x.to).sort((a,b)=>b.to-a.to)}   // 東大：過去問に多く出た順。元の級のカードと同じもの（記録も 1 つ）
     if(DD.yk)for(const x of DD.k){const z=DD.yk[x.i.slice(2)];if(!z)continue;   // 読み書きは、漢字の問題から作る
