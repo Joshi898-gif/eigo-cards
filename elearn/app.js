@@ -114,13 +114,17 @@ function levels(){
 let rr=0;const RI=n=>n>100,WN=n=>RI(n)?`D${n-100}`:`{第|だい}${n}{話|わ}`,mitaN=k=>(((D.u.log[today()]||{}).tv)||[]).filter(n=>+RI(n)===+k).length;
 const EP=n=>(RI(n)?DD.G:DD.T).find(e=>e.n===n),GSTEPS=[['w','{単語|たんご}'],['s','{理論|りろん}'],['v','{賛成|さんせい}と{反対|はんたい}'],['y','{音読|おんどく}'],['q','{問題|もんだい}']],STEPS=[['w','{単語|たんご}'],['v','YouTube'],['y','{音読|おんどく}'],['s','まとめ'],['q','{問題|もんだい}']];
 let st='w',yi=0;const bunOf=e=>[...e.k.map((x,n)=>[x[0],x[1],`${e.n}k${n}`]),...e.s.map((x,n)=>[x[0],x[1],`${e.n}s${n}`]),...(e.vs||[]).map((x,n)=>[x[0],x[1],`${e.n}v${n}`])];
+/* 題名は English（日本語）の形（12/28 本人「無理に日本語にしないで。英語（日本語）の形式。でいい」） */
+const DAIM=e=>`<span lang="en">${esc(e.en)}</span><small class="daij">${R(`（${e.ja}）`)}</small>`;
 const tnow=n=>D.u.t[n]||{};
 function tset(n,f){tick();save(u=>{const d=today(),L=u.log[d]=u.log[d]||{s:0,ng:[]};L.s=Math.round((L.s+spent)*10)/10;f(u.t[n]=u.t[n]||{},L)});spent=0}
+/* ディベートの理論のならび：おすすめを上に（12/28 本人「順番変えたい。おすすめ：D4、D5、D6、D8、D9、D10、D22、D23」）。番号は変えない */
+const OSU=[104,105,106,108,109,110,122,123],narabi=T=>rr?[...OSU.map(EP),...T.filter(e=>!OSU.includes(e.n))]:T;
 function tetsu(){
   stop();P=null;lvl=null;if(!broken)D=load();const T=rr?DD.G:DD.T;
   show(`<div class="home"><svg viewBox="0 0 900 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${hills(land(D.u.n),900,900)}</svg><div class="inner"><button class="modoru" data-a="home">← ${R('{戻|もど}る')}</button><h1 class="lt">${R(rr?'ディベートの {理論|りろん}':'{哲学|てつがく}')}<small>${R(`{今日|きょう} ${mitaN(rr)}{回|かい}`)}</small></h1>
    <p class="hito">${R(`{興味|きょうみ}のある ${rr?'{理論|りろん}':'{話|はなし}'}から、`+'{自由|じゆう}に はじめよう。{順番|じゅんばん}どおりで なくて いいよ。')}</p><p class="mitan">${R(`${rr?'{読|よ}んだ {理論|りろん}':'{見|み}た {話|はなし}'}　<${T.filter(e=>tnow(e.n).c).length}>／${T.length}${rr?'':'{話|わ}'}`).replace('&lt;','<strong>').replace('&gt;','</strong>')}</p>
-   ${T.map(e=>{const t=tnow(e.n),y=(t.o||[]).length;return `<button class="wa${t.c?' mi':''}" data-a="wa" data-k="${e.n}"><b>${R(WN(e.n))}</b><span>${R(e.ja)}<small lang="en">${esc(e.en)}</small></span><u>${t.c?`<strong>✓ ${R(`${t.c}{回|かい} ${rr?'{読|よ}んだ':'{見|み}た'}`)}</strong>`:`<i>${R('0{回|かい}')}</i>`}${y?`<small>${R(`{音読|おんどく} ${y}／${bunOf(e).length}`)}</small>`:''}</u>${e.c?`<em>⚠ ${R(e.c[1])}</em>`:''}</button>`}).join('')}</div></div>`,'tetsu')}
+   ${narabi(T).map(e=>{const t=tnow(e.n),y=(t[YK(e)]||[]).length;return `${rr&&e.n===OSU[0]?'<h2 class="osu">おすすめ</h2>':rr&&e===narabi(T)[OSU.length]?`<h2 class="osu">${R('ほかの {理論|りろん}')}</h2>`:''}<button class="wa${t.c?' mi':''}" data-a="wa" data-k="${e.n}"><b>${R(WN(e.n))}</b><span><span lang="en">${esc(e.en)}</span><small>${R(`（${e.ja}）`)}</small></span><u>${t.c?`<strong>✓ ${R(`${t.c}{回|かい} ${rr?'{読|よ}んだ':'{見|み}た'}`)}</strong>`:`<i>${R('0{回|かい}')}</i>`}${y?`<small>${R(`{音読|おんどく} ${y}／${YL(e).length}`)}</small>`:''}</u>${e.c?`<em>⚠ ${R(e.c[1])}</em>`:''}</button>`}).join('')}</div></div>`,'tetsu')}
 function wa(k){if(k!==undefined){lvl=+k;st='w'}only='p';P=null;step(st==='q'?RI(lvl)?'y':'s':st)}
 const tb=(k,t)=>`<button class="say" data-a="ts" data-k="${k}">🔊 ${t}</button>`;
 function step(k){
@@ -132,17 +136,25 @@ function step(k){
   if(G&&k==='v'){const t=tnow(lvl);h=`<p>${R('{賛成|さんせい}と{反対|はんたい}の {両方|りょうほう}を {読|よ}んで、{自分|じぶん}なら どう {言|い}うか {考|かんが}えよう。{例|れい}は 2026{年|ねん}12{月|がつ}の ものです。')}</p>${gl(e.vs,e.s.length)}${e.note?`<h2 class="dh">おぎない<small lang="en">Notes</small></h2>${e.note.map(x=>`<div class="bun"><p>${R(x[1])}</p><p lang="en">${esc(x[0])}</p></div>`).join('')}`:''}<p class="siryo">${R('{資料|しりょう}')}：${e.ref.map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join('、')}</p>`;
     f=`<div class="next"><button data-a="mita">${R(t.c?'もう{一度|いちど} {読|よ}んだ':'{読|よ}みおわった')}</button></div>`}
   if(!G&&k==='s'){const l=(a,o)=>a.map((x,n)=>`<div class="bun"><p lang="en">${esc(x[0])}</p><p>${R(x[1])}</p>${tb('b'+(n+o),'英語')}${tb('B'+(n+o),'日本語')}</div>`).join('');h=`<p class="kind">${R('{短|みじか}い まとめ')}</p>${l(e.k,0)}<p class="kind" style="margin-top:26px">くわしい まとめ</p>${l(e.s,3)}`;f=`<div class="next two"><button data-a="step" data-k="q">${R('{問題|もんだい}')}</button><button data-a="tetsu">${R('{次|つぎ}の {話|はなし}を {選|えら}ぶ')}</button></div>`}
-  if(k==='y'){const o=tnow(lvl).o||[];if(!step.keep){yi=B.findIndex((_,n)=>!o.includes(n));if(yi<0)yi=0}step.keep=false;const x=B[yi];h=`<div class="yomu"><p class="kind">${R('{声|こえ}に {出|だ}して {読|よ}もう')}　${yi+1}／${B.length}　${o.includes(yi)?R('✓ {読|よ}めた'):''}</p><p lang="en">${esc(x[0])}</p>${tb('b'+yi,'英語')}<p class="nj">${R(x[1])}</p>${tb('B'+yi,'日本語')}</div>`;
+  if(k==='y'){const o=tnow(lvl)[YK(e)]||[];if(!step.keep){yi=YL(e).findIndex((_,n)=>!o.includes(n));if(yi<0)yi=0}step.keep=false;const x=B[yi];h=e.y?yomuH(e,o):`<div class="yomu"><p class="kind">${R('{声|こえ}に {出|だ}して {読|よ}もう')}　${yi+1}／${B.length}　${o.includes(yi)?R('✓ {読|よ}めた'):''}</p><p lang="en">${esc(x[0])}</p>${tb('b'+yi,'英語')}<p class="nj">${R(x[1])}</p>${tb('B'+yi,'日本語')}</div>`;
     f=`<div class="next two"><button data-a="yomeru" data-k="-1" ${yi?'':'disabled style="visibility:hidden"'}>${R('{前|まえ}')}</button><button data-a="yomeru" data-k="1">${R('{読|よ}めた')}</button></div>`}
   if(!G&&k==='v'){const t=tnow(lvl);h=`<div style="text-align:center"><p>${R('{単語|たんご}が {分|わ}かったら、{動画|どうが}を {見|み}よう。')}</p>${e.c?`<p class="chui">⚠ ${R(e.c[1])}</p>`:''}<a class="yt" href="https://www.youtube.com/watch?v=${esc(e.v)}" target="_blank" rel="noopener">▶ YouTube で {MIRU}</a><p><small>Crash Course Philosophy ${e.n}<br>${esc(e.en)}</small></p><p>${t.c?R(`✓ {見|み}た（${t.c}{回|かい}）`):''}</p></div>`.replace('{MIRU}',R('{見|み}る'));
     f=`<div class="next"><button data-a="mita">${R(t.c?'もう{一度|いちど} {見|み}た':'{動画|どうが}を {見|み}た')}</button></div>`}
-  show(`<main><button class="btn" style="margin:0 0 10px" data-a="tetsu">← ${R('{戻|もど}る')}</button><p class="kind">${R(`{哲学|てつがく}　${WN(lvl)}`)}</p><h1 class="th">${R(e.ja)}</h1><div class="steps" style="margin-top:12px">${SS.map(([a,b])=>`<button data-a="step" data-k="${a}" ${a===k?'aria-current="step"':''}>${R(b)}</button>`).join('')}</div>${h}</main>${f}`,'wa');}
-function tsay(k,btn){const e=EP(lvl),n=+k.slice(1),B=bunOf(e),c=k[0];
+  show(`<main><button class="btn" style="margin:0 0 10px" data-a="tetsu">← ${R('{戻|もど}る')}</button><p class="kind">${R(`{哲学|てつがく}　${WN(lvl)}`)}</p><h1 class="th">${DAIM(e)}</h1><div class="steps" style="margin-top:12px">${SS.map(([a,b])=>`<button data-a="step" data-k="${a}" ${a===k?'aria-current="step"':''}>${R(b)}</button>`).join('')}</div>${h}</main>${f}`,'wa');}
+function tsay(k,btn){if(k[0]==='m')return msay(+k[1],btn);const e=EP(lvl),n=+k.slice(1),B=bunOf(e),c=k[0];
   return c==='b'?say({f:B[n][2],t:B[n][0]},['f'],btn):c==='B'?say({t:B[n][1]},['ja'],btn):c==='w'?say({f:`${e.n}w${n}`,t:e.w[n].w},['f'],btn):c==='e'?say({f:`${e.n}e${n}`,t:e.w[n].e},['f'],btn):say({t:c==='J'?e.jw[n].y:e.jw[n].e},['ja'],btn)}
-function yomeru(d){if(Date.now()<lockT)return;const N=bunOf(EP(lvl)).length;if(d<0){yi=Math.max(0,yi-1);step.keep=true;return step('y')}
-  tset(lvl,t=>{t.o=t.o||[];if(!t.o.includes(yi))t.o.push(yi)});if(yi===N-1){yi=0;return step(RI(lvl)?'q':'s')}yi++;step.keep=true;step('y')}
-function mita(){if(Date.now()<lockT)return;stop();tset(lvl,(t,L)=>{t.c=(t.c||0)+1;t.d=today();t.o=[];(L.tv=L.tv||[]).push(lvl)});hadd('p:'+lvl,'v',true,0);
-  show(`<main class="rest"><p class="kind">${R(`{哲学|てつがく}　${WN(lvl)}`)}</p><h2>${R(EP(lvl).ja)}</h2><p class="kaime">${R(`{今日|きょう}`)} <strong>${mitaN(+RI(lvl))}</strong>${R(RI(lvl)?'つめ':'{話|わ}め')}</p><button class="start" data-a="step" data-k="y">${R('つぎへ：{音読|おんどく}')}</button><button class="quiet" data-a="tetsu">${R(RI(lvl)?'{次|つぎ}の {理論|りろん}を {選|えら}ぶ':'{次|つぎ}の {話|はなし}を {選|えら}ぶ')}</button><button class="quiet" data-a="home">おわる</button></main>`,'wa')}
+/* 音読（ディベートの理論）：1 文ずつでなく、意味のまとまり 3 つ（12/28 本人「こんなに長くなくていい。意味の分かるまとまりにして。読んで理解する練習なので」）。e.y＝[見出し, 英語, 文の番号]、読めたしるしは t.y（t.o は動画の 1 文ずつ） */
+const YL=e=>e.y||bunOf(e),YK=e=>e.y?'y':'o';
+function yomuH(e,o){const [ja,en,l]=e.y[yi],B=bunOf(e),p=n=>l.map(i=>B[i][n]);
+  return `<div class="yomu mato"><p class="kind">${R('{声|こえ}に {出|だ}して {読|よ}もう')}　${yi+1}／${e.y.length}　${o.includes(yi)?R('✓ {読|よ}めた'):''}</p><h2 class="dh">${R(ja)}<small lang="en">${esc(en)}</small></h2><p lang="en">${p(0).map(x=>`<span>${esc(x)}</span>`).join(' ')}</p>${tb('m0','英語')}<p class="nj">${p(1).map(x=>`<span>${R(x)}</span>`).join('')}</p>${tb('m1','日本語')}</div>`}
+/* まとまりを続けて読む。もう一度おすと止まる */
+async function msay(j,btn){if(btn.dataset.on){stop();btn.dataset.on='';return}const e=EP(lvl),B=bunOf(e);document.querySelectorAll('.mato .say').forEach(b=>b.dataset.on='');btn.dataset.on='1';
+  for(const i of e.y[yi][2]){const p=j?say({t:B[i][1]},['ja'],btn):say({f:B[i][2],t:B[i][0]},['f'],btn),my=seq;await p;if(my!==seq||!btn.isConnected)return}
+  btn.dataset.on=''}
+function yomeru(d){if(Date.now()<lockT)return;const N=YL(EP(lvl)).length;if(d<0){yi=Math.max(0,yi-1);step.keep=true;return step('y')}
+  {const k=YK(EP(lvl));tset(lvl,t=>{t[k]=t[k]||[];if(!t[k].includes(yi))t[k].push(yi)})}if(yi===N-1){yi=0;return step(RI(lvl)?'q':'s')}yi++;step.keep=true;step('y')}
+function mita(){if(Date.now()<lockT)return;stop();tset(lvl,(t,L)=>{t.c=(t.c||0)+1;t.d=today();t.o=[];t.y=[];(L.tv=L.tv||[]).push(lvl)});hadd('p:'+lvl,'v',true,0);
+  show(`<main class="rest"><p class="kind">${R(`{哲学|てつがく}　${WN(lvl)}`)}</p><h2>${DAIM(EP(lvl))}</h2><p class="kaime">${R(`{今日|きょう}`)} <strong>${mitaN(+RI(lvl))}</strong>${R(RI(lvl)?'つめ':'{話|わ}め')}</p><button class="start" data-a="step" data-k="y">${R('つぎへ：{音読|おんどく}')}</button><button class="quiet" data-a="tetsu">${R(RI(lvl)?'{次|つぎ}の {理論|りろん}を {選|えら}ぶ':'{次|つぎ}の {話|はなし}を {選|えら}ぶ')}</button><button class="quiet" data-a="home">おわる</button></main>`,'wa')}
 
 /* ── 算数の言葉 ── 本人（12/28）「漢字のところに、算数の言葉を追加。まず、日本語の意味を理解させたい」「英語はできるので、英語の説明も」。まとまりを選ぶ → 意味を見る → 問題 */
 const zuH=x=>x.z?DD.mz[x.z]:'',tango=x=>`${zuH(x)}<p class="im">${F(x.m)}</p>${x.e?`<p class="re"><b>${R('{例|れい}')}</b>${F(x.e)}</p>`:''}<p class="e" lang="en"><b>${esc(x.me)}</b>: ${esc(x.d)}</p>`;
@@ -325,7 +337,7 @@ function deki(all){
 /* ── 記録と設定 ── */
 const MODE={n:'はじめて',r:'復習',a:'もう一度',v:'哲学'},p2=n=>String(n).padStart(2,'0'),jikan=t=>`${C.dayOf(t)} ${p2(t.getHours())}:${p2(t.getMinutes())}`;
 const kyu=i=>{const x=BY[i];return i[0]==='p'?C.plain(WN(+i.slice(2).split('q')[0])):x?C.plain(lvOf(i[0],x.v))+(x.to&&x.v<8?'・東大':''):''};
-const label=i=>{const x=BY[i];return /^p:\d+$/.test(i)?C.plain((EP(+i.slice(2))||{ja:''}).ja):!x?'（今はない問題）':x.g==='c'?`${x.w}（${C.plain(x.j)}）`:x.g==='a'||x.g==='g'?`${x.g==='a'?x.w[0]:x.o[0]}：${x.e.replace('___',x.o[0])}`:'kywm'.includes(x.g)?`${x.w}（${x.r}）`:C.plain(x.qj)};
+const label=i=>{const x=BY[i];return /^p:\d+$/.test(i)?(e=>e?`${e.en}（${C.plain(e.ja)}）`:'')(EP(+i.slice(2))):!x?'（今はない問題）':x.g==='c'?`${x.w}（${C.plain(x.j)}）`:x.g==='a'||x.g==='g'?`${x.g==='a'?x.w[0]:x.o[0]}：${x.e.replace('___',x.o[0])}`:'kywm'.includes(x.g)?`${x.w}（${x.r}）`:C.plain(x.qj)};
 const mdw=t=>{const d=new Date(t+'T12:00');return `${d.getMonth()+1}/${d.getDate()}（${'日月火水木金土'[d.getDay()]}）`};
 function rec(k,e,open=false){
   stop();P=null;if(!broken)D=load();const u=D.u,ds=Object.keys(u.log).sort().reverse(),offs=Object.keys(u.st).filter(i=>u.st[i].off&&BY[i]);
