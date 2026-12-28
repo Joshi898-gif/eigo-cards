@@ -15,11 +15,11 @@
     const b=!ok?0:!st?2:Math.min(st.b+1,STEP.length-1);
     return {b,due:addDays(day,STEP[b]),n:(st?st.n:0)+1,x:(st?st.x:0)+(ok?0:1),l:day};
   }
-  const TODAI=8,has=(x,l)=>x.v===l||l===TODAI&&!!x.to;
+  const TODAI=8,has=(x,l)=>x.v===l||l===TODAI&&!!x.to; // m：算数の言葉（まとまり 1〜8 を v に入れる）
   function index(DD){
     const by={},lv={};
     if(DD.T)DD.p=DD.T.flatMap(e=>e.q.map((q,n)=>({i:`p:${e.n}q-${n}`,v:e.n,n:e.n,...q})));   // 哲学の問題：46 話ぜんぶ
-    for(const g of 'cagkp')for(const x of DD[g]){by[x.i]=x;x.g=g;(lv[g+x.v]=lv[g+x.v]||[]).push(x)}
+    for(const g of 'cagkpm')for(const x of DD[g]||[]){by[x.i]=x;x.g=g;(lv[g+x.v]=lv[g+x.v]||[]).push(x)}
     if(DD.to){for(const x of DD.c)if(DD.to[x.i.slice(2)])x.to=DD.to[x.i.slice(2)];lv['c'+TODAI]=DD.c.filter(x=>x.to).sort((a,b)=>b.to-a.to)}   // 東大：過去問に多く出た順。元の級のカードと同じもの（記録も 1 つ）
     if(DD.yk)for(const x of DD.k){const z=DD.yk[x.i.slice(2)];if(!z)continue;   // 読み書きは、漢字の問題から作る
       for(const g of x.v<10?'yw':'y'){const o={...x,...z,g,i:g+x.i.slice(1)};by[o.i]=o;(lv[g+o.v]=lv[g+o.v]||[]).push(o)}}
@@ -100,6 +100,10 @@
     if(x.g==='a')return x.o.map((t,n)=>({t,w:x.w[n]}));
     if(x.g==='g')return x.o.map(t=>({t}));
     if(x.g==='p')return x.o.map(o=>({t:o[1],w:o[0]}));
+    if(x.g==='m'){                                  // 算数の言葉：同じまとまりの意味から。足りなければ、ほかのまとまりから。どちらも正しくなる言葉は並べない
+      const ok=y=>y.i!==x.i&&!(x.av||[]).includes(y.w)&&!(y.av||[]).includes(x.w),l=shuf(IX.lv['m'+x.v].filter(ok),rnd);
+      if(l.length<3)l.push(...shuf(IX.DD.m.filter(y=>y.v!==x.v&&ok(y)),rnd));
+      return [x,...l.slice(0,3)].map(y=>({t:y.m,w:y.w}))}
     if(x.g==='k')return [x.r,...x.x].map(t=>({t}));
     // 英単語：同じ品詞・近い級から。意味が近い語（av）と、同じ訳が入る語は並べない
     const sp=y=>plain(y.j).replace(/（[^）]*）/g,'').split(/[、,]/).map(s=>s.trim()).filter(Boolean),used=new Set(sp(x)),out=[{t:x.j,w:x.w}],pos=x.p.split('・')[0];
