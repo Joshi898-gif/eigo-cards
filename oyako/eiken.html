@@ -122,7 +122,7 @@ let db=null,memLog=[];
 function openDb(){return new Promise(res=>{try{const r=indexedDB.open('oyako-eigo',1);
   r.onupgradeneeded=()=>{const st=r.result.createObjectStore('log',{keyPath:'id',autoIncrement:true});st.createIndex('u','u')};
   r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>res()}catch(e){res()}})}
-function addLog(row,t){row.t=t||Date.now();row.u=S.cur;if(!db){memLog.push(row);return}
+function addLog(row,t){row.t=t||Date.now();row.u=S.cur;if(window.KRlog)KRlog(row);if(!db){memLog.push(row);return}
   try{db.transaction('log','readwrite').objectStore('log').add(row)}catch(e){memLog.push(row)}}
 
 /* 音 */
@@ -250,7 +250,7 @@ function kako(g){
     eachQ(G,(code,no,sec)=>{const id=code+no,a=rec.a[id],k=key[id];const sk=code==='L'?'リスニング':'リーディング';
       if(k)addLog({l:lid,sk,q:G.cont?sec[0]+' Q'+qnum(G,code,no):sec[0]+' '+(code==='L'?'No.':'(')+no+(code==='L'?'':')'),a:a?lab(G,a):'',c:lab(G,k),ok:a===k?1:0,kd:a===k?'':(G.once?G.name+' ':'英検 ')+sec[0]},t+(i++))});
     G.W.forEach((w,j)=>{if(rec.w[j])addLog({l:lid,sk:'ライティング',q:w,a:'かいた',c:'',ok:1,kd:''},t+(i++))});
-    const d=new Date();rec.done=(d.getMonth()+1)+'/'+d.getDate();save();kako(g)})}
+    const d=new Date();rec.done=(d.getMonth()+1)+'/'+d.getDate();save();kako(g);if(window.KR)KR.sync()})}
 
 /* ---------- ② れんしゅう もんだい ---------- */
 let P=null;
@@ -332,19 +332,21 @@ function pTalk(q){
     app.querySelectorAll('#g .ch').forEach((x,j)=>{if(j===ci)x.classList.add('right');else if(j===i)x.classList.add('wrong')});
     if(q.last)document.getElementById('sc').innerHTML='<div class="small">スクリプト</div>'+tk.pr.map(p=>(tk.lec?'':esc(p.v)+': ')+esc(p.t)).join('<br>');
     pResult(q,i===ci,ch[i].t,q.ch[0],tk.title+' ｜ '+q.q);pFoot()})}
-function pEnd(){
+function pEnd(){if(window.KR)KR.sync();
   let rows='',ok=0,n=0;Object.keys(P.set.secs||SECNAME).forEach(s=>{if(!P.n[s])return;ok+=P.ok[s]||0;n+=P.n[s];rows+='<tr><td>'+esc((P.set.secs||SECNAME)[s])+'</td><td>'+(P.ok[s]||0)+' / '+P.n[s]+'</td></tr>'});
   app.innerHTML='<div class="top"><div class="h">'+esc(P.set.title)+' おわり</div></div><div class="box"><div class="h" style="margin-top:0">'+ok+' / '+n+'</div><table>'+rows+'</table>'+
     '<div class="small" style="margin-top:8px">まちがえた 問題は「おうちの人」の まちがいノートに 入って います。</div></div><div class="foot"><button class="btn" id="hm">もどる</button></div>';
   document.getElementById('hm').onclick=home}
 
-openDb().then(home);
+window.krReady=openDb().then(home);
 // ブラウザの「もどる」で復元された古い画面や、別のタブで記録が進んだあとの画面は、読みなおす（古い記録で上書きしないため）
 {let stale=false;
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 addEventListener('storage',e=>{if([KEY].includes(e.key)){if(document.hidden)stale=true;else location.reload()}});
 document.addEventListener('visibilitychange',()=>{if(stale&&!document.hidden)location.reload()})}
 </script>
+<script src="../kiroku/kiroku.js?v=20261229"></script>
+<script src="tsuzuki.js?v=20261229"></script>
 <script src="keys.js?v=20261229"></script>
 </body>
 </html>

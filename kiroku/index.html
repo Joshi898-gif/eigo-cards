@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>記録を そろえる</title>
+<style>
+body{margin:0;background:#f4f7fb;color:#1f2a3a;font:18px/1.7 system-ui,"Yu Gothic UI",sans-serif}
+main{max-width:640px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:26px;margin:10px 0}h2{font-size:20px;margin:0 0 6px}
+.b{background:#fff;border:1px solid #d5deea;border-radius:16px;padding:16px;margin:14px 0}
+button,input{font:inherit;border-radius:12px;padding:10px 16px;max-width:100%;box-sizing:border-box}
+button{border:0;background:#2f7de1;color:#fff;font-weight:700;cursor:pointer}button.s{background:#e3e9f1;color:#1f2a3a}
+input{border:2px solid #d5deea;width:100%;margin:6px 0 10px}
+.m{color:#5d6b80;font-size:16px}.ok{color:#1c7a3d;font-weight:700}.ng{color:#c0392b;font-weight:700}
+a.back{color:#6E7690;text-decoration:none;font-weight:700;font-size:16px}
+</style></head><body><main id="m"></main>
+<script src="kiroku.js?v=20261229"></script>
+<script>
+"use strict";
+const m=document.getElementById('m'),$=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const top_='<a class="back" href="../">← ホームスクール</a><h1>☁️ PC と iPhone の 記録を そろえる</h1>';
+function ask(z,bad){   // つなぐ 前の 確認
+  m.innerHTML=top_+'<div class="b"><h2>この 機械を つなぎますか？</h2><p>つなぐと、「おやこ えいご」と「Catch Me If You Can」の 記録が、おうちの Google の 表に たまります。ほかの つないだ 機械とも、続きが そろいます。</p>'+
+    '<p class="m">送るもの：なまえ、日時、問題と 答え、○か ×か、どこまで 進んだか。</p><label>この 機械の よび名<input id="n" maxlength="20" value="'+esc(KR.dev().n)+'"></label><button id="y">つなぐ</button> <button class="s" id="x">やめる</button></div>';
+  $('y').onclick=()=>{KR.connect(z,$('n').value.trim());home('つなぎました。アプリを 開くと、記録を 送りはじめます。')};$('x').onclick=()=>home()}
+function home(msg,ng){
+  const c=KR.conn();let h=top_+(msg?'<p class="'+(ng?'ng':'ok')+'" id="msg">'+esc(msg)+'</p>':'');
+  if(c&&!c.off)h+='<div class="b"><h2>この 機械：'+esc(KR.dev().n)+'</h2><p><b>おやこ えいご</b><br><span class="m">'+esc(KR.status('oyako').t)+'</span></p><p><b>Catch Me If You Can</b><br><span class="m">'+esc(KR.status('catch').t)+'</span></p><p class="m">アプリを 開いたとき、1 回 終わったとき、とじるときに、自動で そろいます。</p></div>'+
+    '<div class="b"><h2>もう 1 台を つなぐ</h2><p>下の ボタンで リンクを コピーして、LINE の Keepメモ などで iPhone に 送り、iPhone で 開いて ください。</p><p class="m">この リンクを 知っている 人は 記録を 読み書き できます。ほかの 人には 渡さないで ください。</p><button id="cp">つなぐ リンクを コピー</button></div>'+
+    '<div class="b"><button class="s" id="off">この 機械では やめる</button><p class="m">やめても、この 機械の 記録は 消えません。</p></div>';
+  else if(c)h+='<div class="b"><p>この 機械では、いま 止めて います。</p><button id="on">もう いちど つなぐ</button></div>';
+  if(!c||c.off)h+='<div class="b"><h2>つなぐ リンクを 持っている とき</h2><input id="in" autocomplete="off" placeholder="つなぐ リンクを ここに 貼る"><button id="go">つなぐ</button><p class="m">ホーム画面の アイコンから 開いた アプリは、Safari とは 記録が 別です。アイコンから 使うときは、アイコンから 開いた この 画面に 貼って ください。</p></div>';
+  m.innerHTML=h;
+  if($('cp'))$('cp').onclick=async()=>{const l=KR.link();try{await navigator.clipboard.writeText(l);$('cp').textContent='✅ コピーしました'}catch(e){const t=document.createElement('input');t.value=l;t.readOnly=true;$('cp').after(t);t.select()}};
+  if($('off'))$('off').onclick=()=>{if(confirm('この 機械から 送るのを やめますか？')){KR.off(true);home()}};
+  if($('on'))$('on').onclick=()=>{KR.off(false);home('つなぎました。')};
+  if($('go'))$('go').onclick=()=>{const z=KR.read($('in').value);if(z)ask(z);else home('リンクが 正しく ないようです。もう いちど コピーして ください。',1)}}
+function open_(){if(location.hash.startsWith('#t=')){const z=KR.read(location.hash);history.replaceState(null,'',location.pathname);if(z)return ask(z);return home('リンクが 正しく ないようです。もう いちど コピーして ください。',1)}home()}
+addEventListener('hashchange',()=>{if(location.hash)open_()});open_();
+</script></body></html>

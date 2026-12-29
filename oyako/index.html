@@ -141,7 +141,7 @@ let db=null,memLog=[];
 function openDb(){return new Promise(res=>{try{const r=indexedDB.open('oyako-eigo',1);
   r.onupgradeneeded=()=>{const st=r.result.createObjectStore('log',{keyPath:'id',autoIncrement:true});st.createIndex('u','u')};
   r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>res()}catch(e){res()}})}
-function addLog(row){row.t=Date.now();row.u=S.cur;
+function addLog(row){row.t=Date.now();row.u=S.cur;if(window.KRlog)KRlog(row);
   if(!db){memLog.push(row);return}
   try{db.transaction('log','readwrite').objectStore('log').add(row)}catch(e){memLog.push(row)}}
 function getLog(uid){return new Promise(res=>{if(!db)return res(memLog.filter(r=>!uid||r.u===uid));
@@ -217,6 +217,7 @@ function reviewOnlySteps(u){const td=today();
 /* ---------- 復習の間隔 ---------- */
 function srsUpdate(u,key,ok){const r=u.srs[key]||{b:0,due:today()};
   if(ok){r.b=Math.min(r.b+1,STEPS_DAYS.length);r.due=addDays(STEPS_DAYS[r.b-1])}else{r.b=0;r.due=addDays(1)}
+  r.t=Date.now();
   u.srs[key]=r}
 
 /* ---------- 画面: だれが つかう？ ---------- */
@@ -234,23 +235,23 @@ function whoSheet(first){
   const cl=el.querySelector('#cl');if(cl)cl.onclick=()=>el.remove()}
 
 /* ---------- 画面: ホーム ---------- */
-function streak(u){let n=0;const d=new Date();if(!u.days[dstr(d)])d.setDate(d.getDate()-1);
-  while(u.days[dstr(d)]){n++;d.setDate(d.getDate()-1)}return n}
+function streak(u){let n=0;const D=krDays(u),d=new Date();if(!D[dstr(d)])d.setDate(d.getDate()-1);
+  while(D[dstr(d)]){n++;d.setDate(d.getDate()-1)}return n}
 function nextLesson(u){const L=LV[u.lv];if(!L)return null;const i=u.pos[u.lv]||0;return i<L.lessons.length?L.lessons[i]:null}
 function home(){
   app.className='';
   const u=U();if(!u){app.innerHTML='';whoSheet(true);return}
-  const L=LV[u.lv],pos=u.pos[u.lv]||0,les=nextLesson(u),td=today();
+  const L=LV[u.lv],pos=u.pos[u.lv]||0,les=nextLesson(u),td=today(),D=krDays(u);
   const d0=new Date();d0.setDate(d0.getDate()-((d0.getDay()+6)%7));
   let week='';for(let i=0;i<7;i++){const d=new Date(d0);d.setDate(d0.getDate()+i);const k=dstr(d);
-    week+='<div class="day'+(u.days[k]?' done':'')+(k===td?' today':'')+'">'+(u.days[k]?'⭐':'月火水木金土日'[i])+'</div>'}
+    week+='<div class="day'+(D[k]?' done':'')+(k===td?' today':'')+'">'+(D[k]?'⭐':'月火水木金土日'[i])+'</div>'}
   const resume=u.sess&&u.sess.i<u.sess.steps.length;
   const st=streak(u);
   app.innerHTML='<a class="totop" href="../" style="display:inline-block;align-self:flex-start;margin:0 0 6px;padding:8px 4px;font-size:16px;font-weight:700;color:#6E7690;text-decoration:none">← ホームスクール</a><div class="top"><button class="chip" id="who">👤 '+esc(u.name)+'</button><a class="chip" href="eiken.html" style="text-decoration:none;color:inherit">📝 えいけん</a><div class="sp"></div>'+
     '<button class="chip hold" id="par">おうちの人（ながおし）<i></i></button></div>'+
     '<div class="home"><div class="week">'+week+'</div>'+
     '<div class="small">'+(st>1?st+'にち つづいて いるよ':'')+'</div>'+
-    '<button class="btn go" id="go">'+(resume?'つづきから':(u.days[td]?'もう 1かい':'きょうの べんきょう'))+'</button>'+
+    '<button class="btn go" id="go">'+(resume?'つづきから':(D[td]?'もう 1かい':'きょうの べんきょう'))+'</button>'+
     '<div class="small">レベル '+u.lv+'　'+Math.min(pos,L.lessons.length)+' / '+L.lessons.length+(les?'　つぎ: '+esc(les.title):'　ぜんぶ おわり')+'</div>'+
     '<div class="lvbar"><i style="width:'+(100*pos/L.lessons.length)+'%"></i></div></div>';
   document.getElementById('who').onclick=()=>whoSheet(false);
@@ -282,7 +283,7 @@ function header(st){
     h+='<button class="ph'+(i===st.ph?' on':(fin?' past':''))+'" data-p="'+i+'"'+(ss.length?'':' disabled')+'>'+n+'</button>'});
   h+='</div><button class="chip" id="quit">✕</button></div><div class="bar"><i style="width:'+(100*R.steps.filter(s=>s.dn).length/R.steps.length)+'%"></i></div>';
   return h}
-function bindQuit(){document.getElementById('quit').onclick=()=>{keepTime();save();playList([]);home()};
+function bindQuit(){document.getElementById('quit').onclick=()=>{keepTime();save();playList([]);R=null;home();if(window.KR)KR.sync()};
   document.querySelectorAll('.phases .ph').forEach(b=>b.onclick=()=>jump(+b.dataset.p))}
 // 上の「きく・よむ・かく」を おすと、その 段へ うつる（2026-12-29 保護者の指定）。
 // 終わった 問いには dn が つく。とばした 問いは 残り、あとで かならず 出る。全部 おわったら レッスンが おわる。
@@ -293,7 +294,7 @@ function jump(p){if(!R||!R.steps[R.i]||R.steps[R.i].ph===p)return;
   if(j<0){j=R.steps.findIndex(s=>s.ph===p);if(j<0)return;R.rep=1}
   playList([]);R.i=j;show()}
 function show(){
-  keepTime();save();app.className='';
+  keepTime();U().sT=Date.now();save();app.className='';
   if(R.i>=R.steps.length)return finish();
   const st=R.steps[R.i];
   ({pick:showPick,paper:showPaper,dict:showDict,tiles:showTiles,free:showFree})[st.ty](st);
@@ -406,9 +407,9 @@ function showFree(st){
 function finish(){
   const u=U(),td=today();keepTime();
   const d=u.days[td]||{n:0,ms:0,ok:0,ng:0,ls:[]};d.n++;d.ms+=R.ms;d.ok+=R.ok;d.ng+=R.ng;d.ls.push(R.lid);u.days[td]=d;
-  if(R.adv){u.pos[R.lv]=(u.pos[R.lv]||0)+1;
+  if(R.adv){const li=LV[R.lv].lessons.findIndex(l=>l.id===R.lid);u.pos[R.lv]=Math.max(u.pos[R.lv]||0,li+1);   // ほかの 機械で 先に 進んで いたら、とばさない
     if(u.pos[R.lv]>=LV[R.lv].lessons.length&&LV[R.lv+1]&&u.lv===R.lv){u.lv=R.lv+1}}
-  const r=R;u.sess=null;R=null;save();playList([]);
+  const r=R;u.sess=null;u.sT=Date.now();R=null;save();playList([]);if(window.KR)KR.sync();
   const stamps=['🌟','🏅','🎉','🌈','🦋','🚀','🌻'];
   app.innerHTML='<div class="end"><div class="stamp">'+stamps[rnd(stamps.length)]+'</div><div class="ins">おつかれさま！</div>'+
     '<div>'+esc(r.title)+'</div><div class="small">⭕ '+r.ok+'　✕ '+r.ng+'　'+Math.max(1,Math.round(r.ms/60000))+'ふん</div>'+
@@ -426,7 +427,7 @@ async function parent(tab){
   app.innerHTML=h;document.getElementById('bk').onclick=home;
   document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>parent(b.dataset.t));
   const pv=document.getElementById('pv');
-  const log=(tab==='guide'||tab==='set')?[]:(await getLog(u.id)).sort((a,b)=>b.t-a.t);
+  const DD=krDays(u),log=(tab==='guide'||tab==='set')?[]:(await getLog(u.id)).sort((a,b)=>b.t-a.t);
   if(tab==='guide'){
     const L=LV[u.lv],pos=u.pos[u.lv]||0;let g='';
     [pos,pos+1,pos+2].forEach((i,n)=>{const les=L.lessons[i];if(!les)return;
@@ -439,7 +440,7 @@ async function parent(tab){
   if(tab==='log'){
     const days={};log.forEach(r=>{const k=dstr(new Date(r.t));(days[k]=days[k]||[]).push(r)});
     let g='<div class="row" style="margin-bottom:10px"><button class="pbtn" id="csv">きろくを かきだす（CSV）</button><span class="small">'+log.length+' 行</span></div>';
-    Object.keys(days).sort().reverse().slice(0,60).forEach(k=>{const rs=days[k],d=u.days[k]||{};
+    Object.keys(days).sort().reverse().slice(0,60).forEach(k=>{const rs=days[k],d=DD[k]||{};
       const ng=rs.filter(r=>!r.ok);
       g+='<div class="box"><h3>'+k+'　'+(d.ls?esc(d.ls.join(', ')):'（とちゅう）')+'</h3><div class="small">'+(d.ms?Math.max(1,Math.round(d.ms/60000))+' 分　':'')+'⭕ '+rs.filter(r=>r.ok).length+'　✕ '+ng.length+'</div>';
       if(ng.length){g+='<div class="tw"><table><tr><th>じかん</th><th>ぎのう</th><th>もんだい</th><th>子どもの こたえ</th><th>しゅるい</th></tr>';
@@ -469,12 +470,13 @@ async function parent(tab){
       '<div class="box"><h3>こえの はやさ</h3><div class="row"><button class="pbtn'+(S.slow?' l':'')+'" id="s0">ふつう</button><button class="pbtn'+(S.slow?'':' l')+'" id="s1">ゆっくり</button></div></div>'+
       '<div class="box"><h3>つかう人</h3><div class="row">'+S.users.map(x=>'<button class="pbtn'+(x.id===u.id?'':' l')+'" data-u="'+x.id+'">'+esc(x.name)+'</button>').join('')+'</div>'+
       '<div class="row" style="margin-top:8px"><input id="nn" placeholder="なまえ" maxlength="12"><button class="pbtn" id="na">ついか</button></div></div>'+
+      '<div class="box"><h3>PC と iPhone を そろえる</h3><div class="small" id="krSt">'+(window.KR?esc(KR.status('oyako').t):'')+'</div><div class="row" style="margin-top:8px"><a class="pbtn" href="../kiroku/" style="text-decoration:none">つなぐ・ようすを 見る</a></div><div class="small">つかう人の なまえを、PC と iPhone で 同じに して ください。</div></div>'+
       '<div class="box"><h3>きろくの ほぞん</h3><div class="row"><button class="pbtn" id="csv">きろくを かきだす（CSV・ぜんいん）</button><button class="pbtn l" id="bkp">バックアップを かきだす</button>'+
       '<label class="pbtn l">バックアップを よみこむ<input type="file" id="imp" accept=".json" style="display:none"></label></div>'+
       '<div class="small">きろくは この タブレットの 中に あります。月に 1 回ほど かきだして おくと あんしんです。</div></div>';
     pv.innerHTML=g;
-    document.getElementById('lv').onchange=e=>{u.lv=+e.target.value;u.sess=null;save();parent('set')};
-    document.getElementById('ps').onchange=e=>{u.pos[u.lv]=+e.target.value;u.sess=null;save();parent('set')};
+    document.getElementById('lv').onchange=e=>{u.lv=+e.target.value;u.sess=null;u.e=u.sT=Date.now();save();parent('set')};
+    document.getElementById('ps').onchange=e=>{u.pos[u.lv]=+e.target.value;u.sess=null;u.e=u.sT=Date.now();save();parent('set')};
     document.getElementById('s0').onclick=()=>{S.slow=false;save();parent('set')};
     document.getElementById('s1').onclick=()=>{S.slow=true;save();parent('set')};
     pv.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.u;save();parent('set')});
@@ -496,13 +498,15 @@ async function exportCsv(all){
   log.forEach(r=>{const d=new Date(r.t);rows.push([dstr(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds()),names[r.u]||r.u,r.l,r.sk,r.q,r.a,r.c,r.ok?'正解':'まちがい',r.kd].map(q).join(','))});
   download('oyako-eigo-kiroku-'+today()+'.csv','﻿'+rows.join('\r\n'),'text/csv')}
 
-openDb().then(home);
+window.krReady=new Promise(ok=>document.addEventListener('DOMContentLoaded',()=>{if(!window.krDays)window.krDays=u=>u.days;openDb().then(home).then(ok)}));   // tsuzuki.js を 読んでから 始める
 // ブラウザの「もどる」で復元された古い画面や、別のタブで記録が進んだあとの画面は、読みなおす（古い記録で上書きしないため）
 {let stale=false;
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 addEventListener('storage',e=>{if([KEY].includes(e.key)){if(document.hidden)stale=true;else location.reload()}});
 document.addEventListener('visibilitychange',()=>{if(stale&&!document.hidden)location.reload()})}
 </script>
+<script src="../kiroku/kiroku.js?v=20261229"></script>
+<script src="tsuzuki.js?v=20261229"></script>
 <script src="keys.js?v=20261229"></script>
 <script>/* ホーム画面の アイコンから 開いた ときは、トップを home.html の わくの 中で 開く（× の ある 小さな ブラウザを 出さない） */
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href="../"]');if(a&&window.top===window&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches)){e.preventDefault();location.href="home.html";}});</script>

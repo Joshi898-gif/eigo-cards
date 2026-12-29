@@ -449,7 +449,7 @@ function finishRound(o,el){
   if(G.done)return;G.done=true;G.live=false;clearTimers();
   const r=G.rounds[G.i],rt=performance.now()-G.t0,ok=!!o&&o.id===r.w.id,now=Date.now();
   // record this word for this child (saved every question, so a game stopped half-way still counts)
-  mark(G.kid,r.w,ok,now);save();
+  mark(G.kid,r.w,ok,now);save();if(window.KRL)KRL.ans(G.kid,r.w.id,ok,now);
   freeze();
   const right=G.cards.find(c=>c.o.id===r.w.id);
   for(const c of G.cards)if(c!==right)c.el.classList.add("fade");
@@ -466,13 +466,13 @@ function finishRound(o,el){
 }
 $("#again").onclick=()=>{if(G&&G.shownI===G.i&&G.rounds[G.i]){newEngine();play(G.rounds[G.i].w)}};   // the speaker button also repairs the sound
 // stopping half-way: the answers so far are already saved; the game is noted in the history if anything was answered
-function noteGame(){if(!G)return;const asked=G.correct+G.missed.length;if(asked>0){const h=DB.hist[G.kid];h.push([today(),G.correct,asked,DB.grp]);if(h.length>120)h.splice(0,h.length-120);save()}}
+function noteGame(){if(!G)return;const asked=G.correct+G.missed.length;if(asked>0){const h=DB.hist[G.kid];h.push([today(),G.correct,asked,DB.grp]);if(h.length>120)h.splice(0,h.length-120);save();if(window.KRL)KRL.game(G.kid,h[h.length-1])}}
 $("#quit").onclick=()=>{clearTimers();noteGame();G=null;stopWord();go("start")};
 
 /* ---------- result ---------- */
 function finishGame(){
   const c=G.correct,n=G.rounds.length,kid=G.kid;
-  const h=DB.hist[kid];h.push([today(),c,n,DB.grp]);if(h.length>120)h.splice(0,h.length-120);save();
+  const h=DB.hist[kid];h.push([today(),c,n,DB.grp]);if(h.length>120)h.splice(0,h.length-120);save();if(window.KRL)KRL.game(kid,h[h.length-1]);
   go("result");
   $("#rEmoji").textContent=c>=n*0.9?"🌟":c>=n*0.6?"🎉":"😊";
   $("#rTitle").textContent=`${kid}、おつかれさま！`;
@@ -533,7 +533,7 @@ $("#stCopy").onclick=()=>{
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(fallback);else fallback();
 };
 // a small sum keeps children from wiping the record by accident
-$("#stReset").onclick=()=>{const a=3+Math.floor(Math.random()*6),b=4+Math.floor(Math.random()*6);if(String((prompt(`${$("#stReset").textContent}\nおうちのひと かくにん： ${a} + ${b} = ?`)||"").trim())!==String(a+b))return;DB.rec[stWho]={};DB.hist[stWho]=[];DB.cyc[stWho]={};save();renderStats()};
+$("#stReset").onclick=()=>{const a=3+Math.floor(Math.random()*6),b=4+Math.floor(Math.random()*6);if(String((prompt(`${$("#stReset").textContent}\nおうちのひと かくにん： ${a} + ${b} = ?`)||"").trim())!==String(a+b))return;DB.rec[stWho]={};DB.hist[stWho]=[];DB.cyc[stWho]={};if(window.KRL)KRL.reset(stWho);save();renderStats()};
 $("#btnGo").onclick=startGame;$("#btnAgain").onclick=startGame;$("#btnHome").onclick=()=>{stopWord();go("start")};
 document.addEventListener("contextmenu",e=>{if(e.target.closest(".arena"))e.preventDefault()});
 // runs before the photo's own listener (capture), so the touch that ends the hammering is the first one that counts
@@ -545,6 +545,8 @@ addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 addEventListener('storage',e=>{if([KEY].includes(e.key)){if(document.hidden)stale=true;else location.reload()}});
 document.addEventListener('visibilitychange',()=>{if(stale&&!document.hidden)location.reload()})}
 </script>
+<script src="../kiroku/kiroku.js?v=20261229"></script>
+<script src="tsuzuki.js?v=20261229"></script>
 <script>/* ホーム画面の アイコンから 開いた ときは、トップを home.html の わくの 中で 開く（× の ある 小さな ブラウザを 出さない） */
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href="../"]');if(a&&window.top===window&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches)){e.preventDefault();location.href="home.html";}});</script>
 </body>
