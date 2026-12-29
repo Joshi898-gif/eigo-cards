@@ -133,7 +133,7 @@ ruby rt{font-size:.55em;color:var(--sub);font-weight:500;letter-spacing:0}
 .lead{line-height:2.1;margin-bottom:8px}.toast:not(.on){visibility:hidden}
 .sw{display:flex;gap:4px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:4px;margin:0 0 12px}
 .sw>*{flex:1;text-align:center;border-radius:10px;padding:8px 6px;font-size:16px;font-weight:700;color:var(--sub);text-decoration:none;min-height:44px;display:flex;align-items:center;justify-content:center}
-.sw .on{background:var(--accent);color:#fff}
+.sw .on{background:var(--accent);color:#fff}.sw [hidden]{display:none}
 .links{grid-template-columns:repeat(3,1fr)}@media (max-width:560px){.links{grid-template-columns:1fr 1fr}.links #toKiroku{grid-column:1/-1}}
 .day{background:var(--card);border-radius:14px;padding:12px 14px;margin:8px 0;box-shadow:0 1px 0 var(--line)}
 .day h3{margin:0;font-size:16px;display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline}.day h3 span{font-weight:500;font-size:14px}
@@ -148,7 +148,7 @@ ruby rt{font-size:.55em;color:var(--sub);font-weight:500;letter-spacing:0}
 <!-- ホーム -->
 <section id="s-home" class="screen">
   <a class="totop" href="../rina-home/" style="display:inline-block;align-self:flex-start;margin:0 0 6px;padding:8px 4px;font-size:16px;font-weight:700;color:#6E7690;text-decoration:none">← 理奈の勉強</a>
-  <nav class="sw" id="sw" aria-label="漢字アプリ" hidden><a id="swY" href="../yomikaki/"><span><ruby>読<rt>よ</rt></ruby>み<ruby>書<rt>か</rt></ruby>き</span></a><span class="on" aria-current="page">メモリーカード</span></nav>
+  <nav class="sw" id="sw" aria-label="漢字アプリ" hidden><a id="swY" href="../yomikaki/"><span><ruby>読<rt>よ</rt></ruby>み<ruby>書<rt>か</rt></ruby>き</span></a><span class="on" aria-current="page">メモリーカード</span><a id="swK" href="../kanji-kentei/" hidden><span><ruby>漢検<rt>かんけん</rt></ruby></span></a></nav>
   <div class="top">
     <div><h1><ruby>漢字<rt>かんじ</rt></ruby>アプリ <small style="font-size:.75em">メモリーカード</small></h1><p class="lead"><ruby>文<rt>ぶん</rt></ruby>の<ruby>中<rt>なか</rt></ruby>で<ruby>漢字<rt>かんじ</rt></ruby>をおぼえる。わすれるころに、また<ruby>出<rt>で</rt></ruby>てきます。</p></div>
   </div>
@@ -530,8 +530,9 @@ $("#resetBtn").onclick=()=>{const u=DB.users.find(u=>u.id===DB.active);if(!confi
   $("#loading").remove();go("home");if(!DB.picked)openSheet(true);
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
   /* 上の「読み書き｜メモリーカード」：相手があるときだけ出す */
-  const sw=$("#sw");if(location.protocol==="file:"){$("#swY").href="../漢字よみかき/index.html";sw.hidden=false}
+  const sw=$("#sw");if(location.protocol==="file:"){$("#swY").href="../漢字よみかき/index.html";$("#swK").href="../漢字アプリ_漢検/index.html";sw.hidden=false;$("#swK").hidden=false}
   else fetch("../yomikaki/",{method:"HEAD"}).then(r=>{if(r.ok)sw.hidden=false}).catch(()=>{});
+  if(location.protocol!=="file:")fetch("../kanji-kentei/",{method:"HEAD"}).then(r=>{if(r.ok)$("#swK").hidden=false}).catch(()=>{});
 })();
 // ブラウザの「もどる」で復元された古い画面や、別のタブで記録が進んだあとの画面は、読みなおす（古い記録で上書きしないため）
 {let stale=false;

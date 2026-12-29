@@ -89,7 +89,10 @@ function prog(cards,st,g){const a=cards.filter(c=>c.g===g),s=a.filter(c=>st[c.i]
 /* 上の切りかえ「読み書き ｜ メモリーカード」。メモリーカードは別のアプリ（漢字アプリ_メモリーカード、公開先 kanji-card/）。
    あちらが公開されたら CARD_OPEN を true にして、こちらも公開しなおす。それまで公開版では何も出さない（切れたリンクにしない） */
 const CARD_OPEN=true, WEB=/github\.io$/.test(location.hostname);
-const sw=()=>WEB&&!CARD_OPEN?'':`<nav class="sw" aria-label="漢字アプリ"><span class="on" aria-current="page">${R('{読|よ}み{書|か}き')}</span><a href="${WEB?'../kanji-card/':'../漢字アプリ_メモリーカード/index.html'}">メモリーカード</a></nav>`;
+const sw=()=>WEB&&!CARD_OPEN?'':`<nav class="sw" aria-label="漢字アプリ"><span class="on" aria-current="page">${R('{読|よ}み{書|か}き')}</span><a href="${WEB?'../kanji-card/':'../漢字アプリ_メモリーカード/index.html'}">メモリーカード</a><a class="ken" href="${FILE?'../漢字アプリ_漢検/index.html':'../kanji-kentei/'}" ${KEN?'':'hidden'}>${R('{漢検|かんけん}')}</a></nav>`;
+/* 「漢検」（漢字アプリ_漢検、公開先 kanji-kentei/）は、相手があるときだけ出す */
+const FILE=location.protocol==='file:';let KEN=FILE;
+if(!FILE)fetch('../kanji-kentei/',{method:'HEAD'}).then(r=>{if(r.ok){KEN=true;document.querySelectorAll('.sw .ken').forEach(a=>{a.hidden=false})}}).catch(()=>{});
 function home(){
   DB=load();S=null;
   const u=me();if(!u)return welcome();SID=u.id;
