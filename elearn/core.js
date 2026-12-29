@@ -33,6 +33,7 @@
     if(g==='p')return IX.DD.p.find(x=>ok(x)&&(lvl===null||x.v===lvl))||null;        // 哲学は順番どおり
     const k=LAD[g],at=U.lv[k],get=v=>{const l=[];for(const x of IX.lv[g+v]||[])if(ok(x)&&l.push(x)>=8)break;return l.length?l[Math.floor(rnd()*l.length)]:null};
     if(lvl!==null)return get(lvl);                    // レベルを選んでいるときは、そのレベルだけ
+    if(g==='m'){const l=(IX.DD.m||[]).filter(ok);return l.length?l[Math.floor(rnd()*l.length)]:null} // 算数の言葉の「問題」ボタン：8 つのまとまりを、まぜて
     const base=BASE[k],skip=[];for(let v=base;v<at;v++)skip.push(v);
     if(skip.length&&rnd()<.25){const x=get(skip[Math.floor(rnd()*skip.length)]);if(x)return x}
     for(let v=at;v<=MAX[k];v++){const x=get(v);if(x)return x}

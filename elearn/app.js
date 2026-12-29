@@ -38,12 +38,12 @@ function road(n){return `<div class="road" aria-hidden="true">${[0,1,2,3,4,5,6,7
 const waDid=()=>IX.lv['p'+lvl].filter(x=>D.u.st[x.i]).length;
 const barTxt=()=>only==='p'?R(`${WN(lvl)}　${Math.min(5,waDid()+(P&&P.ans!==null?0:1))}／5`):(lvl!==null?R(short[only])+' '+R(lvName(lvl))+'　':only?R(nameOf(only))+'　':'')+R(P&&P.ans!==null?`${Math.ceil(cnt()/SET)}{回目|かいめ} ${(cnt()-1)%SET+1}／${SET}`:`${Math.floor(cnt()/SET)+1}{回目|かいめ} ${cnt()%SET+1}／${SET}`);
 const strip=at=>`<div class="strip">
- <div class="bar"><button data-a="${only==='p'?'wa':lvl!==null?'levels':'home'}">やめる</button><span>${barTxt()}</span></div>${road(at!==undefined?at:only==='p'?waDid()*2:cnt()%SET)}</div>`;
+ <div class="bar"><button data-a="${only==='p'?'wa':lvl!==null||only==='m'?'levels':'home'}">やめる</button><span>${barTxt()}</span></div>${road(at!==undefined?at:only==='p'?waDid()*2:cnt()%SET)}</div>`;
 let shownAt=0,lockT=0;
 /* マウスなしの操作（12/28 本人「問題を解くときとか、マウスを頻繁に動かす場面で、マウスなしがいい」）。しるし data-key のあるボタンだけ、そのキーで押せる */
 function keys(){const s=(q,k)=>{const e=[...document.querySelectorAll(q)].find(e=>!e.disabled);if(e)e.dataset.key=k},x=P&&P.x,q=x&&P.ans===null;document.querySelectorAll('[data-key]').forEach(e=>e.removeAttribute('data-key'));
   if(q){s('.dk.wk','5');s('[data-a=see],.yf button','Enter');s('.maru [data-k="0"]','1');s('.maru [data-k="1"]','2')}
-  s('.next [data-a=next],.next [data-a=yomeru][data-k="1"],.next [data-a=step]:only-child,.next [data-a=go]:only-child,.rest .start:not([data-a=home])','Enter');s('.next [data-a=yomeru][data-k="-1"]','←');
+  s('.mz','Enter');s('.next [data-a=next],.next [data-a=yomeru][data-k="1"],.next [data-a=step]:only-child,.next [data-a=go]:only-child,.rest .start:not([data-a=home])','Enter');s('.next [data-a=yomeru][data-k="-1"]','←');
   s(document.querySelector('.ex .say')?'.ex .say':x?'main .say':'.yomu .say','スペース');s('[data-a=hide]','K');
   s(['.rest [data-a=home]','.modoru','main>.btn[data-a=home],main>.btn[data-a=tetsu],main>.btn[data-a=levels]','.bar button'].find(q=>document.querySelector(q))||'.modoru','Esc');[...document.querySelectorAll('.lvs button')].slice(0,10).forEach((e,n)=>e.dataset.key=(n+1)%10);   // 戻る・やめる・おわる＝Esc、レベルは上から 1〜9・0（12/28 本人「ここもショートカットつけて、戻るも」）
   s('.yomu .say[data-k^=B],.yomu .say[data-k=m1]','J')}
@@ -52,7 +52,7 @@ const usu=(c,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*t+255
 function somaru(name){const a=['q','levels','tetsu','wa','mi'].includes(name)&&only&&APPS.find(a=>a[2].some(x=>only.includes(x[0]))),b=document.body.style;for(const [k,v] of [['--pri',a&&a[1]],['--bg',a&&usu(a[1],.09)],['--cl',a&&usu(a[1],.34)]])v?b.setProperty(k,v):b.removeProperty(k)}
 function show(h,name){somaru(name);app.innerHTML=(broken?'<p class="warn">この画面では、記録を残せません（プライベートモードなど）。</p>':'')+h;scrollTo(0,0);shownAt=Date.now();lockT=shownAt+400;keys();
   if(name!=='home'&&show.k==='home')history.pushState({k:1},'');show.k=name}
-addEventListener('popstate',()=>{const k=show.k;if(k==='q'&&only==='p'){show.k='home';wa()}else if(k==='wa'){show.k='home';tetsu()}else if(k==='mi'||k==='q'&&lvl!==null){show.k='home';levels()}else if(show.k!=='home')home()});
+addEventListener('popstate',()=>{const k=show.k;if(k==='q'&&only==='p'){show.k='home';wa()}else if(k==='wa'){show.k='home';tetsu()}else if(k==='mi'||k==='q'&&(lvl!==null||only==='m')){show.k='home';levels()}else if(show.k!=='home')home()});
 
 /* ── はじめの画面 ── 本人の決めた形（12/27）：えいご と 漢字 の大枠、下に 哲学。おまかせは「いらない」、「アプリを選ぶ」の見出しは「不要」 */
 let only='',lvl=null;const LEVELED=['c','a','g','k','y','w','m'],EN='cag',short={a:'4{択|たく} {英単語|えいたんご}',g:'4{択|たく} {英文法|えいぶんぽう}',c:'{英単語|えいたんご}',k:'{漢字|かんじ}',y:'{漢字|かんじ} {読|よ}み',w:'{漢字|かんじ} {書|か}き',m:'{算数|さんすう}の {言葉|ことば}：'},lvOf=(g,v)=>g==='m'?DD.mg[v]:EN.includes(g)?g==='a'&&v===7?'ICU・東大':DD.EL[v]:GN[v],lvName=v=>lvOf(only,v);
@@ -116,7 +116,7 @@ function home(){
 function levels(){
   stop();P=null;if(!broken)D=load();const t=today(),l=(only==='m'?DD.mg:EN.includes(only)?DD.EL:GN).map((_,n)=>n).filter(v=>IX.lv[only+v]);
   show(`<div class="home"><div class="inner"><button class="modoru" data-a="home">← ${R('{戻|もど}る')}</button><h1 class="lt">${R(nameOf(only))}<small>${R(`{今日|きょう} ${kaiOf(D.u.log[t],only)}{回|かい}`)}</small></h1>
-   <div class="lvs${only==='m'?' naga':''}">${l.map(v=>{const a=[...only].flatMap(g=>IX.lv[g+v]||[]),did=a.filter(x=>D.u.st[x.i]),due=did.filter(x=>D.u.st[x.i].due<=t).length;
+   ${/* 12/29 本人「問題ボタンを作って。間違えたら、また出る」：8 つのまとまりをまぜて 10 問。まちがえた言葉は 4 問あとと、次の日から また出る */only==='m'?`<button class="start mz" data-a="mz">${R('{問題|もんだい}')}</button><p class="mzs">${R('{全部|ぜんぶ}の まとまりから 10{問|もん}。まちがえた {言葉|ことば}は、また {出|で}ます。')}</p>`:''}<div class="lvs${only==='m'?' naga':''}">${l.map(v=>{const a=[...only].flatMap(g=>IX.lv[g+v]||[]),did=a.filter(x=>D.u.st[x.i]),due=did.filter(x=>D.u.st[x.i].due<=t).length;
      return `<button data-a="lv" data-k="${v}"><b>${R(lvName(v))}</b><u><i style="width:${a.length?did.length/a.length*100:0}%"></i></u><span>${did.length}／${a.length}</span><small>${due?R(`{復習|ふくしゅう} ${due}`):''}</small></button>`}).join('')}</div></div></div>`,'levels')}
 
 /* ── 哲学 ── 話を選ぶ → 単語 → YouTube → 音読 → まとめ（問題は おまけ）。本人の決めた順（12/27「単語の次にYoutubeにして、その後、音読。まとめ」） */
@@ -329,7 +329,7 @@ function owari(){
   show(strip(SET).replace(/<span>.*?<\/span>/,'<span></span>')+`<main class="rest"><p class="kind">${only?R(nameOf(only))+(lvl!==null?' '+R(lvName(lvl)):''):''}</p><h2>${R(`${SET}{問|もん} おわり！`)}</h2><p class="kaime">${R(`{今日|きょう} <${k}>{回目|かいめ}`).replace('&lt;','<strong>').replace('&gt;','</strong>')}</p>
    ${rest?`<p>${R('20{分|ぷん} {続|つづ}けました。{水|みず}を{飲|の}んで、{遠|とお}くを{見|み}よう。')}</p>`:''}${normaO()}
    <button class="start" data-a="go">${R('もう 1{回|かい}')}</button><button class="quiet" data-a="home">${R('おわる')}</button></main>`,'q')}
-function empty(){P=null;show(strip()+`<main class="rest"><h2>${only?R(nameOf(only))+(lvl!==null?' '+(only==='p'?R(WN(lvl)):R(lvName(lvl))):'')+'<br>':''}${R('{今日|きょう}{出|だ}せる{問題|もんだい}は、{全部|ぜんぶ}おわりました')}</h2><button class="start" data-a="${only==='p'?'wa':lvl!==null?'levels':'home'}">${R('{戻|もど}る')}</button></main>`,'q')}
+function empty(){P=null;show(strip()+`<main class="rest"><h2>${only?R(nameOf(only))+(lvl!==null?' '+(only==='p'?R(WN(lvl)):R(lvName(lvl))):'')+'<br>':''}${R('{今日|きょう}{出|だ}せる{問題|もんだい}は、{全部|ぜんぶ}おわりました')}</h2><button class="start" data-a="${only==='p'?'wa':lvl!==null||only==='m'?'levels':'home'}">${R('{戻|もど}る')}</button></main>`,'q')}
 
 /* ── できるようになったこと ── 本人とお母さんに見せる 1 枚。前は × → 今は ○ */
 const rowsOf=()=>hall().filter(h=>BY[h.i]).map(h=>({d:C.dayOf(h.t),i:h.i,m:h.m,ok:h.ok})),dekiru=()=>C.dekita(rowsOf(),today());
@@ -377,7 +377,7 @@ const hget=()=>Object.fromEntries(hkeys().map(k=>[k,localStorage.getItem(k)])),h
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='f'&&t.files[0])t.files[0].text().then(s=>{let d=null;try{d=JSON.parse(s)}catch(e){}if(!d||d.v!==1||!d.u||!d.u.st)return alert('このファイルは、控えではないようです。');
     if(confirm(`控えには ${Object.keys(d.u.st).length}問の記録があります。今の記録と入れかえますか。`)){if(d.h&&typeof d.h==='object'){hset(d.h);const o=okLoad();if(o){o.done={};okSave(o)}}d=fix(d);save((u,x)=>{x.u=d.u;x.set=d.set})}rec()})});
-const ACT={home,tetsuk:k=>{rr=+k;only='p';tetsu()},norma:k=>normaP(k),soto:k=>{location.href=SOTO[k]},deki:k=>deki(!!k),okin(){tsunagu($('#okin').value)},okyes(){const z=tsunagu.z;if(!z)return home();okSave({u:z.u,k:String(z.k),n:String(z.n).slice(0,20),id:Math.random().toString(36).slice(2,8),done:{},at:0,err:''});tsunagu.z=null;home()},oknow(){$('#okst').textContent='送っています…';okuru()},okoff(){if(confirm('この端末の記録を、先生の表に送るのを やめますか。（記録は この端末に残ります）')){okSave(null);rec()}},go(k){if(k!==undefined){only=k;lvl=null;if(k==='p')return tetsu();if(LEVELED.includes(k))return levels()}go()},tetsu,wa:k=>wa(k),step:k=>step(k),ts:(k,e)=>tsay(k,e),yomeru:k=>yomeru(+k),mita,levels,lv(k){lvl=+k;only==='m'?imi():go()},ms:(k,e)=>say(BY[k],['mw'],e),rec,next,slip,hide:(k,e)=>hide(e),back(k){save(u=>{if(u.st[k]&&u.st[k].off)C.hide(u,k)});const y=scrollY;rec(null,null,true);scrollTo(0,y)},see(){if(!P||Date.now()<lockT)return;tick();stop();P.see=true;P.o=[[0,'書けた'],[1,'書けなかった']];draw()},ans:k=>answer(+k),say:(k,e)=>say(P.x,[k],e),
+const ACT={home,tetsuk:k=>{rr=+k;only='p';tetsu()},norma:k=>normaP(k),soto:k=>{location.href=SOTO[k]},deki:k=>deki(!!k),okin(){tsunagu($('#okin').value)},okyes(){const z=tsunagu.z;if(!z)return home();okSave({u:z.u,k:String(z.k),n:String(z.n).slice(0,20),id:Math.random().toString(36).slice(2,8),done:{},at:0,err:''});tsunagu.z=null;home()},oknow(){$('#okst').textContent='送っています…';okuru()},okoff(){if(confirm('この端末の記録を、先生の表に送るのを やめますか。（記録は この端末に残ります）')){okSave(null);rec()}},go(k){if(k!==undefined){only=k;lvl=null;if(k==='p')return tetsu();if(LEVELED.includes(k))return levels()}go()},tetsu,wa:k=>wa(k),step:k=>step(k),ts:(k,e)=>tsay(k,e),yomeru:k=>yomeru(+k),mita,levels,mz(){lvl=null;go()},lv(k){lvl=+k;only==='m'?imi():go()},ms:(k,e)=>say(BY[k],['mw'],e),rec,next,slip,hide:(k,e)=>hide(e),back(k){save(u=>{if(u.st[k]&&u.st[k].off)C.hide(u,k)});const y=scrollY;rec(null,null,true);scrollTo(0,y)},see(){if(!P||Date.now()<lockT)return;tick();stop();P.see=true;P.o=[[0,'書けた'],[1,'書けなかった']];draw()},ans:k=>answer(+k),say:(k,e)=>say(P.x,[k],e),
   set(k,e){save((u,d)=>{d.set[k]=e.dataset.v==='1'});const y=scrollY;rec();scrollTo(0,y)},csv:()=>dl('イーリン_記録_'+today()+'.csv',csv(),'text/csv'),csv1:()=>dl('イーリン_1問ずつの記録_'+today()+'.csv',csv1(),'text/csv'),bak:()=>dl('イーリン_控え_'+today()+'.json',JSON.stringify({...D,h:hget()}),'application/json'),res:()=>$('#f').click()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)ACT[b.dataset.a](b.dataset.k,b)});
 document.addEventListener('click',e=>{const a=document.activeElement;if(e.detail>0&&a&&a.matches('button'))a.blur()});
