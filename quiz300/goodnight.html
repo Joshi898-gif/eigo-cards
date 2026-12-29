@@ -163,8 +163,8 @@ a{color:inherit}
   <ul class="rules">
     <li><span>🔊</span>えいごが きこえて、しゃしんが 4まい でるよ</li>
     <li><span>💨</span>しゃしんは 4びょうで にげちゃう！ ただしい しゃしんを タッチ</li>
-    <li><span>⭐</span>できた ことばは、つぎは でないよ</li>
-    <li><span>🔁</span>まちがえた ことばは、また でるよ</li>
+    <li><span>⭐</span>1かいで できた ことばは、もう でないよ</li>
+    <li><span>🔁</span>まちがえた ことばは、べつの 日に 2かい できるまで でるよ</li>
   </ul>
   <div class="h" id="grpH">どの ことばで やる？</div>
   <div class="names" id="grps"></div>
@@ -184,7 +184,7 @@ a{color:inherit}
   <p class="hist" id="stHist"></p>
   <div class="names" id="stTabs"></div>
   <div class="rank" id="stList"></div>
-  <p class="small left">1 回でできた言葉は、もう出ません。まちがえた言葉は、できるまで出て、できたら次の周でもう 1 回出ます。周の終わりは 30 問より少なくなります。全部 1 回でできたら、最初からやり直します。言葉ごとに、答えた日と ⭕✕ を順に残し、「何回目でできたか」を出します。行をタップすると発音が聞けます。記録は、この端末に保存されます。</p>
+  <p class="small left">1 回でできた言葉は、もう出ません。まちがえた言葉は、別の日に 2 回できるまで出ます（同じ日に 2 回できても、1 回と数えます。途中でまちがえたら、数えなおします）。30 問のうち、前にまちがえた言葉は 15 問までで、残りは新しい言葉です。言葉が残り少なくなると、30 問より少ない日もあります。全部おぼえたら、最初からやり直します。言葉ごとに、答えた日と ⭕✕ を順に残し、「何回目でできたか」を出します。行をタップすると発音が聞けます。記録は、この端末に保存されます。</p>
   <button class="ghost" id="stCopy">📋 記録をコピー</button>
   <button class="linkbtn" id="stReset"></button>
 </section>
@@ -222,12 +222,12 @@ a{color:inherit}
 <script>
 /* Goodnight Catch: 30 questions before bed, for みな and まな.
    A word answered right is not asked again. A word answered wrong (or that ran away) stays and comes back.
-   A word missed comes back until it is caught, and once more in the next round. Near the end of a round a game has fewer than 30 questions.
+   A word missed comes back until it has been caught on two different days (2026-12-29; before that: once more in the next round).
    The play screen is the same as Catch Me If You Can (catch.html); the records are kept apart from it. */
 /* ---------- data ---------- */
 const W=RAW.map(r=>({id:r[3],cat:r[0],en:r[1],ja:r[2]}));
 const BYID=Object.fromEntries(W.map(w=>[w.id,w]));
-const ROUNDS=30, LIMIT=4000, HOLD=600, WRONG_FIRST=15;   // at most 15 of the 30 are words missed before, so new words keep coming too
+const ROUNDS=30, LIMIT=4000, HOLD=600, REVIEW=15, WRONG_MAX=8, NEED=2;   // at most 15 of the 30 are words missed before (8 not caught yet + 7 caught once), so new words keep coming too; NEED: days a missed word must be caught on
 const KIDS=["みな","まな"], KEY="eigo-goodnight-v1";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -265,27 +265,29 @@ let DB=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
 const fmtT=ms=>(ms/1000).toFixed(2);
-// Laps. Lap 1 asks every word. A word caught on the first try of a lap is finished ("clean") and is not asked again.
-// A word that was missed in a lap is asked until it is caught, and then comes back in the next lap ("again").
-// So lap 2 is only the words missed in lap 1, lap 3 only the ones missed in lap 2, and so on.
-// rec[kid][word] = [right, wrong, time caught (0 = not caught in this lap), last time, log, lap of this word, missed in this lap, run]
+// A word caught on the very first try is finished ("clean") and is not asked again.
+// A word that was missed is asked until it is caught ("wrong"), and then again on another day ("again") until it has been
+// caught on NEED different days with no miss in between; then it is finished too. (4 photos: one right answer may be luck.)
+// rec[kid][word] = [right, wrong, time caught last (0 = the last answer was wrong), last time, log, old lap number, missed in this run, run]
+// The lap number (r[5]) is left from the rule before 2026-12-29; words finished under that rule stay finished.
 // "run": when every word is clean the whole thing starts over (cyc + 1) and all words count as new again.
 const GS=()=>GROUPS.map((g,i)=>i).filter(i=>W.some(w=>GRP(w.cat)===i));
 const cycOf=(kid,grp=DB.grp)=>(DB.cyc[kid]&&DB.cyc[kid][grp])||0;
-const stateOf=(r,c)=>!r||(r[7]||0)!==c?"fresh":!r[2]?"wrong":r[6]?"again":"clean";
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+// on how many different days the word was caught since it was last missed (an old catch without a log line counts as one day)
+function daysOK(r){if(!r[2])return 0;const s=new Set([dayKey(r[2])]),log=r[4]||[];for(let i=log.length-1;i>=0&&log[i][1];i--)s.add(dayKey(log[i][0]));return s.size}
+const stateOf=(r,c)=>!r||(r[7]||0)!==c?"fresh":!r[2]?"wrong":r[6]&&daysOK(r)<NEED?"again":"clean";
 function groups(kid,grp=DB.grp){
   const rec=DB.rec[kid]||{},c=cycOf(kid,grp),g={rec,fresh:[],wrong:[],again:[],clean:[]},all=W.filter(w=>GRP(w.cat)===grp);
   for(const w of all)g[stateOf(rec[w.id],c)].push(w);
   g.total=all.length;g.left=g.total-g.clean.length;
-  // the lap being played: 1 while unasked words remain, else the lowest lap still open
-  g.lap=g.fresh.length?1:g.left?Math.min(...g.wrong.map(w=>rec[w.id][5]),...g.again.map(w=>rec[w.id][5]+1)):0;
+  const now=dayKey(Date.now());g.due=g.again.filter(w=>dayKey(rec[w.id][2])!==now);   // caught today: waits for another day
   return g;
 }
 // one answer goes into the record
 function mark(kid,w,ok,now){
   const c=cycOf(kid),ws=(DB.rec[kid][w.id]??=[0,0,0,0,[]]);
   if(!ws[5]||(ws[7]||0)!==c){ws[5]=1;ws[6]=0;ws[7]=c;ws[2]=0}   // first answer of this run
-  else if(ws[2]){ws[5]++;ws[6]=0}                              // caught in the last lap and asked again: its next lap starts
   if(ok){ws[0]++;ws[2]=now}else{ws[1]++;ws[2]=0;ws[6]=1}
   ws[3]=now;(ws[4]??=[]).push([now,ok?1:0]);if(ws[4].length>60)ws[4].splice(0,ws[4].length-60);
 }
@@ -345,9 +347,9 @@ function renderStart(){
   for(const name of KIDS){const b=document.createElement("button");b.textContent=name;if(name===DB.active)b.className="on";b.onclick=()=>{DB.active=name;save();renderStart()};n.appendChild(b)}
   const g=groups(DB.active),h=DB.hist[DB.active].filter(x=>(x[3]||0)===DB.grp),last=h[h.length-1];
   $("#kidbox").innerHTML=(g.left?`<div>${esc(DB.active)}の のこり： <b>${g.left}</b> こ（ぜんぶで ${g.total} こ）</div>`
-      +(g.lap>1?`<div class="lap">いま <b>${g.lap}</b> しゅうめ（まちがえた ことば だけ）</div>`:"")
-      :`<div class="lap">🎉 ぜんぶ 1かいで できた！ START で さいしょから</div>`)
-    +`<div>⭕ 1かいで できた <b>${g.clean.length}</b> こ　🔁 もう1かい <b>${g.wrong.length+g.again.length}</b> こ</div>`
+      +(!g.fresh.length&&!g.wrong.length&&!g.due.length?`<div class="lap">🌙 きょうの ぶんは おわり！ つづきは あした</div>`:"")
+      :`<div class="lap">🎉 ぜんぶ おぼえた！ START で さいしょから</div>`)
+    +`<div>⭕ おぼえた <b>${g.clean.length}</b> こ　🔁 また でる <b>${g.wrong.length+g.again.length}</b> こ</div>`
     +(last?`<div class="when" style="color:var(--muted);font-size:14px">まえの きろく：${last[0].slice(5).replace("-","/")}　${last[1]} / ${last[2]}</div>`:"");
 }
 
@@ -359,16 +361,19 @@ const GUARD=450,GAP=300;let lastTap=0;
 const IMGCACHE={};
 function preloadRound(r){if(!r)return;for(const o of r.opts){if(!IMGCACHE[o.id]){const im=new Image();im.decoding="async";im.src=imgSrc(o);IMGCACHE[o.id]=im}}loadWord(r.w)}
 function clearTimers(){clearTimeout(holdT);clearTimeout(limitT);clearTimeout(nextT)}
-// Up to 30 questions: first the words missed and not caught yet (latest first, at most WRONG_FIRST), then words not asked
-// yet, at random. When fewer than 30 of those are left, the words of the next lap fill up - only the ones that were missed
-// before being caught, the oldest first. Words caught on the first try never come back, so a game can be shorter than 30.
+// Up to 30 questions. At most REVIEW of them are words missed before: WRONG_MAX not caught yet (half the latest misses, half the
+// ones waiting longest) and the rest words caught once, on an earlier day, the oldest first; either kind fills up for the other.
+// The remaining questions are words not asked yet, at random. When those run out, more missed words fill up, so a game can be
+// shorter than 30. When everything left was caught today, those words are given as extra practice (they still need another day).
 function pickTargets(kid){
   const g=groups(kid),rec=g.rec;
-  const wrong=g.wrong.slice().sort((a,b)=>rec[b.id][3]-rec[a.id][3]);
-  let list=wrong.slice(0,WRONG_FIRST);
-  list=list.concat(shuffle(g.fresh.slice()).slice(0,ROUNDS-list.length));
-  if(list.length<ROUNDS)list=list.concat(wrong.slice(WRONG_FIRST,WRONG_FIRST+ROUNDS-list.length));
-  if(list.length<ROUNDS)list=list.concat(g.again.slice().sort((a,b)=>rec[a.id][2]-rec[b.id][2]).slice(0,ROUNDS-list.length));
+  const late=g.wrong.slice().sort((a,b)=>rec[b.id][3]-rec[a.id][3]),half=Math.ceil(WRONG_MAX/2);
+  const wrong=late.slice(0,half).concat(late.slice(half).reverse());
+  const byCatch=(a,b)=>rec[a.id][2]-rec[b.id][2],due=g.due.slice().sort(byCatch);
+  const nD=Math.min(due.length,REVIEW-Math.min(wrong.length,WRONG_MAX)),nW=Math.min(wrong.length,REVIEW-nD);
+  let list=wrong.slice(0,nW).concat(due.slice(0,nD));
+  for(const more of [shuffle(g.fresh.slice()),wrong.slice(nW),due.slice(nD)])list=list.concat(more.slice(0,ROUNDS-list.length));
+  if(!list.length)list=g.again.slice().sort(byCatch).slice(0,ROUNDS);
   return shuffle(list);
 }
 function startGame(){
@@ -471,8 +476,8 @@ function finishGame(){
 
 /* ---------- records ---------- */
 let stWho=KIDS[0],stTab="wrong",stGrp=0;   // stGrp: the word group shown on the records screen (not the one of the game)
-const ST_TABS=[["wrong","✕ まちがえた"],["again","🔁 もう1回"],["clean","⭕ できた"],["fresh","まだ"]];
-const ST_NOTE={wrong:"つぎの ゲームで また 出ます",again:"1回目で できなかったので、つぎの 周で もう1回 出ます",clean:"1回で できたので、もう 出ません",fresh:""};
+const ST_TABS=[["wrong","✕ まちがえた"],["again","🔁 もう1回"],["clean","⭕ おぼえた"],["fresh","まだ"]];
+const ST_NOTE={wrong:"つぎの ゲームで また 出ます",again:"べつの 日に もう1回 できたら、おわりです",clean:"おぼえたので、もう 出ません",fresh:""};
 const dayOf=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()}`};
 const timeOf=t=>{const d=new Date(t);return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`};
 // what the log says about one word: answers not in the log (old ones), which answer was the first right one and when, how many wrong before it
@@ -485,7 +490,7 @@ function storyLine(r,state){const s=story(r),n=s.first&&s.first.n;let res;
   else if(!r[0])res=`<div class="rline lo">✕ まだ できていない<small>${r[1]}回 まちがえた</small></div>`;
   else res=`<div class="rline lo">✕ いまは まちがえている<small>${n?n+"回目で":"前に"} 1度 できたが、そのあと まちがえた</small></div>`;
   const pills=(s.old>0?[`<span class="pill old">前の ${s.old}回は 日づけなし</span>`]:[]).concat(s.log.map((x,k)=>`<span class="pill ${x[1]?"hi":"lo"}">${s.old+k+1}回目 ${dayOf(x[0])} ${x[1]?"⭕ できた":"✕ まちがえた"}</span>`));
-  const lap=state==="fresh"?"":`<div class="nx">${r[5]>1?`${r[5]}周目：`:""}${state==="clean"&&r[5]>1?"この 周は 1回で できたので、もう 出ません":ST_NOTE[state]}</div>`;
+  const lap=state==="fresh"?"":`<div class="nx">${ST_NOTE[state]}</div>`;
   return res+lap+`<div class="pills">${pills.join("")}</div>`}
 function renderStats(){
   const g=groups(stWho,stGrp),rec=g.rec;
@@ -494,13 +499,13 @@ function renderStats(){
   const gs=GS();$("#stGrps").hidden=gs.length<2;chips($("#stGrps"),gs.map(i=>[i,`${GROUPS[i][1]} ${GROUPS[i][0]}`]),stGrp,v=>stGrp=v);
   $("#stTabs").className="names tabs";
   chips($("#stTabs"),ST_TABS.map(([v,t])=>[v,`${t} ${g[v].length}`]),stTab,v=>stTab=v);
-  $("#stSum").textContent=`${stWho}：`+(g.lap>1?`いま ${g.lap}周目。`:"")+`のこり ${g.left} 語（まだ ${g.fresh.length}・まちがえた ${g.wrong.length}・もう1回 ${g.again.length}）／ 1回で できた ${g.clean.length} 語 ／ 全 ${g.total} 語`;
+  $("#stSum").textContent=`${stWho}：のこり ${g.left} 語（まだ ${g.fresh.length}・まちがえた ${g.wrong.length}・もう1回 ${g.again.length}）／ おぼえた ${g.clean.length} 語 ／ 全 ${g.total} 語`;
   const h=DB.hist[stWho].filter(x=>(x[3]||0)===stGrp);
   $("#stHist").textContent=h.length?"さいきん： "+h.slice(-7).map(x=>`${x[0].slice(5).replace("-","/")} ${x[1]}/${x[2]}`).join("　"):"まだ やって いません。";
   let list=g[stTab].slice();
   if(stTab==="wrong")list.sort((a,b)=>rec[b.id][1]-rec[a.id][1]||rec[b.id][3]-rec[a.id][3]);
   if(stTab==="again"||stTab==="clean")list.sort((a,b)=>rec[b.id][2]-rec[a.id][2]);
-  const empty={wrong:"まちがえたままの言葉は、ありません。",again:"つぎの周で もう1回 出る言葉は、ありません。",clean:"1回で できた言葉は、まだありません。",fresh:"まだの言葉は、ありません。"}[stTab];
+  const empty={wrong:"まちがえたままの言葉は、ありません。",again:"べつの日に もう1回 出る言葉は、ありません。",clean:"おぼえた言葉は、まだありません。",fresh:"まだの言葉は、ありません。"}[stTab];
   $("#stList").innerHTML=list.length?list.map(w=>{const r=rec[w.id];
     return `<div class="srow" data-id="${w.id}"><img src="${imgSrc(w)}" alt="" loading="lazy"><div class="sw"><b>${esc(w.en)}</b><small>${esc(w.ja)}</small>`
       +(r?storyLine(r,stTab):"")+`</div></div>`}).join(""):`<div class="empty">${empty}</div>`;
@@ -510,9 +515,9 @@ function renderStats(){
 $("#toStats").onclick=()=>{stWho=DB.active;stTab="wrong";stGrp=DB.grp;go("stats");renderStats()};
 $("#stBack").onclick=()=>go("start");
 $("#stCopy").onclick=()=>{
-  const rec=DB.rec[stWho]||{},label=w=>({fresh:"まだ",wrong:"まちがえた",again:"つぎの周でもう1回",clean:"できた（もう出ない）"})[stateOf(rec[w.id],cycOf(stWho,GRP(w.cat)))];
+  const rec=DB.rec[stWho]||{},label=w=>({fresh:"まだ",wrong:"まちがえた",again:"べつの日にもう1回",clean:"できた（もう出ない）"})[stateOf(rec[w.id],cycOf(stWho,GRP(w.cat)))];
   const rows=W.filter(w=>rec[w.id]).sort((a,b)=>rec[b.id][1]-rec[a.id][1]);
-  const text=[["なまえ","しゅるい","英語","日本語","いま","何周目","できた回数","まちがえた回数","何回目でできたか","はじめてできた日時","さいごの日","こたえた記録（古い順）"].join("\t"),...rows.map(w=>{const r=rec[w.id],s=story(r);return [stWho,GROUPS[GRP(w.cat)][0],w.en,w.ja,label(w),r[5]||1,r[0],r[1],s.first?s.first.n:"",s.first?timeOf(s.first.t):"",dayOf(r[3]),(s.old>0?`（日時なし ${s.old}回） `:"")+s.log.map(x=>(x[1]?"○":"×")+timeOf(x[0])).join(" → ")].join("\t")})].join("\n");
+  const text=[["なまえ","しゅるい","英語","日本語","いま","つづけてできた日数","できた回数","まちがえた回数","何回目でできたか","はじめてできた日時","さいごの日","こたえた記録（古い順）"].join("\t"),...rows.map(w=>{const r=rec[w.id],s=story(r);return [stWho,GROUPS[GRP(w.cat)][0],w.en,w.ja,label(w),daysOK(r),r[0],r[1],s.first?s.first.n:"",s.first?timeOf(s.first.t):"",dayOf(r[3]),(s.old>0?`（日時なし ${s.old}回） `:"")+s.log.map(x=>(x[1]?"○":"×")+timeOf(x[0])).join(" → ")].join("\t")})].join("\n");
   const done=()=>{$("#stCopy").textContent="✅ コピーしました";setTimeout(()=>{$("#stCopy").textContent="📋 記録をコピー"},1800)};
   const fallback=()=>{const t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();try{document.execCommand("copy");done()}catch(e){}t.remove()};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(fallback);else fallback();
