@@ -657,7 +657,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_nevermind_1_1"
 }
-]
+],
+"art": "nevermind1"
 },
 {
 "bg": "school",
@@ -675,7 +676,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_nevermind_2_1"
 }
-]
+],
+"art": "nevermind2"
 },
 {
 "bg": "school",
@@ -694,7 +696,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_nevermind_3_1"
 }
-]
+],
+"art": "nevermind3"
 },
 {
 "bg": "school",
@@ -712,7 +715,8 @@ window.COMICS = [
 "k": 0,
 "a": "l_nevermind_4_1"
 }
-]
+],
+"art": "nevermind4"
 }
 ]
 },
@@ -918,7 +922,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_helpyourself_1_1"
 }
-]
+],
+"art": "helpyourself1"
 },
 {
 "bg": "kitchen",
@@ -937,7 +942,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_helpyourself_2_1"
 }
-]
+],
+"art": "helpyourself2"
 },
 {
 "bg": "kitchen",
@@ -956,7 +962,8 @@ window.COMICS = [
 "k": 0,
 "a": "l_helpyourself_3_1"
 }
-]
+],
+"art": "helpyourself3"
 },
 {
 "bg": "kitchen",
@@ -975,7 +982,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_helpyourself_4_1"
 }
-]
+],
+"art": "helpyourself4"
 }
 ]
 },
@@ -1193,7 +1201,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_whatswrong_1_1"
 }
-]
+],
+"art": "whatswrong1"
 },
 {
 "bg": "park",
@@ -1211,7 +1220,8 @@ window.COMICS = [
 "k": 0,
 "a": "l_whatswrong_2_1"
 }
-]
+],
+"art": "whatswrong2"
 },
 {
 "bg": "park",
@@ -1229,7 +1239,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_whatswrong_3_1"
 }
-]
+],
+"art": "whatswrong3"
 },
 {
 "bg": "park",
@@ -1247,7 +1258,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_whatswrong_4_1"
 }
-]
+],
+"art": "whatswrong4"
 }
 ]
 },
