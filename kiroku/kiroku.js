@@ -44,7 +44,7 @@ function add(app,row){const c=rd(CK,null);if(!c||!(c.first||{})[app])return;cons
 function read(s){try{const b=(String(s).split('#t=')[1]||'').trim().replace(/-/g,'+').replace(/_/g,'/'),z=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),x=>x.charCodeAt(0))));return z&&z.k&&okUrl(z.u)?{u:z.u,k:String(z.k)}:null}catch(e){return null}}
 function connect(z,name){const o=rd(CK,null),d=dev();d.n=String(name||d.n).slice(0,20);wr(DK,d);
   if(o&&o.k===z.k){o.u=z.u;delete o.off;wr(CK,o)}else wr(CK,{u:z.u,k:z.k,first:{},put:{},at:{},err:{}})}
-const link=()=>{const c=conn();if(!c)return '';return location.origin+location.pathname.replace(/[^/]*\/[^/]*$/,'')+'kiroku/#t='+btoa(JSON.stringify({u:c.u,k:c.k})).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const link=()=>{const c=conn();if(!c)return '';return location.origin+location.pathname.replace(/[^/]*\/[^/]*$/,'')+'kiroku/?openExternalBrowser=1#t='+btoa(JSON.stringify({u:c.u,k:c.k})).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const E={key:'合い言葉が ちがいます。つなぐ リンクを もう一度 開いて ください',busy:'こんで います。あとで 自動で 送ります',net:'いまは 送れませんでした。あとで 自動で 送ります',data:'送れない 記録が ありました',big:'記録が 大きすぎて 送れません'};
 function status(app){const c=conn();if(!c||c.off)return {on:false,t:'つないで いません（記録は この機械の 中だけ）'};
   const at=(c.at||{})[app],er=(c.err||{})[app],n=rd(OUT(app),[]).length,d=at&&new Date(at),z=x=>String(x).padStart(2,'0');

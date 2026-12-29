@@ -11,7 +11,7 @@ input{border:2px solid #d5deea;width:100%;margin:6px 0 10px}
 .m{color:#5d6b80;font-size:16px}.ok{color:#1c7a3d;font-weight:700}.ng{color:#c0392b;font-weight:700}
 a.back{color:#6E7690;text-decoration:none;font-weight:700;font-size:16px}
 </style></head><body><main id="m"></main>
-<script src="kiroku.js?v=20261229"></script>
+<script src="kiroku.js?v=20261230"></script>
 <script>
 "use strict";
 const m=document.getElementById('m'),$=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -32,6 +32,8 @@ function home(msg,ng){
   if($('off'))$('off').onclick=()=>{if(confirm('この 機械から 送るのを やめますか？')){KR.off(true);home()}};
   if($('on'))$('on').onclick=()=>{KR.off(false);home('つなぎました。')};
   if($('go'))$('go').onclick=()=>{const z=KR.read($('in').value);if(z)ask(z);else home('リンクが 正しく ないようです。もう いちど コピーして ください。',1)}}
-function open_(){if(location.hash.startsWith('#t=')){const z=KR.read(location.hash);history.replaceState(null,'',location.pathname);if(z)return ask(z);return home('リンクが 正しく ないようです。もう いちど コピーして ください。',1)}home()}
+/* LINE の 中の 画面は、Safari と 記録が 別。openExternalBrowser=1 を つけた リンクだけが、Safari（いつもの ブラウザ）で 開く */
+function line_(){m.innerHTML=top_+'<div class="b"><h2>Safari で 開いて ください</h2><p>いま、LINE の 中の 画面で 開いて います。ここで つないでも、Safari の 記録は たまりません。</p><p><a id="sf" href="'+location.pathname+'?openExternalBrowser=1'+esc(location.hash)+'" style="display:inline-block;padding:14px 22px;border-radius:12px;background:#2f7de1;color:#fff;font-weight:700;text-decoration:none">Safari で 開く</a></p><p class="m">開かない ときは、画面の すみの「…」や 共有の マークから「Safari で 開く」を 選んで ください。</p></div>'}
+function open_(){if(/ Line\//i.test(navigator.userAgent))return line_();if(location.hash.startsWith('#t=')){const z=KR.read(location.hash);history.replaceState(null,'',location.pathname);if(z)return ask(z);return home('リンクが 正しく ないようです。もう いちど コピーして ください。',1)}home()}
 addEventListener('hashchange',()=>{if(location.hash)open_()});open_();
 </script></body></html>
