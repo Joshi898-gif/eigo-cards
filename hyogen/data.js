@@ -1290,7 +1290,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_shuffle_1_1"
 }
-]
+],
+"art": "shuffle1"
 },
 {
 "bg": "room",
@@ -1308,7 +1309,8 @@ window.COMICS = [
 "k": 0,
 "a": "l_shuffle_2_1"
 }
-]
+],
+"art": "shuffle2"
 },
 {
 "bg": "room",
@@ -1327,7 +1329,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_shuffle_3_1"
 }
-]
+],
+"art": "shuffle3"
 },
 {
 "bg": "room",
@@ -1344,7 +1347,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_shuffle_4_1"
 }
-]
+],
+"art": "shuffle4"
 }
 ]
 },
@@ -1376,7 +1380,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_deal_1_1"
 }
-]
+],
+"art": "deal1"
 },
 {
 "bg": "room",
@@ -1395,7 +1400,8 @@ window.COMICS = [
 "k": 0,
 "a": "l_deal_2_1"
 }
-]
+],
+"art": "deal2"
 },
 {
 "bg": "room",
@@ -1415,7 +1421,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_deal_3_1"
 }
-]
+],
+"art": "deal3"
 },
 {
 "bg": "room",
@@ -1432,7 +1439,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_deal_4_1"
 }
-]
+],
+"art": "deal4"
 }
 ]
 },
@@ -1464,7 +1472,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_pairdown_1_1"
 }
-]
+],
+"art": "pairdown1"
 },
 {
 "bg": "room",
@@ -1483,7 +1492,8 @@ window.COMICS = [
 "k": 0,
 "a": "l_pairdown_2_1"
 }
-]
+],
+"art": "pairdown2"
 },
 {
 "bg": "room",
@@ -1502,7 +1512,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_pairdown_3_1"
 }
-]
+],
+"art": "pairdown3"
 },
 {
 "bg": "room",
@@ -1521,7 +1532,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_pairdown_4_1"
 }
-]
+],
+"art": "pairdown4"
 }
 ]
 },
