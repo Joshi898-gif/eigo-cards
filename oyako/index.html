@@ -505,7 +505,7 @@ addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 addEventListener('storage',e=>{if([KEY].includes(e.key)){if(document.hidden)stale=true;else location.reload()}});
 document.addEventListener('visibilitychange',()=>{if(stale&&!document.hidden)location.reload()})}
 </script>
-<script src="../kiroku/kiroku.js?v=20261229"></script>
+<script src="../kiroku/kiroku.js?v=20261230b"></script>
 <script src="tsuzuki.js?v=20261229"></script>
 <script src="keys.js?v=20261229"></script>
 <script>/* ホーム画面の アイコンから 開いた ときは、トップを home.html の わくの 中で 開く（× の ある 小さな ブラウザを 出さない） */

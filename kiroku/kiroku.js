@@ -49,4 +49,17 @@ const E={key:'合い言葉が ちがいます。つなぐ リンクを もう一
 function status(app){const c=conn();if(!c||c.off)return {on:false,t:'つないで いません（記録は この機械の 中だけ）'};
   const at=(c.at||{})[app],er=(c.err||{})[app],n=rd(OUT(app),[]).length,d=at&&new Date(at),z=x=>String(x).padStart(2,'0');
   return {on:true,err:er||'',t:er?(E[er]||E.net):at?'つながって います（さいごに そろえた：'+(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+z(d.getMinutes())+(n?'、まだ 送って いない 記録 '+n+' 件':'')+'）':'つながって います（これから 送ります）'}}
+/* アプリの 中の「そろえる」を 押したとき。ホーム画面の アイコンで 開いた アプリは、別の ページへ 移ると 記録の 置き場所が 変わることが あるので、
+   つないで いない ときは、その場で リンクを 貼って つなぐ。つないだ あとの アイコンの 中では、ページを 移らずに いま そろえる */
+function form(a){
+  let f=document.getElementById('krForm');if(f){f.remove();return}
+  f=document.createElement('div');f.id='krForm';f.style.cssText='margin:10px 0;padding:14px;border-radius:14px;background:#fff;color:#1f2933;font-size:15px;line-height:1.7;text-align:left';
+  f.innerHTML='<b>この 機械を つなぐ</b><br>LINE に 送った「つなぐ リンク」を ながおしして コピーし、下に 貼って ください。<input id="krIn" autocomplete="off" autocapitalize="off" placeholder="つなぐ リンクを ここに 貼る" style="display:block;box-sizing:border-box;width:100%;margin:8px 0;padding:12px;font-size:16px;border:2px solid #cbd5e1;border-radius:10px;background:#fff;color:#1f2933"><button id="krOk" style="padding:12px 24px;font-size:17px;font-weight:700;border:0;border-radius:10px;background:#2f7de1;color:#fff">つなぐ</button><div id="krMsg" style="font-weight:700"></div><div style="font-size:13px;color:#667">つなぐと、なまえ・日時・問題と 答え・進みぐあいが、おうちの Google の 表に たまります。</div>';
+  a.after(f);f.scrollIntoView({block:'center'});const g=i=>document.getElementById(i);
+  g('krOk').onclick=async()=>{const z=read(g('krIn').value),m=g('krMsg');
+    if(!z){m.style.color='#c0392b';m.textContent='リンクが 正しく ないようです。もう いちど コピーして ください。';return}
+    connect(z);g('krIn').value='';g('krIn').hidden=g('krOk').hidden=true;m.style.color='#1b7f3b';m.textContent='つなぎました。記録を 送って います…';
+    if(run)await run;await sync();const s=status(A.app);if(s.err)m.style.color='#c0392b';m.textContent=s.err?s.t:'✅ つなぎました。'+s.t}}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href$="kiroku/"]');if(!a||!A)return;
+  const c=conn();if(!c||c.off){e.preventDefault();form(a)}else if(navigator.standalone){e.preventDefault();sync()}});
 return {start,add,sync,read,connect,conn,dev,link,status,off:v=>upd(c=>{if(v)c.off=1;else delete c.off}),busy:()=>!!run}})();
