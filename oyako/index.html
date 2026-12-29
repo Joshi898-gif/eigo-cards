@@ -33,7 +33,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .lvbar i{display:block;height:100%;background:var(--ok)}
 .small{font-size:17px;color:var(--sub)}
 .phases{display:flex;gap:8px;flex:1}
-.ph{flex:1;text-align:center;padding:8px 4px;border-radius:12px;background:#e3e9f1;color:var(--sub);font-size:17px}
+.ph{flex:1;text-align:center;padding:8px 4px;border-radius:12px;background:#e3e9f1;color:var(--sub);font-size:17px;border:0;margin:0;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}.ph:disabled{cursor:default}
 .ph.on{background:var(--main);color:#fff;font-weight:700}
 .ph.past{background:var(--ok-bg);color:var(--ok)}
 .bar{height:8px;border-radius:4px;background:#e3e9f1;margin:10px 0 14px;overflow:hidden}
@@ -266,29 +266,43 @@ function home(){
 let R=null; // いま やっている レッスン
 function startLesson(){
   const u=U();
-  if(u.sess&&u.sess.i<u.sess.steps.length){R=u.sess;R.t1=Date.now()}
+  if(u.sess&&u.sess.i<u.sess.steps.length){R=u.sess;R.t1=Date.now();R.rep=0;
+    if(!R.nv){R.nv=1;R.steps.slice(0,R.i).forEach(s=>s.dn=1)}   // 前の形で とちゅうだった 記録
+    if(R.steps[R.i].dn)R.i=nextStep()}
   else{const les=nextLesson(u);
     const steps=les?buildSteps(u,u.lv,les):reviewOnlySteps(u);
     if(!steps.length){alert('きょうの ふくしゅうは ありません。おうちの人に レベルを かえて もらってね。');return}
-    R={lid:les?les.id:'ふくしゅう',lv:u.lv,title:les?les.title:'ふくしゅう',steps,i:0,ms:0,t1:Date.now(),ok:0,ng:0,lastIns:null,adv:!!les};
+    R={lid:les?les.id:'ふくしゅう',lv:u.lv,title:les?les.title:'ふくしゅう',steps,i:0,ms:0,t1:Date.now(),ok:0,ng:0,lastIns:null,adv:!!les,nv:1};
     u.sess=R;save()}
   show()}
 function keepTime(){if(R){const n=Date.now();R.ms+=Math.min(n-R.t1,120000);R.t1=n}}
 function header(st){
   let h='<div class="top"><div class="phases">';
-  SK.forEach((n,i)=>{h+='<div class="ph'+(i===st.ph?' on':(i<st.ph?' past':''))+'">'+n+'</div>'});
-  h+='</div><button class="chip" id="quit">✕</button></div><div class="bar"><i style="width:'+(100*R.i/R.steps.length)+'%"></i></div>';
+  SK.forEach((n,i)=>{const ss=R.steps.filter(s=>s.ph===i),fin=ss.length?ss.every(s=>s.dn):i<st.ph;
+    h+='<button class="ph'+(i===st.ph?' on':(fin?' past':''))+'" data-p="'+i+'"'+(ss.length?'':' disabled')+'>'+n+'</button>'});
+  h+='</div><button class="chip" id="quit">✕</button></div><div class="bar"><i style="width:'+(100*R.steps.filter(s=>s.dn).length/R.steps.length)+'%"></i></div>';
   return h}
-function bindQuit(){document.getElementById('quit').onclick=()=>{keepTime();save();playList([]);home()}}
+function bindQuit(){document.getElementById('quit').onclick=()=>{keepTime();save();playList([]);home()};
+  document.querySelectorAll('.phases .ph').forEach(b=>b.onclick=()=>jump(+b.dataset.p))}
+// 上の「きく・よむ・かく」を おすと、その 段へ うつる（2026-12-29 保護者の指定）。
+// 終わった 問いには dn が つく。とばした 問いは 残り、あとで かならず 出る。全部 おわったら レッスンが おわる。
+// もう 終わった 段を おすと、その 段を はじめから もう一度（rep）。段の 終わりまで 来たら、残っている 問いに もどる。
+function nextStep(){const a=R.steps;let j=a.findIndex((s,i)=>i>R.i&&!s.dn);if(j<0)j=a.findIndex(s=>!s.dn);return j<0?a.length:j}
+function jump(p){if(!R||!R.steps[R.i]||R.steps[R.i].ph===p)return;
+  let j=R.steps.findIndex(s=>s.ph===p&&!s.dn);R.rep=0;
+  if(j<0){j=R.steps.findIndex(s=>s.ph===p);if(j<0)return;R.rep=1}
+  playList([]);R.i=j;show()}
 function show(){
   keepTime();save();app.className='';
   if(R.i>=R.steps.length)return finish();
   const st=R.steps[R.i];
   ({pick:showPick,paper:showPaper,dict:showDict,tiles:showTiles,free:showFree})[st.ty](st);
   const ft=app.querySelector('.foot');if(ft){ft.style.pointerEvents='none';setTimeout(()=>{ft.style.pointerEvents=''},400)}}
-function advance(){R.i++;show()}
+function advance(){const st=R.steps[R.i],nx=R.steps[R.i+1];st.dn=1;
+  if(R.rep&&nx&&nx.ph===st.ph)R.i++;else{R.rep=0;R.i=nextStep()}
+  show()}
 function result(st,ok,ans,kd,sk){
-  const u=U();if(ok)R.ok++;else R.ng++;
+  const u=U();st.dn=1;if(ok)R.ok++;else R.ng++;
   addLog({l:R.lid,sk:sk||SK[st.ph],q:st.en||st.key,a:ans,c:st.ty==='pick'?(st.mode==='q'?st.ja:(st.letter?st.en[0]+' '+st.en[1]:(st.mode==='a'?st.en+(st.ja?'（'+st.ja+'）':''):(st.k==='w'?st.en+'（'+st.ja+'）':st.ja)))):(st.en||''),ok:ok?1:0,kd:ok?'':kd});
   // 1 回の レッスンで 同じ ことばの 間隔を のばすのは 1 度だけ。まちがえたら その日は やりなおし あつかい
   if(!st.nosrs&&ITEM[st.key]){R.srs=R.srs||{};const was=R.srs[st.key];
@@ -324,7 +338,7 @@ function showPick(st){
     if(!q){const rv=document.getElementById('rv');
       if(st.mode==='a'||!ok)rv.outerHTML='<div class="ja"><span class="en" style="font-weight:700;color:var(--ink)">'+esc(st.letter?st.en[0]+' '+st.en[1]:st.en)+'</span>'+(st.ja?'　'+esc(st.ja):'')+'</div>'}
     if(ok){ft.innerHTML='';if(st.mode!=='a'&&!q)say(false);const r0=R,i0=R.i;setTimeout(()=>{if(R===r0&&R.i===i0&&document.getElementById('quit'))advance()},st.mode==='a'?900:1500)}
-    else{if(!st.retry&&!q){const cp=JSON.parse(JSON.stringify(st));cp.retry=1;cp.ch=shuffle(cp.ch);
+    else{if(!st.retry&&!q){const cp=JSON.parse(JSON.stringify(st));cp.retry=1;delete cp.dn;cp.ch=shuffle(cp.ch);
         let at=Math.min(R.i+4,R.steps.length);while(at<R.steps.length&&at>R.i+1&&R.steps[at-1].ph!==st.ph)at--;
         if(R.steps[at-1].ph===st.ph)R.steps.splice(at,0,cp)}
       if(!q)say(true);
