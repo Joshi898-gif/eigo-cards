@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>漢検ノート</title>
 <style>
-  :root{--bg:#F4F5F8;--paper:#fff;--ink:#1C2536;--mute:#5A6478;--line:#D9DEE7;--main:#1F3557;--dark:#15263F;--red:#B23A2E;--redbg:#F9EEEB;--okbg:#EAF3EF;--warm:#FBF6E6}
+  :root{--bg:#F4EDEF;--paper:#fff;--ink:#1C2536;--mute:#5A6478;--line:#E3D3D8;--main:#8A3B52;--dark:#6E2E41;--ok:#2B6E59;--red:#B23A2E;--redbg:#F9EEEB;--okbg:#EAF3EF;--warm:#FBF6E6}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html{-webkit-text-size-adjust:100%}
   body{margin:0;background:var(--bg);color:var(--ink);line-height:1.7;touch-action:manipulation;font-family:"BIZ UDPGothic","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif}
@@ -88,6 +88,11 @@
   h1,h2{font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","MS PMincho",serif;font-weight:600;letter-spacing:.04em}
   .lv{flex-wrap:wrap}.lv button{min-width:84px;font-size:18px;font-weight:600}
   .niji{display:flex;gap:8px;justify-content:center;margin:14px 0}.niji span{width:72px;height:72px;border:2px solid var(--ink);background:#fff;font-size:44px;line-height:68px;text-align:center;font-family:"UD Digi Kyokasho N-R","YuKyokasho","Klee",sans-serif}
+  /* 色（12/29 本人「そろえる」）：表紙の漢字と同じワイン色。正解は緑、まちがいは赤。決まりは どんどん/引き継ぎメモ.md */
+  h1,h1 rt,h2,h2 rt{color:var(--main)}.go rt,.say.on rt,.lv .on rt{color:#F0DDE3}.go.sec rt{color:var(--mute)}
+  .bar,th{background:#EADDE1}.opt.sel{background:#F4EDEF}.nums .a{background:#E6D0D7}.ex .en{color:var(--mute)}.toast rt{color:#D9DEE7}
+  .fb.ok .hd{color:var(--ok)}.mk .on.o{background:var(--ok);border-color:var(--ok)}.opt.ok{border-color:var(--ok)}
+  .box,.fb{border-radius:10px}.go,.nav,.in,.say,.lv button,.opt,.fl button,.mk button{border-radius:8px}.go.sec,.say,.lv button,.opt,.mk button{border-width:1px}.go.sec{border-color:#C9A5B0}.in{border-width:2px}
   /* キーの しるし：マウスのある PC だけ */
   @media(hover:hover) and (pointer:fine){[data-key]::after{content:attr(data-key);display:inline-block;margin-left:.6em;padding:0 6px;border:1px solid currentColor;border-radius:5px;font:400 12px/18px "Segoe UI","BIZ UDPGothic",sans-serif;vertical-align:middle;white-space:nowrap;opacity:.7}}
 </style>
