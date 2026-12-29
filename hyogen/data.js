@@ -2533,7 +2533,8 @@ window.COMICS = [
 "k": 0,
 "a": "l_forreal_1_1"
 }
-]
+],
+"art": "forreal1"
 },
 {
 "bg": "room",
@@ -2552,7 +2553,8 @@ window.COMICS = [
 "k": 1,
 "a": "l_forreal_2_1"
 }
-]
+],
+"art": "forreal2"
 },
 {
 "bg": "room",
@@ -2570,7 +2572,8 @@ window.COMICS = [
 "k": 2,
 "a": "l_forreal_3_1"
 }
-]
+],
+"art": "forreal3"
 },
 {
 "bg": "room",
@@ -2590,7 +2593,8 @@ window.COMICS = [
 "k": 3,
 "a": "l_forreal_4_1"
 }
-]
+],
+"art": "forreal4"
 }
 ]
 },
@@ -2626,7 +2630,8 @@ window.COMICS = [
 "k": 0,
 "a": "l_timeyou_1_1"
 }
-]
+],
+"art": "timeyou1"
 },
 {
 "bg": "room",
@@ -2645,7 +2650,8 @@ window.COMICS = [
 "k": 1,
 "a": "l_timeyou_2_1"
 }
-]
+],
+"art": "timeyou2"
 },
 {
 "bg": "room",
@@ -2665,7 +2671,8 @@ window.COMICS = [
 "k": 2,
 "a": "l_timeyou_3_1"
 }
-]
+],
+"art": "timeyou3"
 },
 {
 "bg": "room",
@@ -2685,7 +2692,8 @@ window.COMICS = [
 "k": 3,
 "a": "l_timeyou_4_1"
 }
-]
+],
+"art": "timeyou4"
 }
 ]
 },
@@ -3272,7 +3280,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_treadmill_1_1"
 }
-]
+],
+"art": "treadmill1"
 },
 {
 "bg": "store",
@@ -3289,7 +3298,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_treadmill_2_1"
 }
-]
+],
+"art": "treadmill2"
 },
 {
 "bg": "store",
@@ -3306,7 +3316,8 @@ window.COMICS = [
 "k": 0,
 "a": "l_treadmill_3_1"
 }
-]
+],
+"art": "treadmill3"
 },
 {
 "bg": "park",
@@ -3325,7 +3336,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_treadmill_4_1"
 }
-]
+],
+"art": "treadmill4"
 }
 ]
 },
