@@ -469,7 +469,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_noway_1_1"
 }
-]
+],
+"art": "noway1"
 },
 {
 "bg": "room",
@@ -487,7 +488,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_noway_2_1"
 }
-]
+],
+"art": "noway2"
 },
 {
 "bg": "room",
@@ -505,7 +507,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_noway_3_1"
 }
-]
+],
+"art": "noway3"
 },
 {
 "bg": "room",
@@ -523,7 +526,8 @@ window.COMICS = [
 "k": 0,
 "a": "l_noway_4_1"
 }
-]
+],
+"art": "noway4"
 }
 ]
 },
@@ -3991,7 +3995,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_pool_1_1"
 }
-]
+],
+"art": "pool1"
 },
 {
 "bg": "outside",
@@ -4008,7 +4013,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_pool_2_1"
 }
-]
+],
+"art": "pool2"
 },
 {
 "bg": "room",
@@ -4026,7 +4032,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_pool_3_1"
 }
-]
+],
+"art": "pool3"
 },
 {
 "bg": "room",
@@ -4043,7 +4050,8 @@ window.COMICS = [
 "k": 0,
 "a": "l_pool_4_1"
 }
-]
+],
+"art": "pool4"
 }
 ]
 },
@@ -5041,7 +5049,8 @@ window.COMICS = [
 "k": 0,
 "a": "l_rollerskate_1_1"
 }
-]
+],
+"art": "rollerskate1"
 },
 {
 "bg": "park",
@@ -5060,7 +5069,8 @@ window.COMICS = [
 "k": 1,
 "a": "l_rollerskate_2_1"
 }
-]
+],
+"art": "rollerskate2"
 },
 {
 "bg": "park",
@@ -5078,7 +5088,8 @@ window.COMICS = [
 "k": 2,
 "a": "l_rollerskate_3_1"
 }
-]
+],
+"art": "rollerskate3"
 },
 {
 "bg": "park",
@@ -5096,7 +5107,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_rollerskate_4_1"
 }
-]
+],
+"art": "rollerskate4"
 }
 ]
 },
