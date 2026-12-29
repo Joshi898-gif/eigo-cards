@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Goodnight Catch</title>
+<title>Catch Me If You Can</title>
 <meta name="theme-color" content="#1A1F36">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -154,10 +154,10 @@ a{color:inherit}
 
 <!-- START -->
 <section class="screen on" id="s-start">
-  <a class="back" href="../">← えいごカード</a>
+  <div style="display:flex;gap:22px;flex-wrap:wrap"><a class="back" href="../">← えいごカード</a><a class="back" href="./">← えいごクイズへ</a></div>
   <div class="hero">
-    <div class="run">🌙✨</div>
-    <h1>Goodnight Catch</h1>
+    <div class="run">🏃💨</div>
+    <h1>Catch Me If You Can</h1>
     <p>1かい 30もん。なんかいでも できるよ</p>
   </div>
   <ul class="rules">
@@ -184,7 +184,7 @@ a{color:inherit}
   <p class="hist" id="stHist"></p>
   <div class="names" id="stTabs"></div>
   <div class="rank" id="stList"></div>
-  <p class="small left">1 回でできた言葉は、もう出ません。まちがえた言葉は、別の日に 2 回できるまで出ます（同じ日に 2 回できても、1 回と数えます。途中でまちがえたら、数えなおします）。1 日に何回でもできます。新しい言葉は 1 日 30 語（2 回分）までで、そのあとは、前にまちがえた言葉の復習が中心になります。復習する言葉が足りないときは、新しい言葉も出ます。言葉が残り少なくなると、30 問より少ない回もあります。全部おぼえたら、最初からやり直します。言葉ごとに、答えた日と ⭕✕ を順に残し、「何回目でできたか」を出します。行をタップすると発音が聞けます。記録は、この端末に保存されます。</p>
+  <p class="small left">1 回でできた言葉は、もう出ません。まちがえた言葉は、別の日に 2 回できるまで出ます（同じ日に 2 回できても、1 回と数えます。途中でまちがえたら、数えなおします）。続けて遊んでも、まちがえた言葉は 4 時間たつまで出ません。すぐあとの正解は、さっき見たからかもしれないので、数えません。1 日に何回でもできます。新しい言葉は 1 日 30 語（2 回分）までで、そのあとは、前にまちがえた言葉の復習が中心になります。復習する言葉が足りないときは、新しい言葉も出ます。言葉が残り少なくなると、30 問より少ない回もあります。全部おぼえたら、最初からやり直します。言葉ごとに、答えた日と ⭕✕ を順に残し、「何回目でできたか」を出します。行をタップすると発音が聞けます。記録は、この端末に保存されます。</p>
   <button class="ghost" id="stCopy">📋 記録をコピー</button>
   <button class="linkbtn" id="stReset"></button>
 </section>
@@ -204,7 +204,7 @@ a{color:inherit}
 <!-- RESULT -->
 <section class="screen" id="s-result">
   <div class="res">
-    <div class="big" id="rEmoji">🌙</div>
+    <div class="big" id="rEmoji">🎉</div>
     <h2 id="rTitle"></h2>
     <div class="two">
       <div class="stat"><b><span id="rCorrect">0</span><small> / 30</small></b><span>できた かず</span></div>
@@ -213,21 +213,22 @@ a{color:inherit}
   </div>
   <div class="h" id="rMissH" hidden>まちがえた ことば（また こんど でるよ）</div>
   <div class="chips" id="rMiss"></div>
-  <button class="go sky" id="btnHome">🌙 おやすみ</button>
+  <button class="go sky" id="btnHome">🏠 おわり</button>
   <button class="ghost" id="btnAgain">🔁 もういちど</button>
 </section>
 
 </div>
 <script src="words.js?v=20261227"></script>
 <script>
-/* Goodnight Catch: 30 questions before bed, for みな and まな.
+/* Catch Me If You Can (called Goodnight Catch until 2026-12-29; the file name and the record key are still the old ones, so records go on):
+   30 questions a game, any number of games a day, for みな and まな.
    A word answered right is not asked again. A word answered wrong (or that ran away) stays and comes back.
    A word missed comes back until it has been caught on two different days (2026-12-29; before that: once more in the next round).
-   The play screen is the same as Catch Me If You Can (catch.html); the records are kept apart from it. */
+   The play screen is the same as the first Catch Me If You Can (catch.html, no longer linked; the French version is built from it); the records are kept apart from it. */
 /* ---------- data ---------- */
 const W=RAW.map(r=>({id:r[3],cat:r[0],en:r[1],ja:r[2]}));
 const BYID=Object.fromEntries(W.map(w=>[w.id,w]));
-const ROUNDS=30, LIMIT=4000, HOLD=600, REVIEW=15, WRONG_MAX=8, NEED=2, NEW_DAY=30;   // at most 15 of the 30 are words missed before (8 not caught yet + 7 caught once), so new words keep coming too; NEED: days a missed word must be caught on; NEW_DAY: new words a day before the games turn to review
+const ROUNDS=30, LIMIT=4000, HOLD=600, REVIEW=15, WRONG_MAX=8, NEED=2, NEW_DAY=30, REST=4*36e5;   // at most 15 of the 30 are words missed before (8 not caught yet + 7 caught once), so new words keep coming too; NEED: days a missed word must be caught on; NEW_DAY: new words a day before the games turn to review; REST: a word answered less than 4 hours ago is not asked again
 const KIDS=["みな","まな"], KEY="eigo-goodnight-v1";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -274,14 +275,18 @@ const fmtT=ms=>(ms/1000).toFixed(2);
 const GS=()=>GROUPS.map((g,i)=>i).filter(i=>W.some(w=>GRP(w.cat)===i));
 const cycOf=(kid,grp=DB.grp)=>(DB.cyc[kid]&&DB.cyc[kid][grp])||0;
 const dayKey=t=>{const d=new Date(t);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
-// on how many different days the word was caught since it was last missed (an old catch without a log line counts as one day)
-function daysOK(r){if(!r[2])return 0;const s=new Set([dayKey(r[2])]),log=r[4]||[];for(let i=log.length-1;i>=0&&log[i][1];i--)s.add(dayKey(log[i][0]));return s.size}
+// On how many different days the word was caught since it was last missed. A catch less than REST after the answer before it does
+// not count: right after a miss the child only remembers the photo just seen. (An old catch without a log line counts as one day.)
+function daysOK(r){if(!r[2])return 0;const s=new Set(),log=r[4]||[];let i=log.length-1;if(i<0||!log[i][1])return 1;
+  for(;i>=0&&log[i][1];i--)if(!i||log[i][0]-log[i-1][0]>=REST)s.add(dayKey(log[i][0]));return s.size}
 const stateOf=(r,c)=>!r||(r[7]||0)!==c?"fresh":!r[2]?"wrong":r[6]&&daysOK(r)<NEED?"again":"clean";
 function groups(kid,grp=DB.grp){
   const rec=DB.rec[kid]||{},c=cycOf(kid,grp),g={rec,fresh:[],wrong:[],again:[],clean:[]},all=W.filter(w=>GRP(w.cat)===grp);
   for(const w of all)g[stateOf(rec[w.id],c)].push(w);
   g.total=all.length;g.left=g.total-g.clean.length;
-  const now=dayKey(Date.now());g.due=g.again.filter(w=>dayKey(rec[w.id][2])!==now);   // caught today: waits for another day
+  const now=Date.now(),rested=w=>now-rec[w.id][3]>=REST||now<rec[w.id][3];
+  g.ready=g.wrong.filter(rested);                                                       // missed a moment ago: waits REST
+  g.due=g.again.filter(w=>dayKey(rec[w.id][2])!==dayKey(now)&&rested(w));               // caught today: waits for another day
   return g;
 }
 // one answer goes into the record
@@ -347,7 +352,7 @@ function renderStart(){
   for(const name of KIDS){const b=document.createElement("button");b.textContent=name;if(name===DB.active)b.className="on";b.onclick=()=>{DB.active=name;save();renderStart()};n.appendChild(b)}
   const g=groups(DB.active),h=DB.hist[DB.active].filter(x=>(x[3]||0)===DB.grp),last=h[h.length-1];
   $("#kidbox").innerHTML=(g.left?`<div>${esc(DB.active)}の のこり： <b>${g.left}</b> こ（ぜんぶで ${g.total} こ）</div>`
-      +(!g.fresh.length&&!g.wrong.length&&!g.due.length?`<div class="lap">🌙 きょうの ぶんは おわり！ つづきは あした</div>`:"")
+      +(!g.fresh.length&&!g.ready.length&&!g.due.length?`<div class="lap">🎉 ${g.wrong.length?"いまの ぶんは おわり！ つづきは また あとで":"きょうの ぶんは おわり！ つづきは あした"}</div>`:"")
       :`<div class="lap">🎉 ぜんぶ おぼえた！ START で さいしょから</div>`)
     +`<div>⭕ おぼえた <b>${g.clean.length}</b> こ　🔁 また でる <b>${g.wrong.length+g.again.length}</b> こ</div>`
     +(last?`<div class="when" style="color:var(--muted);font-size:14px">まえの きろく：${last[0].slice(5).replace("-","/")}　${last[1]} / ${last[2]}</div>`:"");
@@ -365,10 +370,11 @@ function clearTimers(){clearTimeout(holdT);clearTimeout(limitT);clearTimeout(nex
 // ones waiting longest) and the rest words caught once, on an earlier day, the oldest first; either kind fills up for the other.
 // The remaining questions are words not asked yet, at random - NEW_DAY of them a day. The child may play many times a day: once the
 // day's new words are used up, a game is filled with missed words first, and with more new words only if those are too few. When those run out, more missed words fill up, so a game can be
-// shorter than 30. When everything left was caught today, those words are given as extra practice (they still need another day).
+// shorter than 30. A word answered less than REST ago is left out, so games played one after
+// another ask different words. When only such words are left, they are given as extra practice (which does not count as a day).
 function pickTargets(kid){
   const g=groups(kid),rec=g.rec;
-  const late=g.wrong.slice().sort((a,b)=>rec[b.id][3]-rec[a.id][3]),half=Math.ceil(WRONG_MAX/2);
+  const late=g.ready.slice().sort((a,b)=>rec[b.id][3]-rec[a.id][3]),half=Math.ceil(WRONG_MAX/2);
   const wrong=late.slice(0,half).concat(late.slice(half).reverse());
   const byCatch=(a,b)=>rec[a.id][2]-rec[b.id][2],due=g.due.slice().sort(byCatch);
   const today=dayKey(Date.now()),run=cycOf(kid),t1=r=>r[8]||(!run&&r[0]+r[1]===(r[4]||[]).length?r[4][0][0]:0);
@@ -377,7 +383,7 @@ function pickTargets(kid){
   const nD=Math.min(due.length,Math.max(REVIEW-WRONG_MAX,Math.floor(room/2),room-wrong.length)),nW=Math.min(wrong.length,room-nD);
   let list=wrong.slice(0,nW).concat(due.slice(0,nD));
   for(const more of [shuffle(g.fresh.slice()),wrong.slice(nW),due.slice(nD)])list=list.concat(more.slice(0,ROUNDS-list.length));
-  if(!list.length)list=g.again.slice().sort(byCatch).slice(0,ROUNDS);
+  if(!list.length)list=g.wrong.concat(g.again).sort((a,b)=>rec[a.id][3]-rec[b.id][3]).slice(0,ROUNDS);
   return shuffle(list);
 }
 function startGame(){
@@ -468,7 +474,7 @@ function finishGame(){
   const c=G.correct,n=G.rounds.length,kid=G.kid;
   const h=DB.hist[kid];h.push([today(),c,n,DB.grp]);if(h.length>120)h.splice(0,h.length-120);save();
   go("result");
-  $("#rEmoji").textContent=c>=n*0.9?"🌟":c>=n*0.6?"🌙":"😊";
+  $("#rEmoji").textContent=c>=n*0.9?"🌟":c>=n*0.6?"🎉":"😊";
   $("#rTitle").textContent=`${kid}、おつかれさま！`;
   $("#rCorrect").textContent=c;$("#rCorrect").nextElementSibling.textContent=` / ${n}`;
   $("#rLeft").textContent=groups(kid).left;
@@ -481,7 +487,7 @@ function finishGame(){
 /* ---------- records ---------- */
 let stWho=KIDS[0],stTab="wrong",stGrp=0;   // stGrp: the word group shown on the records screen (not the one of the game)
 const ST_TABS=[["wrong","✕ まちがえた"],["again","🔁 もう1回"],["clean","⭕ おぼえた"],["fresh","まだ"]];
-const ST_NOTE={wrong:"つぎの ゲームで また 出ます",again:"べつの 日に もう1回 できたら、おわりです",clean:"おぼえたので、もう 出ません",fresh:""};
+const ST_NOTE={wrong:"4時間 たってから、また 出ます",again:"べつの 日に あと1回 できたら、おわりです",clean:"おぼえたので、もう 出ません",fresh:""};
 const dayOf=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()}`};
 const timeOf=t=>{const d=new Date(t);return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`};
 // what the log says about one word: answers not in the log (old ones), which answer was the first right one and when, how many wrong before it
@@ -494,7 +500,7 @@ function storyLine(r,state){const s=story(r),n=s.first&&s.first.n;let res;
   else if(!r[0])res=`<div class="rline lo">✕ まだ できていない<small>${r[1]}回 まちがえた</small></div>`;
   else res=`<div class="rline lo">✕ いまは まちがえている<small>${n?n+"回目で":"前に"} 1度 できたが、そのあと まちがえた</small></div>`;
   const pills=(s.old>0?[`<span class="pill old">前の ${s.old}回は 日づけなし</span>`]:[]).concat(s.log.map((x,k)=>`<span class="pill ${x[1]?"hi":"lo"}">${s.old+k+1}回目 ${dayOf(x[0])} ${x[1]?"⭕ できた":"✕ まちがえた"}</span>`));
-  const lap=state==="fresh"?"":`<div class="nx">${ST_NOTE[state]}</div>`;
+  const lap=state==="fresh"?"":`<div class="nx">${state==="again"&&!daysOK(r)?"すぐ あとの 正解は 数えません。べつの 日に あと2回 できたら、おわりです":ST_NOTE[state]}</div>`;
   return res+lap+`<div class="pills">${pills.join("")}</div>`}
 function renderStats(){
   const g=groups(stWho,stGrp),rec=g.rec;
