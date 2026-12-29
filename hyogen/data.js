@@ -2121,7 +2121,8 @@ window.COMICS = [
 "k": 0,
 "a": "l_iwon_1_1"
 }
-]
+],
+"art": "iwon1"
 },
 {
 "bg": "room",
@@ -2141,7 +2142,8 @@ window.COMICS = [
 "k": 1,
 "a": "l_iwon_2_1"
 }
-]
+],
+"art": "iwon2"
 },
 {
 "bg": "room",
@@ -2160,7 +2162,8 @@ window.COMICS = [
 "k": 2,
 "a": "l_iwon_3_1"
 }
-]
+],
+"art": "iwon3"
 },
 {
 "bg": "room",
@@ -2179,7 +2182,8 @@ window.COMICS = [
 "k": 3,
 "a": "l_iwon_4_1"
 }
-]
+],
+"art": "iwon4"
 }
 ]
 },
@@ -2216,7 +2220,8 @@ window.COMICS = [
 "k": 0,
 "a": "l_speed_1_1"
 }
-]
+],
+"art": "speed1"
 },
 {
 "bg": "room",
@@ -2235,7 +2240,8 @@ window.COMICS = [
 "k": 1,
 "a": "l_speed_2_1"
 }
-]
+],
+"art": "speed2"
 },
 {
 "bg": "room",
@@ -2254,7 +2260,8 @@ window.COMICS = [
 "k": 2,
 "a": "l_speed_3_1"
 }
-]
+],
+"art": "speed3"
 },
 {
 "bg": "room",
@@ -2281,7 +2288,8 @@ window.COMICS = [
 "k": 4,
 "a": "l_speed_4_2"
 }
-]
+],
+"art": "speed4"
 }
 ]
 },
@@ -3607,7 +3615,8 @@ window.COMICS = [
 "k": 0,
 "a": "l_carddown_1_1"
 }
-]
+],
+"art": "carddown1"
 },
 {
 "bg": "room",
@@ -3625,7 +3634,8 @@ window.COMICS = [
 "k": 1,
 "a": "l_carddown_2_1"
 }
-]
+],
+"art": "carddown2"
 },
 {
 "bg": "room",
@@ -3644,7 +3654,8 @@ window.COMICS = [
 "k": 2,
 "a": "l_carddown_3_1"
 }
-]
+],
+"art": "carddown3"
 },
 {
 "bg": "room",
@@ -3664,7 +3675,8 @@ window.COMICS = [
 "k": 3,
 "a": "l_carddown_4_1"
 }
-]
+],
+"art": "carddown4"
 }
 ]
 },
