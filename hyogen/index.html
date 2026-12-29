@@ -226,7 +226,7 @@ let curI = -1;   // いま 見ている まんが（-1 は いちらん）
 function home(keep) {
   stopAll(); curI = -1; if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   const due = dueList().length, seen = C.filter((c) => rec[c.id]).length;
-  let h = `<div class="top"><a href="../">← えいごカード</a></div>
+  let h = `<div class="top"><a href="../">← ホームスクール</a></div>
   <h1>💬 4-Panel Comics</h1>
   <p class="sub">まんがを よんで、つかえる ことばを おぼえよう</p>
   <div class="bar">

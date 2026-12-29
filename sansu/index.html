@@ -82,7 +82,7 @@ const sec=ms=>Math.round(ms/1000);
 
 function home(){
   G=null;
-  let h='<div class="top"><a class="back" href="../">← えいごカード</a></div><h1>🔢 さんすう ゲーム</h1>';
+  let h='<div class="top"><a class="back" href="../">← ホームスクール</a></div><h1>🔢 さんすう ゲーム</h1>';
   for(const m of MODES){
     const b=DB.best[m.id];
     h+=`<button class="mode" data-m="${m.id}"><span class="ic">${m.ic}</span><span>${m.name}<span class="ex">${m.ex}</span></span>`+
