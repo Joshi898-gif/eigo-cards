@@ -91,7 +91,7 @@ li .hb{min-height:44px;padding:0 10px;font-size:14px;flex:none}
 <h2>カードの一覧</h2>
 <ul id="list"></ul>
 </main>
-<script src="explain.js?v=3502002584"></script>
+<script src="explain.js?v=3476264877"></script>
 <script>
 {
 const CARDS=[
@@ -194,7 +194,9 @@ const CARDS=[
 ["迷路あそび","出口を見つけて！","Find the way out!"],
 ["迷路あそび","そこは行き止まりだよ","That's a dead end."],
 ["迷路あそび","別の道を試してみて","Try another way."],
-["迷路あそび","ゴールできたね！","You made it to the goal!"]
+["迷路あそび","ゴールできたね！","You made it to the goal!"],
+["ポケモンのぬいぐるみ","ポケモンのぬいぐるみ","Pokémon plush."],
+["ポケモンのぬいぐるみ","ポケモンのぬいぐるみ（会話でよく使う、かわいい言い方）","Pokémon plushie."]
 ].map(([cat,ja,en],id)=>({id,cat,ja,en}));
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

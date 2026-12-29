@@ -100,5 +100,7 @@ window.EXPL={
 "Find the way out!":"the way out は「外へ出る道・出口」。way は「道」、out は「外へ」。\nfind は「見つける」。過去形は found。\n建物などの「出口」は exit とも言う。",
 "That's a dead end.":"dead end は「行き止まり」。迷路にも、本物の道にも使う。\nThat's は That is をちぢめた形。相手がいる所や、指している所を that で言う。",
 "Try another way.":"try は「試す・やってみる」。\nanother は「もう 1 つ別の」。an ＋ other からできたことばなので、あとの名詞は 1 つの形（way）。\nway には「道」と「やり方」の両方の意味がある。",
-"You made it to the goal!":"make it to ～ で「～にたどり着く」。made は make の過去形。\n「がんばって、なんとか着いた」という感じがある。\n迷路のゴールは、英語では finish とも言う。"
+"You made it to the goal!":"make it to ～ で「～にたどり着く」。made は make の過去形。\n「がんばって、なんとか着いた」という感じがある。\n迷路のゴールは、英語では finish とも言う。",
+"Pokémon plush.":"plush は「ぬいぐるみ」。もとは「ふわふわした やわらかい布」のこと。\nPokémon の é の上の印は、「エ」と読むことを示す。ふつうに e と書く人も多い。\nこれは文ではなく、物の名前だけの言い方。",
+"Pokémon plushie.":"plushie は plush に -ie を付けた、かわいい言い方。会話でよく使う。\n1 つなら a を付け、2 つ以上なら plushies になる。\nぬいぐるみは stuffed animal とも言う。"
 };
