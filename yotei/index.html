@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>ホームスクールの記録</title>
+<style>body{font-family:"Meiryo UI","Hiragino Sans",sans-serif;background:#f4f6f6;color:#233;margin:0;padding:20px 16px}form{max-width:420px;margin:12vh auto 0;background:#fff;border:1px solid #cdd8d8;border-radius:12px;padding:20px}h1{font-size:20px;margin:0 0 10px;color:#2f5d62}p{margin:8px 0;line-height:1.6}input,button{font:inherit;font-size:18px;width:100%;box-sizing:border-box;min-height:46px;border-radius:8px;border:1px solid #9bb;padding:6px 12px;margin-top:8px}button{background:#2f5d62;color:#fff}button:disabled{opacity:.6}#e{color:#b02020;min-height:1.6em}a{color:#2f5d62}</style></head>
+<body><a href="../">← ホームスクール</a><p id="s">ひらいています…</p>
+<form id="f" hidden><h1>📅 ホームスクールの記録</h1><p>合い言葉（数字 16 けた）を入れてください。この端末では、次から いりません。</p><input id="w" inputmode="numeric" autocomplete="off" aria-label="合い言葉" placeholder="0000-0000-0000-0000"><button id="b">ひらく</button><p id="e" role="alert"></p></form>
+<script>
+(async()=>{const $=i=>document.getElementById(i),KEY="hs-yotei-key",U=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+ const get=()=>{try{return localStorage.getItem(KEY)}catch{return null}},put=v=>{try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch{}};
+ const load=async()=>{const r=await fetch("data.json?"+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;return r.json()};
+ const derive=async(d,w)=>btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:U(d.salt),iterations:d.n},await crypto.subtle.importKey("raw",new TextEncoder().encode(w),"PBKDF2",false,["deriveBits"]),256))));
+ const open=async(d,k)=>new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:U(d.iv)},await crypto.subtle.importKey("raw",U(k),"AES-GCM",false,["decrypt"]),U(d.data)));
+ const show=h=>{document.open();document.write(h);document.close()};
+ const ask=t=>{$("s").hidden=true;$("f").hidden=false;$("e").textContent=t||"";$("w").focus()};
+ $("f").onsubmit=async e=>{e.preventDefault();const w=$("w").value.normalize("NFKC").replace(/\D/g,"");if(w.length!=16){$("e").textContent="数字 16 けたです（いま "+w.length+" けた）";return}
+  $("b").disabled=true;$("e").textContent="たしかめています…";let d;try{d=await load()}catch{$("b").disabled=false;$("e").textContent="インターネットに つながっていません";return}
+  try{const k=await derive(d,w),h=await open(d,k);put(k);show(h)}catch{$("b").disabled=false;$("e").textContent="合い言葉が ちがいます"}};
+ const k=get();if(!k)return ask();
+ let d;try{d=await load()}catch{$("s").textContent="インターネットに つながっていません。つながったら、もういちど ひらいてください。";return}
+ let h;try{h=await open(d,k)}catch{put(null);return ask("合い言葉が かわりました。もういちど 入れてください")}
+ show(h)})();
+</script></body></html>
