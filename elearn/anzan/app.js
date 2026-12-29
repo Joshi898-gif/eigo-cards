@@ -29,7 +29,7 @@ const wake = s => `<ol class="wk">${s.map(x => `<li>${md(x).replace(/[(−\d][\d
 let S = null;
 const V = {
   home() { S = null; D = load(); const t = kyou(), n = sumi(), P = D.r.filter(x => x.k === 'day'), H = P.slice(-7), mx = Math.max(...H.map(x => x.s / x.n), 1);
-    show(`<div class="hero"><div><a href="../${location.protocol === 'file:' ? 'どんどん/index.html' : ''}">← イーリン</a><h1>${md('{毎日|まいにち} {暗算|あんざん}')}</h1></div></div><div class="wrap">
+    show(`<div class="hero"><div><a href="../${location.protocol === 'file:' ? 'どんどん/index.html' : ''}">← イーリン</a><h1>${md('{暗算|あんざん}')}</h1></div></div><div class="wrap">
      <button class="kyo${n ? ' sumi' : ''}" data-go="kyo"><small>${md(n ? `✓ {今日|きょう}は おわりました（${n} {回|かい}）` : `{今日|きょう}の ${N} {問|もん}`)}</small><b>${nmH(t)}</b><small>${md(n ? 'もう 1 {回|かい} する' : 'わざを {見|み}てから {始|はじ}めます')}</small></button>
      ${H.length ? `<h2>${md('1 {問|もん}に かかった {秒|びょう}')}</h2><div class="bo">${H.map(x => `<span>${ippatu(x)}<i style="height:${Math.max(4, x.s / x.n / mx * 84)}px"></i></span>`).join('')}</div><div class="bo" style="height:auto;border:0">${H.map(x => `<span>${hizuke(x.d)}<br>${ritu(x).replace(' ', '')}</span>`).join('')}</div>` : ''}
      <h2>${md('{好|す}きな わざを {練習|れんしゅう}')}</h2><button class="btn w" data-go="ran">ランダム（20 ${md('{問|もん}')}）</button>

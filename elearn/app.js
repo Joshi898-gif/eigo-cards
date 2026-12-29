@@ -2,7 +2,7 @@
 const KEY='elearn-v1',C=window.Core,IX=C.index(window.DD),BY=IX.by,DD=window.DD;
 const app=document.getElementById('app'),$=s=>document.querySelector(s);
 const today=()=>C.dayOf(new Date());
-const NAME={c:'英単語',a:'英文',g:'英文法',k:'漢字カード',y:'漢字の読み',w:'漢字の書き',m:'算数の言葉',p:'社会'},GS='cagkywmp',GN=['','小1','小2','小3','小4','小5','小6','中1','中2','中3','高校'];
+const NAME={c:'英単語',a:'4択 英単語',g:'英文法',k:'漢字カード',y:'漢字の読み',w:'漢字の書き',m:'算数の言葉',p:'社会'},GS='cagkywmp',GN=['','小1','小2','小3','小4','小5','小6','中1','中2','中3','高校'];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const R=s=>esc(s).replace(/\{([^|{}]+)\|([^|{}]+)\}/g,(m,a,b)=>D.set.ruby?`<ruby>${a}<rt>${b}</rt></ruby>`:a);
 const F=s=>R(s).replace(/%\{([^/}]+)\/([^}]+)\}/g,'<span class="frac"><i>$1</i><i>$2</i></span>'); // 算数の言葉の例に出る分数
@@ -32,20 +32,13 @@ function hadd(i,m,ok,sec,c){try{const k=HK+today().slice(0,7);localStorage.setIt
 function hundo(i){try{const k=HK+today().slice(0,7),l=(localStorage.getItem(k)||'').split('\n');if((l[l.length-2]||'').split('|')[1]===i){l.splice(-2,1);localStorage.setItem(k,l.join('\n'))}}catch(e){}}
 const hall=()=>hkeys().flatMap(k=>localStorage.getItem(k).split('\n').filter(Boolean).map(s=>{const a=s.split('|');return {t:new Date(parseInt(a[0],36)*1000),i:a[1],m:a[2],ok:a[3]==='1',s:+a[4],c:a[5]||''}}));
 
-/* ── 絵 ── 100 歩ごとに けしきが変わる */
-const LAND=[['野原','#BFE3EC','#F9D77E','#A9D18E','#7DB66B','#4F9250'],['森','#CBE6D8','#FFF0B5','#8FC0A0','#5B9A78','#2F6F54'],['海','#BDE0F5','#FFE08A','#8CC6E0','#4E9FC9','#E9D29A'],['山','#D5DDF2','#FFFFFF','#B3BEDC','#8494C2','#6FA07C'],['夕やけ','#FBD3B0','#F2784B','#E3A284','#B9747A','#7E5570'],['雪の道','#DCEBF5','#FFFFFF','#C4DBEA','#F4FAFD','#DDEBF3'],['花ばたけ','#D9ECFA','#FFE48A','#F2B8C6','#E88FA8','#7CB572']];
-const land=n=>LAND[Math.floor(n/100)%LAND.length];
-const hills=(l,w,h)=>`<rect width="${w}" height="${h}" fill="${l[1]}"/><circle cx="${w*.78}" cy="${h*.24}" r="${h*.1}" fill="${l[2]}"/>
- <path d="M0 ${h*.5}Q${w*.2} ${h*.3} ${w*.45} ${h*.48}T${w} ${h*.4}V${h}H0Z" fill="${l[3]}"/><path d="M0 ${h*.64}Q${w*.3} ${h*.5} ${w*.6} ${h*.62}T${w} ${h*.55}V${h}H0Z" fill="${l[4]}"/><path d="M0 ${h*.8}Q${w*.35} ${h*.68} ${w*.7} ${h*.76}T${w} ${h*.72}V${h}H0Z" fill="${l[5]}"/>`;
-const MAN='<g fill="none" stroke="#17332E" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 27l-6 9-1 8M17 27l7 8 1 9M17 17l-7 7M17 18l8 5"/></g><path d="M12 14h10l2 14H11Z" fill="#D9442B"/><path d="M8 14h5v11H8Z" fill="#F2B632"/><circle cx="17" cy="8" r="6.4" fill="#F6CDA8"/><path d="M10.5 8a6.5 6.5 0 0 1 13-1c-4 0-6-1-8-3-1 2-3 3-5 4Z" fill="#3A2A22"/>';
 /* 10 問で 1 回。その日に答えた数（もう一度も入れる）から数えるので、とちゅうでやめても続きから 10 問になる */
 const SET=10,cntOf=(L,g)=>L&&L[g]?L[g][0]+L[g][2]:0,cnt=()=>cntOf(D.u.log[today()],only),kaiOf=(L,g)=>g==='p'?(L&&L.tv||[]).length:Math.floor(cntOf(L,g)/SET),kaiAll=L=>[...GS].reduce((s,g)=>s+kaiOf(L,g),0);
-function road(n){return `<div class="road">${[0,1,2,3,4,5,6,7,8,9].map(x=>`<i class="${x<=n?'d':''}" style="left:${x*10}%"></i>`).join('')}
- <svg class="flag" viewBox="0 0 26 44" aria-hidden="true"><path d="M4 44V3" stroke="#17332E" stroke-width="3"/><path d="M5 4l18 7-18 8Z" fill="#D9442B"/></svg><svg class="me" style="left:${n*10}%" viewBox="0 0 34 46" aria-hidden="true">${MAN}</svg></div>`}
+function road(n){return `<div class="road" aria-hidden="true">${[0,1,2,3,4,5,6,7,8,9].map(x=>`<i class="${x<n?'d':''}"></i>`).join('')}</div>`}
 const waDid=()=>IX.lv['p'+lvl].filter(x=>D.u.st[x.i]).length;
 const barTxt=()=>only==='p'?R(`${WN(lvl)}　${Math.min(5,waDid()+(P&&P.ans!==null?0:1))}／5`):(lvl!==null?R(short[only])+' '+R(lvName(lvl))+'　':only?R(nameOf(only))+'　':'')+R(P&&P.ans!==null?`${Math.ceil(cnt()/SET)}{回目|かいめ} ${(cnt()-1)%SET+1}／${SET}`:`${Math.floor(cnt()/SET)+1}{回目|かいめ} ${cnt()%SET+1}／${SET}`);
-const strip=at=>{const n=D.u.n;return `<div class="strip"><svg class="bg" viewBox="0 0 900 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${hills(land(n),900,130)}</svg>
- <div class="bar"><button data-a="${only==='p'?'wa':lvl!==null?'levels':'home'}">やめる</button><span>${barTxt()}</span></div>${road(at!==undefined?at:only==='p'?waDid()*2:cnt()%SET)}</div>`};
+const strip=at=>`<div class="strip">
+ <div class="bar"><button data-a="${only==='p'?'wa':lvl!==null?'levels':'home'}">やめる</button><span>${barTxt()}</span></div>${road(at!==undefined?at:only==='p'?waDid()*2:cnt()%SET)}</div>`;
 let shownAt=0,lockT=0;
 /* マウスなしの操作（12/28 本人「問題を解くときとか、マウスを頻繁に動かす場面で、マウスなしがいい」）。しるし data-key のあるボタンだけ、そのキーで押せる */
 function keys(){const s=(q,k)=>{const e=[...document.querySelectorAll(q)].find(e=>!e.disabled);if(e)e.dataset.key=k},x=P&&P.x,q=x&&P.ans===null;document.querySelectorAll('[data-key]').forEach(e=>e.removeAttribute('data-key'));
@@ -54,16 +47,19 @@ function keys(){const s=(q,k)=>{const e=[...document.querySelectorAll(q)].find(e
   s(document.querySelector('.ex .say')?'.ex .say':x?'main .say':'.yomu .say','スペース');s('[data-a=hide]','K');
   s(['.rest [data-a=home]','.modoru','main>.btn[data-a=home],main>.btn[data-a=tetsu],main>.btn[data-a=levels]','.bar button'].find(q=>document.querySelector(q))||'.modoru','Esc');[...document.querySelectorAll('.lvs button')].slice(0,10).forEach((e,n)=>e.dataset.key=(n+1)%10);   // 戻る・やめる・おわる＝Esc、レベルは上から 1〜9・0（12/28 本人「ここもショートカットつけて、戻るも」）
   s('.yomu .say[data-k^=B],.yomu .say[data-k=m1]','J')}
-function show(h,name){app.innerHTML=(broken?'<p class="warn">この画面では、記録を残せません（プライベートモードなど）。</p>':'')+h;scrollTo(0,0);shownAt=Date.now();lockT=shownAt+400;keys();
+/* 教科の色（12/29 本人「色がなくなった。なぜ？」「Sophisticated をネットで調べて、かえて」）：くすんだ深い色を 1 教科に 1 つ。問題・一覧の画面は、その教科の色 1 つでまとめる */
+const usu=(c,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*t+255*(1-t)).toString(16).padStart(2,'0')).join(''),iro=c=>`--c:${c};--ct:${usu(c,.09)};--cl:${usu(c,.34)}`;
+function somaru(name){const a=['q','levels','tetsu','wa','mi'].includes(name)&&only&&APPS.find(a=>a[2].some(x=>only.includes(x[0]))),b=document.body.style;for(const [k,v] of [['--pri',a&&a[1]],['--bg',a&&usu(a[1],.09)],['--cl',a&&usu(a[1],.34)]])v?b.setProperty(k,v):b.removeProperty(k)}
+function show(h,name){somaru(name);app.innerHTML=(broken?'<p class="warn">この画面では、記録を残せません（プライベートモードなど）。</p>':'')+h;scrollTo(0,0);shownAt=Date.now();lockT=shownAt+400;keys();
   if(name!=='home'&&show.k==='home')history.pushState({k:1},'');show.k=name}
 addEventListener('popstate',()=>{const k=show.k;if(k==='q'&&only==='p'){show.k='home';wa()}else if(k==='wa'){show.k='home';tetsu()}else if(k==='mi'||k==='q'&&lvl!==null){show.k='home';levels()}else if(show.k!=='home')home()});
 
 /* ── はじめの画面 ── 本人の決めた形（12/27）：えいご と 漢字 の大枠、下に 哲学。おまかせは「いらない」、「アプリを選ぶ」の見出しは「不要」 */
-let only='',lvl=null;const LEVELED=['c','a','g','k','y','w','m'],EN='cag',short={a:'4{択|たく} {英文|えいぶん}',g:'4{択|たく} {英文法|えいぶんぽう}',c:'{英単語|えいたんご}',k:'{漢字|かんじ}',y:'{漢字|かんじ} {読|よ}み',w:'{漢字|かんじ} {書|か}き',m:'{算数|さんすう}の {言葉|ことば}：'},lvOf=(g,v)=>g==='m'?DD.mg[v]:EN.includes(g)?g==='a'&&v===7?'ICU・東大':DD.EL[v]:GN[v],lvName=v=>lvOf(only,v);
-const APPS=[['{英語|えいご}','#2A5DA8',[['c','{英単語|えいたんご}メモリーカード'],['a','4{択|たく} {英文|えいぶん}'],['g','4{択|たく} {英文法|えいぶんぽう}']]],['{漢字|かんじ}','#B0471F',[['k','メモリーカード'],['y','{読|よ}み'],['w','{書|か}き'],['m','{算数|さんすう}の {言葉|ことば}']]],['{社会|しゃかい}','#7A5A12',[['p','']]]];
+let only='',lvl=null;const LEVELED=['c','a','g','k','y','w','m'],EN='cag',short={a:'4{択|たく} {英単語|えいたんご}',g:'4{択|たく} {英文法|えいぶんぽう}',c:'{英単語|えいたんご}',k:'{漢字|かんじ}',y:'{漢字|かんじ} {読|よ}み',w:'{漢字|かんじ} {書|か}き',m:'{算数|さんすう}の {言葉|ことば}：'},lvOf=(g,v)=>g==='m'?DD.mg[v]:EN.includes(g)?g==='a'&&v===7?'ICU・東大':DD.EL[v]:GN[v],lvName=v=>lvOf(only,v);
+const APPS=[['{英語|えいご}','#2B5488',[['c','{英単語|えいたんご}メモリーカード'],['a','4{択|たく} {英単語|えいたんご}'],['g','4{択|たく} {英文法|えいぶんぽう}']]],['{漢字|かんじ}','#8A3B52',[['k','メモリーカード'],['y','{読|よ}み'],['w','{書|か}き'],['m','{算数|さんすう}の {言葉|ことば}']]],['{社会|しゃかい}','#7A5426',[['p','']]]];
 const nameOf=g=>{for(const [t,,l] of APPS)for(const [k,s] of l)if(k===g)return 'kyw'.includes(g)?t+' '+s:s||t;return ''};
 /* ── 毎日の最低限 ── 本人（12/28）「毎日、勉強させたいので、毎日の最低限のノルマを作って、まだ未達の場合、教えてあげるように見せて。哲学は省く」
-   回数は本人の案（12/28「毎日の回数の案で行きます。無理そうなら、変更します」）：英単語 5・4択 3（英文と英文法を合わせて）・漢字カード 10・読み 10・書き 3。1 回＝10 問。KAISU の数を変えれば変わる。算数の言葉は数えない。算数と暗算は、本人が口頭で伝える（12/28「九九と暗算は口頭」）ので、画面に回数を出さず（KUCHI）、10 問で ✓。もう一度も数える（10 問で 1 回と同じ数え方）。算数は 算数ノートと九九ノートの記録を読むだけで、書かない */
+   回数は本人の案（12/28「毎日の回数の案で行きます。無理そうなら、変更します」）：英単語 5・4択 3（英単語と英文法を合わせて）・漢字カード 10・読み 10・書き 3。1 回＝10 問。KAISU の数を変えれば変わる。算数の言葉は数えない。算数と暗算は、本人が口頭で伝える（12/28「九九と暗算は口頭」）ので、画面に回数を出さず（KUCHI）、10 問で ✓。もう一度も数える（10 問で 1 回と同じ数え方）。算数は 算数ノートと九九ノートの記録を読むだけで、書かない */
 const KAISU={cag:[['c',5],['ag',3]],kywm:[['k',10],['y',10],['w',3]],s:[['sq',1]],z:[['z',1]]},KUCHI='sz',NORMA=[['{英語|えいご}','cag'],['{漢字|かんじ}','kywm'],['{算数|さんすう}','s'],['{暗算|あんざん}','z']]; // 暗算（四則計算）は 12/28 本人「毎日やって、暗算を得意にしたい。中学生向け」
 const yomu=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}},arr=x=>Array.isArray(x)?x:[];
 function sansuBy(dore=0){ // dore：0＝両方　1＝算数ノートだけ　2＝九九ノートだけ
@@ -76,19 +72,22 @@ const monN=(k,t,S)=>k==='z'?anzanN(t):k==='sq'?(S||sansuBy())[t]||0:[...k].reduc
 /* c：できた問題数（決めた数まで）　ato：あと何回 */
 const norma=(t,S=sansuBy())=>NORMA.map(([na,g])=>{const l=KAISU[g].map(([k,n])=>[monN(k,t,S),n]),c=l.reduce((s,[m,n])=>s+Math.min(m,n*SET),0),n=l.reduce((s,x)=>s+x[1]*SET,0);return {na,g,n,c,ok:c>=n,ato:l.reduce((s,[m,k])=>s+Math.max(0,k-Math.floor(m/SET)),0)}});
 /* 本人（12/28）「ノルマは大項目だけまず表示…タップすることによって、より詳細なページに」「今日はこの4つをしようだと、これだけやればいいように見える」「月火水木金土日は必要ない」「面積を小さく」 */
-const KANARAZU='かならず すること（{最低限|さいていげん}）',DEKITA='{最低限|さいていげん}は できました';
-const atoH=x=>R(x.ok?'できた':KUCHI.includes(x.g)?'まだ':`あと <${x.ato}>{回|かい}`).replace('&lt;','<strong>').replace('&gt;','</strong>');
+/* 声のしるし（絵文字のかわり） */
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500ZM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/></svg>';
+const KANARAZU='{進捗|しんちょく}{状況|じょうきょう}（{最低限|さいていげん}）',DEKITA='{最低限|さいていげん}は できました';
+const atoH=x=>R(x.ok?'できた':KUCHI.includes(x.g)?'':`あと <${x.ato}>{回|かい}`).replace('&lt;','<strong>').replace('&gt;','</strong>');
 /* はじめの画面：大項目だけ。数は出さない（12/28 本人「あと10問とかは必要ない…終わってるか終わってないかが分かればいい」） */
+/* まだ＝白い丸、できた＝緑の丸に ✓（12/29 本人「案1 丸」） */
 function normaH(){const z=norma(today()),all=z.every(x=>x.ok);
-  return `<section class="norma${all?' owa':''}"><h2>${R(all?'✓ '+DEKITA:KANARAZU)}</h2><div>${z.map(x=>`<button data-a="norma" data-k="${x.g}" class="${x.ok?'ok':''}"><b>${R(x.na)}</b><span${x.ok?' aria-label="できた">✓':'>まだ'}</span></button>`).join('')}</div></section>`}
+  return `<section class="norma${all?' owa':''}"><h2>${R(all?'✓ '+DEKITA:KANARAZU)}</h2><div>${z.map(x=>`<button data-a="norma" data-k="${x.g}" class="${x.ok?'ok':''}"><i role="img" aria-label="${x.ok?'できた':'まだ'}">${x.ok?'✓':''}</i><b>${R(x.na)}</b></button>`).join('')}</div></section>`}
 /* 詳しいページ：大項目と、各アプリの今日の問題数。アプリの行を押すと、そのアプリへ */
 function normaP(g){stop();P=null;if(!broken)D=load();normaP.g=g;const z=norma(today()),all=z.every(x=>x.ok);
-  show(`<div class="home"><svg viewBox="0 0 900 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${hills(land(D.u.n),900,900)}</svg><div class="inner"><button class="modoru" data-a="home">← ${R('{戻|もど}る')}</button>
+  show(`<div class="home"><div class="inner"><button class="modoru" data-a="home">← ${R('{戻|もど}る')}</button>
    <section class="shosai${all?' owa':''}"><h1>${R(KANARAZU)}</h1><p>${R(all?`✓ ${DEKITA}。もっと しても いいです。`:'{毎日|まいにち}、この{回数|かいすう}は かならず します。もっと しても いいです。1{回|かい}は 10{問|もん}です。')}</p>
    ${z.map(x=>`<div class="${x.ok?'ok':''}${x.g===g?' ima':''}" data-g="${x.g}"><h2><i aria-hidden="true">${x.ok?'✓':''}</i><b>${R(x.na)}</b><u><s style="width:${Math.min(100,x.c/x.n*100)}%"></s></u><span>${atoH(x)}</span></h2>${uchi(x.g)}</div>`).join('')}</section></div></div>`,'norma');
   const e=$(`[data-g="${g}"]`);if(e&&e.getBoundingClientRect().bottom>innerHeight)e.scrollIntoView({block:'center'})}
 /* 科目の下に、各アプリで今日した問題数。本人（12/28）「ノルマのところも直して。書く（各）アプリの進捗が見えるようにしたい」。数は 回（10 問で 1 回）、決めた回数があるものは「できた回／決めた回」。英文と英文法は合わせて数えるので、上に合計の行を出す */
-const SOTO={s:'sansu/?e',q:'sansu/kuku/?e',z:'anzan/',r:'rika/',cm:'catch/'},UCHI={s:[['s','{小|しょう}5・{小|しょう}6'],['q','{九九|くく}']],z:[['z','{毎日|まいにち} {暗算|あんざん}']]};
+const SOTO={s:'sansu/?e',q:'sansu/kuku/?e',z:'anzan/',r:'rika/',cm:'catch/',ke:'kanken/'},UCHI={s:[['s','{小|しょう}5・{小|しょう}6'],['q','{九九|くく}']],z:[['z','{暗算|あんざん}']]};
 function uchi(g){const t=today(),L=D.u.log[t],l=UCHI[g]?UCHI[g].map(([k,na])=>['soto',k,na,k==='z'?anzanN(t):sansuBy(k==='s'?1:2)[t]||0]):[...g].map(k=>['go',k,APPS.flatMap(a=>a[2]).find(a=>a[0]===k)[1],cntOf(L,k)]);
   const kz=(c,n)=>`${n?`<u><s style="width:${Math.min(100,c/n/SET*100)}%"></s></u>`:'<u class="nai"></u>'}<span><strong>${Math.floor(c/SET)}</strong>${n?'／'+n:''}${R('{回|かい}')}</span>`,sumi=(c,n)=>(c?'on':'')+(n&&c>=n*SET?' sumi':''),aw=!KUCHI.includes(g)&&KAISU[g].find(x=>x[0].length>1);
   return `<div class="uchi">${l.map(([a,k,na,c])=>{const n=KUCHI.includes(g)?0:(KAISU[g].find(x=>x[0]===k)||[])[1],m=aw&&aw[0].includes(k),s=aw?monN(aw[0],t):0;
@@ -98,16 +97,17 @@ const normaO=()=>norma(today()).some(x=>!x.ok)?'':`<p class="ato zen">✓ ${R(DE
 function home(){
   setTimeout(okuru,300);
   stop();P=null;if(!broken)D=load();const n=D.u.n,L=D.u.log[today()],all=kaiAll(L),kazu=g=>`<span class="kai${kaiOf(L,g)?' on':''}"><small>${R('{今日|きょう}')}</small><strong>${kaiOf(L,g)}</strong>${R('{回|かい}')}</span>`;
-  const san=`<section class="kumi" style="--c:#2F7D5B"><h2>${R('{算数|さんすう}')}</h2><div>${[...UCHI.s,...UCHI.z].map(([g,na])=>{const k=Math.floor((g==='z'?anzanN(today()):sansuBy(g==='s'?1:2)[today()]||0)/SET);return `<button data-a="soto" data-k="${g}"><b>${R(na)}</b><span class="kai${k?' on':''}"><small>${R('{今日|きょう}')}</small><strong>${k}</strong>${R('{回|かい}')}</span></button>`}).join('')}</div></section>`;
+  const san=`<section class="kumi" style="${iro('#2A6A55')}"><h2>${R('{算数|さんすう}')}</h2><div>${[...UCHI.s,...UCHI.z].map(([g,na])=>{const k=Math.floor((g==='z'?anzanN(today()):sansuBy(g==='s'?1:2)[today()]||0)/SET);return `<button data-a="soto" data-k="${g}"><b>${R(na)}</b><span class="kai${k?' on':''}"><small>${R('{今日|きょう}')}</small><strong>${k}</strong>${R('{回|かい}')}</span></button>`}).join('')}</div></section>`;
   // 理科ノート（12/28 本人「イーリンアプリに理科も追加して」）。記録 rika-v1 は読むだけ。ノルマには入れていない
-  const rk=arr(yomu('rika-v1').r).filter(x=>x&&x.d===today()).length,rika=`<button class="kumi" style="--c:#0F6F7C" data-a="soto" data-k="r"><b>${R('{理科|りか}')}</b><span class="kai${rk?' on':''}"><small>${R('{今日|きょう}')}</small><strong>${rk}</strong>${R('{回|かい}')}</span></button>`;
+  const rk=arr(yomu('rika-v1').r).filter(x=>x&&x.d===today()).length,rika=`<button class="kumi" style="${iro('#1F6A7C')}" data-a="soto" data-k="r"><b>${R('{理科|りか}')}</b><span class="kai${rk?' on':''}"><small>${R('{今日|きょう}')}</small><strong>${rk}</strong>${R('{回|かい}')}</span></button>`;
+  // 漢検（12/29 本人「漢検⇒イーリンに追加して」）。記録 elim-kentei-v1 は回数を読むだけ。ノルマには入れていない
+  const ku=arr(yomu('elim-kentei-v1').users)[0],kn=Math.floor(arr(ku&&ku.log&&ku.log[today()]).length/SET),ken=`<button data-a="soto" data-k="ke"><b>${R('{漢検|かんけん}')}</b><span class="kai${kn?' on':''}"><small>${R('{今日|きょう}')}</small><strong>${kn}</strong>${R('{回|かい}')}</span></button>`;
   // ゲーム：Catch Me（12/28 本人「独立して。場所は、ゲームというくくりで哲学の下」）。記録 elim-catch-v1 は回数を読むだけ。ノルマには入れていない
-  const cm=+(yomu('elim-catch-v1').hi||{})[today()]||0,game=`<section class="kumi" style="--c:#B0305E"><h2>ゲーム</h2><div><button data-a="soto" data-k="cm"><b lang="en">Catch me if you can</b><span class="kai${cm?' on':''}"><small>${R('{今日|きょう}')}</small><strong>${cm}</strong>${R('{回|かい}')}</span></button></div></section>`;
-  show(`<div class="home"><svg viewBox="0 0 900 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${hills(land(n),900,900)}</svg>
-   <div class="inner"><header><h1>イーリン</h1>${all?`<p>${R(`{今日|きょう}は ぜんぶで ${all}{回|かい}`)}</p>`:''}</header>
+  const cm=+(yomu('elim-catch-v1').hi||{})[today()]||0,game=`<section class="kumi" style="${iro('#67467F')}"><h2>ゲーム</h2><div><button data-a="soto" data-k="cm"><b lang="en">Catch me if you can</b><span class="kai${cm?' on':''}"><small>${R('{今日|きょう}')}</small><strong>${cm}</strong>${R('{回|かい}')}</span></button></div></section>`;
+  show(`<div class="home"><div class="inner"><header><h1>イーリン</h1>${all?`<p>${R(`{今日|きょう}は ぜんぶで ${all}{回|かい}`)}</p>`:''}</header>
    ${normaH()}
-   ${/* 本人（12/28）「哲学を一番した、算数の中に、毎日暗算をいれる」 */APPS.map(([t,c,l])=>l.length===1?`${san}${rika}<section class="kumi" style="--c:${c}"><h2>${R(t)}</h2><div>${[[0,'{動画|どうが}'],[1,'ディベートの {理論|りろん}']].map(([k,na])=>{const m=mitaN(k);return `<button data-a="tetsuk" data-k="${k}"><b>${R(na)}</b><span class="kai${m?' on':''}"><small>${R('{今日|きょう}')}</small><strong>${m}</strong>${R('{回|かい}')}</span></button>`}).join('')}</div></section>`
-    :`<section class="kumi" style="--c:${c}"><h2>${R(t)}</h2><div>${l.map(([k,s])=>`<button data-a="go" data-k="${k}"><b>${R(s)}</b>${kazu(k)}</button>`).join('')}</div></section>`).join('')}
+   ${/* 本人（12/28）「哲学を一番した、算数の中に、毎日暗算をいれる」 */APPS.map(([t,c,l])=>l.length===1?`${san}${rika}<section class="kumi" style="${iro(c)}"><h2>${R(t)}</h2><div>${[[0,'{哲学|てつがく}'],[1,'ディベートの {理論|りろん}']].map(([k,na])=>{const m=mitaN(k);return `<button data-a="tetsuk" data-k="${k}"><b>${R(na)}</b><span class="kai${m?' on':''}"><small>${R('{今日|きょう}')}</small><strong>${m}</strong>${R('{回|かい}')}</span></button>`}).join('')}</div></section>`
+    :`<section class="kumi" style="${iro(c)}"><h2>${R(t)}</h2><div>${l.map(([k,s])=>`<button data-a="go" data-k="${k}"><b>${R(s)}</b>${kazu(k)}</button>`).join('')}${l.some(x=>x[0]==='k')?ken:''}</div></section>`).join('')}
    ${game}
    <button class="kumi dekib" data-a="deki"><b>できるように なったこと</b><span><strong>${dekiru().flip.length}</strong>こ</span></button>
    <button class="quiet" data-a="rec">${R('{記録|きろく}と{設定|せってい}')}</button></div></div>`,'home')}
@@ -115,7 +115,7 @@ function home(){
 /* レベルを選ぶ：英単語メモリーカード・漢字カード・読み書き */
 function levels(){
   stop();P=null;if(!broken)D=load();const t=today(),l=(only==='m'?DD.mg:EN.includes(only)?DD.EL:GN).map((_,n)=>n).filter(v=>IX.lv[only+v]);
-  show(`<div class="home"><svg viewBox="0 0 900 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${hills(land(D.u.n),900,900)}</svg><div class="inner"><button class="modoru" data-a="home">← ${R('{戻|もど}る')}</button><h1 class="lt">${R(nameOf(only))}<small>${R(`{今日|きょう} ${kaiOf(D.u.log[t],only)}{回|かい}`)}</small></h1>
+  show(`<div class="home"><div class="inner"><button class="modoru" data-a="home">← ${R('{戻|もど}る')}</button><h1 class="lt">${R(nameOf(only))}<small>${R(`{今日|きょう} ${kaiOf(D.u.log[t],only)}{回|かい}`)}</small></h1>
    <div class="lvs${only==='m'?' naga':''}">${l.map(v=>{const a=[...only].flatMap(g=>IX.lv[g+v]||[]),did=a.filter(x=>D.u.st[x.i]),due=did.filter(x=>D.u.st[x.i].due<=t).length;
      return `<button data-a="lv" data-k="${v}"><b>${R(lvName(v))}</b><u><i style="width:${a.length?did.length/a.length*100:0}%"></i></u><span>${did.length}／${a.length}</span><small>${due?R(`{復習|ふくしゅう} ${due}`):''}</small></button>`}).join('')}</div></div></div>`,'levels')}
 
@@ -133,11 +133,11 @@ function tset(n,f){tick();save(u=>{const d=today(),L=u.log[d]=u.log[d]||{s:0,ng:
 const OSU=[124,104,105,106,108,109,110,122,123],narabi=(T,g=rr)=>g?[...OSU.map(EP),...T.filter(e=>!OSU.includes(e.n))]:T;
 function tetsu(){
   stop();P=null;lvl=null;if(!broken)D=load();const T=rr?DD.G:DD.T;
-  show(`<div class="home"><svg viewBox="0 0 900 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${hills(land(D.u.n),900,900)}</svg><div class="inner"><button class="modoru" data-a="home">← ${R('{戻|もど}る')}</button><h1 class="lt">${R(rr?'ディベートの {理論|りろん}':'{社会|しゃかい}')}<small>${R(`{今日|きょう} ${mitaN(rr)}{回|かい}`)}</small></h1>
+  show(`<div class="home"><div class="inner"><button class="modoru" data-a="home">← ${R('{戻|もど}る')}</button><h1 class="lt">${R(rr?'ディベートの {理論|りろん}':'{哲学|てつがく}')}<small>${R(`{今日|きょう} ${mitaN(rr)}{回|かい}`)}</small></h1>
    <p class="hito">${R(`{興味|きょうみ}のある ${rr?'{理論|りろん}':'{話|はなし}'}から、`+'{自由|じゆう}に はじめよう。{順番|じゅんばん}どおりで なくて いいよ。')}</p><p class="mitan">${R(`${rr?'{読|よ}んだ {理論|りろん}':'{見|み}た {話|はなし}'}　<${T.filter(e=>tnow(e.n).c).length}>／${T.length}${rr?'':'{話|わ}'}`).replace('&lt;','<strong>').replace('&gt;','</strong>')}</p>
    ${narabi(T).map(e=>{const t=tnow(e.n),y=(t[YK(e)]||[]).length;return `${rr&&e.n===OSU[0]?'<h2 class="osu">おすすめ</h2>':rr&&e===narabi(T)[OSU.length]?`<h2 class="osu">${R('ほかの {理論|りろん}')}</h2>`:''}<button class="wa${t.c?' mi':''}" data-a="wa" data-k="${e.n}"><b>${R(WN(e.n))}</b><span><span lang="en">${esc(e.en)}</span><small>${R(`（${e.ja}）`)}</small></span><u>${t.c?`<strong>✓ ${R(`${t.c}{回|かい} ${rr?'{読|よ}んだ':'{見|み}た'}`)}</strong>`:`<i>${R('0{回|かい}')}</i>`}${y?`<small>${R(`{音読|おんどく} ${y}／${YL(e).length}`)}</small>`:''}</u>${e.c?`<em>⚠ ${R(e.c[1])}</em>`:''}</button>`}).join('')}</div></div>`,'tetsu')}
 function wa(k){if(k!==undefined){lvl=+k;st='w'}only='p';P=null;step(st==='q'?RI(lvl)?'y':'s':st)}
-const tb=(k,t)=>`<button class="say" data-a="ts" data-k="${k}">🔊 ${t}</button>`;
+const tb=(k,t)=>`<button class="say" data-a="ts" data-k="${k}">${SPK}${t}</button>`;
 function step(k){
   stop();if(k==='q')return go();P=null;if(!broken)D=load();st=k;const e=EP(lvl),B=bunOf(e),G=RI(lvl),SS=G?GSTEPS:STEPS,i=SS.findIndex(x=>x[0]===k);let h='',f=`<div class="next"><button data-a="step" data-k="${(SS[i+1]||SS[0])[0]}">${R('つぎへ：')}${R(SS[Math.min(i+1,4)][1])}</button></div>`;
   if(k==='w')h=`<p class="kind">${R(G?'{英語|えいご}の {言葉|ことば}':'{動画|どうが}に {出|で}てくる {英語|えいご}')}</p>${e.w.map((x,n)=>`<div class="tan"><p><span class="t" lang="en">${esc(x.w)}</span> <small>${esc(x.ip)}　${esc(x.p)}</small></p><p>${R(x.m)}</p><p class="e" lang="en">${esc(x.d)}</p><p lang="en">${esc(x.e)}</p><p>${R(x.j)}</p>${tb('w'+n,'単語')}${tb('e'+n,'文')}${x.at?`<small>${R(`{動画|どうが}の ${x.at}`)}</small>`:''}</div>`).join('')}
@@ -171,7 +171,7 @@ function mita(){if(Date.now()<lockT)return;stop();tset(lvl,(t,L)=>{t.c=(t.c||0)+
 const zuH=x=>x.z?DD.mz[x.z]:'',tango=(x,ks)=>`${zuH(x)}<p class="im">${F(x.m)}</p>${x.e?`<p class="re"><b>${R('{例|れい}')}</b>${F(x.e)}</p>`:''}<p class="e" lang="en"><b>${esc(x.me)}</b>${ks?'':': '+esc(x.d)}</p>`;
 function imi(){stop();P=null;if(!broken)D=load();const l=IX.lv['m'+lvl];
   show(`<main class="imi"><button class="btn" style="margin:0 0 10px" data-a="levels">← ${R('{戻|もど}る')}</button><h1 class="th">${R(lvName(lvl))}</h1><p class="kind">${R('{先|さき}に {意味|いみ}を {見|み}てから、{問題|もんだい}を しよう。')}</p>
-   ${l.map(x=>`<div class="tan"><p><span class="t">${R(x.wr)}</span></p>${tango(x)}<button class="say" data-a="ms" data-k="${esc(x.i)}">🔊 ${R('{言葉|ことば}と {意味|いみ}')}</button></div>`).join('')}</main><div class="next"><button data-a="go">${R('{問題|もんだい}を する')}</button></div>`,'mi')}
+   ${l.map(x=>`<div class="tan"><p><span class="t">${R(x.wr)}</span></p>${tango(x)}<button class="say" data-a="ms" data-k="${esc(x.i)}">${SPK}${R('{言葉|ことば}と {意味|いみ}')}</button></div>`).join('')}</main><div class="next"><button data-a="go">${R('{問題|もんだい}を する')}</button></div>`,'mi')}
 
 /* ── 声 ── もとのアプリの録音を使う。ないときだけ、機械の声 */
 const FILE=location.protocol==='file:',DIR=FILE?{a:'../英単語あなうめ/audio/',k:'../漢字カード/audio/',p:'../哲学アプリ/audio/',g:'../英文法あなうめ/audio/',r:null}:{a:'../anaume/audio/',k:'../kanji/audio/',p:'../tetsugaku/audio/',g:'../bunpo-anaume/audio/',r:'../rina/audio/'};
@@ -249,7 +249,7 @@ function answer(k){
   hadd(P.i,P.m,ok,spent,o?C.plain(o[1]):'わからない');
   spent=0;
   lockT=Date.now()+400;shownAt=Date.now();result();keys()}
-function b(k,t){return `<button class="say" data-a="say" data-k="${k}">🔊 ${t}</button>`}
+function b(k,t){return `<button class="say" data-a="say" data-k="${k}">${SPK}${t}</button>`}
 function result(){
   const x=P.x,st=D.u.st[P.i];
   document.querySelectorAll('.opts button').forEach((e,n)=>{e.disabled=true;const o=P.o[n],m=o[0]===0?'o':n===P.ans?'x':'';if(m){e.className=m;e.firstChild.textContent=m==='o'?'○':'×'}
@@ -269,8 +269,8 @@ function result(){
   $('#res').innerHTML=`<p class="fb ${P.ok?'ok':'ng'}" role="status">${P.ok?R('{正解|せいかい}'):'cmp'.includes(x.g)?R('{答|こた}えは これ'):R('{答|こた}えは ')+esc(x.g==='y'?[x.r,...(x.ar||[])].join('・'):x.g==='w'?x.w:P.o.find(o=>o[0]===0)[1])}<small id="nx">${R(nx)}</small></p>${P.ok?`<button class="dk mo" data-a="hide">${MO[0]}</button>`:''}<div class="ex">${ex}</div>${!P.ok&&P.ans>=0?`<button class="dk" data-a="slip">${R('{押|お}しまちがえた（{取|と}り{消|け}す）')}</button>`:''}`;
   document.querySelectorAll('.maru button').forEach((e,n)=>{e.disabled=true;if(n===P.ans)e.className='on'});const yi=$('#yi');if(yi){yi.disabled=true;yi.form.lastElementChild.disabled=true;$('#ym').textContent=''}
   document.querySelector('main').insertAdjacentHTML('afterend',`<div class="next"><button data-a="next">つぎへ</button></div>`);
-  const n=only==='p'?waDid()*2%SET:cnt()%SET,me=$('.road .me'),d=document.querySelectorAll('.road i')[n];
-  if(me)me.style.left=(n||SET)*10+'%';if(d&&n)d.className='d';$('.bar span').innerHTML=barTxt();
+  const n=only==='p'?waDid()*2%SET:cnt()%SET,m=n||SET;
+  document.querySelectorAll('.road i').forEach((e,k)=>e.classList.toggle('d',k<m));$('.bar span').innerHTML=barTxt();
   const r=$('#res').getBoundingClientRect();if(r.top>innerHeight-230){let dy=r.top-innerHeight*.35;const y=yk&&qe?qe.getBoundingClientRect().top-10:dy;if(y<dy&&r.top-y<innerHeight-150)dy=y;scrollTo({top:scrollY+dy,behavior:'smooth'})}   // できるだけ、文と訳も画面に残す
   }
 /* かんたんすぎる問題：正解したあとに押すと、もう出さない。もう一度押すと取り消し */
@@ -281,7 +281,7 @@ function slip(){if(!P||!P.undo||P.ok||Date.now()<lockT)return;const z=P.undo;P.u
 function next(){
   if(!P||P.ans===null||Date.now()<lockT)return;tick();const n=D.u.n;if(only!=='p'&&cnt()%SET===0)return owari();
   if(active>=REST){active=0;stop();P=null;return show(strip()+`<main class="rest"><h2>${R('20{分|ぷん} {続|つづ}けました。<br>{水|みず}を{飲|の}んで、{遠|とお}くを{見|み}よう').replace('&lt;br&gt;','<br>')}</h2><p>${R('ここでやめても、{次|つぎ}は{続|つづ}きから{始|はじ}まります。')}</p><button class="start" data-a="home">${R('{休|やす}む')}</button><button class="quiet" data-a="go">${R('もう{少|すこ}し{続|つづ}ける')}</button></main>`,'q')}
-  if(n%100===0){stop();P=null;return show(strip()+`<main class="rest"><h2>${n}${R('{歩|ぽ} {歩|ある}いた。')}<br>${R('ここからは')}「${esc(land(n)[0])}」</h2><button class="start" data-a="go">${R('{進|すす}む')}</button><button class="quiet" data-a="home">${R('{今日|きょう}は ここまで')}</button></main>`,'q')}
+  if(n%100===0){stop();P=null;return show(strip()+`<main class="rest"><h2>${n}${R('{問|もん} {解|と}きました。')}</h2><button class="start" data-a="go">${R('{進|すす}む')}</button><button class="quiet" data-a="home">${R('{今日|きょう}は ここまで')}</button></main>`,'q')}
   go()}
 /* ── 記録を、先生の Google の表に送る ── 本人の決定（12/27「案1 YES」）。つないだ端末だけ。つなぐ先と合い言葉は、この端末の elearn-okuri だけに置く（公開ページ・控えには入れない）
    10 問おわり・最初の画面・ネットにつながったとき・画面を閉じるときに、まだの分だけ送る。表の側で、同じ送り番号は 1 回だけ */
@@ -325,9 +325,9 @@ function tsunagu(s){let z=null;try{const b=(s.split('#tsunagu=')[1]||'').trim().
 /* 10 問おわり */
 function owari(){
   okuru();
-  const k=Math.floor(cnt()/SET),rest=active>=REST,chg=D.u.n%100===0;if(rest)active=0;stop();P=null;
+  const k=Math.floor(cnt()/SET),rest=active>=REST;if(rest)active=0;stop();P=null;
   show(strip(SET).replace(/<span>.*?<\/span>/,'<span></span>')+`<main class="rest"><p class="kind">${only?R(nameOf(only))+(lvl!==null?' '+R(lvName(lvl)):''):''}</p><h2>${R(`${SET}{問|もん} おわり！`)}</h2><p class="kaime">${R(`{今日|きょう} <${k}>{回目|かいめ}`).replace('&lt;','<strong>').replace('&gt;','</strong>')}</p>
-   ${rest?`<p>${R('20{分|ぷん} {続|つづ}けました。{水|みず}を{飲|の}んで、{遠|とお}くを{見|み}よう。')}</p>`:''}${normaO()}${chg?`<p>${R('けしきが かわるよ：')}${esc(land(D.u.n)[0])}</p>`:''}
+   ${rest?`<p>${R('20{分|ぷん} {続|つづ}けました。{水|みず}を{飲|の}んで、{遠|とお}くを{見|み}よう。')}</p>`:''}${normaO()}
    <button class="start" data-a="go">${R('もう 1{回|かい}')}</button><button class="quiet" data-a="home">${R('おわる')}</button></main>`,'q')}
 function empty(){P=null;show(strip()+`<main class="rest"><h2>${only?R(nameOf(only))+(lvl!==null?' '+(only==='p'?R(WN(lvl)):R(lvName(lvl))):'')+'<br>':''}${R('{今日|きょう}{出|だ}せる{問題|もんだい}は、{全部|ぜんぶ}おわりました')}</h2><button class="start" data-a="${only==='p'?'wa':lvl!==null?'levels':'home'}">${R('{戻|もど}る')}</button></main>`,'q')}
 
@@ -360,7 +360,7 @@ function rec(k,e,open=false){
   const sw=(k,a,b)=>`<span class="sw"><button data-a="set" data-k="${k}" data-v="1" aria-pressed="${D.set[k]}">${a}</button><button data-a="set" data-k="${k}" data-v="0" aria-pressed="${!D.set[k]}">${b}</button></span>`;
   const hs=hall(),SB=sansuBy();
   show(`<main class="rec"><button class="btn" data-a="home">← 戻る</button><h2>毎日の記録</h2>
-  ${ds.length?`<div class="scroll"><table><tr><th>日付</th><th>最低限</th><th>時間</th>${[...GS].map(g=>`<th>${NAME[g]}</th>`).join('')}<th>もう一度</th><th>回数</th></tr>${ds.slice(0,31).map(t=>{const L=u.log[t];return `<tr><td>${mdw(t)}</td><td>${(n=>n===NORMA.length?'✓':`${n}／${NORMA.length}`)(norma(t,SB).filter(x=>x.ok).length)}</td><td>${Math.max(1,Math.round(L.s/60))}分</td>${[...GS].map(g=>`<td>${cell(L[g])}</td>`).join('')}<td>${[...GS].reduce((s,g)=>s+(L[g]?L[g][2]:0),0)||''}</td><td>${kaiAll(L)}回</td></tr>`}).join('')}</table></div><p><small>正解／問題数。「もう一度」は、まちがえたあとの出し直しで、正解の数には入れていません。10問（もう一度も入れて）で 1回です。社会は、1話を見たら 1回です。「最低限」は、1日に 英単語 5回・4択 3回（英文と英文法を合わせて）・漢字メモリーカード 10回・読み 10回・書き 3回。算数と暗算は 10問ずつ。英語・漢字・算数・暗算の 4つとも できた日は ✓ です。</small></p>`:'<p>まだ記録はありません。</p>'}
+  ${ds.length?`<div class="scroll"><table><tr><th>日付</th><th>最低限</th><th>時間</th>${[...GS].map(g=>`<th>${NAME[g]}</th>`).join('')}<th>もう一度</th><th>回数</th></tr>${ds.slice(0,31).map(t=>{const L=u.log[t];return `<tr><td>${mdw(t)}</td><td>${(n=>n===NORMA.length?'✓':`${n}／${NORMA.length}`)(norma(t,SB).filter(x=>x.ok).length)}</td><td>${Math.max(1,Math.round(L.s/60))}分</td>${[...GS].map(g=>`<td>${cell(L[g])}</td>`).join('')}<td>${[...GS].reduce((s,g)=>s+(L[g]?L[g][2]:0),0)||''}</td><td>${kaiAll(L)}回</td></tr>`}).join('')}</table></div><p><small>正解／問題数。「もう一度」は、まちがえたあとの出し直しで、正解の数には入れていません。10問（もう一度も入れて）で 1回です。社会は、1話を見たら 1回です。「最低限」は、1日に 英単語 5回・4択 3回（英単語と英文法を合わせて）・漢字メモリーカード 10回・読み 10回・書き 3回。算数と暗算は 10問ずつ。英語・漢字・算数・暗算の 4つとも できた日は ✓ です。</small></p>`:'<p>まだ記録はありません。</p>'}
   ${ds.some(t=>u.log[t].ng.length)?`<h2>まちがえたもの</h2>${ds.filter(t=>u.log[t].ng.length).slice(0,31).map((t,n)=>`<details ${n?'':'open'}><summary>${mdw(t)}　${u.log[t].ng.length}問</summary><ul>${u.log[t].ng.map(([i,c])=>`<li>${esc(label(i))}<br><small>${NAME[i[0]]}／えらんだ答え：${esc(c)}</small></li>`).join('')}</ul></details>`).join('')}`:''}
   ${offs.length?`<h2>もう出さない問題</h2><details ${open?'open':''} id="offs"><summary>${offs.length}問</summary><ul class="offs">${offs.map(i=>`<li><span>${esc(label(i))}<br><small>${NAME[i[0]]}</small></span><button class="btn" data-a="back" data-k="${esc(i)}">また出す</button></li>`).join('')}</ul></details>`:''}
   ${hs.length?`<h2>1問ずつの記録</h2><p><small>いつ、どの問題をといて、正解だったかを、${hs.length}件 残しています。下の「1問ずつの記録を表で出す」で、全部を出せます。</small></p><details><summary>新しい 50件</summary><ul>${hs.slice(-50).reverse().map(h=>`<li>${jikan(h.t)}　${h.m==='v'?'動画を見た':h.ok?'<b class="mr">○</b>':'<b class="bt">×</b>'}　${esc(label(h.i))}<br><small>${NAME[h.i[0]]} ${esc(kyu(h.i))}／${MODE[h.m]}${h.m==='v'?'':`／${h.s}秒`}${h.c?'／えらんだ答え：'+esc(h.c):''}</small></li>`).join('')}</ul></details>`:''}

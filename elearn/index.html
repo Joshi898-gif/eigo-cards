@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <title>イーリン</title>
 <style>
-:root{--ink:#17332E;--sub:#4B635D;--line:#C9D6D1;--go:#D9442B;--ok:#1C7C54;--okb:#E2F3EA;--ng:#A33A1E;--ngb:#FCEBE4}
+:root{--ink:#1C2536;--sub:#5A6478;--line:#D9DEE7;--bg:#F4F5F8;--pri:#1F3557;--go:#B8372A;--ok:#2B6E59;--okb:#EAF3EF;--ng:#A3392B;--ngb:#F9EEEB}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:#fff;color:var(--ink);font:18px/1.7 "BIZ UDPGothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;touch-action:manipulation}
@@ -143,6 +143,52 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}th:f
 select{font:inherit;padding:6px 10px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:inherit}
 @media(min-width:900px) and (min-height:640px){.strip{height:138px}main{padding-top:28px}}
 @media(prefers-reduced-motion:reduce){.road .me{transition:none}}
+/* ── 見た目（12/29 本人「全体的に見た目が幼い⇒中学生向け」「Sophisticated なのがいい」「みためだけ」）──
+   色は 紺・白・うすい灰色。赤は「赤い漢字」と答えの所だけ、緑は できた しるしだけ。見出しは明朝。上の決まりの上書きなので、色や形を変えるときは ここを直す */
+body{background:#fff;font-family:"BIZ UDPGothic","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.home{background:var(--bg)}.inner{max-width:720px;padding-top:max(34px,env(safe-area-inset-top))}
+.home h1,.home .kumi h2,.kumi>b,.home .norma h2,.home .shosai h1,.home .osu,.dh,.th,.rest h2,.rec h2,.deki h1,.deki h2{font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","MS PMincho",serif;font-weight:600}
+.home header{margin-bottom:24px}.home h1{font-size:clamp(30px,6vw,40px);letter-spacing:.16em;text-indent:.16em}.home header p{font-weight:400;font-size:15px;color:var(--sub)}.home header rt{color:var(--sub)}
+.norma,.shosai{border:1px solid var(--line);border-radius:10px;padding:10px 14px 14px;margin-bottom:16px}.norma{padding:6px 14px 11px}.norma.owa,.shosai.owa{border-color:var(--ok);background:#fff}
+.home .norma h2{font-size:17px;line-height:1.55;padding:0;margin:0 0 4px}.norma>div{gap:8px}
+.norma button{border:1px solid var(--line);border-radius:8px;min-height:44px;gap:9px}.norma button.ok{background:var(--okb);border-color:transparent}
+/* 進捗は 紺の面に 白い字、全部できたら 緑の面 */
+.norma{background:#1F3557;border-color:#1F3557}.norma.owa{background:var(--ok)}.home .norma h2,.norma.owa h2,.home .norma h2 rt{color:#fff}.norma button{border-color:transparent}
+.norma b{font-size:17px;font-weight:600}.norma i{flex:none;width:18px;height:18px;border:1.5px solid #8D97A8;border-radius:50%;background:#fff;color:#fff;font:700 12px/15px "Segoe UI",sans-serif;text-align:center}.norma .ok i{background:var(--ok);border-color:var(--ok)}
+.kumi{border:1px solid var(--line);border-radius:10px;padding:14px 16px 16px;margin-bottom:16px;min-height:64px}
+.kumi>b,.home .kumi h2{font-size:21px;letter-spacing:.04em}button.kumi{padding:10px 16px}
+.kumi>div{gap:8px;margin-top:8px}.kumi div button{border:1px solid var(--line);border-radius:8px;min-height:58px;padding:4px 14px}.kumi div button b{font-weight:600;font-size:17px}
+.kai strong{font-size:20px;font-weight:600}
+@media(hover:hover){.kumi div button:hover,.norma button:hover,button.kumi:hover,.lvs button:hover,.wa:hover{border-color:var(--pri)}.start:hover,.next button:hover,.yf button:hover:enabled{filter:brightness(1.14)}}
+/* 教科の わく：うすい色の面に、白いボタン */
+.kumi{background:var(--ct);border-color:var(--ct)}.kumi>b,.home .kumi h2{color:var(--c)}.kumi h2 rt,.kumi>b rt{color:inherit}.home .kumi div button{background:#fff;border-color:var(--cl)}.home .kumi div button:hover,button.kumi:hover{border-color:var(--c)}.kai.on{color:var(--c)}.kai.on small,.kai.on rt{color:var(--sub)}
+.home .lt,.wa>b{color:var(--pri)}.lt>ruby rt{color:inherit}.lvs button,.wa{border-color:var(--cl)}.opts button>b,.next.two button:first-child,.maru button,.yf input,.dk.wk,.say{border-color:var(--cl,#8D97A8)}.opts button>b{color:var(--pri)}
+button.kumi:active,.kumi button:active,.lvs button:active,.opts button:hover:enabled{background:#F1F4F8}
+.kumi.dekib{background:#fff;border-color:var(--line)}.dekib>b{color:var(--ink)!important}.dekib strong{font-size:22px}.dekib span{font-weight:400}
+.modoru,.home .quiet{background:none}.modoru{border:1px solid var(--line);background:#fff;border-radius:8px;font-weight:400;font-size:16px;padding:2px 16px}
+.home .lt{font-size:clamp(24px,5vw,32px);letter-spacing:.04em;text-indent:0;margin:18px 0 22px}.lt small{font:400 15px/1.7 "BIZ UDPGothic","Hiragino Sans",sans-serif;color:var(--sub);letter-spacing:0;margin-top:4px}.lt small.daij{font-size:.6em}
+.lvs{gap:10px}.lvs button{border:1px solid var(--line);border-radius:10px;padding:12px 16px}.lvs b{font-size:19px;font-weight:600}.lvs u{height:4px}.lvs u i{background:var(--pri)}.lvs.naga b{font-size:18px}
+.wa{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:8px}.wa>b{color:var(--sub);font-size:15px;font-weight:600}.wa span{font-size:18px;font-weight:600}.wa u strong{background:none;color:var(--ok);padding:0}.wa.mi{background:#fff}
+.hito{background:none;font-weight:400;padding:0 0 10px;margin:0}.mitan{font-weight:400}.mitan strong{font-size:24px}.home .osu{background:none;padding:0;border-radius:0;margin:26px 0 10px}
+.shosai .ima{background:#F1F4F8;box-shadow:0 0 0 6px #F1F4F8}.shosai u{height:5px;background:#E6EAF0}.shosai s,.shosai .uchi .on s{background:var(--pri)}.shosai h2 strong{color:var(--ink)}.shosai h2 i{width:26px;height:26px;border:1.5px solid #8D97A8}
+/* 問題の画面：上に、名前と 10 に分けた進みぐあい */
+.strip{height:auto;padding:max(10px,env(safe-area-inset-top)) 18px 0;background:#fff}.bar{position:static;font-weight:400;font-size:15px;max-width:760px;margin:0 auto;color:var(--sub)}.bar button{font-weight:400;padding:4px 0;color:var(--ink)}
+.road{position:static;display:grid;grid-template-columns:repeat(10,1fr);gap:4px;height:4px;max-width:760px;margin:6px auto 0;background:none}.road i,.road i.d{position:static;width:auto;height:4px;margin:0;border:0;border-radius:2px;background:#DDE2EA}.road i.d{background:var(--pri);transition:background .3s}
+main{padding-top:26px}.kind{font-weight:400}.q{font-weight:600}.hit,.gap{border-bottom-width:2px}.hit{font-weight:600}
+.opts button{padding:15px 6px;font-size:19px}.opts button>b{border:1px solid #8D97A8;font-weight:400;line-height:26px}.opts button.o,.opts button.o>b,.opts button.x>b{font-weight:600}
+.dk.wk{background:#fff;border:1px solid #8D97A8;border-radius:8px;font-weight:400;font-size:17px;padding:8px 32px}.dk.wk:active{background:#F1F4F8}
+.dk.mo,.btn,.sw,select,.okin,.yf input{border-width:1px;border-color:#8D97A8;border-radius:8px;font-weight:400}.yf button{background:var(--pri);border-radius:8px;font-weight:600}
+.fb{font-weight:600;font-size:22px}.say{border-radius:8px;padding:2px 14px}.say svg{width:17px;height:17px;vertical-align:-3px;margin-right:6px;color:var(--pri)}
+.next button,.start{background:var(--pri);border-radius:8px;font-weight:600;letter-spacing:.06em}.next button{font-size:19px}.start{box-shadow:none;font-size:20px;padding:13px 52px}.start:active{transform:none;box-shadow:none;filter:brightness(.88)}
+.next.two button:first-child{border:1px solid #8D97A8;font-weight:400}.maru button{border:1px solid #8D97A8;border-radius:8px;font-weight:400}.maru b{font-weight:400}
+.sq{border-width:1.5px}.re b,.dk3,.chui{border-radius:6px;font-weight:400}.zu{border-radius:6px}
+.kaime{font-weight:400;font-size:19px}.kaime strong{color:var(--ink);font:600 54px/1.1 "Hiragino Mincho ProN","Yu Mincho","YuMincho",serif}.ato.zen{font-weight:400;font-size:17px}
+.steps button{border-bottom-width:2px;font-weight:400}.steps [aria-current=step]{border-color:var(--pri);font-weight:600}.tan .t{font-weight:600}h3.dh{color:var(--ink)}.yt{border-radius:8px;font-size:19px;font-weight:600}.yomu [lang=en]{font-weight:600}.mato .say[data-on="1"]{outline:2px solid var(--pri)}
+.dk2 strong{font-size:64px}.tate i{background:#B8C3D3}.tate .ima i,.nobi i.n{background:var(--pri)}.tate .ima b{color:var(--pri)}.nobi i.m{background:#C9D1DC}
+@media(max-width:400px){.norma,.kumi{padding-left:12px;padding-right:12px}.norma>div{gap:6px}.norma button{gap:5px}.norma b{font-size:16px}.kumi div button{padding:4px 10px}.kumi div button b{font-size:16px}}
+@media(max-width:360px){.norma{padding:8px 6px 10px}.norma>div{gap:4px}.norma button{gap:4px}.norma b{font-size:14px}.norma i{width:15px;height:15px;font-size:10px;line-height:12px}.kumi{padding:12px 8px}.kumi div button{padding:4px 6px;gap:3px}.kumi div button b{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.road i.d{transition:none}}
 /* キーの しるし：マウスのある PC だけ、ボタンに小さく出す（12/28 本人「ショートカットキーを小さく書いといて（覚えられない）」） */
 .kh{display:none}
 @media(hover:hover) and (pointer:fine){[data-key]::after{content:attr(data-key);display:inline-block;margin-left:.6em;padding:0 6px;border:1px solid currentColor;border-radius:5px;font:400 12px/18px "Segoe UI","BIZ UDPGothic",sans-serif;vertical-align:middle;white-space:nowrap;opacity:.8}.lvs button{position:relative}.lvs [data-key]::after{position:absolute;right:12px;top:12px}.kh{display:block;font-size:13px;color:var(--sub);text-align:center}}
@@ -157,6 +203,6 @@ select{font:inherit;padding:6px 10px;border:2px solid var(--ink);border-radius:1
 <script src="tetsu.js?v=fe472c74"></script>
 <script src="sansu_kotoba.js?v=7aa44ab2"></script>
 <script src="sansu_zu.js?v=00b48281"></script>
-<script src="app.js?v=1c7b1d9a"></script>
+<script src="app.js?v=30afe716"></script>
 </body>
 </html>

@@ -129,6 +129,19 @@ a{color:inherit}
 @media(hover:hover) and (pointer:fine){.runner::before{content:attr(data-n);position:absolute;left:4px;top:4px;z-index:2;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--paper);font:700 20px/34px var(--f-en);text-align:center;box-shadow:0 0 0 3px #fff}.runner.right::before,.runner.fade::before{display:none}
 [data-key]::after{content:attr(data-key);display:inline-block;margin-left:.6em;padding:0 6px;border:1px solid currentColor;border-radius:5px;font:400 12px/18px system-ui,sans-serif;vertical-align:middle;white-space:nowrap;opacity:.85}#again{width:auto;padding:0 10px;display:flex;align-items:center}
 .pc{display:flex!important}}.rules li.pc{display:none}
+/* 見た目（12/29 本人「中学生向け」「Sophisticated」「みためだけ」）：イーリンの表紙と「ゲーム」と同じ 深いむらさきと うすい色。いつも明るい色 */
+html:root:root:root{--paper:#F1EEF3;--card:#fff;--ink:#1C2536;--muted:#5A6478;--line:#DBD3E0;--sky:#67467F;--sun:#8D97A8;--leaf:#2B6E59;--berry:#A3392B;--lilac:#5A6478;--shadow:none;--f-ja:"BIZ UDPGothic","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;--f-en:"Segoe UI","Hiragino Sans",Verdana,sans-serif;--f-mi:"Hiragino Mincho ProN","Yu Mincho","YuMincho","MS PMincho",serif;color-scheme:light}
+.app{max-width:680px;padding-top:14px}.back,.hero p,.rules,.names button,.ghost,.chip,.pill,.stat>span,.rank .row,.rank .empty,.mini{font-weight:400}
+.hero .run,.rules li span,#rEmoji{display:none}.hero{padding:14px 0 8px}.hero h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(30px,7vw,42px);line-height:1.25}
+.h,.stitle,.res h2{font-family:var(--f-mi);font-weight:600;font-size:19px;letter-spacing:.04em;margin-top:12px}.res h2{font-size:28px}
+.rules,.rank,.autobox,.stat,.names button,.ghost,.chip,.pill,.iconbtn{border:1px solid var(--line);border-radius:10px}.rules{gap:8px;padding:16px 18px}
+.names button{font-size:16px;padding:9px 18px;border-radius:8px}.names button.on{background:var(--sky);border-color:var(--sky);color:#fff}
+.go,.go.sky{border-radius:8px;background:var(--sky);box-shadow:none;min-height:60px;font-family:var(--f-ja);font-size:20px;font-weight:600;letter-spacing:.06em}.go:active{transform:none;background:#52376A}.ghost{min-height:52px;font-size:16px;border-radius:8px}
+.stat b{font-weight:600;font-size:38px}.newrec{background:none;color:var(--leaf);font-weight:600;padding:0}.chip{border-color:var(--berry)}
+.iconbtn{border-radius:8px;font-size:17px}.iconbtn svg{width:21px;height:21px;display:block}.pill{border-radius:8px}.timebar{height:5px}.timebar i{background:var(--sky)}
+.runner{border-width:3px;border-radius:10px;box-shadow:0 4px 14px rgba(28,37,54,.16)}.runner img{border-radius:6px}.runner .lab{border:1px solid var(--line);border-radius:8px;font-weight:600}.fb{font-size:22px;font-weight:600}.count{font-family:Georgia,serif;font-weight:400}.resume{border-radius:8px;background:var(--sky);box-shadow:none;font-size:22px}
+@media(hover:hover) and (pointer:fine){.runner::before{width:28px;height:28px;font:400 16px/28px var(--f-en)}}
+.h,.res h2,.stitle{color:var(--sky)}
 </style>
 </head>
 <body>
@@ -152,10 +165,10 @@ a{color:inherit}
   <div class="h" id="grpH">どの ことばで やる？</div>
   <div class="names" id="grps"></div>
   <button class="go" id="btnGo" data-key="Enter">▶ START</button>
-  <div class="h">🏆 いちばん いい きろく</div>
+  <div class="h">いちばん いい きろく</div>
   <div class="rank" id="rankStart"></div>
-  <p class="small" id="autoNote" hidden>🗓 こんげつの みなおしを しました（おうちのひとは「ことばの記録」を みてね）</p>
-  <button class="ghost" id="toStats">📊 ことばの記録（おうちのひと）</button>
+  <p class="small" id="autoNote" hidden>こんげつの みなおしを しました（おうちのひとは「ことばの記録」を みてね）</p>
+  <button class="ghost" id="toStats">ことばの記録（おうちのひと）</button>
 </section>
 
 <!-- WORD RECORDS (for parents) -->
@@ -166,18 +179,18 @@ a{color:inherit}
   <div class="names" id="stTabs"></div>
   <div class="rank" id="stList"></div>
   <p class="small left">「★ 重点」にした言葉は、毎ゲーム多めに出ます。「🚫 出さない」にした言葉は、問題に出ません（ほかの3枚の写真としては出ることがあります）。行をタップすると発音が聞けます。設定と記録は、この端末に保存されます。</p>
-  <button class="ghost" id="stCopy">📋 記録をコピー（表計算やメモに貼れます）</button>
+  <button class="ghost" id="stCopy">記録をコピー（表計算やメモに貼れます）</button>
   <button class="linkbtn" id="stReset"></button>
 </section>
 
 <!-- PLAY -->
 <section class="screen" id="s-play">
   <div class="topbar">
-    <button class="iconbtn" id="quit" aria-label="やめる">🏠</button>
+    <button class="iconbtn" id="quit" aria-label="やめる">✕</button>
     <div class="pill" id="prog">1/20</div>
     <div class="timebar"><i id="tbar"></i></div>
-    <div class="pill" id="score">⭕ 0</div>
-    <button class="iconbtn" id="again" data-key="スペース" aria-label="もういちど きく">🔊</button>
+    <div class="pill" id="score">○ 0</div>
+    <button class="iconbtn" id="again" data-key="スペース" aria-label="もういちど きく"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500ZM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/></svg></button>
   </div>
   <div class="arena" id="arena"></div>
 </section>
@@ -187,7 +200,7 @@ a{color:inherit}
   <div class="res">
     <div class="big" id="rEmoji">🎉</div>
     <h2 id="rTitle"></h2>
-    <div class="newrec" id="rNew" hidden>🏆 しんきろく！</div>
+    <div class="newrec" id="rNew" hidden>しんきろく！</div>
     <div class="two">
       <div class="stat"><b><span id="rCorrect">0</span><small> / 20</small></b><span>つかまえた かず</span></div>
       <div class="stat"><b><span id="rTime">—</span><small id="rTimeU"> びょう</small></b><span>1もん あたりの はやさ</span></div>
@@ -196,9 +209,9 @@ a{color:inherit}
   </div>
   <div class="h" id="rMissH" hidden>にげられた ことば（タッチで きける）</div>
   <div class="chips" id="rMiss"></div>
-  <div class="h">🏆 いちばん いい きろく</div>
+  <div class="h">いちばん いい きろく</div>
   <div class="rank" id="rankResult"></div>
-  <button class="go sky" id="btnAgain" data-key="Enter">🔁 もういちど</button>
+  <button class="go sky" id="btnAgain" data-key="Enter">もういちど</button>
   <button class="ghost" id="btnHome">はじめの がめんへ</button>
   <a class="ghost" href="../">← もどる</a>
 </section>
@@ -302,12 +315,12 @@ function go(id){$$(".screen").forEach(s=>s.classList.remove("on"));$("#s-"+id).c
 function renderStart(){
   autoCheck();$("#autoNote").hidden=!DB.auto.unseen;
   const gs=GROUPS.map((g,i)=>i).filter(i=>W.some(w=>GRP(w.cat)===i)),ge=$("#grps");ge.innerHTML="";$("#grpH").hidden=ge.hidden=gs.length<2;
-  for(const i of gs){const b=document.createElement("button");b.textContent=`${GROUPS[i][1]} ${GROUPS[i][0]}`;if(i===DB.grp)b.className="on";b.onclick=()=>{DB.grp=i;save();renderStart()};ge.appendChild(b)}
+  for(const i of gs){const b=document.createElement("button");b.textContent=GROUPS[i][0];if(i===DB.grp)b.className="on";b.onclick=()=>{DB.grp=i;save();renderStart()};ge.appendChild(b)}
   renderRank($("#rankStart"));
 }
 function renderRank(el){
   const b=bestMap()[DB.active];
-  el.innerHTML=b?`<div class="row"><div class="pos">🏆</div><div>${b.c} / ${ROUNDS}</div><div></div><div class="tm">${b.c?fmtT(b.t)+" びょう":"—"}</div></div>`:'<div class="empty">まだ きろくが ないよ</div>';
+  el.innerHTML=b?`<div class="row"><div class="pos"></div><div>${b.c} / ${ROUNDS}</div><div></div><div class="tm">${b.c?fmtT(b.t)+" びょう":"—"}</div></div>`:'<div class="empty">まだ きろくが ないよ</div>';
 }
 
 /* ---------- game ---------- */
@@ -337,7 +350,7 @@ function startGame(){
   // a new sound engine inside this tap, so the words can play later without a tap (iPhone) and a second game never starts on a dead engine
   newEngine();
   preloadRound(rounds[0]);preloadRound(rounds[1]);preloadRound(rounds[2]);
-  go("play");$("#score").textContent="⭕ 0";$("#prog").textContent=`1/${ROUNDS}`;setBar(1,0);
+  go("play");$("#score").textContent="○ 0";$("#prog").textContent=`1/${ROUNDS}`;setBar(1,0);
   const a=$("#arena");a.innerHTML='<div class="count" id="cnt"></div>';
   let n=3;const tick=()=>{if(!G||!$("#s-play").classList.contains("on"))return;if(n===0){startRound();return}$("#cnt").innerHTML=`<span>${n}</span>`;sfxTick();n--;nextT=setTimeout(tick,700)};tick();
 }
@@ -399,7 +412,7 @@ function finishRound(o,el){
   right.el.classList.add("right");
   const fb=$("#fb");
   // bring the right photo back to the middle so its word is fully on screen (it may have been caught at the edge)
-  if(ok){G.correct++;G.times.push(rt);sfxOK();fb.className="fb ok";fb.textContent=`つかまえた！ ${fmtT(rt)} びょう`;$("#score").textContent=`⭕ ${G.correct}`}
+  if(ok){G.correct++;G.times.push(rt);sfxOK();fb.className="fb ok";fb.textContent=`つかまえた！ ${fmtT(rt)} びょう`;$("#score").textContent=`○ ${G.correct}`}
   else{
     G.missed.push(r.w);sfxNG();fb.className="fb ng";fb.textContent=o?"ざんねん！ こっちだよ":"にげられた〜！";
     setTimeout(()=>{if(G&&G.rounds[G.i]===r)play(r.w)},350);   // say the word again
@@ -484,7 +497,7 @@ function autoReview(){
 function autoCheck(){const m=monthKey();if(DB.auto.month===m)return;DB.auto.month=m;if(DB.auto.on)autoReview();save()}
 function renderAuto(){
   const a=DB.auto,names=ids=>ids.map(id=>BYID[id]?esc(BYID[id].en):"").filter(Boolean).join("、");
-  let h=`<div class="arow"><b>🗓 毎月の自動見直し：${a.on?"オン":"オフ"}</b><button class="mini" id="autoToggle">${a.on?"オフにする":"オンにする"}</button></div>`;
+  let h=`<div class="arow"><b>毎月の自動見直し：${a.on?"オン":"オフ"}</b><button class="mini" id="autoToggle">${a.on?"オフにする":"オンにする"}</button></div>`;
   h+=`<p>月が替わって最初にゲームを開いたときに、記録から見直します。3回続けてつかまえた言葉は「出さない」に、正答率60%未満の言葉は「★ 重点」に、よくできるようになった重点の言葉は「ふつう」に戻します（それぞれ最大${AUTO_MAX}語）。</p>`;
   if(a.done){
     h+=`<p><b>前回の見直し（${a.done.replace("-","年")}月）</b></p>`;
@@ -502,7 +515,7 @@ $("#stCopy").onclick=()=>{
   const rows=statRows().filter(r=>r.n||r.mode!=="n").sort((a,b)=>(b.rate??-1)-(a.rate??-1)||b.n-a.n);
   const label={n:"ふつう",f:"重点",x:"出さない"};
   const text=[["英語","日本語","正答率","つかまえた","にがした","平均びょう","出し方"].join("\t"),...rows.map(r=>[r.w.en,r.w.ja,r.rate==null?"":Math.round(r.rate*100)+"%",r.c,r.m,r.avg==null?"":fmtT(r.avg),label[r.mode]].join("\t"))].join("\n");
-  const done=()=>{$("#stCopy").textContent="✅ コピーしました";setTimeout(()=>{$("#stCopy").textContent="📋 記録をコピー（表計算やメモに貼れます）"},1800)};
+  const done=()=>{$("#stCopy").textContent="✅ コピーしました";setTimeout(()=>{$("#stCopy").textContent="記録をコピー（表計算やメモに貼れます）"},1800)};
   const fallback=()=>{const t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();try{document.execCommand("copy");done()}catch(e){}t.remove()};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(fallback);else fallback();
 };
