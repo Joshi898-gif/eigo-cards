@@ -106,7 +106,7 @@ function home(){
   // 反対言葉（12/30 本人「イーリンは、ゲームのところ」）。記録 elim-hantai-v1 は回数を読むだけ
   const ha=+(yomu('elim-hantai-v1').hi||{})[today()]||0;
   const cm=+(yomu('elim-catch-v1').hi||{})[today()]||0,game=`<section class="kumi" style="${iro('#67467F')}"><h2>ゲーム</h2><div><button data-a="soto" data-k="cm"><b lang="en">Catch me if you can</b><span class="kai${cm?' on':''}"><small>${R('{今日|きょう}')}</small><strong>${cm}</strong>${R('{回|かい}')}</span></button><button data-a="soto" data-k="ha"><b>${R('{反対|はんたい}{言葉|ことば}')}</b><span class="kai${ha?' on':''}"><small>${R('{今日|きょう}')}</small><strong>${ha}</strong>${R('{回|かい}')}</span></button></div></section>`;
-  show(`<div class="home"><div class="inner"><header><h1>イーリン</h1>${all?`<p>${R(`{今日|きょう}は ぜんぶで ${all}{回|かい}`)}</p>`:''}</header>
+  show(`<div class="home hyo"><div class="inner"><header><h1>イーリン</h1>${all?`<p>${R(`{今日|きょう}は ぜんぶで ${all}{回|かい}`)}</p>`:''}</header>
    ${normaH()}
    ${/* 本人（12/28）「哲学を一番した、算数の中に、毎日暗算をいれる」 */APPS.map(([t,c,l])=>l.length===1?`${san}${rika}<section class="kumi" style="${iro(c)}"><h2>${R(t)}</h2><div>${[[0,'{哲学|てつがく}'],[1,'ディベートの {理論|りろん}']].map(([k,na])=>{const m=mitaN(k);return `<button data-a="tetsuk" data-k="${k}"><b>${R(na)}</b><span class="kai${m?' on':''}"><small>${R('{今日|きょう}')}</small><strong>${m}</strong>${R('{回|かい}')}</span></button>`}).join('')}</div></section>`
     :`<section class="kumi" style="${iro(c)}"><h2>${R(t)}</h2><div>${l.map(([k,s])=>`<button data-a="go" data-k="${k}"><b>${R(s)}</b>${kazu(k)}</button>`).join('')}${l.some(x=>x[0]==='k')?ken:''}</div></section>`).join('')}
