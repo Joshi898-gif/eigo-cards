@@ -52,7 +52,7 @@ function say(side){                        // ペアのときは 日本語 → �
   const l=lang==='ryo'?['ja','en']:[lang],n=cur.p[0]+'ab'[side];
   const go=()=>{const x=l.shift();au.onended=l.length?go:null;au.src=`${OTO}${n}-${x}.mp3`;au.play().catch(()=>{})};go();
 }
-function face(side){const pic=`<img class="pic" src="${E}${cur.p[0]}${'ab'[side]}.svg?v=1" alt="">`,w=cur.p[1+side],t=w[3]?`（${w[3]}）`:'';
+function face(side){const pic=`<img class="pic" src="${E}${cur.p[0]}${'ab'[side]}.svg?v=2" alt="">`,w=cur.p[1+side],t=w[3]?`（${w[3]}）`:'';
   if(lang==='ryo')return pic+`<span class="pea"><span class="w">${w[0]}</span><span class="w" lang="en">${w[2]}</span></span><span class="s">${t}${w[1]===w[0]?'':w[1]}</span>`;
   return pic+(lang==='ja'?`<span class="w">${w[0]}</span><span class="s">${t}${w[1]===w[0]?'':w[1]}</span>`:`<span class="w" lang="en">${w[2]}</span><span class="s">${t}${w[0]}</span>`)}
 function on(id,f){document.getElementById(id).onclick=f}
