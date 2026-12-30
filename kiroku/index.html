@@ -17,12 +17,12 @@ a.back{color:#6E7690;text-decoration:none;font-weight:700;font-size:16px}
 const m=document.getElementById('m'),$=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const top_='<a class="back" href="../">← ホームスクール</a><h1>☁️ PC と iPhone の 記録を そろえる</h1>';
 function ask(z,bad){   // つなぐ 前の 確認
-  m.innerHTML=top_+'<div class="b"><h2>この 機械を つなぎますか？</h2><p>つなぐと、「おやこ えいご」と「Catch Me If You Can」の 記録が、おうちの Google の 表に たまります。ほかの つないだ 機械とも、続きが そろいます。</p>'+
+  m.innerHTML=top_+'<div class="b"><h2>この 機械を つなぎますか？</h2><p>つなぐと、ホームスクールの アプリの 記録が、おうちの Google の 表に たまります。「おやこ えいご」と「Catch Me If You Can」は、ほかの つないだ 機械とも 続きが そろいます。</p>'+
     '<p class="m">送るもの：なまえ、日時、問題と 答え、○か ×か、どこまで 進んだか。</p><label>この 機械の よび名<input id="n" maxlength="20" value="'+esc(KR.dev().n)+'"></label><button id="y">つなぐ</button> <button class="s" id="x">やめる</button></div>';
   $('y').onclick=()=>{KR.connect(z,$('n').value.trim());home('つなぎました。アプリを 開くと、記録を 送りはじめます。')};$('x').onclick=()=>home()}
 function home(msg,ng){
   const c=KR.conn();let h=top_+(msg?'<p class="'+(ng?'ng':'ok')+'" id="msg">'+esc(msg)+'</p>':'');
-  if(c&&!c.off)h+='<div class="b"><h2>この 機械：'+esc(KR.dev().n)+'</h2><p><b>おやこ えいご</b><br><span class="m">'+esc(KR.status('oyako').t)+'</span></p><p><b>Catch Me If You Can</b><br><span class="m">'+esc(KR.status('catch').t)+'</span></p><p class="m">アプリを 開いたとき、1 回 終わったとき、とじるときに、自動で そろいます。</p></div>'+
+  if(c&&!c.off)h+='<div class="b"><h2>この 機械：'+esc(KR.dev().n)+'</h2><p><b>おやこ えいご</b><br><span class="m">'+esc(KR.status('oyako').t)+'</span></p><p><b>Catch Me If You Can</b><br><span class="m">'+esc(KR.status('catch').t)+'</span></p>'+[['phonics','フォニックス'],['debate','おやこ ディベート'],['sansu','さんすう ゲーム'],['hantai','はんたいことば'],['hyogen','4-Panel Comics'],['quiz300','えいごクイズ'],['french','フランス語クイズ'],['muaythai','ムエタイ えいご']].filter(x=>(c.at||{})[x[0]]||(c.err||{})[x[0]]).map(x=>'<p><b>'+x[1]+'</b>（ためる だけ）<br><span class="m">'+esc(KR.status(x[0]).t)+'</span></p>').join('')+'<p class="m">アプリを 開いたとき、1 回 終わったとき、とじるときに、自動で そろいます。</p></div>'+
     '<div class="b"><h2>もう 1 台を つなぐ</h2><p>下の ボタンで リンクを コピーして、LINE の Keepメモ などで iPhone に 送り、iPhone で 開いて ください。</p><p class="m">この リンクを 知っている 人は 記録を 読み書き できます。ほかの 人には 渡さないで ください。</p><button id="cp">つなぐ リンクを コピー</button></div>'+
     '<div class="b"><button class="s" id="off">この 機械では やめる</button><p class="m">やめても、この 機械の 記録は 消えません。</p></div>';
   else if(c)h+='<div class="b"><p>この 機械では、いま 止めて います。</p><button id="on">もう いちど つなぐ</button></div>';

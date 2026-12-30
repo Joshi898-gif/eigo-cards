@@ -42,8 +42,8 @@
   <button id="dl">おうちの人へ：きろくを Excel に</button>
   <button id="offline">おうちの人へ：電波が なくても 使えるように する</button>
 </div>
-<script src="lessons.js?v=202612251106"></script>
-<script src="common.js?v=202612251106"></script>
+<script src="lessons.js?v=202612300936"></script>
+<script src="common.js?v=202612300936"></script>
 <script>
 const who = document.getElementById("who");
 function drawWho() {
@@ -103,6 +103,7 @@ drawWho(); drawGroups();
 if (location.protocol === "https:") setTimeout(pruneAudio, 4000);   // 使わなくなった 古い音声を 端末から消す
 addEventListener("pageshow", e => { if (e.persisted) { drawWho(); drawGroups(); } });   // もどるボタンで もどったとき ⭐ を新しく
 </script>
+<script src="../kiroku/kiroku.js?v=202612300936"></script><script src="../kiroku/okuri.js?v=202612300936" data-app="phonics"></script>
 <script>/* ホーム画面の アイコンから 開いた ときは、トップを home.html の わくの 中で 開く（× の ある 小さな ブラウザを 出さない） */
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href="../"]');if(a&&window.top===window&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches)){e.preventDefault();location.href="home.html";}});</script>
 </body>
