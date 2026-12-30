@@ -87,7 +87,7 @@ function normaP(g){stop();P=null;if(!broken)D=load();normaP.g=g;const z=norma(to
    ${z.map(x=>`<div class="${x.ok?'ok':''}${x.g===g?' ima':''}" data-g="${x.g}"><h2><i aria-hidden="true">${x.ok?'✓':''}</i><b>${R(x.na)}</b><u><s style="width:${Math.min(100,x.c/x.n*100)}%"></s></u><span>${atoH(x)}</span></h2>${uchi(x.g)}</div>`).join('')}</section></div></div>`,'norma');
   const e=$(`[data-g="${g}"]`);if(e&&e.getBoundingClientRect().bottom>innerHeight)e.scrollIntoView({block:'center'})}
 /* 科目の下に、各アプリで今日した問題数。本人（12/28）「ノルマのところも直して。書く（各）アプリの進捗が見えるようにしたい」。数は 回（10 問で 1 回）、決めた回数があるものは「できた回／決めた回」。英文と英文法は合わせて数えるので、上に合計の行を出す */
-const SOTO={s:'sansu/?e',q:'sansu/kuku/?e',z:'anzan/',r:'rika/',cm:'catch/',ke:'kanken/'},UCHI={s:[['s','{小|しょう}5・{小|しょう}6'],['q','{九九|くく}']],z:[['z','{暗算|あんざん}']]};
+const SOTO={s:'sansu/?e',q:'sansu/kuku/?e',z:'anzan/',r:'rika/',cm:'catch/',ke:'kanken/',ha:'hantai/'},UCHI={s:[['s','{小|しょう}5・{小|しょう}6'],['q','{九九|くく}']],z:[['z','{暗算|あんざん}']]};
 function uchi(g){const t=today(),L=D.u.log[t],l=UCHI[g]?UCHI[g].map(([k,na])=>['soto',k,na,k==='z'?anzanN(t):sansuBy(k==='s'?1:2)[t]||0]):[...g].map(k=>['go',k,APPS.flatMap(a=>a[2]).find(a=>a[0]===k)[1],cntOf(L,k)]);
   const kz=(c,n)=>`${n?`<u><s style="width:${Math.min(100,c/n/SET*100)}%"></s></u>`:'<u class="nai"></u>'}<span><strong>${Math.floor(c/SET)}</strong>${n?'／'+n:''}${R('{回|かい}')}</span>`,sumi=(c,n)=>(c?'on':'')+(n&&c>=n*SET?' sumi':''),aw=!KUCHI.includes(g)&&KAISU[g].find(x=>x[0].length>1);
   return `<div class="uchi">${l.map(([a,k,na,c])=>{const n=KUCHI.includes(g)?0:(KAISU[g].find(x=>x[0]===k)||[])[1],m=aw&&aw[0].includes(k),s=aw?monN(aw[0],t):0;
@@ -103,7 +103,9 @@ function home(){
   // 漢検（12/29 本人「漢検⇒イーリンに追加して」）。記録 elim-kentei-v1 は回数を読むだけ。ノルマには入れていない
   const ku=arr(yomu('elim-kentei-v1').users)[0],kn=Math.floor(arr(ku&&ku.log&&ku.log[today()]).length/SET),ken=`<button data-a="soto" data-k="ke"><b>${R('{漢検|かんけん}')}</b><span class="kai${kn?' on':''}"><small>${R('{今日|きょう}')}</small><strong>${kn}</strong>${R('{回|かい}')}</span></button>`;
   // ゲーム：Catch Me（12/28 本人「独立して。場所は、ゲームというくくりで哲学の下」）。記録 elim-catch-v1 は回数を読むだけ。ノルマには入れていない
-  const cm=+(yomu('elim-catch-v1').hi||{})[today()]||0,game=`<section class="kumi" style="${iro('#67467F')}"><h2>ゲーム</h2><div><button data-a="soto" data-k="cm"><b lang="en">Catch me if you can</b><span class="kai${cm?' on':''}"><small>${R('{今日|きょう}')}</small><strong>${cm}</strong>${R('{回|かい}')}</span></button></div></section>`;
+  // 反対言葉（12/30 本人「イーリンは、ゲームのところ」）。記録 elim-hantai-v1 は回数を読むだけ
+  const ha=+(yomu('elim-hantai-v1').hi||{})[today()]||0;
+  const cm=+(yomu('elim-catch-v1').hi||{})[today()]||0,game=`<section class="kumi" style="${iro('#67467F')}"><h2>ゲーム</h2><div><button data-a="soto" data-k="cm"><b lang="en">Catch me if you can</b><span class="kai${cm?' on':''}"><small>${R('{今日|きょう}')}</small><strong>${cm}</strong>${R('{回|かい}')}</span></button><button data-a="soto" data-k="ha"><b>${R('{反対|はんたい}{言葉|ことば}')}</b><span class="kai${ha?' on':''}"><small>${R('{今日|きょう}')}</small><strong>${ha}</strong>${R('{回|かい}')}</span></button></div></section>`;
   show(`<div class="home"><div class="inner"><header><h1>イーリン</h1>${all?`<p>${R(`{今日|きょう}は ぜんぶで ${all}{回|かい}`)}</p>`:''}</header>
    ${normaH()}
    ${/* 本人（12/28）「哲学を一番した、算数の中に、毎日暗算をいれる」 */APPS.map(([t,c,l])=>l.length===1?`${san}${rika}<section class="kumi" style="${iro(c)}"><h2>${R(t)}</h2><div>${[[0,'{哲学|てつがく}'],[1,'ディベートの {理論|りろん}']].map(([k,na])=>{const m=mitaN(k);return `<button data-a="tetsuk" data-k="${k}"><b>${R(na)}</b><span class="kai${m?' on':''}"><small>${R('{今日|きょう}')}</small><strong>${m}</strong>${R('{回|かい}')}</span></button>`}).join('')}</div></section>`
