@@ -7,6 +7,7 @@
      apply() ほかの 機械の 記録を 合わせる。n（どこまで 受け取ったか）も いっしょに 保存すること */
 window.KR=(function(){
 'use strict';
+if(window.KO_FREE)return;   // 「きろくしないで あそぶ」（ko.js）の ときは、送らない・受け取らない
 const CK='kiroku-tsunagi-v1',DK='kiroku-kikai-v1',OUT=a=>'kiroku-out-'+a;
 const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};

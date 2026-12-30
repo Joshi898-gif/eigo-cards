@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Catch Me If You Can</title>
+<script src="../kiroku/ko.js?v=20261230d"></script>
 <meta name="theme-color" content="#1A1F36">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -485,7 +486,7 @@ function finishGame(){
 }
 
 /* ---------- records ---------- */
-let stWho=KIDS[0],stTab="wrong",stGrp=0;   // stGrp: the word group shown on the records screen (not the one of the game)
+let stWho=window.KO_WHO||KIDS[0],stTab="wrong",stGrp=0;   // stGrp: the word group shown on the records screen (not the one of the game)
 const ST_TABS=[["wrong","✕ まちがえた"],["again","🔁 もう1回"],["clean","⭕ おぼえた"],["fresh","まだ"]];
 const ST_NOTE={wrong:"4時間 たってから、また 出ます",again:"べつの 日に あと1回 できたら、おわりです",clean:"おぼえたので、もう 出ません",fresh:""};
 const dayOf=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()}`};
@@ -545,7 +546,7 @@ addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 addEventListener('storage',e=>{if([KEY].includes(e.key)){if(document.hidden)stale=true;else location.reload()}});
 document.addEventListener('visibilitychange',()=>{if(stale&&!document.hidden)location.reload()})}
 </script>
-<script src="../kiroku/kiroku.js?v=20261230b"></script>
+<script src="../kiroku/kiroku.js?v=20261230d"></script>
 <script src="tsuzuki.js?v=20261229"></script>
 <script>/* ホーム画面の アイコンから 開いた ときは、トップを home.html の わくの 中で 開く（× の ある 小さな ブラウザを 出さない） */
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href="../"]');if(a&&window.top===window&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches)){e.preventDefault();location.href="home.html";}});</script>

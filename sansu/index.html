@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>さんすう ゲーム</title>
+<script src="../kiroku/ko.js?v=20261230d"></script>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Meiryo",sans-serif;background:#FFF8E7;color:#27304A;touch-action:manipulation}
@@ -167,7 +168,7 @@ addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 addEventListener('storage',e=>{if([KEY].includes(e.key)){if(document.hidden)stale=true;else location.reload()}});
 document.addEventListener('visibilitychange',()=>{if(stale&&!document.hidden)location.reload()})}
 </script>
-<script src="../kiroku/kiroku.js?v=20261230b"></script><script src="../kiroku/okuri.js?v=20261230" data-app="sansu"></script>
+<script src="../kiroku/kiroku.js?v=20261230d"></script><script src="../kiroku/okuri.js?v=20261230d" data-app="sansu"></script>
 <script>/* ホーム画面の アイコンから 開いた ときは、トップを home.html の わくの 中で 開く（× の ある 小さな ブラウザを 出さない） */
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href="../"]');if(a&&window.top===window&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches)){e.preventDefault();location.href="home.html";}});</script>
 </body>

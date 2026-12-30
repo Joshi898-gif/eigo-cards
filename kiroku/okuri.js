@@ -10,7 +10,7 @@ const get=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e
 const json=(k,d)=>{try{return JSON.parse(get(k,''))||d}catch(e){return d}};
 const $=s=>document.querySelector(s),nashi='（だれか）',onn=()=>{const c=KR.conn();return !!c&&!c.off};
 let n=0,tm=0,last=null;
-const row=(t,o)=>({id:o.id||[app,KR.dev().id,t,n++].join('|'),t,who:o.who||get(DARE,'')||nashi,k:o.k||'',q:String(o.q==null?'':o.q),a:String(o.a==null?'':o.a),c:String(o.c==null?'':o.c),ok:o.ok==null?'':o.ok?1:0,res:o.res||''});
+const row=(t,o)=>({id:o.id||[app,KR.dev().id,t,n++].join('|'),t,who:o.who||window.KO_WHO||get(DARE,'')||nashi,k:o.k||'',q:String(o.q==null?'':o.q),a:String(o.a==null?'':o.a),c:String(o.c==null?'':o.c),ok:o.ok==null?'':o.ok?1:0,res:o.res||''});
 // 1 つの 答え。15 びょう あいたら 送る（画面を とじる・かくす ときは すぐ）
 function log(o){if(!onn())return;last=row(Date.now(),o);KR.add(app,last);clearTimeout(tm);tm=setTimeout(KR.sync,15000)}
 // 「おしまちがえた」：まだ 送って いなければ 消す。もう 送った あとなら、取り消しの 行を 足す
@@ -63,7 +63,7 @@ const bar=document.createElement('div');bar.id='krBar';bar.style.cssText='margin
 bar.addEventListener('click',e=>{if(!e.target.closest('a'))e.stopPropagation();const b=e.target.closest('button[data-dare]');if(b){set(DARE,b.dataset.dare);draw(1)}});
 let shown='';
 function draw(force){const on=onn(),w=get(DARE,''),s=KR.status(app),v=[on,w,s.t].join();if(v===shown&&!force)return;shown=v;
-  let h='';if(on&&!A.own)h='<span style="font-weight:700">だれが やる？</span> '+NAMES.map(x=>`<button data-dare="${x}" aria-pressed="${x===w}" style="display:inline-block;width:auto;min-height:0;margin:2px 4px;padding:8px 16px;border-radius:999px;border:2px solid ${x===w?'#2f7de1':'#cbd5e1'};background:${x===w?'#2f7de1':'#fff'};color:${x===w?'#fff':'#1f2933'};font-weight:700;font-size:16px;line-height:1.3;font-family:inherit;box-shadow:none">${x}</button>`).join('')+'<br>';
+  let h='';if(on&&!A.own&&!window.KO_WHO)h='<span style="font-weight:700">だれが やる？</span> '+NAMES.map(x=>`<button data-dare="${x}" aria-pressed="${x===w}" style="display:inline-block;width:auto;min-height:0;margin:2px 4px;padding:8px 16px;border-radius:999px;border:2px solid ${x===w?'#2f7de1':'#cbd5e1'};background:${x===w?'#2f7de1':'#fff'};color:${x===w?'#fff':'#1f2933'};font-weight:700;font-size:16px;line-height:1.3;font-family:inherit;box-shadow:none">${x}</button>`).join('')+'<br>';
   const f=document.getElementById('krForm');if(f&&bar.contains(f)&&!force&&!on)return;
   bar.innerHTML=h+`<a href="../kiroku/" style="font-size:12px;color:#6b7280">☁️ きろく（おうちの人）：${on?(s.err?s.t:'おうちの 表に ためて います'):'つないで いません'}</a>`;if(f&&on)bar.append(f)}
 function place(){const [e,p]=A.at();if(!e){if(bar.isConnected)bar.remove();return}
