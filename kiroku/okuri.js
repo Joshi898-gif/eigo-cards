@@ -33,8 +33,8 @@ const APPS={
     see('answer',()=>{if(!G||G.lock||!G.inp)return;const q=G.qs[G.i];log({k:nm()+re(G.i>=N),q:q.slice(0,3).join(' ')+(q.includes('□')?' = 10':''),a:G.inp,c:q[3],ok:Number(G.inp)===q[3]})});
     see('finish',()=>log({k:nm(),res:`${N}問中 ${G.ok}・${sec(Date.now()-G.t0-G.off)}びょう`}))}},
   hantai:{at:()=>[$('#reset')&&$('#app>h1'),'afterend'],start(){
-    const w=(p,s)=>p[1+s][lang==='ja'?0:2],nm=()=>lang==='ja'?'にほんご':'えいご';
-    see('judge',g=>log({k:nm()+re(cur.miss),q:w(cur.p,cur.f),a:g?'できた':'まだ',c:w(cur.p,1-cur.f),ok:g}));
+    const w=(p,s)=>{const x=p[1+s];return lang==='ryo'?x[0]+' '+x[2]:x[lang==='ja'?0:2]},nm=()=>({ja:'にほんご',en:'えいご',ryo:'にほんごと えいご'})[lang];
+    see('judge',g=>log({k:nm()+re(cur.miss),q:w(cur.p,cur.f),a:g?'せいかい':'まちがい',c:w(cur.p,1-cur.f),ok:g}));
     see('back',()=>{if(undoOk())undo()});const undoOk=()=>{const b=document.getElementById('undo');return !!b&&!b.disabled}}},
   debate:{at:()=>[$('#main>.prog'),'afterend'],start(){
     document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#done'))return;const i=DB.last,t=TOPICS.find(x=>x.n===i);

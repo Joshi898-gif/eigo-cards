@@ -76,9 +76,10 @@ function next(){
   r.f=cur.f;save();show(false);say(cur.f);
 }
 function show(open){
+  const oto=n=>`<span class="s"${n?' data-key="スペース"':''}>🔊</span>`;   // スペースで もう一度きく ほうにだけ キーの名前を出す
   app.innerHTML=`<div class="bar"><button id="home" data-key="Esc">← もどる</button><span>あと ${queue.length+1}</span><button id="undo" ${undo?'':'disabled'}>おしまちがえた</button></div>
-  <button class="card" id="q" aria-label="もういちど きく">${face(cur.f)}<span class="s">🔊</span></button>
-  ${open?`<button class="card a" id="ans" aria-label="こたえを もういちど きく">${face(1-cur.f)}<span class="s">🔊</span></button>
+  <button class="card" id="q" aria-label="もういちど きく">${face(cur.f)}${oto(!open)}</button>
+  ${open?`<button class="card a" id="ans" aria-label="こたえを もういちど きく">${face(1-cur.f)}${oto(1)}</button>
   <div class="two"><button class="ng" id="ng" data-key="1" disabled>✕ まちがい</button><button class="ok" id="ok" data-key="2" disabled>○ せいかい</button></div>`
   :`<div class="card"><span class="q">？</span></div><button class="go" id="go" data-key="Enter" aria-label="こたえを みる">⇒</button>`}`;
   on('home',home);on('q',()=>say(cur.f));on('undo',back);
