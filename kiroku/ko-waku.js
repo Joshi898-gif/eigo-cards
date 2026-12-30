@@ -1,9 +1,9 @@
 /* 「ホームスクール みな」「ホームスクール まな」の わく。この わくの 中で トップと アプリを 開くので、だれの 記録かは 住所（mina/ mana/）だけで きまる。
-   みな には ひみつの絵（2 つを 順番に）。「きろくしないで あそぶ」は 下に 小さく、はじめは かならず OFF（どこにも 保存しない）。
+   ひみつの絵（2 つを 順番に）は、12/30 保護者「みな、ひみつのえはいらない」で 使って いない。また 使う ときは、mina/index.html の body に data-lock を つける。「きろくしないで あそぶ」は 下に 小さく、はじめは かならず OFF（どこにも 保存しない）。
    ひみつの絵と 番号は、この 機械の 中だけ（混ぜて 読めない 形で 保存） */
 (function(){
 'use strict';
-const WHO=document.body.dataset.who,LOCK=document.body.hasAttribute('data-lock'),HK='kiroku-himitsu-v1',C=LOCK?'#D9538A':'#2F7FC4',IDLE=600000;
+const WHO=document.body.dataset.who,LOCK=document.body.hasAttribute('data-lock'),HK='kiroku-himitsu-v1',C=WHO==='みな'?'#D9538A':'#2F7FC4',IDLE=600000;
 const E=['🐱','⭐','🍓','🚗','🌈','🐟','🎈','🍩','🌻'],mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 document.head.insertAdjacentHTML('beforeend',`<style>html,body{margin:0;height:100%;overflow:hidden;background:#FFF8E7;color:#27304A;font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Meiryo",sans-serif}
 #kw{height:100%;display:flex;flex-direction:column}#bar{display:flex;align-items:center;gap:10px;padding:5px 12px;background:${C};color:#fff;font-weight:700;font-size:18px}#bar.f{background:#5b6270}#bar span{flex:1}#bar button{border:0;border-radius:999px;padding:8px 16px;background:rgba(255,255,255,.25);color:#fff;font:700 15px/1.2 inherit;font-family:inherit}
@@ -50,5 +50,6 @@ window.KO={who:WHO,touch(){if(!idle())last=Date.now()},state:()=>({open,free}),
     const t=d.querySelector('h1');if(t){t.textContent='ホームスクール '+WHO;t.style.color=C}
     d.body.insertAdjacentHTML('beforeend',`<p style="text-align:center;margin:60px 0 10px"><button id="koFree" style="border:0;background:none;color:#8a8f9e;font:14px/1.4 inherit;font-family:inherit;padding:12px">${free?'きろくする に もどす':'きろくしないで あそぶ'}</button></p>`);
     d.getElementById('koFree').onclick=()=>setFree(!free)}};
-bar();if(LOCK)lock(true);else{kara=false;load()}
+bar();if(!LOCK&&WHO==='みな')try{localStorage.removeItem(HK)}catch(e){}
+if(LOCK)lock(true);else{kara=false;load()}
 })();

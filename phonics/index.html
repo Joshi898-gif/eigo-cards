@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>フォニックス</title>
-<script src="../kiroku/ko.js?v=202612301114"></script>
+<script src="../kiroku/ko.js?v=202612301134"></script>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin: 0; font-family: "Yu Gothic UI", "Hiragino Sans", sans-serif; background: #fff7e8; color: #333; user-select: none; }
@@ -43,8 +43,8 @@
   <button id="dl">おうちの人へ：きろくを Excel に</button>
   <button id="offline">おうちの人へ：電波が なくても 使えるように する</button>
 </div>
-<script src="lessons.js?v=202612301114"></script>
-<script src="common.js?v=202612301114"></script>
+<script src="lessons.js?v=202612301134"></script>
+<script src="common.js?v=202612301134"></script>
 <script>
 const who = document.getElementById("who");
 function drawWho() {
@@ -104,7 +104,7 @@ drawWho(); drawGroups();
 if (location.protocol === "https:") setTimeout(pruneAudio, 4000);   // 使わなくなった 古い音声を 端末から消す
 addEventListener("pageshow", e => { if (e.persisted) { drawWho(); drawGroups(); } });   // もどるボタンで もどったとき ⭐ を新しく
 </script>
-<script src="../kiroku/kiroku.js?v=202612301114"></script><script src="../kiroku/okuri.js?v=202612301114" data-app="phonics"></script>
+<script src="../kiroku/kiroku.js?v=202612301134"></script><script src="../kiroku/okuri.js?v=202612301134" data-app="phonics"></script>
 <script>/* ホーム画面の アイコンから 開いた ときは、トップを home.html の わくの 中で 開く（× の ある 小さな ブラウザを 出さない） */
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href="../"]');if(a&&window.top===window&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches)){e.preventDefault();location.href="home.html";}});</script>
 </body>

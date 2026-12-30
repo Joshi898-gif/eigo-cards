@@ -8,17 +8,7 @@
 let K=null;try{if(window.top!==window)K=window.top.KO||null}catch(e){}
 const P=location.pathname.replace(/index\.html$/,''),dir=(P.match(/([^/]+)\/[^/]*$/)||[])[1]||'',top_=!!document.currentScript.dataset.top;
 const SP=Storage.prototype,G=SP.getItem,S=SP.setItem,D=SP.removeItem,L=window.localStorage,raw=k=>G.call(L,k);
-if(!K){   // わくの 外。この 機械で ひみつの絵を きめて あれば、入口へ 案内する（わざと ふつうの ほうから 入って、みな で やらない ように）
-  let on=0;try{on=raw('kiroku-himitsu-v1')&&!sessionStorage.getItem('kiroku-oya')}catch(e){}
-  if(on&&!top_)document.addEventListener('DOMContentLoaded',()=>{
-    const d=document.createElement('div');d.id='koDore';d.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#FFF8E7;color:#27304A;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:"Hiragino Maru Gothic ProN","Meiryo",sans-serif';
-    const b=(h,t,c)=>`<a href="../${h}/" target="_top" style="display:block;width:min(320px,80vw);padding:26px 0;border-radius:24px;background:${c};color:#fff;font-size:34px;font-weight:700;text-align:center;text-decoration:none">${t}</a>`;
-    d.innerHTML='<div style="font-size:26px;font-weight:700">だれが やる？</div>'+b('mina','みな','#D9538A')+b('mana','まな','#2F7FC4')+'<button id="koOya" style="margin-top:40px;border:0;background:none;color:#8a8f9e;font-size:14px;padding:12px">おうちの人</button>';
-    for(const e of ['keydown','keyup'])addEventListener(e,x=>{if(d.isConnected&&!d.contains(x.target))x.stopImmediatePropagation()},true);
-    document.body.append(d);d.querySelector('#koOya').onclick=async()=>{const v=prompt('おうちの人の 番号（4 けた）');if(v==null)return;
-      const h=JSON.parse(raw('kiroku-himitsu-v1')),x=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(h.s+'|'+v));
-      if(Array.from(new Uint8Array(x),n=>n.toString(16).padStart(2,'0')).join('')===h.pin){sessionStorage.setItem('kiroku-oya','1');d.remove()}else alert('番号が ちがいます')}});
-  return}
+if(!K)return;   // わくの 外は 今までと 同じ
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 for(const e of ['pointerdown','keydown'])addEventListener(e,()=>K.touch(),true);
 if(top_){document.addEventListener('DOMContentLoaded',()=>K.home(document));return}
