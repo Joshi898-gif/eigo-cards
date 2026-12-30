@@ -34,7 +34,7 @@ button:focus-visible{outline:4px solid #F2A93B;outline-offset:2px}
 </head>
 <body>
 <main id="app"></main>
-<script src="../../hantai/data.js?v=1"></script>
+<script src="../../hantai/data.js?v=2"></script>
 <script>
 const KEY='elim-hantai-v1',OTO='../../hantai/audio/',MODORU='← もどる',app=document.getElementById('app');
 let R={ja:{},en:{},hi:{}};                       // R[言語][番号]={ok:1回目で正解した, f:前に出した面}
@@ -45,8 +45,8 @@ let lang='ja',queue=[],cur=null,undo=null,firstOK=0,missed=0,ended=false;
 const rest=l=>PAIRS.filter(p=>!(R[l][p[0]]||{}).ok);
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function say(side){au.src=`${OTO}${cur.p[0]}${'ab'[side]}-${lang}.mp3`;au.play().catch(()=>{})}
-function face(side){const w=cur.p[1+side];
-  return lang==='ja'?`<span class="w">${w[0]}</span><span class="s">${w[1]}</span>`:`<span class="w" lang="en">${w[2]}</span><span class="s">${w[0]}</span>`}
+function face(side){const w=cur.p[1+side],t=w[3]?`（${w[3]}）`:'';
+  return lang==='ja'?`<span class="w">${w[0]}</span><span class="s">${t}${w[1]===w[0]?'':w[1]}</span>`:`<span class="w" lang="en">${w[2]}</span><span class="s">${t}${w[0]}</span>`}
 function on(id,f){document.getElementById(id).onclick=f}
 
 function home(){
