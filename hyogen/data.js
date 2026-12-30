@@ -1662,7 +1662,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_messy_1_1"
 }
-]
+],
+"art": "messy1"
 },
 {
 "bg": "room",
@@ -1680,7 +1681,8 @@ window.COMICS = [
 "k": 0,
 "a": "l_messy_2_1"
 }
-]
+],
+"art": "messy2"
 },
 {
 "bg": "room",
@@ -1697,7 +1699,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_messy_3_1"
 }
-]
+],
+"art": "messy3"
 },
 {
 "bg": "room",
@@ -1715,7 +1718,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_messy_4_1"
 }
-]
+],
+"art": "messy4"
 }
 ]
 },
@@ -1842,7 +1846,8 @@ window.COMICS = [
 "k": 0,
 "a": "l_goback_1_1"
 }
-]
+],
+"art": "goback1"
 },
 {
 "bg": "park",
@@ -1861,7 +1866,8 @@ window.COMICS = [
 "k": 1,
 "a": "l_goback_2_1"
 }
-]
+],
+"art": "goback2"
 },
 {
 "bg": "room",
@@ -1878,7 +1884,8 @@ window.COMICS = [
 "k": 2,
 "a": "l_goback_3_1"
 }
-]
+],
+"art": "goback3"
 },
 {
 "bg": "room",
@@ -1898,7 +1905,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_goback_4_1"
 }
-]
+],
+"art": "goback4"
 }
 ]
 },
@@ -3731,7 +3739,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_tworows_1_1"
 }
-]
+],
+"art": "tworows1"
 },
 {
 "bg": "school",
@@ -3753,7 +3762,8 @@ window.COMICS = [
 "k": 0,
 "a": "l_tworows_2_1"
 }
-]
+],
+"art": "tworows2"
 },
 {
 "bg": "room",
@@ -3770,7 +3780,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_tworows_3_1"
 }
-]
+],
+"art": "tworows3"
 },
 {
 "bg": "school",
@@ -3791,7 +3802,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_tworows_4_1"
 }
-]
+],
+"art": "tworows4"
 }
 ]
 },
@@ -3825,7 +3837,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_justate_1_1"
 }
-]
+],
+"art": "justate1"
 },
 {
 "bg": "kitchen",
@@ -3844,7 +3857,8 @@ window.COMICS = [
 "k": 0,
 "a": "l_justate_2_1"
 }
-]
+],
+"art": "justate2"
 },
 {
 "bg": "kitchen",
@@ -3862,7 +3876,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_justate_3_1"
 }
-]
+],
+"art": "justate3"
 },
 {
 "bg": "kitchen",
@@ -3881,7 +3896,8 @@ window.COMICS = [
 "k": 1,
 "a": "l_justate_4_1"
 }
-]
+],
+"art": "justate4"
 }
 ]
 },
@@ -4358,7 +4374,8 @@ window.COMICS = [
 "k": 0,
 "a": "l_cap_1_1"
 }
-]
+],
+"art": "cap1"
 },
 {
 "bg": "kitchen",
@@ -4375,7 +4392,8 @@ window.COMICS = [
 "k": 1,
 "a": "l_cap_2_1"
 }
-]
+],
+"art": "cap2"
 },
 {
 "bg": "kitchen",
@@ -4393,7 +4411,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_cap_3_1"
 }
-]
+],
+"art": "cap3"
 },
 {
 "bg": "kitchen",
@@ -4412,7 +4431,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_cap_4_1"
 }
-]
+],
+"art": "cap4"
 }
 ]
 },
@@ -5080,7 +5100,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_calling_1_1"
 }
-]
+],
+"art": "calling1"
 },
 {
 "bg": "room",
@@ -5098,7 +5119,8 @@ window.COMICS = [
 "k": 0,
 "a": "l_calling_2_1"
 }
-]
+],
+"art": "calling2"
 },
 {
 "bg": "room",
@@ -5117,7 +5139,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_calling_3_1"
 }
-]
+],
+"art": "calling3"
 },
 {
 "bg": "kitchen",
@@ -5136,7 +5159,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_calling_4_1"
 }
-]
+],
+"art": "calling4"
 }
 ]
 },
