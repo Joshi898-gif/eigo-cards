@@ -2322,7 +2322,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_whogoesfirst_1_1"
 }
-]
+],
+"art": "whogoesfirst1"
 },
 {
 "bg": "room",
@@ -2341,7 +2342,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_whogoesfirst_2_1"
 }
-]
+],
+"art": "whogoesfirst2"
 },
 {
 "bg": "room",
@@ -2360,7 +2362,8 @@ window.COMICS = [
 "k": 0,
 "a": "l_whogoesfirst_3_1"
 }
-]
+],
+"art": "whogoesfirst3"
 },
 {
 "bg": "room",
@@ -2378,7 +2381,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_whogoesfirst_4_1"
 }
-]
+],
+"art": "whogoesfirst4"
 }
 ]
 },
@@ -2411,7 +2415,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_balloon_1_1"
 }
-]
+],
+"art": "balloon1"
 },
 {
 "bg": "room",
@@ -2428,7 +2433,8 @@ window.COMICS = [
 "k": 0,
 "a": "l_balloon_2_1"
 }
-]
+],
+"art": "balloon2"
 },
 {
 "bg": "room",
@@ -2445,7 +2451,8 @@ window.COMICS = [
 "k": 1,
 "a": "l_balloon_3_1"
 }
-]
+],
+"art": "balloon3"
 },
 {
 "bg": "room",
@@ -2463,7 +2470,8 @@ window.COMICS = [
 "k": 2,
 "a": "l_balloon_4_1"
 }
-]
+],
+"art": "balloon4"
 }
 ]
 },
@@ -2966,7 +2974,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_dontdoit_1_1"
 }
-]
+],
+"art": "dontdoit1"
 },
 {
 "bg": "room",
@@ -2984,7 +2993,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_dontdoit_2_1"
 }
-]
+],
+"art": "dontdoit2"
 },
 {
 "bg": "room",
@@ -3010,7 +3020,8 @@ window.COMICS = [
 "k": 1,
 "a": "l_dontdoit_3_2"
 }
-]
+],
+"art": "dontdoit3"
 },
 {
 "bg": "room",
@@ -3029,7 +3040,8 @@ window.COMICS = [
 "k": -1,
 "a": "l_dontdoit_4_1"
 }
-]
+],
+"art": "dontdoit4"
 }
 ]
 },
