@@ -8,11 +8,11 @@ const app=document.currentScript.dataset.app,DARE='kiroku-dare-v1',NK='kiroku-n-
 if(!window.KR)return;
 const get=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const json=(k,d)=>{try{return JSON.parse(get(k,''))||d}catch(e){return d}};
-const $=s=>document.querySelector(s),nashi='（だれか）',onn=()=>{const c=KR.conn();return !!c&&!c.off};
+const $=s=>document.querySelector(s),nashi='（だれか）',onn=()=>{const c=KR.conn();return !!c&&!c.off},tame=()=>!!KR.conn();   // tame＝「この 機械では やめる」の 間も ためて おく（また つないだ ときに 送る。Catch・おやこ えいごと 同じ。12/31）
 let n=0,tm=0,last=null;
 const row=(t,o)=>({id:o.id||[app,KR.dev().id,t,n++].join('|'),t,who:o.who||window.KO_WHO||get(DARE,'')||nashi,k:o.k||'',q:String(o.q==null?'':o.q),a:String(o.a==null?'':o.a),c:String(o.c==null?'':o.c),ok:o.ok==null?'':o.ok?1:0,res:o.res||''});
 // 1 つの 答え。15 びょう あいたら 送る（画面を とじる・かくす ときは すぐ）
-function log(o){if(!onn())return;last=row(Date.now(),o);KR.add(app,last);clearTimeout(tm);tm=setTimeout(KR.sync,15000)}
+function log(o){if(!tame())return;last=row(Date.now(),o);KR.add(app,last);clearTimeout(tm);tm=setTimeout(KR.sync,15000)}
 // 「おしまちがえた」：まだ 送って いなければ 消す。もう 送った あとなら、取り消しの 行を 足す
 function undo(){if(!last)return;const k='kiroku-out-'+app,q=json(k,[]),i=q.findIndex(x=>x.id===last.id);
   if(i>=0&&!KR.busy()){q.splice(i,1);set(k,JSON.stringify(q))}else log({k:last.k,q:last.q,res:'ひとつ前は おしまちがい',who:last.who});last=null}
@@ -37,7 +37,8 @@ const APPS={
     see('judge',g=>log({k:nm()+re(cur.miss),q:w(cur.p,cur.f),a:g?'せいかい':'まちがい',c:w(cur.p,1-cur.f),ok:g}));
     see('back',()=>{if(undoOk())undo()});const undoOk=()=>{const b=document.getElementById('undo');return !!b&&!b.disabled}}},
   debate:{at:()=>[$('#main>.prog'),'afterend'],start(){
-    document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#done'))return;const i=DB.last,t=TOPICS.find(x=>x.n===i);
+    let mae;document.addEventListener('click',()=>{mae=DB.done[DB.last]},true);   // アプリの 2 度押しよけで 変わらなかった ときは、行を 足さない（12/31）
+    document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#done')||DB.done[DB.last]===mae)return;const i=DB.last,t=TOPICS.find(x=>x.n===i);
       if(DB.done[i])log({k:'お題 '+i,q:t.ja.replace(/\{([^|{}]+)\|[^{}]+\}/g,'$1'),a:'できた',ok:1});else if(last)undo();else log({k:'お題 '+i,res:'「できた」を けした'})})},
     mae:()=>Object.keys(DB.done).filter(i=>DB.done[i]>1e12).map(i=>({t:DB.done[i],k:'お題 '+i,q:(TOPICS.find(x=>x.n===+i)||{ja:''}).ja.replace(/\{([^|{}]+)\|[^{}]+\}/g,'$1'),a:'できた',ok:1,id:i}))},
   hyogen:{at:()=>[$('#qz')&&$('#qz').closest('.bar'),'afterend'],start(){
@@ -62,8 +63,8 @@ A.start();
 const bar=document.createElement('div');bar.id='krBar';bar.style.cssText='margin:10px 0;padding:8px 12px;font-size:15px;line-height:1.6;text-align:left;color:#4b5563;background:rgba(255,255,255,.75);border-radius:12px';
 bar.addEventListener('click',e=>{if(!e.target.closest('a'))e.stopPropagation();const b=e.target.closest('button[data-dare]');if(b){set(DARE,b.dataset.dare);draw(1)}});
 let shown='';
-function draw(force){const on=onn(),w=get(DARE,''),s=KR.status(app),v=[on,w,s.t].join();if(v===shown&&!force)return;shown=v;
-  let h='';if(on&&!A.own&&!window.KO_WHO)h='<span style="font-weight:700">だれが やる？</span> '+NAMES.map(x=>`<button data-dare="${x}" aria-pressed="${x===w}" style="display:inline-block;width:auto;min-height:0;margin:2px 4px;padding:8px 16px;border-radius:999px;border:2px solid ${x===w?'#2f7de1':'#cbd5e1'};background:${x===w?'#2f7de1':'#fff'};color:${x===w?'#fff':'#1f2933'};font-weight:700;font-size:16px;line-height:1.3;font-family:inherit;box-shadow:none">${x}</button>`).join('')+'<br>';
+function draw(force){const on=onn(),w=get(DARE,''),s=KR.status(app),v=[on,tame(),w,s.t].join();if(v===shown&&!force)return;shown=v;
+  let h='';if(tame()&&!A.own&&!window.KO_WHO)h='<span style="font-weight:700">だれが やる？</span> '+NAMES.map(x=>`<button data-dare="${x}" aria-pressed="${x===w}" style="display:inline-block;width:auto;min-height:0;margin:2px 4px;padding:8px 16px;border-radius:999px;border:2px solid ${x===w?'#2f7de1':'#cbd5e1'};background:${x===w?'#2f7de1':'#fff'};color:${x===w?'#fff':'#1f2933'};font-weight:700;font-size:16px;line-height:1.3;font-family:inherit;box-shadow:none">${x}</button>`).join('')+'<br>';
   const f=document.getElementById('krForm');if(f&&bar.contains(f)&&!force&&!on)return;
   bar.innerHTML=h+`<a href="../kiroku/" style="font-size:12px;color:#6b7280">☁️ きろく（おうちの人）：${on?(s.err?s.t:'おうちの 表に ためて います'):'つないで いません'}</a>`;if(f&&on)bar.append(f)}
 function place(){const [e,p]=A.at();if(!e){if(bar.isConnected)bar.remove();return}

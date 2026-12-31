@@ -80,7 +80,12 @@ td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left}
 </head>
 <body>
 <div id="app"></div>
-<script src="eiken_data.js?v=20261212"></script>
+<script>/* 2 度押しよけ：押した あとに 画面が 変わって、同じ 場所に べつの ボタンが 出たとき、つづけて 押した 分（0.45 秒より 早い。アプリの そとへ 出る リンクは 0.7 秒）は 受けつけない。もとの ボタンが そのまま ある ときや、はなれた 場所は 今までどおり すぐ 効く */
+(function(){let L=null;const S='a,button,.ch,.tile,summary',at=(x,y)=>{const e=document.elementFromPoint(x,y);return e?e.closest(S):null};
+addEventListener('click',function(e){if(!e.detail)return;const t=performance.now(),x=e.clientX,y=e.clientY,b=e.target.closest?e.target.closest(S):null;
+if(L&&t-L.t<(b&&b.tagName==="A"?700:450)&&Math.abs(x-L.x)<30&&Math.abs(y-L.y)<30&&b!==L.b&&at(L.x,L.y)!==L.b){L.t=t;if(b){e.preventDefault();e.stopImmediatePropagation()}return}
+L={t,x,y,b}},true)})();</script>
+<script src="eiken_data.js?v=20261231"></script>
 <script>
 "use strict";
 const app=document.getElementById('app');
@@ -127,11 +132,12 @@ function addLog(row,t){row.t=t||Date.now();row.u=S.cur;if(window.KRlog)KRlog(row
   try{db.transaction('log','readwrite').objectStore('log').add(row)}catch(e){memLog.push(row)}}
 
 /* 音 */
-const player=new Audio();let queue=[];
-function nextAudio(){const q=queue.shift();if(!q)return;if(q.on)q.on();if(!q.src){setTimeout(nextAudio,q.wait||0);return}
+const player=new Audio();let queue=[],turn=0;   // turn：playList の たびに 1 つ ふえる。前の 順番の 予約で、新しい 順番を 進めない
+const later=ms=>{const t0=turn;setTimeout(()=>{if(t0===turn)nextAudio()},ms)};
+function nextAudio(){const q=queue.shift();if(!q)return;if(q.on)q.on();if(!q.src){later(q.wait||0);return}
   player.src=q.src;const p=player.play();if(p&&p.catch)p.catch(()=>{})}
-player.addEventListener('ended',()=>setTimeout(nextAudio,350));player.addEventListener('error',nextAudio);
-function playList(l){queue=l.slice();player.pause();nextAudio()}
+player.addEventListener('ended',()=>later(350));player.addEventListener('error',nextAudio);
+function playList(l){turn++;queue=l.slice();player.pause();nextAudio()}
 const A=id=>'audio_ek/'+id+'.mp3';
 
 /* ---------- 入口 ---------- */
@@ -141,16 +147,17 @@ function topBar(title){const u=U();
 function bindUser(redraw){const s=document.getElementById('usr');if(s)s.onchange=()=>{S.cur=s.value;save();redraw()}}
 function home(){
   if(!U()){app.innerHTML='<div class="box">さきに <a href="index.html">おやこ えいご</a> で つかう人の なまえを 入れて ください。</div>';return}
+  const tsz=s=>{const z=(S.ek.pr||{})[prId(s)];return z?'つづき '+Math.min(z.i+1,s.qs.length)+' もんめ・':''};
   let h=topBar('えいけん コーナー')+
    '<div class="h">① かこもん（公式サイトの 問題で れんしゅう）</div><div class="small">問題と 音声は 英検の 公式サイトの ものを つかいます。ここでは こたえを 入れて、まちがいを きろくします。</div><div class="grades" style="margin-top:10px">';
   GR.forEach(g=>h+='<button class="gr" data-g="'+g.g+'">'+g.name+'<small>かこもん</small></button>');
   h+='</div><div class="h">② れんしゅう もんだい（オリジナル）</div><div class="small">英検と おなじ 形の、この教材だけの 問題です。かこもんでは ありません。</div><div class="grades" style="margin-top:10px">';
   GR.forEach(g=>{const sets=EK.sets.filter(s=>s.g===g.g);
-    if(sets.length)sets.forEach((s,i)=>h+='<button class="gr" data-p="'+EK.sets.indexOf(s)+'">'+esc(s.title)+'<small>'+s.qs.length+' もん</small></button>');
+    if(sets.length)sets.forEach((s,i)=>h+='<button class="gr" data-p="'+EK.sets.indexOf(s)+'">'+esc(s.title)+'<small>'+tsz(s)+s.qs.length+' もん</small></button>');
     else h+='<div class="gr" style="opacity:.45">'+g.name+'<small>じゅんびちゅう</small></div>'});
   h+='</div><div class="h">③ 大学入試の かこもん</div><div class="small">問題と 音声は 大学の 公式サイトや 市販の 過去問集の ものを つかいます。ここでは こたえを 入れて、まるつけと きろくを します。</div><div class="grades" style="margin-top:10px">';
   UNI.forEach(g=>{h+='<button class="gr" data-g="'+g.g+'">'+g.name+'<small>かこもん</small></button>';
-    EK.sets.filter(s=>s.g===g.g).forEach(s=>h+='<button class="gr" data-p="'+EK.sets.indexOf(s)+'">'+esc(s.title)+'<small>オリジナル '+s.qs.length+' もん</small></button>')});
+    EK.sets.filter(s=>s.g===g.g).forEach(s=>h+='<button class="gr" data-p="'+EK.sets.indexOf(s)+'">'+esc(s.title)+'<small>'+tsz(s)+'オリジナル '+s.qs.length+' もん</small></button>')});
   h+='</div>';
   app.innerHTML=h;bindUser(home);
   app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>kako(b.dataset.g));
@@ -169,7 +176,11 @@ function holdBtn(el,fn){let tm=null;const down=()=>{el.classList.add('on');tm=se
 function kako(g){
   const G=ALLG.find(x=>x.g===g);K.g=g;if(G.once)K.n=1;
   const now=new Date();const fy=now.getMonth()>=3?now.getFullYear():now.getFullYear()-1;
-  if(!K.y||!Array.from({length:G.years||4},(_,i)=>fy+1-i).includes(K.y)){K.y=fy;K.n=1}
+  // いちばん 新しい 年度：英検は ことしの 年度、大学入試は もう あった 試験（2月）の 年度。まだ 無い 年度は 出さない（前に こたえを 入れて いたら 出す）
+  let ty=G.once?(now.getMonth()>=1?now.getFullYear():now.getFullYear()-1):fy;
+  if(Object.keys(S.ek.ans).some(k=>k.includes('|'+g+'|'+(ty+1)+'-')&&Object.values(S.ek.ans[k].a||{}).some(Boolean)))ty++;
+  const ys=Array.from({length:G.years||4},(_,i)=>ty-i);
+  if(!ys.includes(K.y)){K.y=ty;K.n=1}
   const rec=S.ek.ans[sheetId()]=S.ek.ans[sheetId()]||{a:{},w:{},done:0};
   const key=S.ek.key[keyId()]=S.ek.key[keyId()]||{};
   if(rec.done&&!rec.graded)rec.graded=rec.done;   // 前の しくみで きろくした 回は まるつけ ずみ として あつかう
@@ -180,7 +191,7 @@ function kako(g){
   let h=topBar(G.name+' かこもん')+
    '<div class="box"><div class="row"><a class="btn" target="_blank" rel="noopener" href="'+(G.href||OFFICIAL+G.url+'/')+'">'+(G.link||'公式サイトの '+G.name+' かこもんを ひらく')+'</a><span class="small">'+G.time+'</span></div>'+
    '<div class="small" style="margin-top:8px">1. 公式サイトで 問題冊子と リスニング音源を ひらく　2. といて、下に こたえを 入れる　3.「まるつけ」を おす（正しい こたえは おうちの人が さきに 入れて おきます）</div>'+(G.note?'<div class="small" style="margin-top:6px">'+G.note+'</div>':'')+'</div>'+
-   '<div class="box row"><span>どの 回？</span><select id="yy">'+Array.from({length:G.years||4},(_,i)=>fy+1-i).map(y=>'<option'+(y===K.y?' selected':'')+'>'+y+'</option>').join('')+'</select><span>年度</span>'+
+   '<div class="box row"><span>どの 回？</span><select id="yy">'+ys.map(y=>'<option'+(y===K.y?' selected':'')+'>'+y+'</option>').join('')+'</select><span>年度</span>'+
    (G.once?'':'<select id="nn">'+[1,2,3].map(n=>'<option value="'+n+'"'+(n===K.n?' selected':'')+'>第'+n+'回</option>').join('')+'</select>')+
    '<span class="small" id="kst">'+(full?'✅ 正しい こたえ 入力ずみ':'正しい こたえ '+kn+' / '+kt)+'</span>'+
    (rec.done?'<span class="small">📒 '+rec.done+' に きろく ずみ</span>':'')+'<div class="sp"></div>'+
@@ -259,18 +270,25 @@ const SECNAME={R1:'リーディング 大問1',R2:'リーディング 大問2',R
 const secName=q=>(P.set.secs&&P.set.secs[q.sec])||SECNAME[q.sec]||q.sec;
 const SKILL={R:'リーディング',W:'ライティング',L:'リスニング'};
 const one=ch=>ch.some(c=>(c.t||c).length>26)?' one':'';
-function practiceStart(si){const set=EK.sets[si];P={set,i:0,ok:{},n:{},lid:(set.g==='icu'?'':'英検')+set.title};pShow()}
+// とちゅうの 分は、つかう人ごとに おぼえて おく（S.ek.pr）。つぎに 開くと つづきから
+const prId=set=>S.cur+'|'+set.g+'|'+set.title;
+function pSave(){const p=S.ek.pr=S.ek.pr||{};if(P.i>=P.set.qs.length)delete p[prId(P.set)];else if(P.i||P.dn)p[prId(P.set)]={i:P.i+(P.dn?1:0),ok:P.ok,n:P.n};save()}
+function practiceStart(si){const set=EK.sets[si];P={set,i:0,ok:{},n:{},lid:(set.g==='icu'?'':'英検')+set.title};
+  const z=(S.ek.pr||{})[prId(set)];
+  if(z&&z.i>0&&(z.i>=set.qs.length||confirm('つづきから はじめますか？（'+(z.i+1)+' もんめ）\n「キャンセル」を おすと、さいしょから です。')))Object.assign(P,{i:z.i,ok:z.ok||{},n:z.n||{}});
+  pShow()}
 function pHead(q){return '<div class="top"><div class="h" style="margin:0">'+esc(secName(q))+'</div><div class="sp"></div><span class="small">'+(P.i+1)+' / '+P.set.qs.length+'</span><button class="chip" id="quit">✕</button></div><div class="bar"><i style="width:'+(100*P.i/P.set.qs.length)+'%"></i></div>'}
-function pResult(q,ok,ans,correct,label){P.n[q.sec]=(P.n[q.sec]||0)+1;if(ok)P.ok[q.sec]=(P.ok[q.sec]||0)+1;
-  addLog({l:P.lid,sk:SKILL[q.sec[0]]||'リーディング',q:label,a:ans,c:correct,ok:ok?1:0,kd:ok?'':(P.set.g==='icu'?'ICU ':'英検 ')+secName(q)})}
-function pNext(){P.i++;pShow()}
-function pFoot(ok,extra){const ft=document.getElementById('ft');ft.innerHTML=(extra||'')+'<button class="btn" id="nx">つぎへ</button>';document.getElementById('nx').onclick=pNext}
+function pResult(q,ok,ans,correct,label){P.dn=1;P.n[q.sec]=(P.n[q.sec]||0)+1;if(ok)P.ok[q.sec]=(P.ok[q.sec]||0)+1;
+  addLog({l:P.lid,sk:SKILL[q.sec[0]]||'リーディング',q:label,a:ans,c:correct,ok:ok?1:0,kd:ok?'':(P.set.g==='icu'?'ICU ':'英検 ')+secName(q)});pSave()}
+function pNext(){P.i++;P.dn=0;pSave();pShow()}
+function pFoot(ok,extra){const ft=document.getElementById('ft');ft.innerHTML=(extra||'')+'<button class="btn" id="nx">つぎへ</button>';document.getElementById('nx').onclick=pNext;wait('.foot')}
+const wait=s=>app.querySelectorAll(s).forEach(e=>{e.style.pointerEvents='none';setTimeout(()=>{e.style.pointerEvents=''},400)});   // 出た すぐ あとの 0.4 秒は 押せない
 function pShow(){
   playList([]);
   if(P.i>=P.set.qs.length)return pEnd();
   const q=P.set.qs[P.i];
   ({mc:pMc,order:pOrder,pq:pPassage,cz:pPassage,w:pWrite,l1:pListen,l2:pListen,l3:pListen,lq:pTalk})[q.t](q);
-  document.getElementById('quit').onclick=()=>{playList([]);home()};window.scrollTo(0,0)}
+  document.getElementById('quit').onclick=()=>{if((P.i||P.dn)&&!confirm('やめますか？ つぎは つづきから はじまります。'))return;playList([]);home()};window.scrollTo(0,0);wait('.foot,#g,#bank')}
 function pMc(q){
   const ch=shuffle(q.ch.map((t,i)=>({t,ok:i===0})));
   app.innerHTML=pHead(q)+'<div class="prompt en">'+q.lines.map(esc).join('<br>')+'</div>'+choiceHtml(ch)+'<div class="foot" id="ft"></div>';
@@ -291,7 +309,7 @@ function pPassage(q){
 function pWrite(q){
   app.innerHTML=pHead(q)+'<div class="prompt en" style="font-size:22px">'+q.p.map(esc).join('<br>')+'</div><div id="rv"></div><div class="foot" id="ft"><button class="btn" id="see">ノートに かけた（れいを みる）</button></div>';
   document.getElementById('see').onclick=()=>{document.getElementById('rv').innerHTML='<div class="box"><div class="small">かいとうれい（1 つの 例です）</div><div class="en" style="font-size:21px;line-height:1.6">'+esc(q.ex)+'</div><div class="small" style="margin-top:6px">採点は しません。おうちの人や 先生に ノートを 見て もらって ください。</div></div>';
-    addLog({l:P.lid,sk:'ライティング',q:secName(q)+': '+q.p[0].slice(0,60),a:'かいた',c:'',ok:1,kd:''});pFoot()}}
+    addLog({l:P.lid,sk:'ライティング',q:secName(q)+': '+q.p[0].slice(0,60),a:'かいた',c:'',ok:1,kd:''});P.dn=1;pSave();pFoot()}}
 function pOrder(q){
   const en=q.parts.join(' ');let sh=shuffle(q.parts),n=0;while(sh.join(' ')===en&&n++<8)sh=shuffle(q.parts);
   app.innerHTML=pHead(q)+'<div class="prompt">'+esc(q.ja)+'</div><div class="tiles ansrow en" id="ans"></div><div class="tiles en" id="bank"></div><div class="foot" id="ft"><button class="btn" id="chk" disabled>できた</button></div>';
@@ -313,6 +331,7 @@ function pListen(q){
     if(spoken){l.push({wait:500});ch.forEach((c,i)=>l.push({src:A(c.a),on:mark(i)}));l.push({on:mark(-1)})}return l};
   document.getElementById('sp').onclick=()=>playList(list());playList(list());
   let done=false;btns.forEach(b=>b.onclick=()=>{if(done)return;done=true;playList([]);const i=+b.dataset.i,ci=ch.findIndex(c=>c.ok);
+    if(spoken&&innerWidth<480)document.getElementById('g').style.gridTemplateColumns='1fr';   // 文が 出る ので、せまい 画面では たてに ならべる
     btns.forEach((x,j)=>{x.classList.remove('now');if(spoken){x.classList.remove('num');x.classList.add('en');x.textContent=(j+1)+'. '+ch[j].t}if(j===ci)x.classList.add('right');else if(j===i)x.classList.add('wrong')});
     document.getElementById('sc').innerHTML=(q.pr||[]).map(p=>esc(p.v==='M'?'★ ':'☆ ')+esc(p.t)).join('<br>')+(q.q?'<br><b>'+esc(q.q.t)+'</b>':'');
     const label=q.t==='l3'?q.pic+' '+q.ch[0].t:(q.pr.map(p=>p.t).join(' / ')+(q.q?' ｜ '+q.q.t:''));
@@ -333,7 +352,7 @@ function pTalk(q){
     app.querySelectorAll('#g .ch').forEach((x,j)=>{if(j===ci)x.classList.add('right');else if(j===i)x.classList.add('wrong')});
     if(q.last)document.getElementById('sc').innerHTML='<div class="small">スクリプト</div>'+tk.pr.map(p=>(tk.lec?'':esc(p.v)+': ')+esc(p.t)).join('<br>');
     pResult(q,i===ci,ch[i].t,q.ch[0],tk.title+' ｜ '+q.q);pFoot()})}
-function pEnd(){if(window.KR)KR.sync();
+function pEnd(){pSave();if(window.KR)KR.sync();
   let rows='',ok=0,n=0;Object.keys(P.set.secs||SECNAME).forEach(s=>{if(!P.n[s])return;ok+=P.ok[s]||0;n+=P.n[s];rows+='<tr><td>'+esc((P.set.secs||SECNAME)[s])+'</td><td>'+(P.ok[s]||0)+' / '+P.n[s]+'</td></tr>'});
   app.innerHTML='<div class="top"><div class="h">'+esc(P.set.title)+' おわり</div></div><div class="box"><div class="h" style="margin-top:0">'+ok+' / '+n+'</div><table>'+rows+'</table>'+
     '<div class="small" style="margin-top:8px">まちがえた 問題は「おうちの人」の まちがいノートに 入って います。</div></div><div class="foot"><button class="btn" id="hm">もどる</button></div>';
@@ -348,6 +367,6 @@ document.addEventListener('visibilitychange',()=>{if(stale&&!document.hidden)loc
 </script>
 <script src="../kiroku/kiroku.js?v=20261230d"></script>
 <script src="tsuzuki.js?v=20261229"></script>
-<script src="keys.js?v=20261229"></script>
+<script src="keys.js?v=20261231"></script>
 </body>
 </html>

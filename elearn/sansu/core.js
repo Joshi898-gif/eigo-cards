@@ -29,9 +29,10 @@ SN.dec = r => {
   return null;
 };
 const F = SN.F = (n, d) => d === undefined ? `%{${n[0]}/${n[1]}}` : `%{${n}/${d}}`;
-/* 答えの分数の書き方（整数・仮分数と帯分数） */
-SN.ft = r => {
+/* 答えの分数の書き方（整数・仮分数と帯分数）。o を 1 にすると、帯分数を先に書く */
+SN.ft = (r, o) => {
   const [n, d] = red(r); if (d === 1) return String(n);
+  if (o && n > d) return `${Math.floor(n / d)}${F(n % d, d)}（${F(n, d)}）`;
   return n > d ? `${F(n, d)}（${Math.floor(n / d)}${F(n % d, d)}）` : F(n, d);
 };
 

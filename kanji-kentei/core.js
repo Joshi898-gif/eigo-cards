@@ -57,10 +57,12 @@
   // 「漢検 3級 過去問 2026-12-29 152/200 まちがい：愛憎、惜別」を読む
   function parseResult(t){
     t=String(t||'').normalize('NFKC');const o={};
-    const l=t.match(/(準2|3|4)級/),s=t.match(/(\d{1,3})\s*(?:\/|点中|分の)\s*(\d{1,3})/),d=t.match(/(\d{4})[-\/.年](\d{1,2})[-\/.月](\d{1,2})/),m=t.match(/まちがい\s*[::]?\s*([^\n]+)/);
+    const l=t.match(/(準2|3|4)級/),d=t.match(/(\d{4})[-\/.年](\d{1,2})[-\/.月](\d{1,2})/),m=t.match(/まちがい\s*[::]?\s*([^\n]+)/);
     if(l)o.lv={'準2':'j2','3':'3','4':'4'}[l[1]];
-    const u=d?t.replace(d[0],' '):t,s2=u.match(/(\d{1,3})\s*\/\s*(\d{1,3})/)||s;
-    if(s2){o.score=+s2[1];o.max=+s2[2]}
+    // 点数は 日付を取ってから読む（「2026/12/30 160点中200」の 12/30 を点数にしない）。「200点中160」「200分の160」は 小さいほうが点
+    const u=d?t.replace(d[0],' '):t,s=u.match(/(\d{1,3})\s*点?\s*(?:満点中|点中|分の)\s*(\d{1,3})/),s2=u.match(/(\d{1,3})\s*点?\s*\/\s*(\d{1,3})/);
+    if(s){o.score=Math.min(+s[1],+s[2]);o.max=Math.max(+s[1],+s[2])}
+    else if(s2){o.score=+s2[1];o.max=+s2[2]}
     if(d)o.d=d[1]+'-'+pad(+d[2])+'-'+pad(+d[3]);
     if(m)o.miss=m[1].split(/[、,・\s]+/).filter(Boolean);
     return o;

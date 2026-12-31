@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>おやこ ディベート</title>
+<link rel="icon" href="data:,">
 <script src="../kiroku/ko.js?v=20261230e"></script>
 <style>
   body{margin:0;font-family:"Yu Gothic UI","Hiragino Sans",sans-serif;background:#fffaf2;color:#333}
@@ -59,17 +60,24 @@
   .nav{display:flex;justify-content:space-between;gap:10px;margin:14px 0 40px}
   .nav button{border:2px solid #ffd8a8;background:#fff;border-radius:12px;padding:10px 14px;font-size:16px;cursor:pointer}
   .end{margin-bottom:16px}
+  @media(max-width:420px){header{padding:12px 10px;gap:8px;font-size:17px;white-space:nowrap}header button,header a#totop{font-size:14px;padding:6px 8px}#slow{font-size:13px;padding:5px 7px}}
 </style>
 </head>
 <body>
 <header><a id="totop" href="../">← トップ</a><button id="back" hidden>← もどる</button><span id="head">おやこ ディベート</span><button id="slow" aria-pressed="false" title="ゆっくり 読む">🐢 ゆっくり</button></header>
 <main id="main"></main>
+<script>/* 2 度押しよけ：押した あとに 画面が 変わって、同じ 場所に べつの ボタンが 出たとき、つづけて 押した 分（0.45 秒より 早い。アプリの そとへ 出る リンクは 0.7 秒）は 受けつけない。もとの ボタンが そのまま ある ときや、はなれた 場所は 今までどおり すぐ 効く */
+(function(){let L=null;const S='a,button,.w',at=(x,y)=>{const e=document.elementFromPoint(x,y);return e?e.closest(S):null};
+addEventListener('click',function(e){if(!e.detail)return;const t=performance.now(),x=e.clientX,y=e.clientY,b=e.target.closest?e.target.closest(S):null;
+if(L&&t-L.t<(b&&b.tagName==="A"?700:450)&&Math.abs(x-L.x)<30&&Math.abs(y-L.y)<30&&b!==L.b&&at(L.x,L.y)!==L.b){L.t=t;if(b){e.preventDefault();e.stopImmediatePropagation()}return}
+L={t,x,y,b}},true)})();</script>
 <script src="data.js?v=20261211c"></script>
 <script>
 const $main=document.getElementById('main'), $back=document.getElementById('back'), $top=document.getElementById('totop'), $head=document.getElementById('head'), $slow=document.getElementById('slow');
 const KEY='oyako-debate-v1';
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&typeof d==='object')return d}catch(e){}return {}}
 const DB=Object.assign({done:{},slow:false,cat:'',last:0},load());
+if(!DB.done||typeof DB.done!=='object'||Array.isArray(DB.done))DB.done={};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
 const CATS=[...new Set(TOPICS.map(t=>t.cat))];
 const READY=TOPICS.filter(t=>t.ready).map(t=>t.n);
@@ -78,12 +86,14 @@ const READY=TOPICS.filter(t=>t.ready).map(t=>t.n);
 const player=new Audio(); let curBtn=null;
 function stopAudio(){player.pause(); if(curBtn){curBtn.classList.remove('on'); if(curBtn.tagName==='BUTTON')curBtn.textContent='▶'} curBtn=null}
 player.onended=stopAudio; player.onerror=()=>{const b=curBtn; stopAudio(); if(b){b.classList.add('err'); setTimeout(()=>b.classList.remove('err'),1500)}};
+// 画面ロックや 電話などで 外から 止められたら、ボタンも ▶ に もどす
+player.onpause=()=>{if(curBtn&&player.paused&&!player.ended)stopAudio()};
 function play(id,btn){
   if(curBtn===btn){stopAudio(); return}
   stopAudio();
   curBtn=btn; btn.classList.add('on'); if(btn.tagName==='BUTTON')btn.textContent='■';
   player.src='audio/'+id+'.mp3'; player.playbackRate=DB.slow?0.75:1;
-  const p=player.play(); if(p&&p.catch)p.catch(()=>{if(curBtn===btn)player.onerror()});
+  const p=player.play(); if(p&&p.catch)p.catch(e=>{if(curBtn===btn&&e.name!=='AbortError')player.onerror()});
 }
 function paintSlow(){$slow.classList.toggle('on',!!DB.slow); $slow.setAttribute('aria-pressed',DB.slow?'true':'false')}
 $slow.onclick=()=>{DB.slow=!DB.slow; save(); paintSlow(); player.playbackRate=DB.slow?0.75:1};
@@ -101,12 +111,15 @@ function devil(d){
   <div class="hint">親がわざとおかしなことを言います。「I don't think so, because …」で言い返せたら大成功！</div>
   <button class="show" data-w="言い返しの例">言い返しの例を見る</button><div class="ex">${d.x.map(x=>say(x,true)).join('')}</div></div>`;
 }
+// しぼりこんで いる ときは、その 種類の 中で すすむ
+const inCat=()=>DB.cat?READY.filter(n=>TOPICS.find(t=>t.n===n).cat===DB.cat):READY;
+let came=false, leaving=false;   // came：お題から もどった とき（さっきの 場所へ 動く）。開きなおした ときは いちばん 上から
 function home(){
-  stopAudio();
+  stopAudio(); leaving=false;
   $back.hidden=true; $top.hidden=false; $head.textContent='おやこ ディベート'; document.title='おやこ ディベート';
-  const nDone=READY.filter(n=>DB.done[n]).length, next=READY.find(n=>!DB.done[n]);
+  const list=inCat(), nDone=list.filter(n=>DB.done[n]).length, next=list.find(n=>!DB.done[n]);
   let h='<div class="intro">親が英語で問いかけ、子どもが「I think … because …」で答えます。😈 の役では親がわざとおかしなことを言うので、「I don&#39;t think so, because …」で言い返します。勝ち負けはありません。<br>自分の考えと理由、反対の考えを 1 つ言えたら大成功！</div>';
-  h+=`<div class="prog"><span>✅ できた <b>${nDone}</b> / ${READY.length}</span>${next?`<button class="next" data-n="${next}">▶ つぎの お題（${next}）</button>`:'<span>ぜんぶ できたね！ 🎉</span>'}</div>`;
+  h+=`<div class="prog"><span>✅ できた <b>${nDone}</b> / ${list.length}</span>${next?`<button class="next" data-n="${next}">▶ つぎの お題（${next}）</button>`:'<span>ぜんぶ できたね！ 🎉</span>'}</div>`;
   h+='<div class="chips">'+[['','ぜんぶ']].concat(CATS.map(c=>[c,c])).map(([v,l])=>`<button class="chip${DB.cat===v?' on':''}" data-cat="${esc(v)}">${esc(l)}</button>`).join('')+'</div>';
   h+='<div class="list">';
   for(const t of TOPICS){
@@ -115,14 +128,16 @@ function home(){
   }
   $main.innerHTML=h+'</div>';
   const el=DB.last&&document.getElementById('t'+DB.last);
-  if(el){el.classList.add('last'); el.scrollIntoView({block:'center'})} else scrollTo(0,0);
+  if(el)el.classList.add('last');
+  if(el&&came)el.scrollIntoView({block:'center'}); else scrollTo(0,0);
+  came=false;
 }
 function topic(n){
   const d=DIALOGS[n]; if(!d) return home();
   stopAudio();
-  DB.last=n; save();
+  DB.last=n; save(); came=true; leaving=false;
   $back.hidden=false; $top.hidden=true; $head.textContent='お題 '+n; document.title='お題 '+n+'｜おやこ ディベート';
-  const i=READY.indexOf(n), prev=READY[i-1], next=READY[i+1];
+  const list=inCat().includes(n)?inCat():READY, i=list.indexOf(n), prev=list[i-1], next=list[i+1];
   let h=`<div class="title">${rb(d.ja)}</div><div class="title-en">${words(d.en)}</div><div class="intro">${esc(d.intro)}</div>`;
   for(const r of d.rounds){
     h+=`<div class="round"><span class="no">${r.no} 往復目　${rb(r.label)}</span>${say(r.p,false)}
@@ -136,9 +151,10 @@ function topic(n){
 }
 /* ---- 画面の切り替え: 端末の「もどる」でも一覧に戻れるように、履歴に 1 つ積む ---- */
 function route(){const m=location.hash.match(/^#(\d+)$/); if(m&&DIALOGS[m[1]]) topic(+m[1]); else home()}
-function open(n,replace){if(replace||/^#\d+$/.test(location.hash))history.replaceState({t:1},'','#'+n); else history.pushState({t:1},'','#'+n); topic(n)}
+function open(n,replace){if(replace||/^#\d+$/.test(location.hash))history.replaceState(history.state,'','#'+n); else history.pushState({t:1},'','#'+n); topic(n)}
 addEventListener('popstate',route);
-$back.onclick=()=>{if(history.state&&history.state.t&&history.length>1){history.back()}else{history.replaceState(null,'',location.pathname+location.search); home()}};
+$back.onclick=()=>{if(leaving)return; leaving=true; if(history.state&&history.state.t&&history.length>1){history.back()}else{history.replaceState(null,'',location.pathname+location.search); home()}};
+let doneAt=-1e4;
 $main.addEventListener('click',e=>{
   const w=e.target.closest('.w'); if(w){play('w_'+w.dataset.word,w); return}
   const b=e.target.closest('button'); if(!b) return;
@@ -146,8 +162,8 @@ $main.addEventListener('click',e=>{
   else if(b.dataset.go) open(+b.dataset.go,true);
   else if(b.dataset.n){ if(!b.classList.contains('off')) open(+b.dataset.n) }
   else if(b.dataset.cat!==undefined){DB.cat=b.dataset.cat; DB.last=0; save(); home()}
-  else if(b.id==='done'){const n=DB.last; if(DB.done[n])delete DB.done[n]; else DB.done[n]=Date.now(); save(); b.classList.toggle('on',!!DB.done[n]); b.textContent=DB.done[n]?'✅ できた！（もういちど おすと けす）':'できた！ ✅ を つける'}
-  else if(b.classList.contains('show')){const ex=b.nextElementSibling; ex.classList.toggle('open'); b.textContent=b.dataset.w+(ex.classList.contains('open')?'をかくす':'を見る')}
+  else if(b.id==='done'){if(performance.now()-doneAt<500){e.stopPropagation(); return} doneAt=performance.now(); const n=DB.last; if(DB.done[n])delete DB.done[n]; else DB.done[n]=Date.now(); save(); b.classList.toggle('on',!!DB.done[n]); b.textContent=DB.done[n]?'✅ できた！（もういちど おすと けす）':'できた！ ✅ を つける'}
+  else if(b.classList.contains('show')){const ex=b.nextElementSibling; ex.classList.toggle('open'); if(curBtn&&ex.contains(curBtn)&&!ex.classList.contains('open'))stopAudio(); b.textContent=b.dataset.w+(ex.classList.contains('open')?'をかくす':'を見る')}
 });
 if(!CATS.includes(DB.cat))DB.cat='';
 paintSlow(); route();

@@ -104,12 +104,21 @@ th{color:var(--sub);font-weight:400;white-space:nowrap}
 .hold{position:relative;overflow:hidden}
 .hold i{position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--main)}
 .hold.on i{width:100%;transition:width .8s linear}
-@media (max-width:600px){html,body{font-size:17px}.prompt .txt{font-size:34px}.ch{font-size:20px}.go{font-size:30px;padding:26px 34px}.day{width:42px;height:42px}.pl .w{font-size:30px}.tile{font-size:28px;min-width:46px}}
+@media (max-width:600px){html,body{font-size:17px}.prompt .txt{font-size:34px}.ch{font-size:20px}.go{font-size:30px;padding:26px 34px}.day{width:42px;height:42px}.pl .w{font-size:30px}.tile{font-size:28px;min-width:46px}.week{gap:6px}.top{gap:6px}.phases{gap:4px}.ph{flex:1 1 auto;font-size:15px;white-space:nowrap}#quit{padding:8px 13px}}
+@media (max-width:374px){#app{padding-left:12px;padding-right:12px}.day{width:36px;height:36px}.day.done{font-size:22px}}
+/* スマホの 横向き：絵や 文字を 横に 4 つ ならべる */
+@media (max-height:480px) and (orientation:landscape){#app{padding:6px 14px 8px}.top{min-height:36px}.ph{padding:4px}.chip{padding:4px 14px}.bar{margin:4px 0 6px}#app.fit .stage{gap:6px}#app.fit .prompt{min-height:0;padding:5px;flex-wrap:nowrap}#app.fit .prompt .txt{font-size:28px}#app.fit .prompt .ja{width:auto;font-size:18px}#app.fit .spk{width:44px;height:44px;font-size:22px}#app.fit .grid{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr;gap:10px}#app.fit .ch.letter{font-size:52px}#app.fit .foot{min-height:42px}#app.fit .btn{padding:7px 22px;font-size:19px}}
+.story .spk{float:right;position:sticky;top:0;margin:0 0 6px 10px}
 </style>
 </head>
 <body>
 <div id="app"></div>
-<script src="data.js?v=20261212"></script>
+<script>/* 2 度押しよけ：押した あとに 画面が 変わって、同じ 場所に べつの ボタンが 出たとき、つづけて 押した 分（0.45 秒より 早い。アプリの そとへ 出る リンクは 0.7 秒）は 受けつけない。もとの ボタンが そのまま ある ときや、はなれた 場所は 今までどおり すぐ 効く */
+(function(){let L=null;const S='a,button,.ch,.tile,summary',at=(x,y)=>{const e=document.elementFromPoint(x,y);return e?e.closest(S):null};
+addEventListener('click',function(e){if(!e.detail)return;const t=performance.now(),x=e.clientX,y=e.clientY,b=e.target.closest?e.target.closest(S):null;
+if(L&&t-L.t<(b&&b.tagName==="A"?700:450)&&Math.abs(x-L.x)<30&&Math.abs(y-L.y)<30&&b!==L.b&&at(L.x,L.y)!==L.b){L.t=t;if(b){e.preventDefault();e.stopImmediatePropagation()}return}
+L={t,x,y,b}},true)})();</script>
+<script src="data.js?v=20261231"></script>
 <script>
 "use strict";
 /* ---------- 小さな道具 ---------- */
@@ -151,12 +160,12 @@ function getLog(uid){return new Promise(res=>{if(!db)return res(memLog.filter(r=
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 
 /* ---------- 音 ---------- */
-const player=new Audio();let queue=[],actx=null;
+const player=new Audio();let queue=[],actx=null,turn=0;   // turn：playList の たびに 1 つ ふえる。前の 順番の 合図で、新しい 順番を 進めない
 player.addEventListener('ended',nextAudio);
 player.addEventListener('error',()=>{const q=player._cur;if(q&&q.text)speak(q.text,q.slow);else nextAudio()});
-function speak(text,slow){try{const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=slow?0.6:0.9;u.onend=nextAudio;u.onerror=nextAudio;speechSynthesis.speak(u)}catch(e){nextAudio()}}
+function speak(text,slow){try{const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=slow?0.6:0.9;const t0=turn;u.onend=u.onerror=()=>{if(t0===turn)nextAudio()};speechSynthesis.speak(u)}catch(e){nextAudio()}}
 function nextAudio(){const q=queue.shift();player._cur=q;if(!q)return;player.src=q.src;const p=player.play();if(p&&p.catch)p.catch(()=>{})}
-function playList(list){try{speechSynthesis.cancel()}catch(e){}queue=list.slice();player.pause();nextAudio()}
+function playList(list){turn++;try{speechSynthesis.cancel()}catch(e){}queue=list.slice();player.pause();nextAudio()}
 const aEn=(key,text,slow)=>({src:'audio/'+key+((slow||S.slow)?'_s':'')+'.mp3',text,slow:slow||S.slow});
 function unlockAudio(){if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
   if(actx&&actx.state==='suspended')actx.resume();}
@@ -165,7 +174,9 @@ function beep(ok){if(!actx)return;const t=actx.currentTime;(ok?[660,990]:[300,22
   o.connect(g);g.connect(actx.destination);o.start(t+i*.12);o.stop(t+i*.12+.25)})}
 
 /* ---------- レッスンを 1 問ずつの列にする ---------- */
+const MAGIRE=[['sea','beach'],['rock','wall'],['purple','square']];   // 絵が 似ていて まよう 組は、いっしょに 出さない
 function pickOthers(pool,it,n,maxLi){
+  const mg=MAGIRE.find(p=>p.includes(it.en));if(mg)pool=pool.filter(x=>x.en===it.en||!mg.includes(x.en));
   let c=pool.filter(x=>x.en!==it.en&&x.ja!==it.ja&&(maxLi==null||x.li<=maxLi));
   if(c.length<n)c=pool.filter(x=>x.en!==it.en&&x.ja!==it.ja);
   return shuffle(c).slice(0,n)}
@@ -223,6 +234,7 @@ function srsUpdate(u,key,ok){const r=u.srs[key]||{b:0,due:today()};
 
 /* ---------- 画面: だれが つかう？ ---------- */
 function newUser(name){const u={id:'u'+Date.now().toString(36),name,lv:1,pos:{},srs:{},days:{},sess:null};S.users.push(u);S.cur=u.id;save();return u}
+function canAdd(name){const m=S.users.some(x=>x.name===name)?'おなじ なまえの 人が います。':S.users.length>=3?'つかう人は 3人までです。':'';if(m)alert(m);return !m}
 function whoSheet(first){
   const el=document.createElement('div');el.className='sheet';
   el.innerHTML='<div><div class="ins">だれが つかう？</div><div class="grid one" id="ul"></div>'+
@@ -232,7 +244,7 @@ function whoSheet(first){
   const ul=el.querySelector('#ul');
   S.users.forEach(u=>{const b=document.createElement('button');b.className='ch'+(u.id===S.cur?' right':'');b.textContent=u.name;
     b.onclick=()=>{S.cur=u.id;save();el.remove();home()};ul.appendChild(b)});
-  el.querySelector('#na').onclick=()=>{const v=el.querySelector('#nn').value.trim();if(!v)return;newUser(v);el.remove();home()};
+  el.querySelector('#na').onclick=()=>{const v=el.querySelector('#nn').value.trim();if(!v||!canAdd(v))return;newUser(v);el.remove();home()};
   const cl=el.querySelector('#cl');if(cl)cl.onclick=()=>el.remove()}
 
 /* ---------- 画面: ホーム ---------- */
@@ -280,7 +292,7 @@ function startLesson(){
 function keepTime(){if(R){const n=Date.now();R.ms+=Math.min(n-R.t1,120000);R.t1=n}}
 function header(st){
   let h='<div class="top"><div class="phases">';
-  SK.forEach((n,i)=>{const ss=R.steps.filter(s=>s.ph===i),fin=ss.length?ss.every(s=>s.dn):i<st.ph;
+  SK.forEach((n,i)=>{const ss=R.steps.filter(s=>s.ph===i),fin=ss.length>0&&ss.every(s=>s.dn);
     h+='<button class="ph'+(i===st.ph?' on':(fin?' past':''))+'" data-p="'+i+'"'+(ss.length?'':' disabled')+'>'+n+'</button>'});
   h+='</div><button class="chip" id="quit">✕</button></div><div class="bar"><i style="width:'+(100*R.steps.filter(s=>s.dn).length/R.steps.length)+'%"></i></div>';
   return h}
@@ -294,12 +306,13 @@ function jump(p){if(!R||!R.steps[R.i]||R.steps[R.i].ph===p)return;
   let j=R.steps.findIndex(s=>s.ph===p&&!s.dn);R.rep=0;
   if(j<0){j=R.steps.findIndex(s=>s.ph===p);if(j<0)return;R.rep=1}
   playList([]);R.i=j;show()}
+const wait=()=>app.querySelectorAll('.foot,#g,#bank').forEach(e=>{e.style.pointerEvents='none';setTimeout(()=>{e.style.pointerEvents=''},400)});   // 出た すぐ あとの 0.4 秒は 押せない
 function show(){
-  keepTime();U().sT=Date.now();save();app.className='';
+  playList([]);keepTime();U().sT=Date.now();save();app.className='';
   if(R.i>=R.steps.length)return finish();
   const st=R.steps[R.i];
   ({pick:showPick,paper:showPaper,dict:showDict,tiles:showTiles,free:showFree})[st.ty](st);
-  const ft=app.querySelector('.foot');if(ft){ft.style.pointerEvents='none';setTimeout(()=>{ft.style.pointerEvents=''},400)}}
+  wait()}
 function advance(){const st=R.steps[R.i],nx=R.steps[R.i+1];st.dn=1;
   if(R.rep&&nx&&nx.ph===st.ph)R.i++;else{R.rep=0;R.i=nextStep()}
   show()}
@@ -315,7 +328,7 @@ function insAudio(st){if(st.ins)R.lastIns=st.ins;return []}  // 日本語の声�
 function showPick(st){
   const pic=st.ch[0].img!=null,q=st.mode==='q';
   let h=header(st)+'<div class="stage">';
-  if(q)h+='<div class="story en'+(st.story.s.join(' ').length>330?' lg':'')+'">'+st.story.s.map(esc).join(' ')+' <button class="spk sm" id="sp">🔊</button></div><div class="q">'+esc(st.show)+'</div>';
+  if(q)h+='<div class="story en'+(st.story.s.join(' ').length>330?' lg':'')+'"><button class="spk sm" id="sp">🔊</button>'+st.story.s.map(esc).join(' ')+'</div><div class="q">'+esc(st.show)+'</div>';
   else{h+='<div class="prompt">';
     if(st.mode==='a')h+='<button class="spk" id="sp">🔊</button><button class="spk sm" id="sl">🐢</button>';
     else h+='<div class="txt en'+(st.show.length>14?' long':'')+'">'+esc(st.show)+'</div>';
@@ -339,12 +352,15 @@ function showPick(st){
     const ft=document.getElementById('ft');
     if(!q){const rv=document.getElementById('rv');
       if(st.mode==='a'||!ok)rv.outerHTML='<div class="ja"><span class="en" style="font-weight:700;color:var(--ink)">'+esc(st.letter?st.en[0]+' '+st.en[1]:st.en)+'</span>'+(st.ja?'　'+esc(st.ja):'')+'</div>'}
-    if(ok){ft.innerHTML='';if(st.mode!=='a'&&!q)say(false);const r0=R,i0=R.i;setTimeout(()=>{if(R===r0&&R.i===i0&&document.getElementById('quit'))advance()},st.mode==='a'?900:1500)}
+    if(ok){ft.innerHTML='';if(st.mode!=='a'&&!q)say(false);const r0=R,i0=R.i,t0=Date.now(),yo=st.mode!=='a'&&!q;
+      const go=()=>{if(R!==r0||R.i!==i0||!document.getElementById('quit'))return;
+        if(yo&&Date.now()-t0<5000&&(!(player.paused||player.ended)||speechSynthesis.speaking))return setTimeout(go,100);   // 読む 声が おわってから つぎへ
+        advance()};setTimeout(go,st.mode==='a'?900:1500)}
     else{if(!st.retry&&!q){const cp=JSON.parse(JSON.stringify(st));cp.retry=1;delete cp.dn;cp.ch=shuffle(cp.ch);
         let at=Math.min(R.i+4,R.steps.length);while(at<R.steps.length&&at>R.i+1&&R.steps[at-1].ph!==st.ph)at--;
         if(R.steps[at-1].ph===st.ph)R.steps.splice(at,0,cp)}
       if(!q)say(true);
-      ft.innerHTML='<button class="btn" id="nx">つぎへ</button>';document.getElementById('nx').onclick=advance}};
+      ft.innerHTML='<button class="btn" id="nx">つぎへ</button>';document.getElementById('nx').onclick=advance;wait()}};
   document.querySelectorAll('#g .ch').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
   document.getElementById('dk').onclick=()=>answer(-1)}
 
@@ -393,7 +409,7 @@ function showTiles(st){
     const ft=document.getElementById('ft');
     if(ok){ft.innerHTML='';const r0=R,i0=R.i;setTimeout(()=>{if(R===r0&&R.i===i0&&document.getElementById('quit'))advance()},1000)}
     else{bank.innerHTML='<div class="reveal"><div class="small">ただしくは</div><div class="e en">'+esc(st.en)+'</div></div>';say(true);
-      ft.innerHTML='<button class="btn" id="nx">つぎへ</button>';document.getElementById('nx').onclick=advance}}}
+      ft.innerHTML='<button class="btn" id="nx">つぎへ</button>';document.getElementById('nx').onclick=advance;wait()}}}
 
 function showFree(st){
   app.innerHTML=header(st)+'<div class="stage"><div class="ins">✏️ じぶんの ぶんを ノートに かこう</div>'+
@@ -429,6 +445,7 @@ async function parent(tab){
   document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>parent(b.dataset.t));
   const pv=document.getElementById('pv');
   const DD=krDays(u),log=(tab==='guide'||tab==='set')?[]:(await getLog(u.id)).sort((a,b)=>b.t-a.t);
+  if(!pv.isConnected)return;   // 読んで いる 間に、べつの タブへ うつった
   if(tab==='guide'){
     const L=LV[u.lv],pos=u.pos[u.lv]||0;let g='';
     [pos,pos+1,pos+2].forEach((i,n)=>{const les=L.lessons[i];if(!les)return;
@@ -442,8 +459,8 @@ async function parent(tab){
     const days={};log.forEach(r=>{const k=dstr(new Date(r.t));(days[k]=days[k]||[]).push(r)});
     let g='<div class="row" style="margin-bottom:10px"><button class="pbtn" id="csv">きろくを かきだす（CSV）</button><span class="small">'+log.length+' 行</span></div>';
     Object.keys(days).sort().reverse().slice(0,60).forEach(k=>{const rs=days[k],d=DD[k]||{};
-      const ng=rs.filter(r=>!r.ok);
-      g+='<div class="box"><h3>'+k+'　'+(d.ls?esc(d.ls.join(', ')):'（とちゅう）')+'</h3><div class="small">'+(d.ms?Math.max(1,Math.round(d.ms/60000))+' 分　':'')+'⭕ '+rs.filter(r=>r.ok).length+'　✕ '+ng.length+'</div>';
+      const ng=rs.filter(r=>!r.ok),ls=(d.ls||[]).concat([...new Set(rs.map(r=>r.l).filter(l=>/^(英検|ICU)/.test(l)))]);
+      g+='<div class="box"><h3>'+k+'　'+(ls.length?esc(ls.join(', ')):'（とちゅう）')+'</h3><div class="small">'+(d.ms?Math.max(1,Math.round(d.ms/60000))+' 分　':'')+'⭕ '+rs.filter(r=>r.ok&&r.a!=='かいた').length+'　✕ '+ng.length+'</div>';
       if(ng.length){g+='<div class="tw"><table><tr><th>じかん</th><th>ぎのう</th><th>もんだい</th><th>子どもの こたえ</th><th>しゅるい</th></tr>';
         ng.slice().reverse().forEach(r=>g+='<tr><td>'+fmtT(r.t).split(' ')[1]+'</td><td>'+esc(r.sk)+'</td><td class="en">'+esc(r.q)+'</td><td class="bad">'+esc(r.a)+'</td><td>'+esc(r.kd)+'</td></tr>');g+='</table></div>'}
       g+='</div>'});
@@ -456,7 +473,7 @@ async function parent(tab){
       ng.slice(0,400).forEach(r=>g+='<tr><td>'+fmtT(r.t)+'</td><td>'+esc(r.l)+'</td><td>'+esc(r.sk)+'</td><td class="en">'+esc(r.q)+'</td><td class="bad">'+esc(r.a)+'</td><td class="en">'+esc(r.c)+'</td><td>'+esc(r.kd)+'</td></tr>');g+='</table></div>'}
     pv.innerHTML=g}
   if(tab==='hist'){
-    const by={};log.forEach(r=>{if(r.a==='かいた')return;const e=by[r.q]=by[r.q]||{n:0,ng:0,rs:[]};e.n++;if(!r.ok)e.ng++;e.rs.push(r)});
+    const by={};log.forEach(r=>{if(r.a==='かいた')return;const k=String(r.q).replace(/^([A-Z]) ([a-z])$/,'$1$2'),e=by[k]=by[k]||{n:0,ng:0,rs:[]};e.n++;if(!r.ok)e.ng++;e.rs.push(r)});
     const keys=Object.keys(by).sort((a,b)=>by[b].ng-by[a].ng||by[b].n-by[a].n).slice(0,300);
     let g='<div class="small" style="margin-bottom:8px">まちがいの 多い じゅん。おすと 1 回ごとの きろくが 出ます。</div>';
     keys.forEach(k=>{const e=by[k];g+='<details class="box"><summary><span class="en" style="font-weight:700">'+esc(k)+'</span>　'+e.n+' 回'+(e.ng?'　<span class="bad">✕ '+e.ng+'</span>':'　<span class="good">ぜんぶ ⭕</span>')+
@@ -470,22 +487,28 @@ async function parent(tab){
       '<div class="small">つぎに やる レッスンを えらべます。</div></div>'+
       '<div class="box"><h3>こえの はやさ</h3><div class="row"><button class="pbtn'+(S.slow?' l':'')+'" id="s0">ふつう</button><button class="pbtn'+(S.slow?'':' l')+'" id="s1">ゆっくり</button></div></div>'+
       '<div class="box"><h3>つかう人</h3><div class="row">'+S.users.map(x=>'<button class="pbtn'+(x.id===u.id?'':' l')+'" data-u="'+x.id+'">'+esc(x.name)+'</button>').join('')+'</div>'+
-      '<div class="row" style="margin-top:8px"><input id="nn" placeholder="なまえ" maxlength="12"><button class="pbtn" id="na">ついか</button></div></div>'+
+      '<div class="row" style="margin-top:8px"><input id="nn" placeholder="なまえ" maxlength="12"><button class="pbtn" id="na">ついか</button>'+(S.users.length>1?'<button class="pbtn l" id="ud">いまの 人（'+esc(u.name)+'）を けす</button>':'')+'</div></div>'+
       '<div class="box"><h3>PC と iPhone を そろえる</h3><div class="small" id="krSt">'+(window.KR?esc(KR.status('oyako').t):'')+'</div><div class="row" style="margin-top:8px"><a class="pbtn" href="../kiroku/" style="text-decoration:none">つなぐ・ようすを 見る</a></div><div class="small">つかう人の なまえを、PC と iPhone で 同じに して ください。</div></div>'+
       '<div class="box"><h3>きろくの ほぞん</h3><div class="row"><button class="pbtn" id="csv">きろくを かきだす（CSV・ぜんいん）</button><button class="pbtn l" id="bkp">バックアップを かきだす</button>'+
       '<label class="pbtn l">バックアップを よみこむ<input type="file" id="imp" accept=".json" style="display:none"></label></div>'+
       '<div class="small">きろくは この タブレットの 中に あります。月に 1 回ほど かきだして おくと あんしんです。</div></div>';
     pv.innerHTML=g;
-    document.getElementById('lv').onchange=e=>{u.lv=+e.target.value;u.sess=null;u.e=u.sT=Date.now();save();parent('set')};
-    document.getElementById('ps').onchange=e=>{u.pos[u.lv]=+e.target.value;u.sess=null;u.e=u.sT=Date.now();save();parent('set')};
+    const tochu=()=>!(u.sess&&u.sess.i<u.sess.steps.length)||confirm('とちゅうの レッスン（つづき）は きえます。かえますか？');
+    document.getElementById('lv').onchange=e=>{if(!tochu())return parent('set');u.lv=+e.target.value;u.sess=null;u.e=u.sT=Date.now();save();parent('set')};
+    document.getElementById('ps').onchange=e=>{if(!tochu())return parent('set');u.pos[u.lv]=+e.target.value;u.sess=null;u.e=u.sT=Date.now();save();parent('set')};
     document.getElementById('s0').onclick=()=>{S.slow=false;save();parent('set')};
     document.getElementById('s1').onclick=()=>{S.slow=true;save();parent('set')};
     pv.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.u;save();parent('set')});
-    document.getElementById('na').onclick=()=>{const v=document.getElementById('nn').value.trim();if(v){newUser(v);parent('set')}};
+    document.getElementById('na').onclick=()=>{const v=document.getElementById('nn').value.trim();if(v&&canAdd(v)){newUser(v);parent('set')}};
+    const ud=document.getElementById('ud');if(ud)ud.onclick=async()=>{   // まちがえて 足した 人だけ けせる。記録の ある 人は けさない
+      if((await getLog(u.id)).length||Object.keys(krDays(u)).length||Object.keys(u.srs).length||Object.values(u.pos).some(Boolean)){alert(u.name+' さんには きろくが あるので、けせません。');return}
+      if(!confirm(u.name+' さんを けしますか？（きろくは まだ ありません）'))return;
+      S.users=S.users.filter(x=>x!==u);S.cur=S.users[0].id;save();parent('set')};
     document.getElementById('csv').onclick=()=>exportCsv(true);
     document.getElementById('bkp').onclick=async()=>download('oyako-eigo-backup-'+today()+'.json',JSON.stringify({state:S,log:await getLog()}),'application/json');
     document.getElementById('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const fr=new FileReader();
-      fr.onload=()=>{try{const o=JSON.parse(fr.result);if(!o.state||!o.state.users)throw 0;
+      fr.onload=()=>{try{const o=JSON.parse(fr.result);const ob=x=>x&&typeof x==='object'&&!Array.isArray(x);
+          if(!ob(o.state)||!Array.isArray(o.state.users)||!o.state.users.every(u=>ob(u)&&u.id&&typeof u.name==='string'&&LV[u.lv]&&ob(u.pos)&&ob(u.srs)&&ob(u.days)&&(!u.sess||Array.isArray(u.sess.steps)))||o.log&&!Array.isArray(o.log))throw 0;
           if(!confirm('いまの きろくを バックアップの 中身で おきかえます。よろしいですか？'))return;
           S=o.state;save();const done=()=>{alert('よみこみました。');home()};
           if(db){const tx=db.transaction('log','readwrite'),st=tx.objectStore('log');st.clear();(o.log||[]).forEach(r=>{delete r.id;st.add(r)});tx.oncomplete=done}else{memLog=o.log||[];done()}
@@ -508,7 +531,7 @@ document.addEventListener('visibilitychange',()=>{if(stale&&!document.hidden)loc
 </script>
 <script src="../kiroku/kiroku.js?v=20261230d"></script>
 <script src="tsuzuki.js?v=20261229"></script>
-<script src="keys.js?v=20261229"></script>
+<script src="keys.js?v=20261231"></script>
 <script>/* ホーム画面の アイコンから 開いた ときは、トップを home.html の わくの 中で 開く（× の ある 小さな ブラウザを 出さない） */
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href="../"]');if(a&&window.top===window&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches)){e.preventDefault();location.href="home.html";}});</script>
 </body>

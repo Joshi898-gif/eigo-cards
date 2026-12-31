@@ -38,6 +38,7 @@ h1{font-size:26px;margin:6px 0 2px;text-align:center}
 .cats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 14px}
 .chip{border:2px solid #d9d2c3;background:#fff;border-radius:99px;padding:8px 14px;font-size:16px;font-weight:800;color:#1d3f72}
 .chip small{font-size:13px;color:#888;font-weight:700;margin-left:4px}
+@media (max-width:620px){h1{font-size:23px;margin:2px 0 0}.sub{font-size:13px;margin:0 0 6px}.bar{margin:6px 0 8px}.prg{padding:8px 12px;margin-bottom:8px}.prg .big{margin-bottom:4px}.prg .big b{font-size:23px}.leg{font-size:13px;margin-top:4px}.sec{margin-top:10px}.cats{margin-bottom:6px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding-bottom:2px}.chip{flex:none}}   /* スマホは よこに 動かす 1 だん */
 .chip.on{background:#ffcd4f;border-color:#d9a300;color:#4a3500}.chip.on small{color:#6b5200}
 .sec{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:21px;font-weight:900;color:#1d3f72;margin:20px 4px 8px}
 .sec small{font-size:14px;color:#777;font-weight:700}
@@ -45,6 +46,15 @@ h1{font-size:26px;margin:6px 0 2px;text-align:center}
 .comic{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 @media (max-width:620px){.comic{grid-template-columns:1fr}}
 .quiz .comic{grid-template-columns:repeat(2,1fr);gap:8px;max-width:600px;margin:0 auto}
+/* クイズ：えらぶ ボタンと「つぎへ」を いつも 画面に 出す（たて：下に くっつく、よこ：右に ならべる） */
+.quiz .qa{position:sticky;bottom:0;z-index:3;background:#fff8ec;padding:4px 0 8px;margin-top:6px}
+.qa .q{margin:2px 0 4px;line-height:1.7}.qa .choices{margin:0 auto;gap:8px}.qa .ch{padding:10px}
+.qa .ans{display:none;align-items:center;justify-content:center;gap:16px;margin-bottom:6px}.qa .ans .result,.qa .ans .bar{margin:0}.qa .ans .btn{padding:8px 18px}
+.qa.done .q{display:none}.qa.done .ans{display:flex}.qa .ans .result{font-size:22px}
+@media (max-width:620px) and (orientation:portrait){.quiz .comic{grid-template-columns:1fr;max-width:420px}.quiz .cap{font-size:17px}.qa .q{font-size:16px}.qa .ch{padding:7px;font-size:19px}.qa .choices{gap:6px}}
+@media (orientation:landscape) and (min-width:560px){.quiz{display:grid;grid-template-columns:minmax(0,600px) minmax(200px,340px);gap:16px;justify-content:center;align-items:start}.quiz .comic{margin:0;width:100%}.quiz .qa{bottom:auto;top:8px;margin:0}}
+@media (orientation:landscape) and (max-height:480px){.qa .q{font-size:16px}.qa .ch{padding:7px;font-size:18px}.qa .choices{gap:6px}}
+#ng{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#333;color:#fff;border-radius:99px;padding:8px 18px;font-size:16px;z-index:9}
 .bub .t{display:block}
 .koma{background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);overflow:hidden;transition:box-shadow .2s}
 .koma.playing{box-shadow:0 0 0 4px #ffcd4f,0 2px 8px rgba(0,0,0,.1)}
@@ -58,7 +68,7 @@ h1{font-size:26px;margin:6px 0 2px;text-align:center}
 .bub .w{border-radius:6px;padding:0 .08em;margin:0 .06em}
 .bub .w:active,.bub .w.on{background:#cfe8ff}
 .bub .k{background:linear-gradient(transparent 55%,#ffe066 55%)}
-.bub .snd{position:absolute;right:2cqw;bottom:1cqw;font-size:4cqw;opacity:.55}
+.bub .snd{position:absolute;right:4cqw;bottom:-2.9cqw;font-size:3.4cqw;line-height:1.5;padding:0 1.2cqw;background:#fff;border:2px solid #3a3a3a;border-radius:99px}   /* 字に かからない ように、ふちに のせる */
 .bub.on{border-color:#e0a100;box-shadow:0 0 0 2px #ffcd4f}
 .bub.hide{color:#e0a100;letter-spacing:.2em}
 .cap{padding:8px 12px 10px;font-size:18px;line-height:2}
@@ -95,6 +105,11 @@ h1{font-size:26px;margin:6px 0 2px;text-align:center}
 </head>
 <body>
 <div id="app"></div>
+<script>/* 2 度押しよけ：押した あとに 画面が 変わって、同じ 場所に べつの ボタンが 出たとき、つづけて 押した 分（0.45 秒より 早い。アプリの そとへ 出る リンクは 0.7 秒）は 受けつけない。もとの ボタンが そのまま ある ときや、はなれた 場所は 今までどおり すぐ 効く */
+(function(){let L=null;const S='a,button,.bub',at=(x,y)=>{const e=document.elementFromPoint(x,y);return e?e.closest(S):null};
+addEventListener('click',function(e){if(!e.detail)return;const t=performance.now(),x=e.clientX,y=e.clientY,b=e.target.closest?e.target.closest(S):null;
+if(L&&t-L.t<(b&&b.tagName==="A"?700:450)&&Math.abs(x-L.x)<30&&Math.abs(y-L.y)<30&&b!==L.b&&at(L.x,L.y)!==L.b){L.t=t;if(b){e.preventDefault();e.stopImmediatePropagation()}return}
+L={t,x,y,b}},true)})();</script>
 <script src="data.js?v=20261230i"></script>
 <script src="art.js?v=20261230i"></script><script src="draw.js?v=20261226"></script>
 <script>
@@ -103,10 +118,16 @@ const C = window.COMICS;
 const COL = { g: '#ff7aa8', b: '#4a90e2', m: '#5cb85c', d: '#f0a030', s: '#f2b600', o: '#9575cd', f: '#9b7bd4' };
 const DAY = 864e5, INT = [0, 1, 3, 7, 14, 30, 60]; // 日
 const STORE = 'hyogen-memory-v1';
+const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 let rec = {};
-try { rec = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { rec = {}; }
+try { rec = JSON.parse(get(STORE)) || {}; } catch (e) { rec = {}; }
+// こわれた 記録は 使わない（画面が 止まらない ように）
+if (typeof rec !== 'object' || Array.isArray(rec)) rec = {};
+for (const k in rec) { const r = rec[k]; if (!r || typeof r !== 'object' || Array.isArray(r)) { delete rec[k]; continue; }
+  if (!(Number.isInteger(r.box) && r.box >= 0)) r.box = 0; if (!Number.isFinite(r.due)) r.due = 0; if (!Array.isArray(r.log)) r.log = []; }
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(rec)); } catch (e) {} };
-let slow = localStorage.getItem(STORE + '-slow') === '1';
+let slow = get(STORE + '-slow') === '1';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const rb = (s) => esc(s).replace(/\{([^|{}]+)\|([^{}]+)\}/g, '<ruby>$1<rt>$2</rt></ruby>');
@@ -116,9 +137,15 @@ const app = document.getElementById('app');
 // ---------- 音 ----------
 const player = new Audio();
 let curEl = null, onEnd = null, seq = 0;
+let allBtn = null;   // 「ぜんぶ きく」の とちゅうは「■ とめる」
+const allEnd = () => { if (allBtn) allBtn.textContent = '▶ ぜんぶ きく'; allBtn = null; };
 function stopAudio() { player.pause(); if (curEl) curEl.classList.remove('on'); curEl = null; onEnd = null; }
+// 音声の うしろには 0.86 秒より 長い 無音が ある。おわりの 0.7 秒 前で おわりに する
+setInterval(() => { if (curEl && !player.paused && player.duration && player.currentTime > player.duration - 0.7) { const f = onEnd; stopAudio(); if (f) f(); } }, 100);
 player.onended = () => { const f = onEnd; if (curEl) curEl.classList.remove('on'); curEl = null; onEnd = null; if (f) f(); };
-player.onerror = () => { const f = onEnd; stopAudio(); if (f) f(); };
+let ngT = 0;
+function noSound() { let e = document.getElementById('ng'); if (!e) { e = document.createElement('div'); e.id = 'ng'; e.textContent = '🔇 音が 出せません'; document.body.append(e); } clearTimeout(ngT); ngT = setTimeout(() => e.remove(), 2500); }
+player.onerror = () => { const f = onEnd; stopAudio(); noSound(); if (f) f(); };
 function play(name, el, then) {
   stopAudio();
   player.src = 'audio/' + encodeURIComponent(name) + '.mp3';
@@ -128,11 +155,11 @@ function play(name, el, then) {
   onEnd = then || null;
   const p = player.play(); if (p && p.catch) p.catch(() => {});
 }
-function stopAll() { seq++; stopAudio(); document.querySelectorAll('.koma.playing').forEach((k) => k.classList.remove('playing')); }
+function stopAll() { seq++; stopAudio(); allEnd(); document.querySelectorAll('.koma.playing').forEach((k) => k.classList.remove('playing')); }
 
 // ---------- まんがの 1 コマ ----------
 function enHTML(en, key) {
-  const toks = en.match(/[A-Za-z]+(?:'[A-Za-z]+)?|[^A-Za-z]+/g) || [];
+  const toks = en.match(/[A-Za-z]+(?:'[A-Za-z]+)?|\d+|[^A-Za-z\d]+/g) || [];
   const kw = key ? (key.match(/[A-Za-z]+(?:'[A-Za-z]+)?/g) || []).map((w) => w.toLowerCase()) : [];
   const wi = []; toks.forEach((t, i) => { if (/^[A-Za-z]/.test(t)) wi.push(i); });
   const mark = new Set();
@@ -141,7 +168,7 @@ function enHTML(en, key) {
   }
   return toks.map((t, i) => {
     const k = mark.has(i) ? ' k' : '';
-    if (/^[A-Za-z]/.test(t)) return `<span class="w${k}" data-w="${wkey(t)}">${esc(t)}</span>`;
+    if (/^[A-Za-z\d]/.test(t)) return `<span class="w${k}" data-w="${wkey(t)}">${esc(t)}</span>`;
     return k ? `<span class="k">${esc(t)}</span>` : esc(t);
   }).join('');
 }
@@ -168,21 +195,21 @@ function komaHTML(c, pi, opt) {
   return `<div class="koma" data-p="${pi}"><div class="pic">${svg}${bubs}<div class="num">${pi + 1}</div></div>` +
     `<div class="cap${opt.hideKey && p.say.some((s) => s.key && s.k === opt.hideK) ? ' hint' : ''}">${caps || '&nbsp;'}</div></div>`;
 }
-function bindBubbles(root) {
+function bindBubbles(root, id) {
   root.onclick = (e) => {
     const b = e.target.closest('.bub'); if (!b || b.classList.contains('hide')) return;
-    stopAll();
+    stopAll(); if (id) markSeen(id);
     const w = e.target.closest('.w');
     if (w) play('w_' + w.dataset.w, w); else play(b.dataset.a, b);
   };
 }
 function playAll(root, c) {
-  stopAll(); const my = ++seq;
+  stopAll(); const my = ++seq; allBtn = document.getElementById('pa'); allBtn.textContent = '■ とめる'; markSeen(c.id);
   const komas = [...root.querySelectorAll('.koma')];
   const step = (pi, si) => {
     if (my !== seq) return;
     komas.forEach((k) => k.classList.remove('playing'));
-    if (pi >= c.panels.length) return;
+    if (pi >= c.panels.length) return allEnd();
     const p = c.panels[pi];
     if (si >= p.say.length) return step(pi + 1, 0);
     komas[pi].classList.add('playing');
@@ -216,17 +243,25 @@ function progHTML() {
 // ---------- カテゴリー ----------
 // CATS は [しるし, 名前] の ならび（data.js）。一覧は この 順に 分けて 出す。えらんだ カテゴリーは おぼえて おく
 const CATS = window.CATS || [];
-let cat = localStorage.getItem(STORE + '-cat') || 'all';
+let cat = get(STORE + '-cat') || 'all';
 if (!CATS.some((k) => k[0] === cat)) cat = 'all';
 const inCat = (k) => C.map((c, i) => i).filter((i) => C[i].cat === k);
 // いま 一覧に 出ている 順（「まえ・つぎ」も この 順）
 const order = (only) => (only && only !== 'all' ? inCat(only) : CATS.length ? CATS.flatMap((k) => inCat(k[0])) : C.map((c, i) => i));
 
+let Q = null;   // クイズ
 // ---------- 画面: いちらん ----------
 let curI = -1;   // いま 見ている まんが（-1 は いちらん）
+let homeY = 0, openI = -1, lastI = -1, leaving = false;   // さっきの カードの 所に もどる ため
+// 履歴：いちらんから 出る ときに 1 つ だけ 積む（h）。「← いちらん」は それを 1 つ もどす
+const here = () => location.pathname + location.search;
+history.scrollRestoration = 'manual';
+const go = (id) => { leaving = false; const u = here() + (id ? '#' + id : ''), s = history.state; if (document.getElementById('qz')) { homeY = scrollY; openI = id ? C.findIndex((c) => c.id === id) : -1; history.pushState({ h: 1 }, '', u); } else history.replaceState(s, '', u); };
+function toHome() { if (leaving) return; if (history.state && history.state.h) { leaving = true; history.back(); } else home(); }
 function home(keep) {
-  stopAll(); curI = -1; if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-  const due = dueList().length, seen = C.filter((c) => rec[c.id]).length;
+  stopAll(); leaving = false; const from = lastI; curI = lastI = -1; Q = null; if (location.hash) history.replaceState(history.state, '', here());
+  const mine = (c) => cat === 'all' || c.cat === cat;   // しぼって いる ときは、クイズも その カテゴリーから
+  const due = dueList().filter(mine).length, seen = C.filter((c) => rec[c.id] && mine(c)).length;
   let h = `<div class="top"><a href="../">← ホームスクール</a></div>
   <h1>💬 4-Panel Comics</h1>
   <p class="sub">まんがを よんで、つかえる ことばを おぼえよう</p>
@@ -247,16 +282,20 @@ function home(keep) {
   if (!CATS.length) h += `<div class="grid">${C.map((c, i) => card(i)).join('')}</div>`;
   app.innerHTML = h;
   app.querySelectorAll('.card').forEach((b) => b.onclick = () => show(+b.dataset.i));
-  app.querySelectorAll('.chip').forEach((b) => b.onclick = () => { cat = b.dataset.c; localStorage.setItem(STORE + '-cat', cat); home(true); });
+  app.querySelectorAll('.chip').forEach((b) => b.onclick = () => { cat = b.dataset.c; put(STORE + '-cat', cat); home(true); });
   const q = document.getElementById('qz'); if (q) q.onclick = () => quiz();
-  if (keep !== true) window.scrollTo(0, 0);
+  const on = app.querySelector('.chip.on'), cs = app.querySelector('.cats'); if (on && cs) cs.scrollLeft = on.offsetLeft - cs.offsetLeft - 40;
+  if (keep === true) return;
+  const card0 = from >= 0 && app.querySelector(`.card[data-i="${from}"]`);
+  if (card0 && from !== openI) card0.scrollIntoView({ block: 'center' }); else window.scrollTo(0, card0 ? homeY : 0);
 }
 
 // ---------- 画面: まんが ----------
 function show(i) {
   stopAll();
-  const c = C[i]; markSeen(c.id);
-  curI = i; location.hash = c.id;
+  const c = C[i];
+  setTimeout(() => { if (curI === i && document.getElementById('pa')) markSeen(c.id); }, 3000);   // 3 秒 見るか、音を 聞いたら「よんだ」。通りすぎた だけの 話は 入れない
+  go(c.id); curI = i; lastI = i;
   // 「まえ・つぎ」は 一覧に 出ている 順。えらんだ カテゴリーに ない 話を 開いた ときは ぜんぶの 順
   let od = order(cat); if (!od.includes(i)) od = order('all');
   const at = od.indexOf(i), pv = od[at - 1], nx = od[at + 1];
@@ -273,10 +312,10 @@ function show(i) {
   <p class="sub">ふきだしを おすと きこえるよ。たんごを おすと その ことばだけ きこえるよ。</p>`;
   app.innerHTML = h;
   const comic = app.querySelector('.comic');
-  bindBubbles(comic);
-  document.getElementById('bk').onclick = () => home();
-  document.getElementById('pa').onclick = () => playAll(comic, c);
-  document.getElementById('sl').onclick = (e) => { slow = !slow; localStorage.setItem(STORE + '-slow', slow ? '1' : '0'); e.currentTarget.classList.toggle('on', slow); player.playbackRate = slow ? 0.75 : 1; };
+  bindBubbles(comic, c.id);
+  document.getElementById('bk').onclick = toHome;
+  document.getElementById('pa').onclick = () => (allBtn ? stopAll() : playAll(comic, c));
+  document.getElementById('sl').onclick = (e) => { slow = !slow; put(STORE + '-slow', slow ? '1' : '0'); e.currentTarget.classList.toggle('on', slow); player.playbackRate = slow ? 0.75 : 1; };
   document.getElementById('pv').onclick = () => show(pv);
   document.getElementById('nx').onclick = () => show(nx);
   document.getElementById('qt').onclick = () => quiz([c.id]);
@@ -284,20 +323,23 @@ function show(i) {
 }
 
 // ---------- 画面: クイズ ----------
-let Q = null;
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function quiz(only) {
   stopAll();
   let ids;
   if (only) ids = only;
   else {
-    ids = dueList().map((c) => c.id);
-    if (!ids.length) ids = shuffle(C.filter((c) => rec[c.id]).map((c) => c.id)).slice(0, 5);
+    const mine = (c) => cat === 'all' || c.cat === cat;
+    ids = dueList().filter(mine).map((c) => c.id);
+    if (!ids.length) ids = shuffle(C.filter((c) => rec[c.id] && mine(c)).map((c) => c.id)).slice(0, 5);
     ids = shuffle(ids).slice(0, 10);
   }
+  go(''); curI = -1; if (!only) lastI = -1;
   Q = { list: ids, n: 0, ok: 0, total: ids.length, again: {} };
   quizStep();
 }
+// 意味の 近い 文は、いっしょに 出さない（答えが 2 つに なる）
+const NEAR = [["Let's take on the challenge!", 'Give it a try.'], ["Let's do rock-paper-scissors to see who goes first!", "Let's decide by rock-paper-scissors.", 'Who goes first?']];
 function quizStep() {
   stopAll();
   if (!Q.list.length) return quizDone();
@@ -306,18 +348,18 @@ function quizStep() {
   // セットの ときは 同じ セットの 表現を まぜて、つかいわけを れんしゅう
   const pool = [...(c.nomix ? [] : shuffle(c.keys.filter((k) => k !== ans))),   // nomix：入れかえても 合って しまう セットは、ほかの 話の 文を 出す
     ...shuffle(C.filter((x) => x.id !== id).flatMap((x) => x.keys))];
-  const opts = shuffle([ans, ...pool.slice(0, 2)]);
+  const near = NEAR.find((g) => g.includes(ans)) || [];
+  const opts = shuffle([ans, ...pool.filter((k) => !near.includes(k)).slice(0, 2)]);
   let h = `<div class="top"><button class="back" id="bk">← やめる</button><div class="pb qpb"><i class="g" style="width:${(Q.total - Q.list.length) / Q.total * 100}%"></i></div><span class="prog">のこり ${Q.list.length} もん</span></div>
-  <div class="quiz"><div class="comic">${c.panels.map((_, pi) => komaHTML(c, pi, { hideKey: true, hideK: ki })).join('')}</div></div>
-  <div class="q">？？？ に はいる ことばは どれ？</div>
-  <div class="choices">${opts.map((o) => `<button class="ch" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>
-  <div class="result" id="rs"></div>
-  <div class="bar" id="nb" style="visibility:hidden"><button class="btn blue" id="nx">つぎへ →</button></div>`;
+  <div class="quiz"><div class="comic">${c.panels.map((_, pi) => komaHTML(c, pi, { hideKey: true, hideK: ki })).join('')}</div>
+  <div class="qa"><div class="q">？？？ に はいる ことばは どれ？</div>
+  <div class="ans"><div class="result" id="rs"></div><div class="bar" id="nb"><button class="btn blue" id="nx">つぎへ →</button></div></div>
+  <div class="choices">${opts.map((o) => `<button class="ch" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div></div></div>`;
   app.innerHTML = h;
   window.scrollTo(0, 0);
   const comic = app.querySelector('.comic');
   bindBubbles(comic);
-  document.getElementById('bk').onclick = home;
+  document.getElementById('bk').onclick = toHome;
   let answered = false;
   const t0 = Date.now();
   app.querySelectorAll('.ch').forEach((b) => b.onclick = () => {
@@ -345,21 +387,24 @@ function quizStep() {
     const p = c.panels.find((pp) => pp.say.some((s) => s.key && s.k === ki)); const s = p.say.find((ss) => ss.key && ss.k === ki);
     kb.classList.remove('hide'); kb.innerHTML = '<span class="t">' + enHTML(s.en, ans) + '</span><span class="snd">🔊</span>';
     play(s.a, kb);
-    document.getElementById('nb').style.visibility = 'visible';
+    const qa = app.querySelector('.qa'); qa.classList.add('done');
     document.getElementById('nx').onclick = quizStep;
+    // 出てきた 答えの ふきだしが 画面の そとなら、見える 所まで 動かす
+    const kr = kb.closest('.koma').getBoundingClientRect(), qr = qa.getBoundingClientRect(), bot = qr.top > innerHeight / 3 && qr.left < kr.right ? qr.top : innerHeight;
+    if (kr.top < 0 || kr.top + kr.height * .6 > bot) window.scrollBy({ top: kr.top - 8, behavior: 'smooth' });
   });
 }
 function quizDone() {
   app.innerHTML = `<div class="done">🎉 おわり！<br>${Q.total} もんの うち ${Q.ok} もん せいかい</div>
   ${progHTML()}
   <div class="bar"><button class="btn" id="hm">いちらんへ</button></div>`;
-  document.getElementById('hm').onclick = home;
+  document.getElementById('hm').onclick = toHome;
 }
 
 // ブラウザの「もどる」：アドレスに 画面を 合わせる
-addEventListener('hashchange', () => {
+addEventListener('popstate', () => {
   const i = C.findIndex((c) => c.id === location.hash.slice(1));
-  if (i >= 0) { if (i !== curI) show(i); } else if (curI >= 0) home();
+  if (i >= 0) { if (i !== curI) show(i); } else if (!document.getElementById('qz')) home();
 });
 
 // はじめ

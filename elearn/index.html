@@ -191,6 +191,8 @@ main{padding-top:26px}.kind{font-weight:400}.q{font-weight:600}.hit,.gap{border-
 @media(max-width:400px){.norma,.kumi{padding-left:12px;padding-right:12px}.norma>div{gap:6px}.norma button{gap:5px}.norma b{font-size:16px}.kumi div button{padding:4px 10px}.kumi div button b{font-size:16px}}
 @media(max-width:360px){.norma{padding:8px 6px 10px}.norma>div{gap:4px}.norma button{gap:4px}.norma b{font-size:14px}.norma i{width:15px;height:15px;font-size:10px;line-height:12px}.kumi{padding:12px 8px}.kumi div button{padding:4px 6px;gap:3px}.kumi div button b{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.road i.d{transition:none}}
+/* 電話を横にしたとき（12/31）：4 択を 2 つずつ 2 段に、上のすきまを小さく。下の答えまで 1 画面に入れる */
+@media(orientation:landscape) and (max-height:500px){.strip{padding-top:max(2px,env(safe-area-inset-top))}main:has(>.opts){max-width:900px;padding-top:8px}main:has(>.opts) .kind{line-height:1.4}main:has(>.opts)>.q{margin:4px 0;font-size:22px;line-height:1.6}main:has(>.opts)>.q.word{margin:2px 0;font-size:34px;line-height:1.3}main:has(>.opts)>.yaku{margin:0 0 4px}.opts{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}.opts button{padding:7px 6px;font-size:17px;line-height:1.5}#res>.dk.wk{margin-top:8px;padding:4px 32px}}
 /* 理科と社会を横に並べる（12/30） */
 .hyo header h1{white-space:nowrap}
 .futa{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}.futa .kumi{margin:0}
@@ -207,12 +209,12 @@ main{padding-top:26px}.kind{font-weight:400}.q{font-weight:600}.hit,.gap{border-
 <body>
 <div id="app"></div>
 <script src="core.js?v=22f2f3b1"></script>
-<script src="data.js?v=66ab021e"></script>
-<script src="todai.js?v=536096fa"></script>
-<script src="yomikaki.js?v=2287d998"></script>
-<script src="tetsu.js?v=fe472c74"></script>
-<script src="sansu_kotoba.js?v=7aa44ab2"></script>
+<script src="data.js?v=11017adb"></script>
+<script src="todai.js?v=9ad08b2a"></script>
+<script src="yomikaki.js?v=7f7e5446"></script>
+<script src="tetsu.js?v=1d8ad935"></script>
+<script src="sansu_kotoba.js?v=61bf49b4"></script>
 <script src="sansu_zu.js?v=00b48281"></script>
-<script src="app.js?v=05b698d5"></script>
+<script src="app.js?v=3505d4b5"></script>
 </body>
 </html>

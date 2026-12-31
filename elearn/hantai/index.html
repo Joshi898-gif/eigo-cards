@@ -31,21 +31,29 @@ button:focus-visible{outline:4px solid #F2A93B;outline-offset:2px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .two button{font-size:24px;min-height:92px;color:#fff}
 .ok{background:#1F7A5C}.ng{background:#B4532A}
+.ieru{grid-column:2;margin-bottom:-6px;text-align:center;font-size:14px;font-weight:700;color:#1F7A5C}
+@media(max-height:600px){.ieru~button{min-height:68px}}   /* 小さい スマホで、1 行 ふえた分を ちぢめる */
+@media(orientation:landscape) and (max-height:500px){   /* スマホの よこ向き：2 枚を よこに並べて 1 画面に入れる */
+main.yoko{max-width:none;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto;gap:8px 12px;padding:8px max(16px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.yoko .bar,.yoko .two,.yoko .go{grid-column:1/-1}
+.yoko .card{min-height:0;padding:6px}.yoko .pic{min-height:50px}.yoko .pea .w{font-size:28px}.yoko .s{font-size:18px}
+.yoko .go,.yoko .two button{min-height:56px}.yoko .two{row-gap:8px}
+}
 .end{text-align:center;font-size:22px;line-height:1.8}
 </style>
 </head>
 <body>
 <main id="app"></main>
-<script src="../../hantai/data.js?v=2"></script>
+<script src="../../hantai/data.js?v=3"></script>
 <script>
-const KEY='elim-hantai-v1',OTO='../../hantai/audio/',E='../../hantai/img/',MODORU='← もどる',PEA=true,app=document.getElementById('app');
+const KEY='elim-hantai-v1',OTO='../../hantai/audio/',E='../../hantai/img/',MODORU='← もどる',PEA=true,IERU='<span class="ieru">にほんごで いえたら ○</span>',KUMI=14,app=document.getElementById('app');
 let R={ja:{},en:{},ryo:{},hi:{}};                       // R[言語][番号]={ok:1回目で正解した, f:前に出した面}
 try{const x=JSON.parse(localStorage.getItem(KEY));if(x)R={ja:x.ja||{},en:x.en||{},ryo:x.ryo||{},hi:x.hi||{}}}catch(e){}
 // ペアになる前（日英 別々）に 両方 できていた言葉は、できたままにする
 if(PEA)for(const p of PAIRS){const i=p[0];if(!R.ryo[i]&&(R.ja[i]||{}).ok&&(R.en[i]||{}).ok)R.ryo[i]={ok:1}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(R))}catch(e){}};
 const au=new Audio();
-let lang='ja',queue=[],cur=null,undo=null,firstOK=0,missed=0,ended=false;
+let lang='ja',ato=[],queue=[],cur=null,undo=null,firstOK=0,missed=0,ended=false;
 const rest=l=>PAIRS.filter(p=>!(R[l][p[0]]||{}).ok);
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function say(side){                        // ペアのときは 日本語 → 英語 の順に つづけて鳴らす
@@ -56,9 +64,10 @@ function face(side){const pic=`<img class="pic" src="${E}${cur.p[0]}${'ab'[side]
   if(lang==='ryo')return pic+`<span class="pea"><span class="w">${w[0]}</span><span class="w" lang="en">${w[2]}</span></span><span class="s">${t}${w[1]===w[0]?'':w[1]}</span>`;
   return pic+(lang==='ja'?`<span class="w">${w[0]}</span><span class="s">${t}${w[1]===w[0]?'':w[1]}</span>`:`<span class="w" lang="en">${w[2]}</span><span class="s">${t}${w[0]}</span>`)}
 function on(id,f){document.getElementById(id).onclick=f}
+function matu(...ids){const l=ids.map(i=>document.getElementById(i));l.forEach(b=>b.disabled=true);setTimeout(()=>l.forEach(b=>b.disabled=false),500)}   // 連打よけ：出てから 0.5 秒は おせない
 
 function home(){
-  au.pause();au.onended=null;cur=null;
+  au.pause();au.onended=null;cur=null;app.className='';
   const b=(l,n,ex,c)=>{const r=rest(l).length;return `<button class="mode" id="${l}" style="--c:${c}">${n}<small>${ex}</small><small>${r?`のこり ${r}くみ`:'ぜんぶ できた！ おすと はじめから'}</small></button>`};
   app.innerHTML=`<div class="bar"><a class="sub" href="../">${MODORU}</a></div><h1>はんたいことば</h1>${PEA?b('ryo','はじめる','おおきい big ⇒ ちいさい small','#67467F'):b('ja','にほんご','おおきい ⇒ ちいさい','#1F7A5C')+b('en','えいご','big ⇒ small','#3B6FC4')}<button class="sub" id="reset">できた ことばも もういちど だす</button>`;
   for(const l of PEA?['ryo']:['ja','en'])on(l,()=>start(l));
@@ -67,7 +76,10 @@ function home(){
 function clear(l){for(const k in R[l])delete R[l][k].ok;save()}
 function start(l){
   lang=l;if(!rest(l).length)clear(l);
-  queue=shuffle(rest(l)).map(p=>({p,miss:false}));undo=null;firstOK=missed=0;ended=false;next();
+  ato=shuffle(rest(l));tsuzuki();
+}
+function tsuzuki(){                        // 1 回は KUMI 組まで（15 組なら 8 と 7 のように、だいたい同じ数に分ける）。のこりは ato に
+  queue=ato.splice(0,Math.ceil(ato.length/Math.ceil(ato.length/KUMI))).map(p=>({p,miss:false}));undo=null;firstOK=missed=0;ended=false;next();
 }
 function next(){
   cur=queue.shift();if(!cur)return end();
@@ -77,15 +89,14 @@ function next(){
 }
 function show(open){
   const oto=n=>`<span class="s"${n?' data-key="スペース"':''}>🔊</span>`;   // スペースで もう一度きく ほうにだけ キーの名前を出す
-  app.innerHTML=`<div class="bar"><button id="home" data-key="Esc">← もどる</button><span>あと ${queue.length+1}</span><button id="undo" ${undo?'':'disabled'}>おしまちがえた</button></div>
+  app.className='yoko';app.innerHTML=`<div class="bar"><button id="home" data-key="Esc">← もどる</button><span>あと ${queue.length+1}</span><button id="undo" ${undo?'':'disabled'}>おしまちがえた</button></div>
   <button class="card" id="q" aria-label="もういちど きく">${face(cur.f)}${oto(!open)}</button>
   ${open?`<button class="card a" id="ans" aria-label="こたえを もういちど きく">${face(1-cur.f)}${oto(1)}</button>
-  <div class="two"><button class="ng" id="ng" data-key="1" disabled>✕ まちがい</button><button class="ok" id="ok" data-key="2" disabled>○ せいかい</button></div>`
+  <div class="two">${IERU}<button class="ng" id="ng" data-key="1">✕ まちがい</button><button class="ok" id="ok" data-key="2">○ せいかい</button></div>`
   :`<div class="card"><span class="q">？</span></div><button class="go" id="go" data-key="Enter" aria-label="こたえを みる">⇒</button>`}`;
   on('home',home);on('q',()=>say(cur.f));on('undo',back);
-  if(open){on('ans',()=>say(1-cur.f));on('ok',()=>judge(true));on('ng',()=>judge(false));
-    const c=cur;setTimeout(()=>{if(cur===c&&document.getElementById('ok')){document.getElementById('ok').disabled=document.getElementById('ng').disabled=false}},500)}   // 連打よけ
-  else on('go',()=>{show(true);say(1-cur.f)});
+  if(open){on('ans',()=>say(1-cur.f));on('ok',()=>judge(true));on('ng',()=>judge(false));matu('ok','ng')}
+  else{on('go',()=>{show(true);say(1-cur.f)});matu('go')}
 }
 function judge(good){
   const id=cur.p[0],c=cur;
@@ -104,10 +115,10 @@ function back(){
 function end(){
   const d=new Date(),k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   if(!ended){R.hi[k]=(R.hi[k]||0)+1;ended=true;save()}          // さいごまで やった回数
-  const r=rest(lang).length;
-  app.innerHTML=`<h1>おしまい！</h1><div class="end">1かいで せいかい：${firstOK}くみ<br>${r?`つぎも でる：${r}くみ`:'ぜんぶ できました！'}</div>
-  ${r?'<button class="go" id="again" data-key="Enter" style="font-size:24px">のこりを もういちど</button>':''}<button class="sub" id="undo" ${undo?'':'disabled'}>おしまちがえた</button><button class="sub" id="home" data-key="Esc">← もどる</button>`;
-  if(r)on('again',()=>start(lang));on('undo',back);on('home',home);
+  const r=rest(lang).length,m=r-ato.length;             // m：✕ で つぎも でる数、ato：まだ 出していない数
+  app.className='';app.innerHTML=`<h1>おしまい！</h1><div class="end">1かいで せいかい：${firstOK}くみ<br>${m?`つぎも でる：${m}くみ`:''}${m&&ato.length?'<br>':''}${ato.length?`まだ やっていない：${ato.length}くみ`:''}${r?'':'ぜんぶ できました！'}</div>
+  ${r?'<button class="go" id="again" data-key="Enter" style="font-size:24px">'+(ato.length?'つづきを やる':'のこりを もういちど')+'</button>':''}<button class="sub" id="undo" ${undo?'':'disabled'}>おしまちがえた</button><button class="sub" id="home" data-key="Esc">← もどる</button>`;
+  if(r){on('again',()=>ato.length?tsuzuki():start(lang));matu('again')}on('undo',back);on('home',home);
 }
 onkeydown=e=>{                              // キー：Enter ⇒ ／ 1 まちがい ／ 2 せいかい ／ スペース 声 ／ Esc もどる
   if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;

@@ -45,7 +45,7 @@ function pick(k){
     const b=/^[0-9]$/.test(k)&&t[(+k+9)%10];return b&&free(b)?b:null}
   if((k==='5'||k==='0')&&$('dk'))return wait?null:$('dk');   // 5 は イーリンの アプリと 同じ
   if(/^[1-9]$/.test(k)){if($('y'))return wait?null:(k==='1'?$('y'):k==='2'?$('n'):null);
-    return all('#g .ch')[k-1]||all('.pl .spk')[k-1]||null}
+    const g=$('g');if(g&&g.style.pointerEvents==='none')return null;return all('#g .ch')[k-1]||all('.pl .spk')[k-1]||null}
   return null}
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;

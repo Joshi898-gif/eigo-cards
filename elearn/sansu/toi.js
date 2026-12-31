@@ -23,7 +23,7 @@ SN.ask = (host, q, o = {}) => {
   el.innerHTML = `<div class="big q">${md(q.text, o.words)} ${SN.sp(SN.toi(q))}</div>${q.svg ? `<div class="zu">${q.svg}</div>` : ''}<div class="fs"></div>` +
     (pick ? `<div class="opts">${q.inp.opts.map((x, i) => `<button data-p="${i}" data-key="${i + 1}" aria-pressed="false">${md(x)}</button>`).join('')}</div>` : hs ? '<div class="hs"></div>' : `<div class="inb">${fields(q)}</div>`) +
     `<div class="fb" role="status"></div><div class="hz"></div><div class="sz"></div><div class="dock">${pick ? '' : pad(q) + (hs || q.inp.t === 'frac' || F1(q) ? '<p class="kh">← → で マスを うごく</p>' : '')}<div class="acts"></div></div>`;
-  const F = [...el.querySelectorAll('[data-f]')], fb = $(el, '.fb'), me = { el, key };
+  const F = [...el.querySelectorAll('[data-f]')], fb = $(el, '.fb'), me = { el, key: k => key(k) };
   const val = () => { const a = []; F.forEach(b => a[+b.dataset.f] = v[+b.dataset.f] || ''); return pick ? v[0] : q.inp.t === 'frac' ? [a[0] || '', a[1], a[2]] : a; };
   const paint = () => F.forEach((b, i) => { const n = +b.dataset.f; b.textContent = (v[n] || '').replace('-', '−'); b.classList.toggle('on', !over && i === cur); b.classList.toggle('fresh', fresh.has(n)); b.disabled = over; b.setAttribute('aria-label', `マス ${i + 1}：${v[n] || 'からっぽ'}`); });
   /* まちがえたあとの古い数は赤で残し、そのマスに打つと入れかわる */
@@ -33,7 +33,7 @@ SN.ask = (host, q, o = {}) => {
   const kiku = () => SN.kiku({ ...o.kiku, q: SN.toi(q), a: q.hints.filter(Boolean).join(' ') || SN.right(q), in: [...ins], hints: q.hints, after: h => { if (!over) { hint = Math.max(hint, h || 0); asked = true; save(); hints(); acts(); } } });
   const acts = () => { $(el, ':scope>.dock>.acts').innerHTML = over ? (o.onNext ? `<button class="btn" data-q="next" data-key="Enter">${md(o.next || '次へ')}</button>` : '') + (o.kiku ? SN.kikuBtn : '') :
     `${o.quiet ? `<button class="lt" data-q="skip" data-key="W">${md('習っていない・分からない')}</button>` : q.hints.length && hint < 3 && !o.sub ? `<button class="lt" data-q="hint" data-key="H">ヒント ${hint + 1}/3</button>` : ''}${q.fig && !o.fig && !figOn && !o.quiet ? `<button class="lt" data-q="fig">${md('図を見る')}</button>` : ''}${o.kiku ? SN.kikuBtn : ''}${hint >= 3 || asked ? `<button class="lt" data-q="give" data-key="W">${md(hint >= 3 ? '答えを見たので、次へ' : '先に進む')}</button>` : ''}${hs ? '' : `<button class="btn" data-q="ok" data-key="Enter">${md(o.quiet ? '次へ' : '答える')}</button>`}`; };
-  const hints = () => { $(el, '.hz').innerHTML = q.hints.slice(0, hint).map((h, i) => h ? `<div class="hint"><small>${md(['考え方', '式', 'とき方'][i])}</small><br>${md(h)} ${SN.sp(h)}</div>` : '').join(''); };
+  const hints = () => { $(el, '.hz').innerHTML = q.hints.slice(0, hint).map((h, i) => h ? `<div class="hint"><small>${md(['考え方', '式', 'とき方'][i])}</small><br>${md(h, o.words)} ${SN.sp(h)}</div>` : '').join(''); };
   const fig = s => { figOn = SN.zu($(el, '.fs'), s || q.fig); };
   const finish = (res, extra) => { if (over) return; over = true; SN.hold(300); if (H) H.stop(); fresh.clear(); paint(); $(el, '.sz').innerHTML = ''; const p = $(el, ':scope>.dock>.pad'); if (p) p.hidden = true; if (p) p.style.display = 'none'; el.querySelectorAll('[data-p]').forEach(b => b.disabled = true);
     if (!o.quiet) { say(res === 'give' ? 'near' : 'ok', res === 'give' ? `${md('答え')}　<b>${md(SN.right(q))}</b><br>${md('同じ種類の問題を、数字を変えてまた出します。')}` : `<div class="maru"><span>${md('合っています')}</span></div>${extra ? md(extra) : ''}${q.ato ? `<div>${md(q.ato)} ${SN.sp(q.ato)}</div>` : ''}`); }
@@ -48,12 +48,15 @@ SN.ask = (host, q, o = {}) => {
   const submit = () => { if (over || el.classList.contains('busy')) return;
     const x = val(), j = SN.judge(q, x);
     if (j.r === 'blank') { if (!pick) { const k = F.findIndex(b => !v[+b.dataset.f] && !b.classList.contains('whole')); if (k >= 0) cur = k; } paint(); return say('near', md(j.msg)); }
-    if (o.quiet) { if (j.r !== 'ok') ins.push(SN.show(q, x)); if (j.r === 'near' && !q.yaku) wrong = 0; else wrong = j.r === 'ok' ? 0 : 1; return finish(wrong ? 'ng' : 'ok'); }
+    if (o.quiet) { if (j.r !== 'ok') ins.push(SN.show(q, x)); if (j.r === 'near' && !(j.yaku && (SN.typeOf(q.t || '') || {}).yaku)) wrong = 0; else wrong = j.r === 'ok' ? 0 : 1; return finish(wrong ? 'ng' : 'ok'); }
     if (j.r === 'ok') return finish('ok', j.msg);
     if (j.r === 'near') { near++; if (j.yaku) ks.push('yaku'); stale(); cur = F.length - 2; paint(); return say('near', md(j.msg) + (near > 1 && j.yaku ? `<div class="row"><button class="btn w" data-q="mae" data-m="yakubun">${md('約分を短く復習する')}</button></div>` : '')); }
     if (o.sub) { ins.push(1); stale(); cur = 0; paint(); hint = Math.min(3, Math.max(1, hint) + 1); hints(); return say('ng', md(hint >= 3 ? 'とき方を見て、入れてみましょう。' : 'もう一度、計算してみましょう。')); }
-    ins.push(SN.show(q, x)); missed(q.diag ? q.diag(j.u, j) : pick ? { k: 'shiki', msg: 'もう一度、問題の文と図を見くらべましょう。ヒントも使えます。' } : { k: 'keisan', msg: '計算をたしかめましょう。ヒントも使えます。' }); };
-  function key(k) { if (el.classList.contains('busy')) return; if (k === 'Enter') return over ? o.onNext && next() : hs ? 0 : submit(); if (over) return; if (hs) return H.key(k); if (pick) return;
+    ins.push(SN.show(q, x)); missed(SN.kaesu(q, j)); };
+  /* せまい画面：入れるマスが下の数字ボタンにかくれていたら、見える所まで送る。はじめは、問題の文が見える分だけ */
+  const mieru = first => { const d = $(el, ':scope>.dock'), b = el.querySelector('.hs .on,.inb .on'); if (over || !b || !d || getComputedStyle(d).position !== 'sticky') return; const B = (b.closest('.inb .fr') || b).getBoundingClientRect(), D = d.getBoundingClientRect(), y = B.bottom + 10 - (B.right <= D.left ? innerHeight : D.top), m = first ? Math.min(160, el.getBoundingClientRect().top - 4) : y; if (y > 0 && m > 0) scrollBy(0, Math.min(y, m)); };
+  const key = k => { key0(k); mieru(); };
+  function key0(k) { if (el.classList.contains('busy')) return; if (k === 'Enter') return over ? o.onNext && next() : hs ? 0 : submit(); if (over) return; if (hs) return H.key(k); if (pick) return;
     if (k === 'Tab' || k === '/') { cur = (cur + 1) % F.length; return paint(); } if (k === 'back') { cur = (cur + F.length - 1) % F.length; return paint(); }
     const n = +F[cur].dataset.f; if (fresh.delete(n)) v[n] = ''; 
     let s = v[n] || ''; if (k === '-') { if (!q.inp.neg) return; s = s[0] === '-' ? s.slice(1) : '-' + s; } else if (k === 'del') { if (!s && cur) cur--; else s = s.slice(0, -1); } else if (k === '.') { if (q.inp.t === 'frac' || s.includes('.')) return; s = (s || '0') + '.'; } else if (s.length < 7) s = s === '0' ? k : s === '-0' ? '-' + k : s + k;
@@ -67,6 +70,7 @@ SN.ask = (host, q, o = {}) => {
     if (d.q === 'give') finish('give'); if (d.q === 'skip') { wrong = 1; finish('skip'); } if (d.q === 'mae') SN.mini(d.m); });
   stack.push(me); if (F.length && F[0].classList.contains('whole')) cur = 1;
   hints(); acts(); paint(); if (hs) H = (q.inp.t === 'kake' ? kakezan : hissan)($(el, '.hs'), q, { missed, finish, ins, say, mini: () => { } });
+  setTimeout(() => el.isConnected && mieru(1), 0);
   return me;
 };
 

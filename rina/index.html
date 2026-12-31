@@ -227,7 +227,7 @@ const SPEAK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 /* ---------- ふりがな ----------
    カードの意味と例文の訳は furi.json（tools/furi で作る。{漢字|よみ} の形）から、画面の決まった言葉は下の表から読みを出す。
    画面に漢字の文字が置かれるたびに見張って、ルビに置きかえる。 */
-const FVER = '20261227b';   // change when furi.json is rebuilt
+const FVER = '20261231';   // change when furi.json is rebuilt
 const FURI = new Map();
 const FU_W = Object.fromEntries(`理奈:りな 単語帳:たんごちょう 単語:たんご 英単語:えいたんご 設定:せってい 画面:がめん 読み込み中:よみこみちゅう きょうは全部:きょうはぜんぶ 読み込:よみこ 読み上げ:よみあげ きょうの分:きょうのぶん 近い:ちかい 読みこむ:よみこむ 読みこみ:よみこみ 読みこめ:よみこめ 記録済:きろくず 記録:きろく 端末:たんまつ 保存先:ほぞんさき 保存:ほぞん
 復習待:ふくしゅうま 復習:ふくしゅう 新しい:あたらしい 新しく:あたらしく 苦手:にがて 始める:はじめる 始めた:はじめた 終わりました:おわりました 終わり:おわり 全部:ぜんぶ 全:ぜん 出題:しゅつだい 学習中:がくしゅうちゅう 未学習:みがくしゅう
@@ -290,22 +290,25 @@ let dbRef = null, assetsRef = null, sampleRef = null;
 
 /* ---------- storage: claude db, else this browser ---------- */
 const LKEY = 'rina-cards-v1';
+/* 読める記録だけにする（手で直したファイルの null などを飛ばす） */
+const cleanSrs = o => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([, r]) => r && typeof r === 'object' && !Array.isArray(r)));
 function loadLocal() {
   try { const d = JSON.parse(localStorage.getItem(LKEY) || '{}');
-    S.srs = d.srs || {}; S.dbCards = d.cards || {}; S.dbPhotos = d.photos || {}; S.excl = d.excl || {};
+    S.srs = cleanSrs(d.srs); S.dbCards = d.cards || {}; S.dbPhotos = d.photos || {}; S.excl = d.excl || {};
     if (d.settings) S.settings = { ...S.settings, ...d.settings };
   } catch (e) {}
 }
 function saveLocal() {
   if (S.mode === 'db') return;
-  try { localStorage.setItem(LKEY, JSON.stringify({ srs: S.srs, cards: S.dbCards, photos: S.dbPhotos, excl: S.excl, settings: S.settings })); } catch (e) {}
+  try { localStorage.setItem(LKEY, JSON.stringify({ srs: S.srs, cards: S.dbCards, photos: S.dbPhotos, excl: S.excl, settings: S.settings })); }
+  catch (e) { toast('記録を保存できません。この画面を閉じると、記録は残りません。'); return false; }
 }
 /* Another tab (or the home-screen icon and the browser) may have saved since this page read the
    record. Read the learner's own record again before this page is used, so it never writes back an old copy. */
 function reloadLocal() {
   if (S.mode === 'db') return;
   try { const d = JSON.parse(localStorage.getItem(LKEY) || '{}');
-    S.srs = d.srs || {}; S.excl = d.excl || {};
+    S.srs = cleanSrs(d.srs); S.excl = d.excl || {};
     if (d.settings) S.settings = { ...S.settings, ...d.settings };
   } catch (e) {}
 }
@@ -439,7 +442,7 @@ function nextLabel(r) {
 /* Recorded native audio (en-US neural voice) ships with the page; the
    browser's speech engine is only a fallback, and only with an English voice. */
 const AUD = { words: null, idx: null, parts: {} };
-const VER = '20261227b';   // change when seed.json or audio/ is rebuilt, so tablets do not keep old files
+const VER = '20261231';   // change when seed.json or audio/ is rebuilt, so tablets do not keep old files
 const loadJSON = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
 const idxLoad = {};
 /* the table of contents of the recordings; tried again later when the first try failed (no signal at start) */
@@ -651,7 +654,7 @@ function renderHome() {
   $('#goDue').onclick = () => startQuiz('due');
   $('#goWeak').onclick = () => startQuiz('weak');
 }
-const SIT = 30;   // 復習だけ のときの 1 回の数
+const SIT = 30;   // 復習だけ・苦手だけ のときの 1 回の数
 const TEN = 10, DUE_MAX = 5;   // レベルの 1 回の数と、その中に入れる復習の数
 /* レベルの 10 問：復習（レベルに関係なく、日が来たもの）を 5 問まで ＋ そのレベルの新しい単語。新しい単語が足りなければ、復習をふやす */
 function levelIds(g, now = Date.now()) {
@@ -670,12 +673,12 @@ function startQuiz(mode, g) {
   if (srsWait) return;
   const now = Date.now(), vis = visibleCards();
   let ids;
-  if (mode === 'weak') ids = shuffle(vis.filter(c => isWeak(c.id))).map(c => c.id);
+  if (mode === 'weak') ids = shuffle(vis.filter(c => isWeak(c.id))).slice(0, SIT).map(c => c.id);
   else if (mode === 'due') ids = dueIds(vis, now).slice(0, SIT);
   else { ids = levelIds(g, now); if (S.settings.group !== g) put('meta', 'settings', { ...S.settings, group: g }); }
   if (!ids.length) { toast(mode === 'level' ? 'このレベルの単語は、きょうは全部おわりました。' : '出題できる単語がありません。'); return; }
   session = { mode, g, queue: ids, i: 0, total: ids.length, done: 0, right: 0, wrongIds: new Set(), retries: {}, answered: false };
-  nextQuestion();
+  nextQuestion(); window.scrollTo(0, 0);
 }
 function blankRe(c) { return new RegExp('\\b' + String(c.form).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-z])', 'i'); }
 function canBlank(c) {
@@ -785,7 +788,7 @@ function renderQuiz() {
     <div id="after"></div>
   </div>`;
   if (q.type === 'a' && !s.answered) speak(q.c.w, { w: q.c.id });
-  $('#quit').onclick = () => { session = null; render(); };
+  $('#quit').onclick = () => { speakSeq++; player.pause(); try { speechSynthesis.cancel(); } catch (e) {} session = null; render(); };
   view.querySelectorAll('.choice').forEach(b => b.onclick = () => answer(b.id === 'idk' ? -1 : +b.dataset.i));
 }
 function answer(i) {
@@ -829,9 +832,9 @@ function answer(i) {
     // a slip of the finger: put the record back as it was and ask the word again a little later
     if (before) put('srs', id, { ...before }); else del('srs', id);
     s.done--; if (!wasWrong) s.wrongIds.delete(id);
-    again();
+    const back = again();
     $('#todayN').textContent = `今日 ${doneToday().n}語`; undo.disabled = true; undo.textContent = '記録を取り消しました';
-    const v = after.querySelector('.verdict'); if (v) v.textContent = 'まちがいの記録を取り消しました（少しあとでもう一度出ます）';
+    const v = after.querySelector('.verdict'); if (v) v.textContent = `まちがいの記録を取り消しました（${back ? '少しあとでもう一度出ます' : '次の回に出ます'}）`;
   };
 }
 function renderDone() {
@@ -859,6 +862,14 @@ function restoreCard(c) { del('excluded', c.id); toast(`「${c.w}」を戻しま
 
 /* ---------- list ---------- */
 let listFilter = 'all', listQuery = '';
+/* 検索：全角・半角、カタカナ・ひらがなの ちがいをなくし、意味は 漢字でも よみでも見つかるようにする */
+const normQ = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, k => String.fromCharCode(k.charCodeAt(0) - 96));
+const FIND = new Map();
+function findText(c) {
+  const k = c.w + '\n' + c.ja;
+  if (!FIND.has(k)) FIND.set(k, normQ(k + '\n' + (FURI.get(String(c.ja || '').trim()) || '').replace(/\{[^|}]+\|([^}]+)\}/g, '$1')));
+  return FIND.get(k);
+}
 /* only the count and the rows: the search box stays, so Japanese input (かな漢字変換) is not cut off */
 function listBody() {
   let cs = allCards();
@@ -869,8 +880,8 @@ function listBody() {
   if (f === 'new') cs = cs.filter(c => !S.srs[c.id]);
   if (f === 'added') cs = cs.filter(c => c.src === 'app' || c.src === 'tap');
   if (f.startsWith('lv:')) cs = cs.filter(c => c.lv === f.slice(3));
-  const q = listQuery.trim().toLowerCase();
-  if (q) cs = cs.filter(c => (c.w + ' ' + c.ja).toLowerCase().includes(q));
+  const q = normQ(listQuery.trim());
+  if (q) cs = cs.filter(c => findText(c).includes(q));
   if (f === 'weak') cs.sort((a, b) => (S.srs[b.id].wrong - S.srs[a.id].wrong));
   else if (f === 'added') cs.sort((a, b) => (b.at || 0) - (a.at || 0));
   else cs.sort((a, b) => a.w.localeCompare(b.w));
@@ -1479,10 +1490,11 @@ function renderSettings() {
       try {
         const d = JSON.parse(await f.text());
         if (d.app !== LKEY || typeof d.srs !== 'object' || !d.srs) throw 0;
+        d.srs = cleanSrs(d.srs);
         const n = Object.keys(d.srs).length, now = Object.keys(S.srs).length;
         if (!confirm(`かきだした きろく（たんご ${n}こ）を よみこみます。いまの きろく（たんご ${now}こ）は きえて、いれかわります。よろしいですか？`)) return;
         S.srs = d.srs; S.excl = d.excl || {}; if (d.settings) S.settings = { ...S.settings, ...d.settings };
-        saveLocal(); toast('記録を読みこみました'); renderSettings();
+        if (saveLocal() !== false) toast('記録を読みこみました'); renderSettings();
       } catch (x) { toast('このファイルは読みこめません。'); }
     };
   }
@@ -1497,11 +1509,17 @@ document.addEventListener('click', e => {
   const op = e.target.closest('[data-open]'); if (op) { openSheet(op.dataset.open); return; }
   const tb = e.target.closest('.tab'); if (tb) { if (tb.dataset.tab === 'home' && tab === 'home' && session) return; setTab(tb.dataset.tab); }
 });
+let byTab = false;   // Tab で えらんだボタンでの Enter・Space は、そのボタンを押す（「次へ」にしない）
+document.addEventListener('pointerdown', () => { byTab = false; }, true);
 document.addEventListener('keydown', e => {
+  if (e.key === 'Tab') byTab = true;
+  if (e.key === 'Escape' && !e.isComposing) { const sh = [...document.querySelectorAll('.sheet')].pop(); if (sh) { e.preventDefault(); sh.click(); return; } }
   if (!session || tab !== 'home' || document.querySelector('.sheet')) return;
   if (e.target.matches('input,select,textarea')) return;
   if (!session.answered && /^[1-5]$/.test(e.key)) { const b = view.querySelector(`.choice[data-i="${+e.key - 1}"]`); if (b) b.click(); }
-  else if (session.answered && (e.key === 'Enter' || e.key === ' ')) { const n = $('#next'); if (n) { e.preventDefault(); n.click(); } }
+  else if (session.answered && (e.key === 'Enter' || e.key === ' ')) {
+    const f = document.activeElement; if (byTab && f && f.matches('button:not(:disabled),a[href]')) return;
+    const n = $('#next'); if (n) { e.preventDefault(); n.click(); } }
 });
 
 /* ---------- boot ---------- */

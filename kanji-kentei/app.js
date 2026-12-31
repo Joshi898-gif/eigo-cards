@@ -95,7 +95,7 @@ function body(q,f){
 const choices=(q,f)=>f==='s'?KOU.map(k=>[k[0],k[0]+'　'+k[1]]):q.c?q.c.map(x=>[x,x]):[];
 const answer=(q,f)=>f==='y'||f==='u'?q.r:f==='s'?q.a:f==='g'?q.x+' → '+q.w:f==='t'?q.w:f==='m'||f==='j'?q.y:q.w;
 /* 答えのあとの説明（ふりがなつき） */
-function expl(q,f){
+function expl(q,f,pr){   // pr＝練習のとき（模擬テストの画面は 変えない）
   const full=q.sf?`<dt>${R('{文|ぶん}')}</dt><dd>${R(q.sf).replace(/\[(.+?)\]/,'<b class="tg">$1</b>')}</dd>`:'';
   let h='';
   if(f==='j'||f==='m')h=`<dt>${esc(q.y)}（${esc([q.r].concat(q.ar||[]).join('・'))}）</dt><dd>${R(q.m)}</dd>`;
@@ -105,6 +105,7 @@ function expl(q,f){
   else if(f==='t')h=`<dd>${R(q.m)}</dd>`;
   else if(f==='g')h=`<dt>${R('{正|ただ}しい {言葉|ことば}')}</dt><dd>${R(q.m)}</dd>`;
   else if(f==='u')h=`<dd>${R(q.m)}</dd>`;
+  if(pr&&q.ow&&'wdojt'.includes(f))h+=`<dt>${R('ほかの {書|か}き{方|かた}')}</dt><dd>${R('「'+q.ow+'」と {書|か}いても {正|ただ}しい。')}</dd>`;
   return `<dl class="ex">${h}${full}</dl>`;
 }
 
@@ -117,7 +118,7 @@ const defF=q=>{const u=me(),l=[];for(const d of Object.keys(u.log).sort())for(co
 function ques(){
   const {q,f,again}=S.q[S.k],kd=kind(q,f);S.ans=false;S.before=me().st[q.i];
   show(top_(`<span class="sub" style="margin:0">${S.k+1} / ${S.q.length}</span>`)+`<div class="bar"><i style="width:${S.k/S.q.length*100}%"></i></div>
-  <div class="box"><div class="kd">${LV[q.l]}　${R(FN[f])}${again?'　'+R('（もう{一度|いちど}）'):''}</div><p class="ask">${R(ORD[f])}</p>${body(q,f)}</div>
+  <div class="box"><div class="kd">${LV[q.l]}　${R(FN[f])}${again?'　'+R('（もう{一度|いちど}）'):''}</div><p class="ask">${R(ORD[f])}${f==='u'&&q.yk?'　'+R(q.yk==='音'?'（{音読|おんよ}みで）':'（{訓読|くんよ}みで）'):''}</p>${body(q,f)}</div>
   <div id="an">${kd==='in'?`<form data-f="ans"><input class="in" id="in" autocomplete="off" autocapitalize="off" spellcheck="false" lang="ja" aria-label="読み" placeholder="ひらがな"><div id="ms"></div><div class="rows"><button class="go">${R('{答|こた}える')}</button>${`<button type="button" class="go sec" data-a="dunno">わからない</button>`}</div></form>`
    :kd==='ch'?opts(q,f)+`<div class="rows">${go('dunno','わからない','sec')}</div>`
    :`<p class="ask">${R('{紙|かみ}に {書|か}いてから、{答|こた}えを {見|み}よう。')}</p>${go('open','{答|こた}えを {見|み}る')}`}</div>`,'play');
@@ -133,13 +134,13 @@ function result(ok,mine){
   if(kind(q,f)==='ch')an.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.k===(f==='m'?q.y:f==='s'||f==='b'?q.a:q.w))b.classList.add('ok');else if(b.dataset.k===mine)b.classList.add('ng')});
   const keep=kind(q,f)==='ch'?an.querySelector('.opts').outerHTML:'';
   const due=again?'':R('つぎは ')+md(me().st[q.i].due)+R(' から');
-  an.innerHTML=keep+`<div class="fb ${ok?'ok':'ng'}" role="status"><div class="hd">${ok?'○ '+R('{正解|せいかい}'):'× '+R('ざんねん')}</div><div class="an">${R('{答|こた}え')}：<b>${esc(f==='b'?q.a:answer(q,f))}</b>${mine&&!ok&&kind(q,f)==='in'?'　（'+esc(mine)+'）':''}</div><div class="nx">${due}</div></div><div class="box">${expl(q,f)}</div>
+  an.innerHTML=keep+`<div class="fb ${ok?'ok':'ng'}" role="status"><div class="hd">${ok?'○ '+R('{正解|せいかい}'):'× '+R('ざんねん')}</div><div class="an">${R('{答|こた}え')}：<b>${esc(f==='b'?q.a:answer(q,f))}</b>${mine&&!ok&&kind(q,f)==='in'?'　（'+esc(mine)+'）':''}</div><div class="nx">${due}</div></div><div class="box">${expl(q,f,1)}</div>
   <div class="stick rows">${!ok&&kind(q,f)==='in'&&mine&&!again?go('typo','{打|う}ちまちがい（○にする）','sec'):''}${go('next',S.k+1<S.q.length?'つぎへ':'おわり')}</div>`;
   lock();an.scrollIntoView({block:'nearest'});const n=an.querySelector('[data-a=next]');if(n)n.focus({preventScroll:true});
 }
 function openAns(){
   const {q,f}=S.q[S.k];
-  document.getElementById('an').innerHTML=`<div class="box"><div class="ask">${R('{答|こた}え')}</div><div class="ans sent">${esc(answer(q,f))}</div>${expl(q,f)}</div><p class="ask">${R('とめ・はね・はらいも {見|み}て、{自分|じぶん}で {丸|まる}つけを しよう。')}</p><div class="rows">${go('self','○ {書|か}けた','','data-k="1"')}${go('self','× まちがえた','sec','data-k="0"')}</div>`;lock();
+  document.getElementById('an').innerHTML=`<div class="box"><div class="ask">${R('{答|こた}え')}</div><div class="ans sent">${esc(answer(q,f))}</div>${expl(q,f,1)}</div><p class="ask">${R('とめ・はね・はらいも {見|み}て、{自分|じぶん}で {丸|まる}つけを しよう。')}</p><div class="rows">${go('self','○ {書|か}けた','','data-k="1"')}${go('self','× まちがえた','sec','data-k="0"')}</div>`;lock();
 }
 function selfMark(ok){
   if(S.ans)return;S.ans=true;const {q,f,again}=S.q[S.k];
@@ -154,7 +155,12 @@ function mockNew(){
   const u=me(),seen=u.st,q=C.mock(pool(u.lv),plan(u.lv),seen);
   mutMe(u=>{u.mock={lv:u.lv,day:today(),used:0,q,a:{},k:0}});mockGo();
 }
-function mockGo(){DB=load();const m=me().mock;if(!m)return home();m.q=m.q.filter(x=>BY[x.i]);S={mode:'m',m,k:Math.min(m.k||0,m.q.length-1),t:Date.now()};clearInterval(tick);tick=setInterval(()=>{if(!S||S.mode!=='m')return clearInterval(tick);const e=document.getElementById('tm');if(e)e.textContent=clock()},1000);mockQ()}
+function mockGo(){DB=load();const m=me().mock;if(!m)return home();if(m.q.some(x=>!BY[x.i])){   // 外した問題を ぬく。答えの番号も いっしょに つめる
+    const keep=m.q.map((x,k)=>k).filter(k=>BY[m.q[k].i]),re=o=>o&&Object.fromEntries(keep.map((k,n)=>[n,o[k]]).filter(x=>x[1]!==undefined));
+    m.k=keep.filter(k=>k<(m.k||0)).length;m.a=re(m.a)||{};if(m.p)m.p=re(m.p);m.q=keep.map(k=>m.q[k]);
+    if(!m.q.length){mutMe(u=>{delete u.mock});return home()}
+  }
+  S={mode:'m',m,k:Math.min(m.k||0,m.q.length-1),t:Date.now()};clearInterval(tick);tick=setInterval(()=>{if(!S||S.mode!=='m')return clearInterval(tick);const e=document.getElementById('tm');if(e)e.textContent=clock()},1000);mockQ()}
 const usedMs=()=>S.m.used+(Date.now()-S.t);
 const clock=()=>{const r=3600-Math.floor(usedMs()/1000),a=Math.abs(r);return (r<0?'＋':'')+Math.floor(a/60)+':'+String(a%60).padStart(2,'0')};
 function mockSave(){const now=Date.now();S.m.used+=now-S.t;S.t=now;S.m.k=S.k;mutMe(u=>{u.mock=S.m})}

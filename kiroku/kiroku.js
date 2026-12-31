@@ -2,7 +2,7 @@
    おやこ えいご（oyako）と Catch Me If You Can（quiz300/goodnight.html）が 読む。つなぐ ページは kiroku/index.html。
    つないだ 機械だけが 送る・受け取る。つなぐ先と 合い言葉は この機械の 中だけ（公開する ファイルには 書かない）。
    使い方：KR.start({app, all(), state(first), from(), apply(rows,states,n)})、答えるたびに KR.add(...)、くぎりで KR.sync()
-     all()   つなぐ 前からの 記録（はじめの 1 回だけ 送る）
+     all(fresh) つなぐ 前からの 記録（はじめの 1 回だけ 送る。送りなおしの ときは fresh が false）
      state() この機械の「続き」。{名前: 文字} で返す。変わったときだけ 送る
      apply() ほかの 機械の 記録を 合わせる。n（どこまで 受け取ったか）も いっしょに 保存すること */
 window.KR=(function(){
@@ -12,6 +12,7 @@ const CK='kiroku-tsunagi-v1',DK='kiroku-kikai-v1',OUT=a=>'kiroku-out-'+a;
 const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 const okUrl=u=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)||location.hostname==='localhost'&&/^http:\/\/localhost:\d+\//.test(u);
+const saki=u=>'…'+String(u).replace(/\/exec$/,'').slice(-6);   // 送り先の 目じるし（受け取り口の 住所の さいごの 6 文字）
 const conn=()=>{const c=rd(CK,null);return c&&c.k&&okUrl(c.u)?c:null};
 const upd=f=>{const c=rd(CK,null);if(c){f(c);wr(CK,c)}};
 const guess=()=>{const u=navigator.userAgent;return /iPhone/.test(u)?'iPhone':/iPad/.test(u)||/Macintosh/.test(u)&&navigator.maxTouchPoints>1?'iPad':/Android/.test(u)?'Android':'パソコン'};
@@ -23,7 +24,7 @@ async function post(c,b){const body=JSON.stringify(b),ab=new AbortController(),t
 async function go(){
   const c0=conn(),app=A&&A.app;if(!c0||!app||c0.off)return;
   const D=dev();let hist=[],first=(c0.first||{})[app]!==2;
-  if(first){upd(c=>{(c.first=c.first||{})[app]=1});hist=await A.all()}   // 1＝はじめの 送りの とちゅう。ここから あとの 答えは add で たまる
+  if(first){upd(c=>{(c.first=c.first||{})[app]=1});hist=await A.all(!(c0.first||{})[app])}   // 1＝はじめの 送りの とちゅう。ここから あとの 答えは add で たまる
   for(let i=0;i<500;i++){
     const c=conn();if(!c||c.off||c.k!==c0.k)return;
     const end=hist.length<=200,h=hist.slice(0,200),q=rd(OUT(app),[]).slice(0,200),add=h.length?h:q,put={},hs={};
@@ -60,7 +61,7 @@ function form(a){
   g('krOk').onclick=async()=>{const z=read(g('krIn').value),m=g('krMsg');
     if(!z){m.style.color='#c0392b';m.textContent='リンクが 正しく ないようです。もう いちど コピーして ください。';return}
     connect(z);g('krIn').value='';g('krIn').hidden=g('krOk').hidden=true;m.style.color='#1b7f3b';m.textContent='つなぎました。記録を 送って います…';
-    if(run)await run;await sync();const s=status(A.app);if(s.err)m.style.color='#c0392b';m.textContent=s.err?s.t:'✅ つなぎました。'+s.t}}
+    if(run)await run;await sync();const s=status(A.app);if(s.err)m.style.color='#c0392b';m.textContent=s.err?s.t:'✅ つなぎました。'+s.t+'　送り先：'+saki(z.u)}}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href$="kiroku/"]');if(!a||!A)return;
   const c=conn();if(!c||c.off){e.preventDefault();form(a)}else if(navigator.standalone){e.preventDefault();sync()}});
-return {start,add,sync,read,connect,conn,dev,link,status,off:v=>upd(c=>{if(v)c.off=1;else delete c.off}),busy:()=>!!run}})();
+return {start,saki,add,sync,read,connect,conn,dev,link,status,off:v=>upd(c=>{if(v)c.off=1;else delete c.off}),busy:()=>!!run}})();

@@ -42,11 +42,20 @@
   .end .sub{font-size:19px;color:#6E7690;margin:4px 0}
   .end .new{font-size:22px;font-weight:700;color:#C77B00;margin:10px 0}
   .end button{font:inherit;font-size:22px;font-weight:700;border:0;border-radius:18px;padding:14px 26px;margin:14px 6px 0;cursor:pointer}
+  @media (max-height:420px){.end{padding-top:4px}.end .big{font-size:44px;line-height:1.1}.end .sc{font-size:26px;margin:2px 0}.end .sub,.end .new{font-size:16px;margin:2px 0}.end button{font-size:19px;padding:10px 22px;margin-top:8px}}
+  @media (max-width:389px){.mode{gap:8px;padding:14px 12px;font-size:18px}.mode .ex{font-size:13px}.mode .ic{font-size:24px}.mode .best{font-size:12px}}
+  @media (max-width:340px){.mode{font-size:16px;gap:6px;padding:14px 10px}}
+  .mode.tz{background:#3B82F6;color:#fff}.mode.tz .ex{color:#E3EDFF}
   .end .again{background:#3B82F6;color:#fff}.end .home{background:#fff;color:inherit;box-shadow:0 2px 8px rgba(39,48,74,.12)}
 </style>
 </head>
 <body>
 <main id="app"></main>
+<script>/* 2 度押しよけ：押した あとに 画面が 変わって、同じ 場所に べつの ボタンが 出たとき、つづけて 押した 分（0.45 秒より 早い。アプリの そとへ 出る リンクは 0.7 秒）は 受けつけない。もとの ボタンが そのまま ある ときや、はなれた 場所は 今までどおり すぐ 効く */
+(function(){let L=null;const S='a,button',at=(x,y)=>{const e=document.elementFromPoint(x,y);return e?e.closest(S):null};
+addEventListener('click',function(e){if(!e.detail)return;const t=performance.now(),x=e.clientX,y=e.clientY,b=e.target.closest?e.target.closest(S):null;
+if(L&&t-L.t<(b&&b.tagName==="A"?700:450)&&Math.abs(x-L.x)<30&&Math.abs(y-L.y)<30&&!(L.b&&b&&L.b.dataset.n&&L.b.dataset.n===b.dataset.n)&&b!==L.b&&at(L.x,L.y)!==L.b){L.t=t;if(b){e.preventDefault();e.stopImmediatePropagation()}return}
+L={t,x,y,b}},true)})();</script>
 <script>
 const N=10, KEY='sansu-v1';
 const MODES=[
@@ -71,9 +80,16 @@ function pool(id){
 const keyOf=q=>q[0]+q[1]+q[2];
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
-const DB=Object.assign({best:{},miss:{}},load());
-for(const k of ['best','miss'])if(!DB[k]||typeof DB[k]!=='object'||Array.isArray(DB[k]))DB[k]={};   // こわれた 記録は 使わない
+let saveNg=false;   // 保存できなかった とき、おわりの 画面で 知らせる
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));saveNg=false}catch(e){saveNg=true}}
+const DB={}, ob=x=>x&&typeof x==='object'&&!Array.isArray(x);
+function read(){   // こわれた 記録は 使わない
+  Object.assign(DB,{best:{},miss:{}},load());
+  for(const k of ['best','miss'])if(!ob(DB[k]))DB[k]={};
+  for(const k in DB.best){const b=DB.best[k];if(!ob(b)||!Number.isFinite(b.score)||!Number.isFinite(b.ms))delete DB.best[k]}
+  for(const k in DB.miss)if(!ob(DB.miss[k]))delete DB.miss[k];
+}
+read();
 const app=document.getElementById('app');
 let G=null;
 const BOX='<span class="box" id="box"></span>';
@@ -81,9 +97,18 @@ const BOX='<span class="box" id="box"></span>';
 const ten=(q,full)=>Array.from({length:10},(_,i)=>`<i class="${(q[0]==='□'?i>=q[3]:i<10-q[3])?'a':full?'b':''}"></i>`).join('');
 const sec=ms=>Math.round(ms/1000);
 
+// とちゅうの 回（DB.cur）：閉じても「つづきから」できる。✕ やめる・おわり で 消える
+function cur(){const c=DB.cur;if(!ob(c)||!MODES.some(m=>m.id===c.id)||!Array.isArray(c.qs)||!(c.i>0&&c.i<c.qs.length))return null;
+  const by=new Map(pool(c.id).map(q=>[keyOf(q),q])),qs=c.qs.map(k=>by.get(k));return qs.every(Boolean)?{...c,qs}:null}
+function keep(){DB.cur={id:G.id,qs:G.qs.map(keyOf),i:G.i,ok:G.ok,ms:Date.now()-G.t0-G.off};save()}
+let leaving=false;
+function enter(){leaving=false;if(!(history.state&&history.state.g))history.pushState({g:1},'')}   // 端末の「もどる」で 種類を えらぶ 画面に もどる
+function leave(){if(leaving)return;delete DB.cur;save();if(history.state&&history.state.g){leaving=true;history.back()}else home()}
+addEventListener('popstate',()=>{leaving=false;if(!app.querySelector('.mode'))home()});
 function home(){
   G=null;
   let h='<div class="top"><a class="back" href="../">← ホームスクール</a></div><h1>🔢 さんすう ゲーム</h1>';
+  const c=cur();if(c){const m=MODES.find(m=>m.id===c.id);h+=`<button class="mode tz" data-tz="1"><span class="ic">▶</span><span>つづきから<span class="ex">${m.name}　${Math.min(c.i+1,N)} / ${N}</span></span></button>`}
   for(const m of MODES){
     const b=DB.best[m.id];
     h+=`<button class="mode" data-m="${m.id}"><span class="ic">${m.ic}</span><span>${m.name}<span class="ex">${m.ex}</span></span>`+
@@ -100,27 +125,30 @@ function pick(id){
   return shuffle(miss.concat(rest.slice(0,N-miss.length)));
 }
 function start(id){
-  G={id,qs:pick(id),i:0,ok:0,first:true,again:[],t0:Date.now(),off:0,inp:'',lock:false};
-  show();
+  G={id,qs:pick(id),i:0,ok:0,first:true,again:[],t0:Date.now(),off:0,inp:'',lock:false,next:''};
+  delete DB.cur;enter();show();
 }
+function resume(){const c=cur();if(!c)return home();G={id:c.id,qs:c.qs,i:c.i,ok:c.ok||0,first:true,again:[],t0:Date.now()-(c.ms||0),off:0,inp:'',lock:false,next:''};enter();show()}
 function show(){
   const q=G.qs[G.i];
-  app.innerHTML=`<div class="top"><button class="quit">✕ やめる</button><span>${Math.min(G.i+1,G.qs.length)} / ${G.qs.length}</span></div>
-  <div class="bar"><i style="width:${G.i/G.qs.length*100}%"></i></div>
+  app.innerHTML=`<div class="top"><button class="quit">✕ やめる</button><span>${G.i<N?`${G.i+1} / ${N}`:`もういちど ${G.i-N+1} / ${G.qs.length-N}`}</span></div>
+  <div class="bar"><i style="width:${Math.min(G.i/N,1)*100}%"></i></div>
   <div class="q">${q.includes('□')?`${q[0]==='□'?BOX:q[0]} + ${q[2]==='□'?BOX:q[2]} = 10`:`${q[0]} ${q[1]} ${q[2]} = ${BOX}`}</div>${q.includes('□')?`<div class="ten" id="ten">${ten(q,false)}</div>`:''}
   <div class="msg" id="msg">${q.includes('□')?'□に はいる かずは？':''}</div>
   <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${n}</button>`).join('')}
   <button class="del" data-del="1">けす</button><button data-n="0">0</button><button class="go" id="go" disabled>OK</button></div>`;
-  G.inp='';G.lock=false;
+  G.inp=G.next;G.next='';G.lock=false;if(G.inp)paint();
 }
 function paint(){document.getElementById('box').textContent=G.inp;document.getElementById('go').disabled=!G.inp}
-function press(n){if(!G||G.lock)return;if(G.inp.length>=2)return;if(G.inp==='0')G.inp='';G.inp+=n;paint()}
-function del(){if(!G||G.lock)return;G.inp=G.inp.slice(0,-1);paint()}
+function press(n){if(G&&G.lock&&G.right){if(G.next==='0')G.next='';if(G.next.length<2)G.next+=n;return}   // 「せいかい！」の 間に 打った 数字は、つぎの 問題に 入れる
+  if(!G||G.lock)return;if(G.inp.length>=2)return;if(G.inp==='0')G.inp='';G.inp+=n;paint()}
+function del(){if(G&&G.lock)G.next=G.next.slice(0,-1);if(!G||G.lock)return;G.inp=G.inp.slice(0,-1);paint()}
 function answer(){
   if(!G||G.lock||!G.inp)return;
-  G.lock=true;
+  G.lock=true;G.next='';
   const q=G.qs[G.i], right=Number(G.inp)===q[3], box=document.getElementById('box'), msg=document.getElementById('msg');
   const tn=document.getElementById('ten');if(tn)tn.innerHTML=ten(q,true);
+  G.right=right;
   const k=keyOf(q), retry=G.i>=N;           // 11 問目からは、まちがえた問題のやりなおし
   DB.miss[G.id]=DB.miss[G.id]||{};
   if(right){
@@ -131,7 +159,7 @@ function answer(){
     DB.miss[G.id][k]=1;
     if(!retry)G.qs.push(q);                 // さいごに もう 1 回だけ出す
   }
-  save();
+  G.i++;if(G.i<G.qs.length)keep();else{delete DB.cur;save()}G.i--;   // 答えた ところまでを のこす
   const g=G;setTimeout(()=>{if(G!==g)return;G.i++;if(G.i>=G.qs.length)finish();else show()},right?550:1700);
 }
 function finish(){
@@ -140,7 +168,7 @@ function finish(){
   if(isNew){DB.best[id]={score,ms};save()}
   const face=score===N?'🏆':score>=8?'🌟':score>=5?'😊':'💪';
   app.innerHTML=`<div class="end"><div class="big">${face}</div><div class="sc">${score} / ${N}</div>
-  <div class="sub">${sec(ms)} びょう</div>${isNew&&b?'<div class="new">🎉 しんきろく！</div>':''}
+  <div class="sub">${sec(ms)} びょう</div>${saveNg?'<div class="sub">⚠️ きろくを のこせませんでした</div>':''}${isNew&&b?'<div class="new">🎉 しんきろく！</div>':''}
   ${b&&!isNew?`<div class="sub">いままでの きろく：${b.score} / ${N}・${sec(b.ms)} びょう</div>`:''}
   <div><button class="again" data-m="${id}">もういちど</button><button class="home">おわる</button></div></div>`;
   G=null;
@@ -149,24 +177,27 @@ function finish(){
 let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else if(hidAt){if(G)G.off+=Date.now()-Math.max(hidAt,G.t0);hidAt=0}});
 app.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.m)start(b.dataset.m);
+  if(e.detail)b.blur();   // 押した ボタンに 印が のこると、スペースキーで もう 1 度 押して しまう
+  if(b.dataset.tz)resume();
+  else if(b.dataset.m)start(b.dataset.m);
   else if(b.dataset.n!==undefined)press(b.dataset.n);
   else if(b.dataset.del)del();
   else if(b.id==='go')answer();
-  else if(b.classList.contains('quit')||b.classList.contains('home'))home();
+  else if(b.classList.contains('quit')||b.classList.contains('home'))leave();
 });
 document.addEventListener('keydown',e=>{
   if(!G)return;
-  if(/^[0-9]$/.test(e.key))press(e.key);
+  const m=/^(?:Digit|Numpad)([0-9])$/.exec(e.code),n=/^[0-9]$/.test(e.key)?e.key:(/^[０-９]$/.test(e.key)||e.key==='Process'||e.key==='Unidentified')&&m?m[1]:'';   // 日本語入力が オンでも 入る
+  if(n)press(n);
   else if(e.key==='Backspace')del();
   else if(e.key==='Enter'){e.preventDefault();answer()}
 });
+if(history.state&&history.state.g)history.replaceState(null,'');
 home();
 // ブラウザの「もどる」で復元された古い画面や、別のタブで記録が進んだあとの画面は、読みなおす（古い記録で上書きしないため）
-{let stale=false;
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-addEventListener('storage',e=>{if([KEY].includes(e.key)){if(document.hidden)stale=true;else location.reload()}});
-document.addEventListener('visibilitychange',()=>{if(stale&&!document.hidden)location.reload()})}
+// ゲームの とちゅうなら、画面は そのまま、記録だけ 読みなおす
+addEventListener('storage',e=>{if(e.key!==KEY)return;read();if(app.querySelector('.mode'))home()});
 </script>
 <script src="../kiroku/kiroku.js?v=20261230d"></script><script src="../kiroku/okuri.js?v=20261230d" data-app="sansu"></script>
 <script>/* ホーム画面の アイコンから 開いた ときは、トップを home.html の わくの 中で 開く（× の ある 小さな ブラウザを 出さない） */

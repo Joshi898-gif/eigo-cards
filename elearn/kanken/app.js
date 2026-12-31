@@ -63,7 +63,7 @@ function home(){
   <div class="box"><div class="st">${R('{今日|きょう}')} <b>${Math.floor(n/SET)}</b>${R('{回|かい}')}（${n}${R('{問|もん}')}）　${R('{復習|ふくしゅう}')} <b>${a.due}</b>${R('{問|もん}')}　${LV[u.lv]}：${a.all}${R('{問|もん}の うち やった')} ${a.s}・${R('おぼえた')} ${a.m}</div><div class="bar"><i style="width:${a.all?a.s/a.all*100:0}%"></i></div>
   ${go('mix','いろいろ まぜて '+u.n+'{問|もん}','','data-key="Enter"')}</div>
   ${un?`<div class="box wait"><b>${R('{模擬|もぎ}テストの とちゅうです')}</b>（${LV[un.lv]}・${Object.keys(un.a).length}/${un.q.length}）<div class="rows">${go('mockgo','つづきを やる')}${go('mockdrop','やめる','sec')}</div></div>`:`<div class="box"><b>${R('{模擬|もぎ}テスト')}</b>　${R('{本番|ほんばん}と {同|おな}じ {問題数|もんだいすう}（120{問|もん}・200{点|てん}・60{分|ぷん}）。{合格|ごうかく}の めやすは '+PASS(u.lv)+'{点|てん}。')}${go('mockask','{模擬|もぎ}テストを はじめる','sec')}</div>`}
-  <h2>${R('{分野|ぶんや}を えらぶ')}</h2><div class="fl">${plan(u.lv).map(p=>{const s=stat(u,pool(u.lv,p.f)),l=lately(u,u.lv,p.f);return `<button data-a="field" data-k="${p.f}"><b>${R(fn(u.lv,p.f))}</b><small>${s.s}/${s.all}${R('{問|もん}')}${s.due?'・'+R('ふくしゅう')+' '+s.due:''}${l==null?'':'・'+R('{正解|せいかい}')+' '+l+'%'}</small></button>`}).join('')}</div>
+  <h2>${R('{分野|ぶんや}を えらぶ')}</h2>${u.lv==='5'?'<p class="sub">'+R('はじめは「{画数|かくすう}」と「{部首|ぶしゅ}」から やると いいよ。')+'</p>':''}<div class="fl">${plan(u.lv).map(p=>{const s=stat(u,pool(u.lv,p.f)),l=lately(u,u.lv,p.f);return `<button data-a="field" data-k="${p.f}"><b>${R(fn(u.lv,p.f))}</b><small>${s.s}/${s.all}${R('{問|もん}')}${s.due?'・'+R('ふくしゅう')+' '+s.due:''}${l==null?'':'・'+R('{正解|せいかい}')+' '+l+'%'}</small></button>`}).join('')}</div>
   <div class="rows">${go('hist','{毎日|まいにち}の きろく','sec')}${go('weak','まちがえた {問題|もんだい}','sec')}${go('ext','{本物|ほんもの}の {過去問|かこもん}','sec')}${go('users','{設定|せってい}','sec')}</div>`,'home');
 }
 const lately=(u,lv,f)=>{const a=[];for(const d of Object.keys(u.log).sort().reverse()){for(const x of u.log[d].slice().reverse())if(x[2]===f&&BY[x[0]]&&BY[x[0]].l===lv)a.push(x[1]);if(a.length>=30)break}return a.length?Math.round(a.slice(0,30).reduce((p,c)=>p+c,0)/Math.min(30,a.length)*100):null};
@@ -97,20 +97,37 @@ function body(q,f){
 }
 const choices=(q,f)=>f==='s'?(q.l==='5'?KOU5:KOU).map(k=>[k[0],k[0]+'　'+k[1]]):f==='p'?OKU.map(k=>[k[0],k[0]+'　'+k[1]]):f==='n'?q.nc.map(x=>[x,x]):q.c?q.c.map(x=>[x,x]):[];
 const answer=(q,f)=>f==='y'||f==='u'?q.r:f==='c'?q.a+'画':'sbp'.includes(f)?q.a:f==='n'?q.nm:f==='g'?q.x+' → '+q.w:f==='t'?q.w:f==='m'||f==='j'?q.y:q.w;
+/* 音と訓：「ザン（音）＋だか（訓）」と 分けて出す。音は カタカナ、訓は ひらがな */
+const ONKUN=q=>q.ps.map((x,k)=>{const on={ア:'11',イ:'10',ウ:'00',エ:'01'}[q.a][k]==='1';return '<b>'+esc(on?kata(x):x)+'</b>'+R(on?'（{音|おん}）':'（{訓|くん}）')}).join(' ＋ ');
+/* 「ふりがなを見る」（練習だけ）。聞いている言葉のほかに ふりがなを付けた 問題の文。付けられない問題は '' */
+function furi(q,f){
+  const tg=s=>'<b class="tg">'+esc(s)+'</b>';
+  if(f==='t'){const a=q.m.split(/ [⇔＝] /)[0];return a.includes('|')?body(q,f).replace(esc(q.a),R(a)):''}
+  if(!'ywdojg'.includes(f)||!q.sf)return '';
+  const m=q.sf.match(/^(.*?)\[(.+?)\](.*)$/),p=m&&plain(m[2]);if(!m||!/\|/.test(m[1]+m[3]))return '';
+  let c;
+  if(f==='j')c=tg(q.h);
+  else if(f==='g'){if(p.split(q.w).length!==2)return '';c=R(m[2].replace(q.w,q.x))}
+  else{const w=cut(q)[1],x=p.split(w);if(x.length!==2)return '';c=esc(x[0])+tg(f==='y'?w:kata(q.r))+esc(x[1])}
+  return `<div class="sent">${R(m[1])}${c}${R(m[3])}</div>`;
+}
+const bodyF=(q,f)=>{const x=furi(q,f);return (x&&S.furi?x:body(q,f))+(x?`<button class="nav fr" data-a="furi" data-key="F" aria-pressed="${!!S.furi}">${R(S.furi?'ふりがなを かくす':'ふりがなを {見|み}る')}</button>`:'')};
 /* 答えのあとの説明（ふりがなつき） */
-function expl(q,f){
+function expl(q,f,pr){   // pr＝練習のとき（模擬テストの画面は 変えない）
   const full=q.sf?`<dt>${R('{文|ぶん}')}</dt><dd>${R(q.sf).replace(/\[(.+?)\]/,'<b class="tg">$1</b>')}</dd>`:'';
   let h='';
   if(f==='j'||f==='m')h=`<dt>${esc(q.y)}（${esc([q.r].concat(q.ar||[]).join('・'))}）</dt><dd>${R(q.m)}</dd>`;
   else if(f==='s')h=`<dt>${esc(q.w)}（${esc(q.r)}）</dt><dd>${R(q.m)}</dd>`;
   else if(f==='c')h=`<dt>${esc(q.w)}</dt><dd>${R('{総画数|そうかくすう}')} ${q.a}${R('{画|かく}')}</dd>`;
-  else if(f==='p')h=`<dt>${esc(q.w)}（${esc(q.r)}）</dt><dd>${R(OKU.find(k=>k[0]===q.a)[1])}</dd>`;
+  else if(f==='p')h=`<dt>${esc(q.w)}（${esc(q.r)}）</dt><dd>${q.ps?ONKUN(q)+'<br>':''}${R(OKU.find(k=>k[0]===q.a)[1])}</dd>`;
   else if(f==='h')h=`<dt>${esc(q.w)}（${esc(q.r)}）</dt><dd>${R(q.m)}</dd>`;
   else if(f==='b'||f==='n')h=`<dt>${R('{部首|ぶしゅ}の {名前|なまえ}')}</dt><dd>${esc(q.a)}：${esc(q.m)}</dd>`;
   else if(f==='k')h=`<dd>${q.h.map(x=>esc(x.replace('□',q.w))).join('、')}</dd>`;
   else if(f==='t')h=`<dd>${R(q.m)}</dd>`;
   else if(f==='g')h=`<dt>${R('{正|ただ}しい {言葉|ことば}')}</dt><dd>${R(q.m)}</dd>`;
   else if(f==='u')h=`<dd>${R(q.m)}</dd>`;
+  if(pr&&q.ow&&'wdojt'.includes(f))h+=`<dt>${R('ほかの {書|か}き{方|かた}')}</dt><dd>${R('「'+q.ow+'」と {書|か}いても {正|ただ}しい。')}</dd>`;
+  if(pr&&q.im)h+=q.im.map((m,k)=>`<dt>${R('{意味|いみ}')}${f==='t'?'：'+R(q.m.split(/ [⇔＝] /)[k]):''}</dt><dd>${R(m[0])}<span class="en" lang="en">${esc(m[1])}</span></dd>`).join('');
   return `<dl class="ex">${h}${full}</dl>`;
 }
 
@@ -123,7 +140,7 @@ const defF=q=>{const u=me(),l=[];for(const d of Object.keys(u.log).sort())for(co
 function ques(){
   const {q,f,again}=S.q[S.k],kd=kind(q,f);S.ans=false;S.niji='';S.before=me().st[q.i];
   show(top_(`<span class="sub" style="margin:0">${S.k+1} / ${S.q.length}</span>`)+`<div class="bar"><i style="width:${S.k/S.q.length*100}%"></i></div>
-  <div class="box"><div class="kd">${LV[q.l]}　${R(fn(q.l,f))}${again?'　'+R('（もう{一度|いちど}）'):''}</div><p class="ask">${R(ORD[f])}</p>${body(q,f)}</div>
+  <div class="box"><div class="kd">${LV[q.l]}　${R(fn(q.l,f))}${again?'　'+R('（もう{一度|いちど}）'):''}</div><p class="ask">${R(ORD[f])}${f==='u'&&q.yk?'　'+R(q.yk==='音'?'（{音読|おんよ}みで）':'（{訓読|くんよ}みで）'):''}</p><div id="bd">${bodyF(q,f)}</div></div>
   <div id="an">${kd==='in'||kd==='nu'?`<form data-f="ans">${inp(kd)}<div id="ms"></div><div class="rows"><button class="go" data-key="Enter">${R('{答|こた}える')}</button>${`<button type="button" class="go sec" data-a="dunno">わからない</button>`}</div></form>`
    :kd==='ch'||kd==='p2'?opts(q,f)+`<div class="rows">${go('dunno','わからない','sec','data-key="W"')}</div>`
    :`<p class="ask">${R('{紙|かみ}に {書|か}いてから、{答|こた}えを {見|み}よう。')}</p>${go('open','{答|こた}えを {見|み}る','','data-key="Enter"')}`}</div>`,'play');
@@ -136,23 +153,23 @@ const opts=(q,f,sel)=>{if(f==='h')return '<div id="nj">'+niji(q,sel)+'</div>';co
 function result(ok,mine){
   if(S.ans)return;S.ans=true;const {q,f,again}=S.q[S.k];
   if(!again){rec(q,f,ok);S.done++;if(ok)S.ok++}
-  if(!ok)S.q.push({q,f,again:1});
+  if(!ok&&!again)S.q.push({q,f,again:1});   // 出直しは 1 回だけ。つぎは あした
   S.last={ok,again};
   const an=document.getElementById('an');
   const era='ch p2'.includes(kind(q,f));if(era)an.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(f==='h'?q.w.includes(b.dataset.k):b.dataset.k===right(q,f))b.classList.add('ok');else if(f==='h'?(mine||'').includes(b.dataset.k):b.dataset.k===mine)b.classList.add('ng')});
   const keep=era?an.querySelector('.opts').outerHTML:'';
   const due=again?'':R('つぎは ')+md(me().st[q.i].due)+R(' から');
-  an.innerHTML=keep+`<div class="fb ${ok?'ok':'ng'}" role="status"><div class="hd">${ok?'○ '+R('{正解|せいかい}'):'× '+R('ざんねん')}</div><div class="an">${R('{答|こた}え')}：<b>${esc(answer(q,f))}</b>${mine&&!ok&&kind(q,f)!=='ch'?'　（'+esc(mine)+'）':''}</div><div class="nx">${due}</div></div><div class="box">${expl(q,f)}</div>
+  an.innerHTML=keep+`<div class="fb ${ok?'ok':'ng'}" role="status"><div class="hd">${ok?'○ '+R('{正解|せいかい}'):'× '+R('ざんねん')}</div><div class="an">${R('{答|こた}え')}：<b>${esc(answer(q,f))}</b>${mine&&!ok&&kind(q,f)!=='ch'?'　（'+esc(mine)+'）':''}</div><div class="nx">${due}</div></div><div class="box">${expl(q,f,1)}</div>
   <div class="stick rows">${!ok&&(kind(q,f)==='in'||kind(q,f)==='nu')&&mine&&!again?go('typo','{打|う}ちまちがい（○にする）','sec'):''}${go('next',S.k+1<S.q.length?'つぎへ':'おわり','','data-key="Enter"')}</div>`;
   lock();an.scrollIntoView({block:'nearest'});const n=an.querySelector('[data-a=next]');if(n)n.focus({preventScroll:true});
 }
 function openAns(){
   const {q,f}=S.q[S.k];
-  document.getElementById('an').innerHTML=`<div class="box"><div class="ask">${R('{答|こた}え')}</div><div class="ans sent">${esc(answer(q,f))}</div>${expl(q,f)}</div><p class="ask">${R('とめ・はね・はらいも {見|み}て、{自分|じぶん}で {丸|まる}つけを しよう。')}</p><div class="rows">${go('self','○ {書|か}けた','','data-k="1" data-key="1"')}${go('self','× まちがえた','sec','data-k="0" data-key="2"')}</div>`;lock();
+  document.getElementById('an').innerHTML=`<div class="box"><div class="ask">${R('{答|こた}え')}</div><div class="ans sent">${esc(answer(q,f))}</div>${expl(q,f,1)}</div><p class="ask">${R('とめ・はね・はらいも {見|み}て、{自分|じぶん}で {丸|まる}つけを しよう。')}</p><div class="rows">${go('self','○ {書|か}けた','','data-k="1" data-key="1"')}${go('self','× まちがえた','sec','data-k="0" data-key="2"')}</div>`;lock();
 }
 function selfMark(ok){
   if(S.ans)return;S.ans=true;const {q,f,again}=S.q[S.k];
-  if(!again){rec(q,f,ok);S.done++;if(ok)S.ok++}if(!ok)S.q.push({q,f,again:1});nextQ();
+  if(!again){rec(q,f,ok);S.done++;if(ok)S.ok++}if(!ok&&!again)S.q.push({q,f,again:1});nextQ();
 }
 function nextQ(){if(++S.k<S.q.length)return ques();
   show(top_()+`<h1>おしまい</h1><div class="box"><div class="score">${S.ok} / ${S.done}</div><p>${R('{最初|さいしょ}に {正解|せいかい}した {数|かず}です。まちがえた {問題|もんだい}は、あした また {出|で}ます。')}</p></div><div class="rows">${go('mix','もっと やる','sec')}${go('home','おわる','','data-key="Enter"')}</div>`,'end')}
@@ -163,7 +180,12 @@ function mockNew(){
   const u=me(),seen=u.st,q=C.mock(pool(u.lv),plan(u.lv),seen);
   mutMe(u=>{u.mock={lv:u.lv,day:today(),used:0,q,a:{},k:0}});mockGo();
 }
-function mockGo(){DB=load();const m=me().mock;if(!m)return home();m.q=m.q.filter(x=>BY[x.i]);S={mode:'m',m,k:Math.min(m.k||0,m.q.length-1),t:Date.now()};clearInterval(tick);tick=setInterval(()=>{if(!S||S.mode!=='m')return clearInterval(tick);const e=document.getElementById('tm');if(e)e.textContent=clock()},1000);mockQ()}
+function mockGo(){DB=load();const m=me().mock;if(!m)return home();if(m.q.some(x=>!BY[x.i])){   // 外した問題を ぬく。答えの番号も いっしょに つめる
+    const keep=m.q.map((x,k)=>k).filter(k=>BY[m.q[k].i]),re=o=>o&&Object.fromEntries(keep.map((k,n)=>[n,o[k]]).filter(x=>x[1]!==undefined));
+    m.k=keep.filter(k=>k<(m.k||0)).length;m.a=re(m.a)||{};if(m.p)m.p=re(m.p);m.q=keep.map(k=>m.q[k]);
+    if(!m.q.length){mutMe(u=>{delete u.mock});return home()}
+  }
+  S={mode:'m',m,k:Math.min(m.k||0,m.q.length-1),t:Date.now()};clearInterval(tick);tick=setInterval(()=>{if(!S||S.mode!=='m')return clearInterval(tick);const e=document.getElementById('tm');if(e)e.textContent=clock()},1000);mockQ()}
 const usedMs=()=>S.m.used+(Date.now()-S.t);
 const clock=()=>{const r=3600-Math.floor(usedMs()/1000),a=Math.abs(r);return (r<0?'＋':'')+Math.floor(a/60)+':'+String(a%60).padStart(2,'0')};
 function mockSave(){const now=Date.now();S.m.used+=now-S.t;S.t=now;S.m.k=S.k;mutMe(u=>{u.mock=S.m})}
@@ -238,6 +260,7 @@ const ACT={
   home:()=>{if(S&&S.mode==='m'){mockSave()}home()},
   lv:k=>{mutMe(u=>{u.lv=k});home()},mix:()=>{const u=me();start(C.mix(pool(u.lv),u.st,u.n,today(),plan(u.lv)))},
   field:k=>{const u=me();start(C.pick(pool(u.lv,k),u.st,u.n,today()),k)},
+  furi:()=>{S.furi=!S.furi;const {q,f}=S.q[S.k],d=document.getElementById("bd");d.innerHTML=bodyF(q,f);const i=document.getElementById("in")||d.querySelector("[data-a=furi]");if(i)i.focus({preventScroll:true})},
   open:openAns,self:k=>selfMark(k==='1'),dunno:()=>result(false,''),next:nextQ,
   opt:(k,b)=>{const it=S.mode==='m'?{q:BY[S.m.q[S.k].i],f:S.m.q[S.k].f}:S.q[S.k];if(it.f==='h'){const m=S.mode==='m';let v=(m?S.m.a[S.k]:S.niji)||'';v=v.includes(k)?v.replace(k,''):v.length>1?k:v+k;document.getElementById('nj').innerHTML=niji(it.q,v);if(m){if(v)S.m.a[S.k]=v;else delete S.m.a[S.k];mockSave()}else{S.niji=v;if(v.length>1)result(v===it.q.w,v)}return}if(S.mode==='m'){S.m.a[S.k]=k;mockSave();document.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b))}else{const {q,f}=S.q[S.k];result(k===right(q,f),k)}},
   typo:()=>{const {q}=S.q[S.k];if(S.last.ok)return;flip(q);S.last.ok=true;S.ok++;S.q.pop();nextQ()},

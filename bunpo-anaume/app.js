@@ -7,7 +7,7 @@ const TG=q=>LV[q.l]+'　'+KT[q.k];
 
 /* ── 記録 ── */
 const BASE={rina:{name:'理奈',lv:0,ruby:true},otona:{name:'大人',lv:4,ruby:false}};
-let broken=false;
+let broken=false,bad=false; // broken＝残せない、bad＝前の記録が読めない
 function fix(d){
   d=d&&typeof d==='object'?d:{};const o={cur:BASE[d.cur]?d.cur:'rina',u:{}};
   for(const k in BASE){const u=(d.u||{})[k]||{},st={},log={};
@@ -15,18 +15,27 @@ function fix(d){
     for(const t in u.log||{})if(/^\d{4}-\d\d-\d\d$/.test(t)&&Array.isArray(u.log[t]))log[t]=u.log[t].filter(Array.isArray);
     o.u[k]={lv:u.lv===-1||LV[u.lv]?u.lv:BASE[k].lv,k:KT[u.k]?u.k:-1,n:[5,10,20].includes(u.n)?u.n:10,ruby:typeof u.ruby==='boolean'?u.ruby:BASE[k].ruby,snd:u.snd!==false,st,log}}
   return o}
-function load(){try{const s=localStorage.getItem(KEY);return fix(s?JSON.parse(s):null)}catch(e){broken=true;return fix(null)}}
+function load(){let s=null;try{s=localStorage.getItem(KEY)}catch(e){broken=true}try{return fix(s?JSON.parse(s):null)}catch(e){bad=true;return fix(null)}}
 let D=load();
 // 書く前に毎回読み直す（ほかのタブの記録を消さないため）
-function save(f,who){D=load();f(D.u[who||D.cur],D);try{localStorage.setItem(KEY,JSON.stringify(D));broken=false}catch(e){broken=true}}
-const me=()=>D.u[D.cur];
+function save(f,who){D=load();f(D.u[who||D.cur],D);try{localStorage.setItem(KEY,JSON.stringify(D));broken=bad=false}catch(e){broken=true}}
+const me=()=>D.u[S?S.who:D.cur]; // 問題のとちゅうは、始めた人のまま（ほかのタブで人を替えても変わらない）
 
 const R=s=>esc(s).replace(/\{([^|{}]+)\|([^|{}]+)\}/g,(m,a,b)=>me().ruby?`<ruby>${a}<rt>${b}</rt></ruby>`:a);
 const J=s=>R(s).replace('[','<b class="hit">').replace(']','</b>');
 const plain=s=>s.replace(/\{([^|{}]+)\|[^|{}]+\}/g,'$1').replace(/[\[\]]/g,'');
 const full=q=>esc(q.e).replace('___',()=>`<b class="hit">${esc(q.o[0])}</b>`);
 const md=d=>{const x=new Date(d+'T12:00');return `${x.getMonth()+1}月${x.getDate()}日（${'日月火水木金土'[x.getDay()]}）`};
-function show(h){app.innerHTML=(broken?'<p class="warn">この画面では、記録を残せません（プライベートモードなど）。</p>':'')+h;scrollTo(0,0)}
+/* 画面の決まった言葉のふりがな（訳・説明・Tips は data.js に付いている）。タグと、もう付いている所は飛ばす */
+const FU=Object.fromEntries(`英文法 えいぶんぽう|英文 えいぶん|英語 えいご|文法 ぶんぽう|正しい ただ|形 かたち|選ぶ えら|選び方 えら,かた|選んだ えら|選ぶと えら|使う つか|人 ひと|理奈 りな|大人 おとな|勉強 べんきょう|今日 きょう|今の いま|正解 せいかい|一度 いちど|出す だ|出る で|出ます で|出しておくと だ|出し だ|問題数 もんだいすう|問題 もんだい|問 もん|全部 ぜんぶ|準 じゅん|級 きゅう|項目 こうもく|下で した|別の べつ|新しい あたら|次は つぎ|次へ つぎ|時制 じせい|完了形 かんりょうけい|助動詞 じょどうし|受け身 う,み|不定詞 ふていし|動名詞 どうめいし|分詞 ぶんし|関係詞 かんけいし|比較 ひかく|仮定法 かていほう|前置詞 ぜんちし|接続詞 せつぞくし|名詞 めいし|代名詞 だいめいし|疑問文 ぎもんぶん|文の ぶん|倒置 とうち|強調 きょうちょう|一致 いっち|苦手 にがて|毎日 まいにち|日ごと ひ|記録 きろく|成績 せいせき|設定 せってい|日本語 にほんご|答えたあと こた|答えは こた|答え こた|読み上げる よ,あ|最初 さいしょ|画面 がめん|明日 あした|説明 せつめい|覚える おぼ|聞く き|入る はい|出ません で|電波 でんぱ|確かめて たし|入れません い|入れかえ い|押しまちがえた お|取り消して と,け|少ない すく|割 わり|以上 いじょう|付きます つ|機械 きかい|中だけ なか|中 ちゅう|安心 あんしん|分 ぶん|保存 ほぞん|残せません のこ|回 かい|前の まえ|読めませんでした よ|用 よう|見る み|日 ひ|音 おと|行 ぎょう`.split('|').map(x=>x.split(' ')));
+const rb=(a,b)=>`<ruby>${a}<rt>${b}</rt></ruby>`,KAN=/[一-龥々]+/g;
+const FR=new RegExp(Object.keys(FU).sort((a,b)=>b.length-a.length).join('|'),'g');
+const DAY={1:'ついたち',2:'ふつか',3:'みっか',4:'よっか',5:'いつか',6:'むいか',7:'なのか',8:'ようか',9:'ここのか',10:'とおか',14:'じゅうよっか',20:'はつか',24:'にじゅうよっか'},WD={日:'にち',月:'げつ',火:'か',水:'すい',木:'もく',金:'きん',土:'ど'};
+const fuT=t=>t.split(/(\d+月\d+日（.）|\d+日分)/).map((x,i)=>{let m;
+  if(i%2)return (m=x.match(/^(\d+)月(\d+)日（(.)）$/))?m[1]+rb('月','がつ')+(DAY[m[2]]?rb(m[2]+'日',DAY[m[2]]):m[2]+rb('日','にち'))+'（'+rb(m[3],WD[m[3]])+'）':x.replace('日分','')+rb('日分','にちぶん');
+  return x.replace(FR,w=>{const y=FU[w].split(',');let n=0;return w.replace(KAN,k=>rb(k,y[n++]))})}).join('');
+const U=h=>me().ruby?h.split(/(<ruby>[^]*?<\/ruby>|<[^>]+>)/).map((x,i)=>i%2?x:fuT(x)).join(''):h;
+function show(h){app.innerHTML=U((broken?'<p class="warn">この画面では、記録を残せません（プライベートモードなど）。</p>':bad?'<p class="warn">前の記録を読めませんでした。答えると、新しい記録になります。</p>':'')+h);scrollTo(0,0)}
 const nav=(t,a)=>`<div class="top"><button class="nav" data-a="${a}">← ${t}</button></div>`;
 
 /* ── 最初の画面 ── */
@@ -52,18 +61,21 @@ function home(){
 /* ── 問題 ── */
 let S=null,place=C.placer();
 const au=new Audio();
-function snd(f){au.pause();au.src='audio/'+f+'.mp3';au.play().catch(()=>{})}
+const ER=document.createElement('p');ER.className='toast';ER.setAttribute('role','status');ER.hidden=true;document.body.append(ER);let erT;
+function noSnd(){ER.innerHTML=U('音が出ません。電波を確かめてください。');ER.hidden=false;clearTimeout(erT);erT=setTimeout(()=>ER.hidden=true,3500)}
+function snd(f){au.pause();ER.hidden=true;au.src='audio/'+f+'.mp3';au.play().catch(e=>{if(e.name!=='AbortError')noSnd()})} // AbortError は、次へ進んで止めたとき
 const say=q=>snd(q.i);
-function start(){D=load();const u=me(),l=C.pick(Q,u.st,u.lv,u.k,u.n,today());if(!l.length)return home();
-  S={who:D.cur,list:l.map(q=>({q})),at:0,total:l.length,done:0,ok:0,ng:[]};ask()}
+function start(who){D=load();const w=BASE[who]?who:D.cur,u=D.u[w],l=C.pick(Q,u.st,u.lv,u.k,u.n,today());if(!l.length)return home();
+  S={who:w,list:l.map(q=>({q})),at:0,total:l.length,done:0,ok:0,ng:[]};ask()}
 function ask(){
+  au.pause();
   if(S.at>=S.list.length)return end();
   const it=S.list[S.at],q=it.q;S.cur=it;S.ord=C.arrange(place());S.ans=null;S.t=Date.now();
   show(`<div class="top"><button class="nav" data-a="quit">やめる</button><span class="cnt">${it.again?'もう一度':`${S.done+1}／${S.total}`}</span><span class="lvl">${TG(q)}</span></div>
   <div class="prog"><i style="width:${S.done/S.total*100}%"></i></div>
   <p class="en" lang="en">${esc(q.e).replace('___','<span class="gap" id="gap">（　　　）</span>')}</p>
   <div class="opts" lang="en">${S.ord.map((o,i)=>`<button data-a="ans" data-k="${o}"><small>${i+1}</small>${esc(q.o[o])}</button>`).join('')}</div>
-  <div id="res"><button class="lk" data-a="ans" data-k="-1">わからない</button></div>`)}
+  <div id="res"><button class="lk" data-a="ans" data-k="-1"><small>5</small>わからない</button></div>`)}
 function put(it){S.list.splice(Math.min(S.at+4,S.list.length),0,it)} // 3 問はさんで、また出す
 function answer(k){
   if(!S||S.ans!==null||Date.now()-S.t<400)return; // 連打よけ
@@ -78,22 +90,22 @@ function result(){
   const it=S.cur,q=it.q,k=S.ans,ok=k===0,st=me().st[q.i];
   document.querySelectorAll('.opts button').forEach(b=>{b.disabled=true;const o=+b.dataset.k;if(o===0){b.classList.add('o');b.firstChild.textContent='○'}else if(o===k){b.classList.add('x');b.firstChild.textContent='×'}});
   $('#gap').outerHTML=`<b class="hit">${esc(q.o[0])}</b>`;
-  $('#res').innerHTML=`<div class="fb ${ok?'ok':'ng'}" role="status"><b>${ok?'正解':k<0?'答えは '+esc(q.o[0]):'まちがい。答えは '+esc(q.o[0])}</b><small>${it.again?'もう一度の分は、記録に入れません':'次は '+md(st.due)+(ok?'':'。この回でも、もう一度出ます')}</small></div>
+  $('#res').innerHTML=U(`<div class="fb ${ok?'ok':'ng'}" role="status"><b>${ok?'正解':k<0?'答えは '+esc(q.o[0]):'まちがい。答えは '+esc(q.o[0])}</b><small>${it.again?'もう一度の分は、記録に入れません':'次は '+md(st.due)+(ok?'':'。この回でも、もう一度出ます')}</small></div>
   <div class="box"><p class="ja">${J(q.j)}</p><button class="nav" data-a="say">🔊 英文を聞く</button>
   <div class="ex"><h3>どうしてこの形？</h3><p><b class="hit" lang="en">${esc(q.o[0])}</b>　${R(q.w)}</p></div>
   <div class="ex"><h3>ほかの3つは、どうしてだめ？</h3><dl>${S.ord.filter(o=>o).map(o=>`<div class="${o===k?'my':''}"><dt lang="en">${esc(q.o[o])}</dt><dd>${o===k?'<small>あなたの答え</small>':''}${R(q.x[o-1])}</dd></div>`).join('')}</dl></div>
   <div class="ex"><h3>英語で説明</h3><p lang="en">${esc(q.d)}</p><h3>覚える Tips</h3><p>${R(q.t)}</p></div></div>
   <div class="stick"><button class="go" data-a="next">次へ</button></div>
-  ${it.again||k<0?'':`<button class="lk" data-a="${ok?'luck':'slip'}">${ok?'まぐれだった（まちがいにする）':'押しまちがえた（取り消して、もう一度出す）'}</button>`}`}
+  ${it.again||k<0?'':`<button class="lk" data-a="${ok?'luck':'slip'}">${ok?'まぐれだった（まちがいにする）':'押しまちがえた（取り消して、もう一度出す）'}</button>`}`)}
 function luck(){const it=S.cur;save(u=>{u.st[it.q.i]=C.next(it.prev,false,it.day);const [l,i]=lastLog(u,it);if(i>=0){l[i][1]=0;l[i][2]='まぐれ'}},S.who);
   S.ok--;S.ng.push(it.q);put({q:it.q,again:true});S.at++;ask()}
 function slip(){const it=S.cur;save(u=>{if(it.prev)u.st[it.q.i]=it.prev;else delete u.st[it.q.i];const [l,i]=lastLog(u,it);if(i>=0)l.splice(i,1);if(!l.length)delete u.log[it.day]},S.who);
   S.list=S.list.filter((x,i)=>i<=S.at||x.q!==it.q);S.ng=S.ng.filter(x=>x!==it.q);S.done--;put({q:it.q});S.at++;ask()}
 const li=(q,mark,sub)=>`<li>${mark||''}<div><p lang="en">${full(q)}</p><p class="ja2">${J(q.j)}</p>${sub?`<small>${sub}</small>`:''}</div><button class="nav" data-a="play" data-k="${q.i}" aria-label="英文を聞く">🔊</button></li>`;
-function end(){const s=S;S=null;
+function end(){const s=S; // S を消すのは、画面を出したあと（ふりがなを、やった人の設定で出すため）
   show(`<h1>おわり</h1><div class="box"><p class="big">${s.total}問のうち <b>${s.ok}</b>問 正解</p></div>
   ${s.ng.length?`<h2>まちがえた問題</h2><p class="sub">明日、また出ます</p><ul class="lst">${s.ng.map(q=>li(q)).join('')}</ul>`:''}
-  <div class="rows"><button class="go" data-a="start">つづけてやる</button><button class="go sec" data-a="home">最初の画面へ</button></div>`)}
+  <div class="rows"><button class="go" data-a="start" data-k="${s.who}">つづけてやる</button><button class="go sec" data-a="home">最初の画面へ</button></div>`);S=null}
 
 /* ── 記録を見る ── */
 const LG=u=>Object.keys(u.log).sort().reverse().map(d=>[d,u.log[d].filter(x=>BY[x[0]])]).filter(x=>x[1].length);
@@ -124,5 +136,6 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.d
   A[a](b.dataset.k)});
 addEventListener('keydown',e=>{if(!S||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
   if(S.ans===null&&/^[1-4]$/.test(e.key))answer(S.ord[e.key-1]);
+  else if(S.ans===null&&e.key==='5')answer(-1);
   else if(S.ans!==null&&e.key==='Enter'&&!(document.activeElement&&document.activeElement.dataset.a)){e.preventDefault();if(Date.now()-S.t>=400)A.next()}});
 home();

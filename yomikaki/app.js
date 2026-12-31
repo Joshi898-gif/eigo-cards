@@ -49,9 +49,9 @@ function ask(msg,yes,fn,no='やめる'){
 const top_=(extra='')=>'<div class="top"><button class="nav" data-a="home">← {もどる}</button>'.replace('{もどる}','もどる')+'<span class="sp"></span>'+extra+'</div>';
 const go=(a,t,cls='',d='')=>`<button class="go ${cls}" data-a="${a}" ${d}>${R(t)}</button>`;
 
-/* ── 声 ── 日本語の言葉 w・文 s と 英語の意味 e は漢字カードの音声、英語の文 E は audio/ */
-const AUDIO_V=1,KAUD=/github\.io$/.test(location.hostname)?'../kanji/audio/':'../漢字カード/audio/';
-const aud=(i,k)=>k==='E'?'audio/'+i+'_e.mp3?v='+AUDIO_V:KAUD+(BY[i]&&BY[i].a||i)+'_'+k+'.mp3?v='+((window.KMOTO||{}).v||1);
+/* ── 声 ── 日本語の言葉 w・文 s と 英語の意味 e は漢字カードの音声、英語の文 E は audio/。英語の意味を こちらで直した語（v）だけ audio/ の _me */
+const AUDIO_V=2,KAUD=/github\.io$/.test(location.hostname)?'../kanji/audio/':'../漢字カード/audio/';
+const aud=(i,k)=>k==='E'||(k==='e'&&BY[i]&&BY[i].v)?'audio/'+i+(k==='E'?'_e':'_me')+'.mp3?v='+AUDIO_V:KAUD+(BY[i]&&BY[i].a||i)+'_'+k+'.mp3?v='+((window.KMOTO||{}).v||1);
 const player=new Audio();let seq=0;
 function stopPlay(){seq++;try{player.pause()}catch(e){}document.querySelectorAll('.say.on').forEach(b=>b.classList.remove('on'))}
 /* 何本か続けて読む。画面が変わるか、ほかのボタンで止まる */

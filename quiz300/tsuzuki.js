@@ -28,11 +28,14 @@ window.KRL={
   game(kid,h){const t=Date.now();KR.add('catch',{id:`c|${kid}|game|${t}`,t,who:kid,k:'1 ゲーム',q:GROUPS[h[3]||0][0],a:'',c:'',ok:'',res:`${h[2]}問中 ${h[1]}`,d:{h}});KR.sync()},
   reset(kid){const t=Date.now();kr().rs[kid]=t;KR.add('catch',{id:`c|${kid}|reset|${t}`,t,who:kid,k:'きろくを ぜんぶ 消した',q:'',a:'',c:'',ok:'',res:'',d:{x:t}});KR.sync()}};
 function line(){const e=document.getElementById('krSt');if(e)e.textContent='☁️ PC と iPhone を そろえる：'+KR.status('catch').t}
+let base=null;
+function mk(){base=base||localStorage.getItem(BASE);if(!base){base=JSON.stringify({rec:DB.rec,hist:DB.hist,cyc:DB.cyc});try{localStorage.setItem(BASE,base)}catch(e){}}return base}
 KR.start({app:'catch',
   // つなぐ 前の 記録。1 問ずつの 行は 見るため だけ（中身なし）。合わせるのは「続き」に 入れる ひとまとめ
-  async all(){const o=[];for(const kid of KIDS)for(const w in DB.rec[kid])for(const x of DB.rec[kid][w][4]||[])o.push(row(kid,w,x[0],x[1],null));return o.sort((a,b)=>a.t-b.t)},
-  state(first){if(!first){localStorage.removeItem(BASE);return null}
-    let s=localStorage.getItem(BASE);if(!s){s=JSON.stringify({rec:DB.rec,hist:DB.hist,cyc:DB.cyc});try{localStorage.setItem(BASE,s)}catch(e){}}return {'*':s}},
+  // ひとまとめは、はじめて 送る 前に 1 回だけ 作る（ほかの 機械の 分を 合わせる 前・あとから 答える 前。12/31）。送りなおしも これを 使うので、あとから 答えた 分は「中身つきの 行」で 届く
+  async all(fresh){if(fresh){base=null;localStorage.removeItem(BASE)}
+    const o=[],r=JSON.parse(mk()).rec;for(const kid of KIDS)for(const w in r[kid])for(const x of r[kid][w][4]||[])o.push(row(kid,w,x[0],x[1],null));return o.sort((a,b)=>a.t-b.t)},
+  state(first){if(!first){base=null;localStorage.removeItem(BASE);return null}return {'*':mk()}},
   from:()=>kr().n,
   apply(rows,sts,n){
     for(const x of sts){if(kr().b.includes(x.dev))continue;const b=JSON.parse(x.s);kr().b.push(x.dev);
