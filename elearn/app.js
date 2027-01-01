@@ -221,7 +221,7 @@ function draw(){
   const q=x.g==='m'?`<p class="q word mk">${R(x.wr)}</p>`:x.g==='c'?`<p class="q word" lang="en">${esc(x.w)}</p>`:x.g==='a'||x.g==='g'?`<p class="q en" lang="en">${esc(x.e).replace('___','<span class="gap" id="gap">&nbsp;</span>')}</p>`:x.g==='k'?`<p class="q">${kq(x)}</p>`:`<p class="q" style="margin-bottom:4px">${R(x.qj)}</p><p class="e" lang="en">${esc(x.q)}</p>`,koe=`<p class="koe">${b(PRE[x.g][0],{c:'単語',a:'英文',g:'英文',k:'文',m:'ことば',p:'英語'}[x.g])}</p>`;
   show(strip()+`<main><p class="kind">${P.m==='again'?'もう{一度|いちど}　':''}${ask}</p>`.replace(/\{([^|{}]+)\|([^|{}]+)\}/g,(m)=>R(m))+q+koe+
    `<div class="opts" ${x.g==='a'||x.g==='g'?'lang="en"':''}>${P.o.map((o,n)=>`<button data-a="ans" data-k="${n}"><b>${n+1}</b><span>${R(o[1])}${x.g==='p'?`<br><small lang="en">${esc(o[2])}</small>`:''}</span></button>`).join('')}</div>
-   <div id="res"><button class="dk wk" data-a="ans" data-k="-1">わからない</button></div></main>`,'q')}
+   <div id="res"><button class="dk wk" data-a="ans" data-k="-1">わからない</button></div></main>`,'q');const m=document.querySelector('main');if(innerWidth>innerHeight&&innerHeight<=500&&Math.max(m.querySelector('.opts').getBoundingClientRect().bottom,$('#res').getBoundingClientRect().bottom)>innerHeight)m.classList.add('hoso')}   // 横向きのスマホで下に出る長い問題だけ、文字を小さくする
 /* 漢字の文：答えの漢字には ふりがなを付けない。同じ漢字が入る、ほかの言葉にも付けない */
 function kq(x){const ks=x.w.match(/[㐀-鿿々]/g)||[];return H(x.s.replace(/\{([^|{}]+)\|([^|{}]+)\}/g,(m,a)=>ks.some(k=>a.includes(k))?a:m))}
 /* 漢字の読み：ひらがなで入力 */
