@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ja" data-r="n"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>暗算</title>
+<style>
+:root{--ink:#22304A;--sub:#54637A;--line:#C9D6E3;--grid:#E3EBF3;--c:#6B4BA3;--cb:#F1ECFA;--or:#B8650B;--orb:#FEF5E9;--ok:#1B7A56;--okb:#E4F3EC}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#fff;color:var(--ink);font:18px/1.8 "BIZ UDPGothic","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;touch-action:manipulation;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;padding:0}
+button:focus-visible{outline:3px solid #F2B632;outline-offset:2px}
+rt{font-size:.52em;font-weight:400;color:var(--sub);user-select:none}h1,h2,p{margin:0}small{color:var(--sub);font-size:15px}
+.wrap{max-width:760px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 14px 50px}
+.hero{background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/100% 22px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/22px 100%,#fff;border-bottom:3px solid var(--ink)}
+.hero>div{max-width:760px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 14px 12px}.hero h1{font-size:clamp(32px,7vw,44px);line-height:1.4}.hero a{color:var(--c);font-weight:700;text-decoration:none;display:inline-block;min-height:44px}.hero a rt{color:var(--c)}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:6px}.top h1{font-size:20px;flex:1;text-align:right}.back{color:var(--c);font-weight:700;white-space:nowrap}
+.kyo{display:block;width:100%;text-align:left;border:3px solid var(--c);background:var(--cb);border-radius:18px;padding:14px 18px;margin-top:6px}.kyo b{font-size:25px;display:block;line-height:1.6}.kyo.sumi{border-color:var(--ok);background:var(--okb)}
+h2{font-size:19px;border-left:6px solid var(--c);padding-left:10px;margin:24px 0 8px}
+.wz{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border-bottom:1px solid var(--line);min-height:56px;padding:4px 2px;line-height:1.6}.wz b{flex:1;font-weight:700}.wz small{white-space:nowrap}
+.btn{background:var(--c);color:#fff;border:2px solid var(--c);border-radius:12px;font-weight:700;padding:6px 20px;min-height:54px}.btn rt{color:#fff}.btn.w{background:#fff;color:var(--c)}.btn.w rt{color:var(--c)}.row{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.ki{font-size:21px;font-weight:700;line-height:1.9;background:var(--cb);border-radius:14px;padding:10px 16px;margin:8px 0}.rei{border:2px solid var(--line);border-radius:14px;padding:8px 14px;margin:10px 0}.rei>p{font-size:24px;font-weight:700}
+.wk{margin:0;padding:4px 0 4px 26px;font-size:17px;line-height:1.85;text-align:left}.wk li:last-child{font-weight:700}
+.nb{white-space:nowrap}.nq,.ny{display:inline-block}.nq{margin-right:.4em}.ki .ny,.kyo .ny,.wz .ny{font-weight:400}.ki .nq{font-size:26px}
+.ask{max-width:420px;margin:0 auto;text-align:center}.ask .f{font-size:clamp(28px,8.4vw,42px);font-weight:700;line-height:1.4;margin:4px 0;white-space:nowrap}.ask .f.na{font-size:clamp(23px,6.6vw,34px)}
+.v{display:inline-block;min-width:5em;height:1.5em;line-height:1.5;font-size:36px;font-weight:700;border:3px solid var(--c);border-radius:12px;padding:0 10px}
+.msg{min-height:60px;margin:8px 0;display:grid;align-content:center;border-radius:14px;padding:4px 12px}.msg.o{background:var(--okb)}.msg.n{background:var(--orb)}.msg strong{font-size:21px}
+@media(min-height:640px){.msg{min-height:210px}}
+/* iPhone を横にしたとき：式は左、数字ボタンは右 */
+@media screen and (max-height:500px) and (orientation:landscape){.wrap{padding-top:4px}.top{margin-bottom:0}.ask{max-width:720px;display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto auto 1fr;column-gap:20px}.ask>*{grid-column:1}.ask .pad{grid-column:2;grid-row:1/4;align-self:start}.ask .v{justify-self:center}.ask .f{font-size:30px}.ask .f.na{font-size:22px}.msg{min-height:0}.msg:empty{padding:0}}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.pad button{border:2px solid var(--line);border-radius:12px;min-height:54px;font-size:24px;font-weight:700}.pad .btn{font-size:18px;border-color:var(--c);padding:0}.pad small{font-size:16px;color:var(--ink)}.pad .ok{grid-row:span 2}.pad button:active{background:var(--cb)}.pad .wk2{font-size:15px;line-height:1.3;color:var(--c);border-color:var(--c)}
+.kek{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.kek>div{background:var(--cb);border-radius:14px;padding:10px 6px;text-align:center}.kek b{display:block;font-size:clamp(23px,7vw,32px);line-height:1.5;white-space:nowrap}
+.hyo{border-collapse:collapse;width:100%;max-width:420px}.hyo td,.hyo th{padding:4px 14px 4px 0;text-align:left;white-space:nowrap;font-weight:400}.hyo th{color:var(--sub);font-size:15px}
+.bo{display:flex;align-items:end;gap:4px;height:120px;border-bottom:2px solid var(--ink);max-width:560px}.bo span{flex:1;min-width:0;max-width:44px;text-align:center;font-size:13px;line-height:1.3}.bo i{display:block;background:var(--c);border-radius:5px 5px 0 0}
+/* 番号は ① の形（12/28 本人「1. 88 が 1.88 に見える」） */
+.wk{list-style:none;counter-reset:maru}.wk>li{position:relative;counter-increment:maru}.wk>li::before{content:counter(maru);position:absolute;right:100%;top:.42em;margin-right:.45em;box-sizing:border-box;width:1.45em;height:1.45em;border:1.5px solid currentColor;border-radius:50%;font-size:.72em;line-height:1.3;text-align:center;font-weight:700}
+/* 見た目（12/29 本人「中学生向け」「Sophisticated」「みためだけ」）：イーリンの表紙と同じ考え。教科の深い色 1 つと、そのうすい色、見出しは明朝。 */
+@media screen{:root{--ink:#1C2536;--sub:#5A6478;--line:#D9DEE7;--pri:#2A6A55;--ok:#2B6E59;--okb:#EAF3EF;--c:#2A6A55;--cb:#ECF2F0;--or:#5A6478;--orb:#F9EEEB}
+.hero{background:#ECF2F0;border-bottom:1px solid var(--line)}.hero h1,h2,.top h1{font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","MS PMincho",serif;font-weight:600;letter-spacing:.04em}.hero h1{font-size:clamp(28px,6vw,38px)}.hero a,.back,.top .back{color:var(--pri);font-weight:400}.hero h1,.hero rt,h2{color:var(--pri)}.back rt{color:var(--sub)}
+h2,.unit h2{border-left:0;padding-left:0;font-size:20px}.btn{background:var(--pri);border:1px solid var(--pri);border-radius:8px;font-weight:600}.btn.w{background:#fff;color:var(--pri);border:1px solid #9FBCB2;font-weight:400}.btn.w rt{color:var(--sub)}
+.kyo{border:1px solid #9FBCB2;border-radius:10px;background:#fff}.rei,.pad button{border-width:1px;border-radius:8px}.pad button{font-weight:600}.v{border-width:1.5px;border-radius:8px}.ki,.msg,.kek>div{border-radius:8px}.ki,.rei>p,.ask .f,.v{font-weight:600}.bo i{border-radius:2px 2px 0 0}}
+/* キーの しるし：マウスのある PC だけ、ボタンに小さく出す（12/28 本人「ショートカットキーを小さく書いといて（覚えられない）」） */
+.kh{display:none}
+@media(hover:hover) and (pointer:fine){[data-key]::after{content:attr(data-key);display:inline-block;margin-left:.6em;padding:0 6px;border:1px solid currentColor;border-radius:5px;font:400 12px/18px "Segoe UI","BIZ UDPGothic",sans-serif;vertical-align:middle;white-space:nowrap;opacity:.8}.kh{display:block;font-size:13px;color:var(--sub);text-align:center}}
+</style><link rel="stylesheet" href="../rina.css?v=adcac8d1"><style>@media screen{:root{--pri:#A35A08;--c:#A35A08;--cb:#F7F0E9;--ht:#F3EADF;--hl:#DCC0A1}}</style></head><body><div id="app"></div><script src="waza.js?v=3bcf959f"></script><script src="app.js?v=3df6d571"></script></body></html>

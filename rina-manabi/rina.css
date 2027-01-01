@@ -1,0 +1,42 @@
+/* 理奈さん用の見た目（2027/1/1 ご本人「見た目をちょっと変えて」）。入口「理奈の勉強」に合わせる：うすい水色の地、白い丸いカード、教科の色、見出しは太いゴシック。
+   イーリンの見た目の上に かぶせるだけ。中身・動き・図の色（説明に「青」などが出る）・印刷は変えない */
+@media screen{
+:root{--rg:"Hiragino Maru Gothic ProN","BIZ UDPGothic","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif}
+body{background:#F3F6FB;font-family:var(--rg)}
+h1,h2,.hero h1,.top h1,.home h1,.home .lt,.rest h2,.rec h2,.deki h1,.deki h2,.kaime strong{font-family:var(--rg)!important;font-weight:700!important;letter-spacing:.02em!important}
+
+/* 本体（英語・漢字） */
+[data-r=e] .home{background:var(--bg)}
+[data-r=e] .modoru{border:0;border-radius:999px;font-weight:700;padding:6px 20px}
+[data-r=e] .lvs{gap:14px}[data-r=e] .lvs button{border:0;border-bottom:5px solid var(--pri);border-radius:18px;padding:14px 18px}
+[data-r=e] .lvs b{font-size:21px;font-weight:700}[data-r=e] .lvs u{height:8px;border-radius:9px;background:var(--bg)}[data-r=e] .lvs u i{border-radius:9px}
+[data-r=e] .strip{background:none}[data-r=e] .bar button{font-weight:700}
+[data-r=e] .road,[data-r=e] .road i,[data-r=e] .road i.d{height:8px;border-radius:9px}
+[data-r=e] .opts{border:0;display:grid;gap:10px}[data-r=e] .opts button{background:#fff;border:2px solid transparent;border-radius:16px;padding:13px 16px}
+[data-r=e] .opts button>b{background:var(--bg);border-color:transparent;font-weight:700}
+[data-r=e] .opts button:hover:enabled{background:#fff;border-color:var(--cl,var(--pri))}
+[data-r=e] .opts button.o{background:var(--okb);border-color:var(--ok)}[data-r=e] .opts button.o>b{background:var(--ok)}[data-r=e] .opts button.x{background:var(--ngb);border-color:var(--ng)}[data-r=e] .opts button.x>b{background:var(--ng)}
+[data-r=e] .next button,[data-r=e] .start{border-radius:999px;font-weight:700}[data-r=e] .dk.wk,[data-r=e] .say,[data-r=e] .btn{border-radius:999px;background:#fff}
+[data-r=e] .yf input,[data-r=e] .yf button,[data-r=e] .maru button{border-radius:16px}[data-r=e] .yf input,[data-r=e] .maru button:not(.on){background:#fff}
+[data-r=e] .rec details,[data-r=e] .scroll{background:#fff;border:0;border-radius:16px;padding:4px 14px;margin-bottom:8px}
+
+/* 理科・社会・算数・九九・暗算 */
+[data-r=n] .hero{background:var(--ht);border-bottom:0;border-radius:0 0 26px 26px}
+[data-r=n] .hero h1,[data-r=n] .hero rt,[data-r=n] h2,[data-r=n] .hero a{color:var(--pri)}[data-r=n] .hero a,[data-r=n] .back{font-weight:700}
+[data-r=n] .btn{border-radius:999px}[data-r=n] .btn.w{border-color:var(--hl);background:#fff}
+[data-r=n] .kyo,[data-r=n] .now,[data-r=n] .now.b,[data-r=n] .now.o,[data-r=n] .now button,[data-r=n] .now .chk{background:#fff;border:0;border-left:6px solid var(--pri);border-radius:18px}
+[data-r=n] .now{border-left:0;background:none}[data-r=n] button.now,[data-r=n] a.now{border-left:6px solid var(--pri);background:#fff}
+[data-r=n] .nen button,[data-r=n] .dans button{background:#fff;border:0;border-bottom:5px solid var(--hl);border-radius:16px}[data-r=n] .nen [aria-pressed=true]{border:0;border-bottom:5px solid var(--pri);background:var(--ht)}
+[data-r=n] .nen b,[data-r=n] .dans b{font-weight:700}[data-r=n] .nen u{height:7px;border-radius:9px}
+[data-r=n] .e,[data-r=n] .ha,[data-r=n] .mi,[data-r=n] .zb,[data-r=n] .opts button,[data-r=n] .kds button,[data-r=n] .pad button{background-color:#fff;border-color:var(--hl);border-radius:14px}
+[data-r=n] .pad button{background:#fff}[data-r=n] .e.o{background:var(--okb)}[data-r=n] .zb[aria-pressed=true]{background:var(--pri)}[data-r=n] .opts button[aria-pressed=true],[data-r=n] .kds button[aria-pressed=true]{background:var(--ht)}
+[data-r=n] .ki,[data-r=n] .msg,[data-r=n] .kim,[data-r=n] .zu{border-radius:16px}[data-r=n] .zu{background:#fff}
+[data-r=n] .ban{border-radius:50%;background:#fff;border-color:var(--hl)}
+
+[data-r=n] .rei{background:#fff;border-color:var(--hl);border-radius:16px}[data-r=n] .top button{border-radius:999px;background:#fff}
+
+/* 漢検 */
+[data-r=k]{--bg:#F5F2FB;--main:#6A45B5;--dark:#543593;--line:#DDD3F0}
+[data-r=k] .box{border:0;border-radius:20px}[data-r=k] .bar{background:#E4DDF2}[data-r=k] .in,[data-r=k] main button:not(.go):not(.say):not(.nav){border-radius:16px}[data-r=k] .nav{border:0;border-radius:999px;font-weight:700}[data-r=k] .go{border-radius:999px}[data-r=k] .say{border-radius:999px}[data-r=k] h1,[data-r=k] h2{color:var(--main)}
+}
+@media screen and (orientation:landscape) and (max-height:500px){[data-r=e] .opts{gap:6px 12px}[data-r=e] .opts button{padding:4px 12px;border-radius:12px}}

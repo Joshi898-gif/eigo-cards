@@ -25,6 +25,7 @@ a:focus-visible{outline:3px solid #F2A93B;outline-offset:2px}
 .back{display:inline-block;padding:10px 14px 10px 0;font-weight:700;color:#4C587A;min-height:44px}
 .item{display:flex;align-items:center;gap:14px;background:#fff;border-radius:18px;padding:16px 18px;margin-bottom:12px;font-weight:700;font-size:19px;border-left:6px solid var(--c)}
 .item .ic{font-size:32px}
+.sita{display:flex;flex-wrap:wrap;gap:4px 22px;margin:22px 2px 0}.sita a{padding:10px 0;min-height:44px;color:#4C587A;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 </style>
 </head>
 <body>
@@ -36,24 +37,38 @@ try{sessionStorage.setItem('fromRina','1')}catch(e){}   // ほかのアプリの
 const B='../rina-benkyo/#';
 const S=[
  {id:'eigo',name:'英語',ic:'🔤',c:'#E5567A',items:[
+  ['🗂️','英単語メモリーカード','英単語を見て、意味を選ぶ。5級から ICU・東大まで','../rina-manabi/#c'],
+  ['✍️','4択 英単語','英文の（　）に入る単語を 4 つから選ぶ','../rina-manabi/#a'],
+  ['🧩','4択 英文法','英文の（　）に入る正しい形を 4 つから選ぶ','../rina-manabi/#g']]},
+ {id:'kanji',name:'漢字',ic:'📖',c:'#8A63D2',items:[
+  ['🗂️','漢字メモリーカード','文の中で、読みと意味をおぼえる。学年を選べる','../rina-manabi/#k'],
+  ['📖','漢字の読み','読みを入力する','../rina-manabi/#y'],
+  ['🖊️','漢字の書き','紙に書いて、答えを見る','../rina-manabi/#w'],
+  ['🔢','算数の言葉','算数に出る日本語の意味。英語の説明つき','../rina-manabi/#m'],
+  ['🏅','漢検','5級〜2級。模擬テストもある','../rina-manabi/kanken/']]},
+ {id:'rika',name:'理科',ic:'🔬',c:'#2E9E6B',to:'../rina-manabi/rika/'},
+ {id:'shakai',name:'社会',ic:'🌏',c:'#3B7DD8',to:'../rina-manabi/shakai/'},
+ {id:'sansu',name:'算数',ic:'📐',c:'#E08A1E',items:[
+  ['📐','算数 小5・小6','考え方から学ぶ。全 113 回','../rina-manabi/sansu/?e'],
+  ['✖️','九九','1 けたのかけ算をおぼえる','../rina-manabi/sansu/kuku/?e'],
+  ['⚡','暗算','たす・ひく・かける・わる を 頭の中で','../rina-manabi/anzan/']]},
+ {id:'mae',name:'前からのアプリ',ic:'🗃️',c:'#7A869A',items:[
   ['🏃','単語 Catch','英語を聞いて、正しい意味のカードをつかまえる。英検 3級〜準1級・ICU','catch.html'],
   ['🗂️','理奈のメモリーカード','英単語を見て意味を選ぶ。忘れたころにまた出る','../rina/'],
   ['✍️','英単語 あなうめ','英文の（　）に入る単語を 4 つから選ぶ。まちがえた問題がまた出る','../anaume/'],
   ['🧩','英文法 あなうめ','英文の（　）に入る正しい形を 4 つから選ぶ。苦手な項目がわかる','../bunpo-anaume/'],
   ['📝','英検コーナー','本番の形の練習問題とリスニング。3級・準2級など','../oyako/eiken.html'],
   ['📓','おやこ えいご','聞く・読む・書くを 15〜30 分。レベルを選べる','../oyako/'],
-  ['💬','4-Panel Comics','4コマまんがで、使える言い方をおぼえる','../hyogen/']]},
- {id:'kanji',name:'漢字',ic:'📖',c:'#8A63D2',items:[
+  ['💬','4-Panel Comics','4コマまんがで、使える言い方をおぼえる','../hyogen/'],
   ['📖','漢字の読み','中1の漢字を 10 問ずつ',B+'sub=kanji'],
   ['✏️','漢字メモリーカード','文の中で、読み・意味・使い方をおぼえる。学年を選べる','../kanji-card/'],
-  ['🖊️','漢字よみかき','読みを入力、書きは紙に。まちがえた漢字がまた出る','../yomikaki/']]},
- {id:'rika',name:'理科',ic:'🔬',c:'#2E9E6B',to:B+'sub=rika'},
- {id:'shakai',name:'社会',ic:'🌏',c:'#3B7DD8',to:B+'sub=shakai'},
- {id:'sansu',name:'算数・数学',ic:'📐',c:'#E08A1E',to:B+'sub=sansu'},
+  ['🖊️','漢字よみかき','読みを入力、書きは紙に。まちがえた漢字がまた出る','../yomikaki/'],
+  ['🎒','理奈のべんきょう','漢字の読み・理科・社会・算数の 3 択',B+'']]},
  {id:'french',name:'フランス語',ic:'🇫🇷',c:'#4A5FC1',items:[
   ['🔊','フランス語クイズ','聞いて写真を選ぶ','../french/'],
   ['✍️','フランス語の作文','紙に書いてくり返す。DELF A1 の手紙 12 通','../sakubun/'],
-  ['🏃','フランス語 Catch','逃げる写真をつかまえる','../french/catch.html']]}
+  ['🏃','フランス語 Catch','逃げる写真をつかまえる','../french/catch.html']]},
+ {id:'gakufu',name:'楽譜',ic:'🎼',c:'#7A5A12',to:'../rina-manabi/gakufu/'}
 ];
 const app=document.getElementById('app');
 function doneToday(){try{const t=JSON.parse(localStorage.getItem('rina-benkyo-v1')).today,d=new Date(),p=n=>String(n).padStart(2,'0');return t.k===`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`&&t.sets>0}catch(e){return false}}
@@ -61,7 +76,7 @@ function draw(){
   const s=S.find(x=>x.items&&x.id===location.hash.slice(1));
   if(s)app.innerHTML=`<a class="back" href="#">← 科目を選ぶ</a><h2>${s.ic} ${s.name}</h2>`+s.items.map(i=>`<a class="item" style="--c:${s.c}" href="${i[3]}"><span class="ic">${i[0]}</span><span>${i[1]}<small>${i[2]}</small></span></a>`).join('');
   else{const d=doneToday();app.innerHTML=`<h1>🎒 理奈の勉強</h1><a class="today" href="${B}daily"><span class="ic">${d?'✅':'☀️'}</span><span>${d?'今日の分は おわり':'今日の分'}<small>${d?'もう 1 セットやることもできる':'漢字・理科・社会・算数を 3 問ずつ。5 分くらい'}</small></span></a><div class="grid">`
-    +S.map(x=>`<a class="subj" style="--c:${x.c}" href="${x.items?'#'+x.id:x.to}"><span class="ic">${x.ic}</span>${x.name}</a>`).join('')+'</div>'}
+    +S.filter(x=>x.id!=='mae').map(x=>`<a class="subj" style="--c:${x.c}" href="${x.items?'#'+x.id:x.to}"><span class="ic">${x.ic}</span>${x.name}</a>`).join('')+`</div><p class="sita"><a href="../rina-manabi/#deki">できるようになったこと</a><a href="../rina-manabi/#rec">記録と設定</a><a href="#mae">前からのアプリ</a></p>`}
   scrollTo(0,0);
 }
 addEventListener('hashchange',draw);
