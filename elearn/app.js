@@ -36,23 +36,25 @@ const hall=()=>hkeys().flatMap(k=>localStorage.getItem(k).split('\n').filter(Boo
 const SET=10,cntOf=(L,g)=>L&&L[g]?L[g][0]+L[g][2]:0,cnt=()=>cntOf(D.u.log[today()],only),kaiOf=(L,g)=>g==='p'?(L&&L.tv||[]).length:Math.floor(cntOf(L,g)/SET),kaiAll=L=>[...GS].reduce((s,g)=>s+kaiOf(L,g),0);
 function road(n){return `<div class="road" aria-hidden="true">${[0,1,2,3,4,5,6,7,8,9].map(x=>`<i class="${x<n?'d':''}"></i>`).join('')}</div>`}
 const waDid=()=>IX.lv['p'+lvl].filter(x=>D.u.st[x.i]).length;
-const barTxt=()=>only==='p'?R(`${WN(lvl)}　${Math.min(5,waDid()+(P&&P.ans!==null?0:1))}／5`):(lvl!==null?R(short[only])+' '+R(lvName(lvl))+'　':only?R(nameOf(only))+'　':'')+R(P&&P.ans!==null?`${Math.ceil(cnt()/SET)}{回目|かいめ} ${(cnt()-1)%SET+1}／${SET}`:`${Math.floor(cnt()/SET)+1}{回目|かいめ} ${cnt()%SET+1}／${SET}`);
+const barTxt=()=>only==='p'?R(FK()?`{復習|ふくしゅう}　${Math.min(fk.n,fk.s.size+(P&&P.ans!==null?0:1))}／${fk.n}`:`${WN(lvl)}　${Math.min(5,waDid()+(P&&P.ans!==null?0:1))}／5`):(lvl!==null?R(short[only])+' '+R(lvName(lvl))+'　':only?R(nameOf(only))+'　':'')+R(P&&P.ans!==null?`${Math.ceil(cnt()/SET)}{回目|かいめ} ${(cnt()-1)%SET+1}／${SET}`:`${Math.floor(cnt()/SET)+1}{回目|かいめ} ${cnt()%SET+1}／${SET}`);
 const strip=at=>`<div class="strip">
- <div class="bar"><button data-a="${only==='p'?'wa':lvl!==null||only==='m'?'levels':'home'}">やめる</button><span>${barTxt()}</span></div>${road(at!==undefined?at:only==='p'?waDid()*2:cnt()%SET)}</div>`;
+ <div class="bar"><button data-a="${only==='p'?FK()?'tetsu':'wa':lvl!==null||only==='m'?'levels':'home'}">やめる</button><span>${barTxt()}</span></div>${road(at!==undefined?at:only==='p'?FK()?Math.round(fk.s.size/fk.n*10):waDid()*2:cnt()%SET)}</div>`;
 let shownAt=0,lockT=0;
 /* マウスなしの操作（12/28 本人「問題を解くときとか、マウスを頻繁に動かす場面で、マウスなしがいい」）。しるし data-key のあるボタンだけ、そのキーで押せる */
 function keys(){const s=(q,k)=>{const e=[...document.querySelectorAll(q)].find(e=>!e.disabled);if(e)e.dataset.key=k},x=P&&P.x,q=x&&P.ans===null;document.querySelectorAll('[data-key]').forEach(e=>e.removeAttribute('data-key'));
   if(q){s('.dk.wk','5');s('[data-a=see],.yf button','Enter');s('.maru [data-k="0"]','1');s('.maru [data-k="1"]','2')}
   s('.mz','Enter');s('.next [data-a=next],.next [data-a=yomeru][data-k="1"],.next [data-a=step]:only-child,.next [data-a=go]:only-child,.rest .start:not([data-a=home])','Enter');s('.next [data-a=yomeru][data-k="-1"]','←');
-  s(document.querySelector('.ex .say')?'.ex .say':x?'main .say':'.yomu .say','スペース');s('[data-a=hide]','K');
+  s(document.querySelector('.ex .say')?'.ex .say':x||document.querySelector('main.jq')?'main .say':'.yomu .say','スペース');s('[data-a=hide]','K');
   s(['.rest [data-a=home]','.modoru','main>.btn[data-a=home],main>.btn[data-a=tetsu],main>.btn[data-a=levels]','.bar button'].find(q=>document.querySelector(q))||'.modoru','Esc');[...document.querySelectorAll('.lvs button')].slice(0,10).forEach((e,n)=>e.dataset.key=(n+1)%10);   // 戻る・やめる・おわる＝Esc、レベルは上から 1〜9・0（12/28 本人「ここもショートカットつけて、戻るも」）
-  s('.yomu .say[data-k^=B],.yomu .say[data-k=m1]','J')}
+  s('.yomu .say[data-k^=B],.yomu .say[data-k=m1]','J');
+  /* 59 番の直し（2027/1/1）：日本語の ことば クイズ（1〜4・5・Enter・Q）と、つながる話（上から 1〜4） */
+  if(document.querySelector('main.jq .opts button:enabled'))s('.dk.wk','5');s('.next [data-a=jnext]','Enter');s('[data-a=jq]','Q');if(!q)[...document.querySelectorAll('.musubi button')].slice(0,4).forEach((e,n)=>e.dataset.key=n+1)}
 /* 教科の色（12/29 本人「色がなくなった。なぜ？」「Sophisticated をネットで調べて、かえて」）：くすんだ深い色を 1 教科に 1 つ。問題・一覧の画面は、その教科の色 1 つでまとめる */
 const usu=(c,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*t+255*(1-t)).toString(16).padStart(2,'0')).join(''),iro=c=>`--c:${c};--ct:${usu(c,.09)};--cl:${usu(c,.34)}`;
 function somaru(name){const a=['q','levels','tetsu','wa','mi'].includes(name)&&only&&APPS.find(a=>a[2].some(x=>only.includes(x[0]))),b=document.body.style;for(const [k,v] of [['--pri',a&&a[1]],['--bg',a&&usu(a[1],.09)],['--cl',a&&usu(a[1],.34)]])v?b.setProperty(k,v):b.removeProperty(k)}
 function show(h,name){somaru(name);app.innerHTML=(broken?'<p class="warn">この画面では、記録を残せません（プライベートモードなど）。</p>':'')+h;scrollTo(0,0);shownAt=Date.now();lockT=shownAt+400;keys();
   if(name!=='home'&&show.k==='home')history.pushState({k:1},'');show.k=name}
-addEventListener('popstate',()=>{const k=show.k;if(k==='q'&&only==='p'){show.k='home';wa()}else if(k==='wa'){show.k='home';tetsu()}else if(k==='mi'||k==='q'&&(lvl!==null||only==='m')){show.k='home';levels()}else if(show.k!=='home')home()});
+addEventListener('popstate',()=>{const k=show.k;if(k==='q'&&only==='p'){show.k='home';lvl===null||!P?tetsu():wa()}else if(k==='wa'){show.k='home';tetsu()}else if(k==='mi'||k==='q'&&(lvl!==null||only==='m')){show.k='home';levels()}else if(show.k!=='home')home()});
 
 /* ── はじめの画面 ── 本人の決めた形（12/27）：えいご と 漢字 の大枠、下に 哲学。おまかせは「いらない」、「アプリを選ぶ」の見出しは「不要」 */
 let only='',lvl=null;const LEVELED=['c','a','g','k','y','w','m'],EN='cag',short={a:'4{択|たく} {英単語|えいたんご}',g:'4{択|たく} {英文法|えいぶんぽう}',c:'{英単語|えいたんご}',k:'{漢字|かんじ}',y:'{漢字|かんじ} {読|よ}み',w:'{漢字|かんじ} {書|か}き',m:'{算数|さんすう}の {言葉|ことば}：'},lvOf=(g,v)=>g==='m'?DD.mg[v]:EN.includes(g)?g==='a'&&v===7?'ICU・東大':DD.EL[v]:GN[v],lvName=v=>lvOf(only,v);
@@ -133,33 +135,54 @@ function tset(n,f){tick();save(u=>{const d=today(),L=u.log[d]=u.log[d]||{s:0,ng:
 /* ディベートの理論のならび：おすすめを上に（12/28 本人「順番変えたい。おすすめ：D4、D5、D6、D8、D9、D10、D22、D23」）。
    12/29 本人「D24は最初にもっていって。そのうえで、番号をふりなおす」：画面の D の番号は、このならびの上からの順（WN）。中の番号 101〜124（記録・声）は変えない */
 const OSU=[124,104,105,106,108,109,110,122,123],narabi=(T,g=rr)=>g?[...OSU.map(EP),...T.filter(e=>!OSU.includes(e.n))]:T;
+/* ── 59 番の直し（2027/1/1。Fable精査の報告 59 の 3 の 6・9・10・11・12・13・15）── データ（tetsu.js）と記録の形は変えない。足した記録は D.u.t[番号].jq だけ */
+const TNA=n=>R(`${RI(n)?'ディベート':'{哲学|てつがく}'}　${WN(n)}`);
+/* 13 つながる話：哲学の話（1〜46）→ ディベートの理論（中の番号 101〜124）。題と中身で、はっきり つながるものだけ（R10 の表から。第44話↔120、第45話↔124・105、第41話↔110、第3・8話は 外した）。理論 → 話 は musubi() が逆に引く */
+const MUSUBI={2:[103],14:[101,102],28:[104],36:[106],37:[112],39:[108],40:[109,108,107,116],41:[107],42:[111]};
+const musubi=n=>(RI(n)?Object.keys(MUSUBI).map(Number).filter(k=>MUSUBI[k].includes(n)):MUSUBI[n]||[]).filter(EP);
+const musubiH=n=>{const l=musubi(n);return l.length?`<div class="musubi"><p class="kind">${R('つながる {話|はなし}')}</p>${l.map(m=>`<button class="btn" data-a="musubi" data-k="${m}"><b>${TNA(m)}</b>　<span lang="en">${esc(EP(m).en)}</span><small>${R(`（${EP(m).ja}）`)}</small></button>`).join('')}</div>`:''};
+/* 6 英語の言葉の ★：その話の まとめ（短い・くわしい）に出る言葉。語のおわりを切って くらべる（大文字・小文字は区別しない）。ならび・数は変えない */
+const kuki=w=>w.toLowerCase().split(/[^a-z]+/).filter(Boolean).map(t=>{const s=t.replace(/(?:ies|ied|ing|ed|es|is|s|e|y)$/,'');return t.length<5||s.length<4?t+'(?:s|es|d|ed|ing)?':s+'[a-z]*'}).join('[^a-z]+');
+const deru=e=>{const t=[...e.k,...e.s].map(x=>x[0]).join(' ').toLowerCase();return e.w.map(x=>new RegExp('(?:^|[^a-z])'+kuki(x.w)+'(?![a-z])').test(t))};
+/* 9 重い話の注意：はじめの段（単語）にも出す。やめてよい、と一言 */
+const chuiH=e=>e.c?`<p class="chui">⚠ ${R(e.c[1])}<br>${R(`つらく なったら、とちゅうで やめて いいよ。ほかの ${RI(e.n)?'{理論|りろん}':'{話|はなし}'}を {先|さき}に しても いいよ。`)}</p>`:'';
+/* 10 復習：まちがえた問題は 次の日から出す記録になっているが、その話の「問題」を開かないと出なかった。一覧の上に「復習 ○問」（出す日が来た問題があるときだけ）。話をまたいで、その分だけ出す。
+   出し方・記録は ふだんと同じ C.pick・C.answer。新しい問題が まざらないよう、その種類（哲学／理論）の問題だけの索引 FIX をわたす。表紙には数を出さない（本人「最初の画面に数を出さない」） */
+let fk=null;   // 復習の間だけ {g:0 哲学・1 理論, n:はじめの数, s:答えた問題}
+const FK=()=>only==='p'&&lvl===null?fk:null;
+const FIX=[0,1].map(g=>({DD:{p:[]},lv:IX.lv,by:Object.fromEntries(DD.p.filter(x=>+RI(x.n)===g).map(x=>[x.i,x]))}));
+const fukuL=g=>{const t=today();return Object.keys(FIX[g].by).filter(i=>D.u.st[i]&&D.u.st[i].due<=t)};
+const fukuH=()=>{const n=fukuL(rr).length;return n?`<button class="start mz" data-a="fuku">${R(`{復習|ふくしゅう} ${n}{問|もん}`)}</button><p class="mzs">${R('{前|まえ}に {答|こた}えた {問題|もんだい}を、もう{一度|いちど} たしかめよう。')}</p>`:''};
+function fuku(){stop();if(!broken)D=load();const n=fukuL(rr).length;if(!n)return tetsu();only='p';lvl=null;fk={g:rr,n,s:new Set()};go()}
 function tetsu(){
-  stop();P=null;lvl=null;if(!broken)D=load();const T=rr?DD.G:DD.T;
+  stop();P=null;lvl=null;fk=null;JQ=null;if(!broken)D=load();const T=rr?DD.G:DD.T;
   show(`<div class="home"><div class="inner"><button class="modoru" data-a="home">← ${R('{戻|もど}る')}</button><h1 class="lt">${R(rr?'ディベートの {理論|りろん}':'{哲学|てつがく}')}<small>${R(`{今日|きょう} ${mitaN(rr)}{回|かい}`)}</small></h1>
-   <p class="hito">${R(`{興味|きょうみ}のある ${rr?'{理論|りろん}':'{話|はなし}'}から、`+'{自由|じゆう}に はじめよう。{順番|じゅんばん}どおりで なくて いいよ。')}</p><p class="mitan">${R(`${rr?'{読|よ}んだ {理論|りろん}':'{見|み}た {話|はなし}'}　<${T.filter(e=>tnow(e.n).c).length}>／${T.length}${rr?'':'{話|わ}'}`).replace('&lt;','<strong>').replace('&gt;','</strong>')}</p>
-   ${narabi(T).map(e=>{const t=tnow(e.n),y=(t[YK(e)]||[]).length;return `${rr&&e.n===OSU[0]?'<h2 class="osu">おすすめ</h2>':rr&&e===narabi(T)[OSU.length]?`<h2 class="osu">${R('ほかの {理論|りろん}')}</h2>`:''}<button class="wa${t.c?' mi':''}" data-a="wa" data-k="${e.n}"><b>${R(WN(e.n))}</b><span><span lang="en">${esc(e.en)}</span><small>${R(`（${e.ja}）`)}</small></span><u>${t.c?`<strong>✓ ${R(`${t.c}{回|かい} ${rr?'{読|よ}んだ':'{見|み}た'}`)}</strong>`:`<i>${R('0{回|かい}')}</i>`}${y?`<small>${R(`{音読|おんどく} ${y}／${YL(e).length}`)}</small>`:''}</u>${e.c?`<em>⚠ ${R(e.c[1])}</em>`:''}</button>`}).join('')}</div></div>`,'tetsu')}
+   <p class="hito">${R(`{興味|きょうみ}のある ${rr?'{理論|りろん}':'{話|はなし}'}から、`+'{自由|じゆう}に はじめよう。{順番|じゅんばん}どおりで なくて いいよ。')}</p><p class="mitan">${R(`${rr?'{読|よ}んだ {理論|りろん}':'{見|み}た {話|はなし}'}　<${T.filter(e=>tnow(e.n).c).length}>／${T.length}${rr?'':'{話|わ}'}`).replace('&lt;','<strong>').replace('&gt;','</strong>')}</p>${fukuH()}
+   ${narabi(T).map(e=>{const t=tnow(e.n),y=(t[YK(e)]||[]).length;return `${rr&&e.n===OSU[0]?'<h2 class="osu">おすすめ</h2>':rr&&e===narabi(T)[OSU.length]?`<h2 class="osu">${R('ほかの {理論|りろん}')}</h2>`:''}<button class="wa${t.c?' mi':''}" data-a="wa" data-k="${e.n}"><b>${R(WN(e.n))}</b><span><span lang="en">${esc(e.en)}</span><small>${R(`（${e.ja}）`)}</small></span><u>${t.c?`<strong>✓ ${R(`${t.c}{回|かい} ${rr?'{読|よ}んだ':'{見|み}た'}`)}</strong>`:`<i>${R('0{回|かい}')}</i>`}${y?`<small>${R(`{音読|おんどく} ${y}／${YL(e).length}`)}</small>`:''}${t.jq?`<small>${R('ことば ✓')}</small>`:''}</u>${e.c?`<em>⚠ ${R(e.c[1])}</em>`:''}</button>`}).join('')}</div></div>`,'tetsu')}
 function wa(k){if(k!==undefined){lvl=+k;st='w'}only='p';P=null;step(st==='q'?RI(lvl)?'y':'s':st)}
 const tb=(k,t)=>`<button class="say" data-a="ts" data-k="${k}">${SPK}${t}</button>`;
 function step(k){
   stop();if(k==='q')return go();P=null;if(!broken)D=load();st=k;const e=EP(lvl),B=bunOf(e),G=RI(lvl),SS=G?GSTEPS:STEPS,i=SS.findIndex(x=>x[0]===k);let h='',f=`<div class="next"><button data-a="step" data-k="${(SS[i+1]||SS[0])[0]}">${R('つぎへ：')}${R(SS[Math.min(i+1,4)][1])}</button></div>`;
-  if(k==='w')h=`<p class="kind">${R(G?'{英語|えいご}の {言葉|ことば}':'{動画|どうが}に {出|で}てくる {英語|えいご}')}</p>${e.w.map((x,n)=>`<div class="tan"><p><span class="t" lang="en">${esc(x.w)}</span> <small>${esc(x.ip)}　${esc(x.p)}</small></p><p>${R(x.m)}</p><p class="e" lang="en">${esc(x.d)}</p><p lang="en">${esc(x.e)}</p><p>${R(x.j)}</p>${tb('w'+n,'単語')}${tb('e'+n,'文')}${x.at?`<small>${R(`{動画|どうが}の ${x.at}`)}</small>`:''}</div>`).join('')}
-   <p class="kind" style="margin-top:26px">${R('{日本語|にほんご}の {言葉|ことば}')}</p>${e.jw.map((x,n)=>`<div class="tan"><p><span class="t">${esc(x.w)}</span>（${esc(x.y)}）　<span lang="en">${esc(x.m)}</span></p><p>${R(x.dj)}</p><p>${R(x.e)}</p><p class="e" lang="en">${esc(x.j)}</p>${tb('J'+n,'ことば')}${tb('j'+n,'文')}</div>`).join('')}`;
+  if(k==='w'){const ho=G?[]:deru(e),tj=tnow(lvl).jq;h=`${chuiH(e)}<p class="kind">${R(G?'{英語|えいご}の {言葉|ことば}':'{動画|どうが}に {出|で}てくる {英語|えいご}')}</p>${ho.some(Boolean)?`<p class="hanrei2">${R('★＝まとめに {出|で}る {言葉|ことば}。ほかは {動画|どうが}で {聞|き}く {言葉|ことば}')}</p>`:''}${e.w.map((x,n)=>`<div class="tan"><p><span class="t" lang="en">${esc(x.w)}</span>${ho[n]?'<span class="hoshi" role="img" aria-label="まとめに 出る 言葉">★</span>':''} <small>${esc(x.ip)}　${esc(x.p)}</small></p><p>${R(x.m)}</p><p class="e" lang="en">${esc(x.d)}</p><p lang="en">${esc(x.e)}</p><p>${R(x.j)}</p>${tb('w'+n,'単語')}${tb('e'+n,'文')}${x.at?`<small>${R(`{動画|どうが}の ${x.at}`)}</small>`:''}</div>`).join('')}
+   <p class="kind" style="margin-top:26px">${R('{日本語|にほんご}の {言葉|ことば}')}</p>${e.jw.map((x,n)=>`<div class="tan"><p><span class="t">${esc(x.w)}</span>（${esc(x.y)}）　<span lang="en">${esc(x.m)}</span></p><p>${R(x.dj)}</p><p>${R(x.e)}</p><p class="e" lang="en">${esc(x.j)}</p>${tb('J'+n,'ことば')}${tb('j'+n,'文')}</div>`).join('')}<p class="jqb"><button class="btn" data-a="jq">${R('{日本語|にほんご}の ことば クイズ')}</button><small>${R(tj?`✓ {前|まえ}は ${e.jw.length}{問|もん}{中|ちゅう} ${tj[1]}{問|もん} できた`:'おまけ。しなくても {進|すす}めるよ')}</small></p>`}
   const gl=(a,o)=>a.map((x,n)=>`${(x[2]||[]).map(([d,en,ja])=>`<h${d+1} class="dh">${R(ja)}<small lang="en">${esc(en)}</small></h${d+1}>`).join('')}<div class="bun"><p lang="en">${esc(x[0])}</p><p>${R(x[1])}</p>${tb('b'+(n+o),'英語')}${tb('B'+(n+o),'日本語')}</div>`).join('');
   if(G&&k==='s')h=gl(e.s,0);
-  if(G&&k==='v'){const t=tnow(lvl);h=`<p>${R('{賛成|さんせい}と{反対|はんたい}の {両方|りょうほう}を {読|よ}んで、{自分|じぶん}なら どう {言|い}うか {考|かんが}えよう。{例|れい}は 2026{年|ねん}12{月|がつ}の ものです。')}</p>${gl(e.vs,e.s.length)}${e.note?`<h2 class="dh">おぎない<small lang="en">Notes</small></h2>${e.note.map(x=>`<div class="bun"><p>${R(x[1])}</p><p lang="en">${esc(x[0])}</p></div>`).join('')}`:''}<p class="siryo">${R('{資料|しりょう}')}：${e.ref.map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join('、')}</p>`;
+  if(G&&k==='v'){const t=tnow(lvl);h=`<p>${R('{賛成|さんせい}と{反対|はんたい}の {両方|りょうほう}を {読|よ}んで、{自分|じぶん}なら どう {言|い}うか {考|かんが}えよう。{例|れい}は 2026{年|ねん}12{月|がつ}の ものです。')}</p>${gl(e.vs,e.s.length)}${e.note?`<h2 class="dh">おぎない<small lang="en">Notes</small></h2>${e.note.map(x=>`<div class="bun"><p>${R(x[1])}</p><p lang="en">${esc(x[0])}</p></div>`).join('')}`:''}<p class="siryo">${R('{資料|しりょう}')}：${e.ref.map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join('、')}</p>${musubiH(lvl)}`;
     f=`<div class="next"><button data-a="mita">${R(t.c?'もう{一度|いちど} {読|よ}んだ':'{読|よ}みおわった')}</button></div>`}
-  if(!G&&k==='s'){const l=(a,o)=>a.map((x,n)=>`<div class="bun"><p lang="en">${esc(x[0])}</p><p>${R(x[1])}</p>${tb('b'+(n+o),'英語')}${tb('B'+(n+o),'日本語')}</div>`).join('');h=`<p class="kind">${R('{短|みじか}い まとめ')}</p>${l(e.k,0)}<p class="kind" style="margin-top:26px">くわしい まとめ</p>${l(e.s,3)}`;f=`<div class="next two"><button data-a="step" data-k="q">${R('{問題|もんだい}')}</button><button data-a="tetsu">${R('{次|つぎ}の {話|はなし}を {選|えら}ぶ')}</button></div>`}
+  if(!G&&k==='s'){const l=(a,o)=>a.map((x,n)=>`<div class="bun"><p lang="en">${esc(x[0])}</p><p>${R(x[1])}</p>${tb('b'+(n+o),'英語')}${tb('B'+(n+o),'日本語')}</div>`).join('');h=`<p class="kind">${R('{短|みじか}い まとめ')}</p>${l(e.k,0)}<p class="kind" style="margin-top:26px">くわしい まとめ</p>${l(e.s,3)}${musubiH(lvl)}`;f=`<div class="next two"><button data-a="step" data-k="q">${R('{問題|もんだい}')}</button><button data-a="tetsu">${R('{次|つぎ}の {話|はなし}を {選|えら}ぶ')}</button></div>`}
   if(k==='y'){const o=tnow(lvl)[YK(e)]||[];if(!step.keep){yi=YL(e).findIndex((_,n)=>!o.includes(n));if(yi<0)yi=0}step.keep=false;const x=B[yi];h=e.y?yomuH(e,o):`<div class="yomu"><p class="kind">${R('{声|こえ}に {出|だ}して {読|よ}もう')}　${yi+1}／${B.length}　${o.includes(yi)?R('✓ {読|よ}めた'):''}</p><p lang="en">${esc(x[0])}</p>${tb('b'+yi,'英語')}<p class="nj">${R(x[1])}</p>${tb('B'+yi,'日本語')}</div>`;
     f=`<div class="next two"><button data-a="yomeru" data-k="-1" ${yi?'':'disabled style="visibility:hidden"'}>${R('{前|まえ}')}</button><button data-a="yomeru" data-k="1">${R('{読|よ}めた')}</button></div>`}
-  if(!G&&k==='v'){const t=tnow(lvl);h=`<div style="text-align:center"><p>${R('{単語|たんご}が {分|わ}かったら、{動画|どうが}を {見|み}よう。')}</p>${e.c?`<p class="chui">⚠ ${R(e.c[1])}</p>`:''}<a class="yt" href="https://www.youtube.com/watch?v=${esc(e.v)}" target="_blank" rel="noopener">▶ YouTube で {MIRU}</a><p><small>Crash Course Philosophy ${e.n}<br>${esc(e.en)}</small></p><p>${t.c?R(`✓ {見|み}た（${t.c}{回|かい}）`):''}</p></div>`.replace('{MIRU}',R('{見|み}る'));
+  if(!G&&k==='v'){const t=tnow(lvl);h=`<div style="text-align:center"><p>${R('{単語|たんご}が {分|わ}かったら、{動画|どうが}を {見|み}よう。')}</p>${chuiH(e)}<a class="yt" href="https://www.youtube.com/watch?v=${esc(e.v)}" target="_blank" rel="noopener">▶ YouTube で {MIRU}</a><p><small>Crash Course Philosophy ${e.n}<br>${esc(e.en)}</small></p><p>${t.c?R(`✓ {見|み}た（${t.c}{回|かい}）`):''}</p></div>`.replace('{MIRU}',R('{見|み}る'));
     f=`<div class="next"><button data-a="mita">${R(t.c?'もう{一度|いちど} {見|み}た':'{動画|どうが}を {見|み}た')}</button></div>`}
   show(`<main><button class="btn" style="margin:0 0 10px" data-a="tetsu">← ${R('{戻|もど}る')}</button><p class="kind">${R(`${rr?'ディベート':'{哲学|てつがく}'}　${WN(lvl)}`)}</p><h1 class="th">${DAIM(e)}</h1><div class="steps" style="margin-top:12px">${SS.map(([a,b])=>`<button data-a="step" data-k="${a}" ${a===k?'aria-current="step"':''}>${R(b)}</button>`).join('')}</div>${h}</main>${f}`,'wa');}
 function tsay(k,btn){if(k[0]==='m')return msay(+k[1],btn);const e=EP(lvl),n=+k.slice(1),B=bunOf(e),c=k[0];
   return c==='b'?say({f:B[n][2],t:B[n][0]},['f'],btn):c==='B'?say({t:B[n][1]},['ja'],btn):c==='w'?say({f:`${e.n}w${n}`,t:e.w[n].w},['f'],btn):c==='e'?say({f:`${e.n}e${n}`,t:e.w[n].e},['f'],btn):say({t:c==='J'?e.jw[n].y:e.jw[n].e},['ja'],btn)}
 /* 音読（ディベートの理論）：1 文ずつでなく、意味のまとまり 3 つ（12/28 本人「こんなに長くなくていい。意味の分かるまとまりにして。読んで理解する練習なので」）。e.y＝[見出し, 英語, 文の番号]、読めたしるしは t.y（t.o は動画の 1 文ずつ） */
 const YL=e=>e.y||bunOf(e),YK=e=>e.y?'y':'o';
-function yomuH(e,o){const [ja,en,l]=e.y[yi],B=bunOf(e),p=n=>l.map(i=>B[i][n]);
-  return `<div class="yomu mato"><p class="kind">${R('{声|こえ}に {出|だ}して {読|よ}もう')}　${yi+1}／${e.y.length}　${o.includes(yi)?R('✓ {読|よ}めた'):''}</p><h2 class="dh">${R(ja)}<small lang="en">${esc(en)}</small></h2><p lang="en">${p(0).map(x=>`<span>${esc(x)}</span>`).join(' ')}</p>${tb('m0','英語')}<p class="nj">${p(1).map(x=>`<span>${R(x)}</span>`).join('')}</p>${tb('m1','日本語')}</div>`}
+/* 59 番の 15（2027/1/1）：まとまりの中で 小見出し（2 段めより下）が変わる所に、その見出しを小さく出す（D1 の 1 つめ：Harm Principle の 2 文と Paternalism の 2 文）。文は変えない。見出しは 理論の画面と同じ（e.s・e.vs の 3 つめ） */
+const midaOf=e=>{const m=[];for(const a of [e.k,e.s,e.vs||[]]){let h=null;for(const x of a){if(x[2]&&x[2].length)h=x[2][x[2].length-1];m.push(h)}}return m};
+function yomuH(e,o){const [ja,en,l]=e.y[yi],B=bunOf(e),M=midaOf(e),hs=l.map(i=>M[i]&&M[i][0]>1?M[i]:null),kiri=new Set(hs).size>1,p=n=>l.map((i,j)=>(kiri&&hs[j]&&hs[j]!==hs[j-1]?`<b class="kire">${n?R(hs[j][2]):esc(hs[j][1])}</b>`:'')+`<span>${n?R(B[i][1]):esc(B[i][0])}</span>`);
+  return `<div class="yomu mato"><p class="kind">${R('{声|こえ}に {出|だ}して {読|よ}もう')}　${yi+1}／${e.y.length}　${o.includes(yi)?R('✓ {読|よ}めた'):''}</p><h2 class="dh">${R(ja)}<small lang="en">${esc(en)}</small></h2><p lang="en">${p(0).join(' ')}</p>${tb('m0','英語')}<p class="nj">${p(1).join('')}</p>${tb('m1','日本語')}</div>`}
 /* まとまりを続けて読む。もう一度おすと止まる */
 async function msay(j,btn){if(btn.dataset.on){stop();btn.dataset.on='';return}const e=EP(lvl),B=bunOf(e);document.querySelectorAll('.mato .say').forEach(b=>b.dataset.on='');btn.dataset.on='1';
   for(const i of e.y[yi][2]){const p=j?say({t:B[i][1]},['ja'],btn):say({f:B[i][2],t:B[i][0]},['f'],btn),my=seq;await p;if(my!==seq||!btn.isConnected)return}
@@ -168,6 +191,32 @@ function yomeru(d){if(Date.now()<lockT)return;const N=YL(EP(lvl)).length;if(d<0)
   {const k=YK(EP(lvl));tset(lvl,t=>{t[k]=t[k]||[];if(!t[k].includes(yi))t[k].push(yi)})}if(yi===N-1){yi=0;return step(RI(lvl)?'q':'s')}yi++;step.keep=true;step('y')}
 function mita(){if(Date.now()<lockT)return;stop();tset(lvl,(t,L)=>{t.c=(t.c||0)+1;t.d=today();t.o=[];t.y=[];(L.tv=L.tv||[]).push(lvl)});hadd('p:'+lvl,'v',true,0);
   show(`<main class="rest"><p class="kind">${R(`${rr?'ディベート':'{哲学|てつがく}'}　${WN(lvl)}`)}</p><h2>${DAIM(EP(lvl))}</h2><p class="kaime">${R(`{今日|きょう}`)} <strong>${mitaN(+RI(lvl))}</strong>${R(RI(lvl)?'つめ':'{話|わ}め')}</p><button class="start" data-a="step" data-k="y">${R('つぎへ：{音読|おんどく}')}</button><button class="quiet" data-a="tetsu">${R(RI(lvl)?'{次|つぎ}の {理論|りろん}を {選|えら}ぶ':'{次|つぎ}の {話|はなし}を {選|えら}ぶ')}</button><button class="quiet" data-a="home">おわる</button></main>`,'wa')}
+
+/* 59 番の 12（2027/1/1）日本語の ことば クイズ：その話の 日本語の言葉（8 つ）。言葉 → やさしい説明（dj）の 4 択。ほかの 3 つは 同じ話の言葉から、足りなければ となりの話から
+   （同じ漢字が入る言葉・説明の中に その言葉が出るもの・英語の意味が重なるものは ならべない）。おまけ：しなくても進める。
+   記録は D.u.t[番号].jq＝[日, できた数] だけ（一覧の「ことば ✓」）。復習の記録（st）・1 問ずつの記録・毎日の最低限には入れない */
+let JQ=null;
+const kanjiOf=s=>s.match(/[㐀-鿿]/g)||[],eigoOf=s=>s.toLowerCase().split(/[,;]/).map(t=>t.trim()).filter(Boolean);
+const niru=(x,y)=>y.w.includes(x.w)||x.w.includes(y.w)||y.dj===x.dj||kanjiOf(x.w).some(c=>y.w.includes(c))||C.plain(y.dj).includes(x.w)||C.plain(x.dj).includes(y.w)||eigoOf(x.m).some(t=>eigoOf(y.m).includes(t));
+function jqO(e,x){const T=RI(e.n)?DD.G:DD.T,i=T.indexOf(e),out=[],add=l=>{for(const y of C.shuf(l)){if(out.length>2)return;if(!niru(x,y)&&!out.some(z=>niru(z,y)))out.push(y)}};
+  add(e.jw);for(const d of [1,2,3])add([T[i-d],T[i+d]].filter(Boolean).flatMap(u=>u.jw));return C.shuf([x,...out].map(y=>[+(y!==x),y.dj]))}
+const jqW=x=>/[㐀-鿿]/.test(x.w)&&!/[|{}]/.test(x.w+x.y)?R(`{${x.w}|${x.y}}`):esc(x.w);
+const jqS=()=>`<div class="strip"><div class="bar"><button data-a="${JQ.b}">やめる</button><span>${R(`${WN(lvl)}　{言葉|ことば} ${Math.min(JQ.l.length,JQ.k+1)}／${JQ.l.length}`)}</span></div>${road(Math.round(JQ.k/JQ.l.length*10))}</div>`;
+function jq(k){stop();P=null;const e=EP(lvl);if(!e||!e.jw.length)return;JQ={b:k==='e'?'tetsu':'wa',l:C.shuf(e.jw.map((_,n)=>n)),k:0,ok:0,ng:[],o:null,ans:null};jqD()}
+function jqD(){const e=EP(lvl),n=JQ.l[JQ.k],x=e.jw[n];JQ.o=jqO(e,x);JQ.ans=null;
+  show(jqS()+`<main class="jq"><p class="kind">${R('この{言葉|ことば}の{意味|いみ}は？')}</p><p class="q word mk">${jqW(x)}</p><p class="koe">${tb('J'+n,'ことば')}</p>
+   <div class="opts">${JQ.o.map((o,i)=>`<button data-a="jans" data-k="${i}"><b>${i+1}</b><span>${R(o[1])}</span></button>`).join('')}</div>
+   <div id="res"><button class="dk wk" data-a="jans" data-k="-1">わからない</button></div></main>`,'wa')}
+function jans(k){if(!JQ||JQ.ans!==null||k>=JQ.o.length||Date.now()<lockT)return;stop();const e=EP(lvl),n=JQ.l[JQ.k],x=e.jw[n],ok=k>=0&&JQ.o[k][0]===0;JQ.ans=k;if(ok)JQ.ok++;else JQ.ng.push(n);
+  document.querySelectorAll('.opts button').forEach((b,i)=>{b.disabled=true;const m=JQ.o[i][0]===0?'o':i===k?'x':'';if(m){b.className=m;b.firstChild.textContent=m==='o'?'○':'×'}});
+  $('#res').innerHTML=`<p class="fb ${ok?'ok':'ng'}" role="status">${R(ok?'{正解|せいかい}':'{答|こた}えは これ')}</p><div class="ex">${tb('J'+n,'ことば')}${tb('j'+n,'文')}<p><b>${esc(x.w)}</b>（${esc(x.y)}）　<span lang="en">${esc(x.m)}</span></p><p>${R(x.e)}</p><p class="e" lang="en">${esc(x.j)}</p></div>`;
+  document.querySelector('main').insertAdjacentHTML('afterend',`<div class="next"><button data-a="jnext">つぎへ</button></div>`);lockT=Date.now()+400;keys();
+  const r=$('#res').getBoundingClientRect();if(r.top>innerHeight-230)scrollTo({top:scrollY+r.top-innerHeight*.35,behavior:'smooth'})}
+function jnext(){if(!JQ||JQ.ans===null||Date.now()<lockT)return;stop();JQ.k++;if(JQ.k<JQ.l.length)return jqD();
+  const e=EP(lvl),n=JQ.l.length,ok=JQ.ok,b=JQ.b;tset(lvl,t=>{t.jq=[today(),ok]});
+  show(jqS()+`<main class="rest"><p class="kind">${TNA(lvl)}　${R('{日本語|にほんご}の {言葉|ことば}')}</p><h2>${R(`${n}{問|もん}{中|ちゅう} ${ok}{問|もん} できた。`)}</h2>
+   ${JQ.ng.length?`<div class="jqm"><p class="kind">${R('もう{一度|いちど} {見|み}て おこう')}</p>${JQ.ng.map(i=>{const x=e.jw[i];return `<div class="tan"><p><span class="t">${esc(x.w)}</span>（${esc(x.y)}）　<span lang="en">${esc(x.m)}</span></p><p>${R(x.dj)}</p></div>`}).join('')}</div>`:''}
+   <button class="start" data-a="${b}">${R(b==='wa'?'{戻|もど}る':'{一覧|いちらん}へ {戻|もど}る')}</button><button class="quiet" data-a="jq" data-k="${b==='wa'?'':'e'}">${R('もう{一度|いちど}')}</button></main>`,'wa');JQ.ans=0}
 
 /* ── 算数の言葉 ── 本人（12/28）「漢字のところに、算数の言葉を追加。まず、日本語の意味を理解させたい」「英語はできるので、英語の説明も」。まとまりを選ぶ → 意味を見る → 問題 */
 const zuH=x=>x.z?DD.mz[x.z]:'',tango=(x,ks)=>`${zuH(x)}<p class="im">${F(x.m)}</p>${x.e?`<p class="re"><b>${R('{例|れい}')}</b>${F(x.e)}</p>`:''}<p class="e" lang="en"><b>${esc(x.me)}</b>${ks?'':': '+esc(x.d)}</p>`;
@@ -211,15 +260,15 @@ let P=null,active=0,spent=0;const PRE={c:['cw'],a:['bq'],g:['bq'],k:['bj'],y:['b
 const REST=20*60;
 function go(){
   stop();if(!broken)D=load();
-  if(only&&D.u.cur&&(!only.includes(D.u.cur.i[0])||lvl!==null&&!C.has(BY[D.u.cur.i],lvl)))save(u=>{u.cur=null}); // ちがうアプリの、まだ答えていない問題は、しまう（あとでまた出る）
-  if(!D.u.cur){let c=null;save(u=>{c=C.pick(IX,u,today(),Math.random,only,lvl);if(c)u.cur={i:c.i,m:c.m,o:C.shuf(C.options(IX,BY[c.i]).map((y,n)=>[n,y.t,y.w||'']))}});if(!c)return empty()}
+  if(only&&D.u.cur&&(!only.includes(D.u.cur.i[0])||lvl!==null&&!C.has(BY[D.u.cur.i],lvl)||FK()&&!(FIX[fk.g].by[D.u.cur.i]&&D.u.cur.m!=='new')))save(u=>{u.cur=null}); // ちがうアプリの、まだ答えていない問題は、しまう（あとでまた出る）
+  if(!D.u.cur){let c=null;save(u=>{c=C.pick(FK()?FIX[fk.g]:IX,u,today(),Math.random,only,lvl);if(c)u.cur={i:c.i,m:c.m,o:C.shuf(C.options(IX,BY[c.i]).map((y,n)=>[n,y.t,y.w||'']))}});if(!c)return empty()}
   const c=D.u.cur,x=BY[c.i];P={i:c.i,m:c.m,x,o:c.o,ans:null};draw();if(x.g==='c'){src.cw(x);src.cs(x)}}   // 英単語の声は大きいまとまりなので、読みこみだけ先に
 const tick=()=>{const s=Math.min(120,Math.max(0,(Date.now()-shownAt)/1000));shownAt=Date.now();spent+=s;active+=s}   // 1 画面 2 分まで。席をはなれた時間を数えすぎないため;
 function draw(){
   const x=P.x;if(x.g==='y')return yomi();if(x.g==='w')return kaki();
-  const ask={m:'この{言葉|ことば}の{意味|いみ}は？',c:'この{英語|えいご}の{意味|いみ}は？',a:'（　）に{入|はい}る{単語|たんご}は？',g:'（　）に{入|はい}る、{正|ただ}しい{形|かたち}は？',k:'{赤|あか}い{漢字|かんじ}の{読|よ}み{方|かた}は？',p:'まとめと {動画|どうが}から {答|こた}えよう'}[x.g];
+  const ask={m:'この{言葉|ことば}の{意味|いみ}は？',c:'この{英語|えいご}の{意味|いみ}は？',a:'（　）に{入|はい}る{単語|たんご}は？',g:'（　）に{入|はい}る、{正|ただ}しい{形|かたち}は？',k:'{赤|あか}い{漢字|かんじ}の{読|よ}み{方|かた}は？',p:RI(x.n)?'{理論|りろん}の {文|ぶん}から {答|こた}えよう':'まとめと {動画|どうが}から {答|こた}えよう'}[x.g];   // 理論には動画がない（59 番の 11）
   const q=x.g==='m'?`<p class="q word mk">${R(x.wr)}</p>`:x.g==='c'?`<p class="q word" lang="en">${esc(x.w)}</p>`:x.g==='a'||x.g==='g'?`<p class="q en" lang="en">${esc(x.e).replace('___','<span class="gap" id="gap">&nbsp;</span>')}</p>`:x.g==='k'?`<p class="q">${kq(x)}</p>`:`<p class="q" style="margin-bottom:4px">${R(x.qj)}</p><p class="e" lang="en">${esc(x.q)}</p>`,koe=`<p class="koe">${b(PRE[x.g][0],{c:'単語',a:'英文',g:'英文',k:'文',m:'ことば',p:'英語'}[x.g])}</p>`;
-  show(strip()+`<main><p class="kind">${P.m==='again'?'もう{一度|いちど}　':''}${ask}</p>`.replace(/\{([^|{}]+)\|([^|{}]+)\}/g,(m)=>R(m))+q+koe+
+  show(strip()+`<main><p class="kind">${P.m==='again'?'もう{一度|いちど}　':''}${FK()?WN(x.n)+'　':''}${ask}</p>`.replace(/\{([^|{}]+)\|([^|{}]+)\}/g,(m)=>R(m))+q+koe+
    `<div class="opts" ${x.g==='a'||x.g==='g'?'lang="en"':''}>${P.o.map((o,n)=>`<button data-a="ans" data-k="${n}"><b>${n+1}</b><span>${R(o[1])}${x.g==='p'?`<br><small lang="en">${esc(o[2])}</small>`:''}</span></button>`).join('')}</div>
    <div id="res"><button class="dk wk" data-a="ans" data-k="-1">わからない</button></div></main>`,'q');const m=document.querySelector('main');if(innerWidth>innerHeight&&innerHeight<=500&&Math.max(m.querySelector('.opts').getBoundingClientRect().bottom,$('#res').getBoundingClientRect().bottom)>innerHeight)m.classList.add('hoso')}   // 横向きのスマホで下に出る長い問題だけ、文字を小さくする
 /* 漢字の文：答えの漢字には ふりがなを付けない。同じ漢字が入る、ほかの言葉にも付けない */
@@ -248,7 +297,7 @@ function answer(k){
   save(u=>{if(!u.cur||u.cur.i!==P.i){dup=true;return}            // ほかのタブで もう答えている
     P.undo=JSON.stringify(u);C.answer(IX,u,P.i,P.m,ok,o?C.plain(o[1]):'わからない',day,spent,lvl!==null)});
   if(dup)return go();
-  hadd(P.i,P.m,ok,spent,o?C.plain(o[1]):'わからない');
+  hadd(P.i,P.m,ok,spent,o?C.plain(o[1]):'わからない');if(FK()&&P.m!=='again')fk.s.add(P.i);
   spent=0;
   lockT=Date.now()+400;shownAt=Date.now();result();keys()}
 function b(k,t){return `<button class="say" data-a="say" data-k="${k}">${SPK}${t}</button>`}
@@ -271,7 +320,7 @@ function result(){
   $('#res').innerHTML=`<p class="fb ${P.ok?'ok':'ng'}" role="status">${P.ok?R('{正解|せいかい}'):'cmp'.includes(x.g)?R('{答|こた}えは これ'):R('{答|こた}えは ')+esc(x.g==='y'?[x.r,...(x.ar||[])].join('・'):x.g==='w'?x.w:P.o.find(o=>o[0]===0)[1])}<small id="nx">${R(nx)}</small></p>${P.ok?`<button class="dk mo" data-a="hide">${MO[0]}</button>`:''}<div class="ex">${ex}</div>${!P.ok&&P.ans>=0?`<button class="dk" data-a="slip">${R('{押|お}しまちがえた（{取|と}り{消|け}す）')}</button>`:''}`;
   document.querySelectorAll('.maru button').forEach((e,n)=>{e.disabled=true;if(n===P.ans)e.className='on'});const yi=$('#yi');if(yi){yi.disabled=true;yi.form.lastElementChild.disabled=true;$('#ym').textContent=''}
   document.querySelector('main').insertAdjacentHTML('afterend',`<div class="next"><button data-a="next">つぎへ</button></div>`);
-  const n=only==='p'?waDid()*2%SET:cnt()%SET,m=n||SET;
+  const f=FK(),n=f?Math.round(fk.s.size/fk.n*10):only==='p'?waDid()*2%SET:cnt()%SET,m=f?n:n||SET;
   document.querySelectorAll('.road i').forEach((e,k)=>e.classList.toggle('d',k<m));$('.bar span').innerHTML=barTxt();
   const r=$('#res').getBoundingClientRect();if(r.top>innerHeight-230){let dy=r.top-innerHeight*.35;const y=yk&&qe?qe.getBoundingClientRect().top-10:dy;if(y<dy&&r.top-y<innerHeight-150)dy=y;scrollTo({top:scrollY+dy,behavior:'smooth'})}   // できるだけ、文と訳も画面に残す
   }
@@ -279,7 +328,7 @@ function result(){
 const MO=[R('かんたん。もう {出|だ}さない'),R('{取|と}り{消|け}す')];
 function hide(e){if(!P||!P.ok||Date.now()<lockT)return;save(u=>C.hide(u,P.i));const off=!!(D.u.st[P.i]||{}).off;e.innerHTML=MO[+off];$('#nx').innerHTML=R(off?'この{問題|もんだい}は、もう {出|で}ません。':P.nx)}
 /* 押しまちがい：答える前の記録にもどして、同じ問題をもう一度 */
-function slip(){if(!P||!P.undo||P.ok||Date.now()<lockT)return;const z=P.undo;P.undo=null;let done=false;save((u,d)=>{if(u.n===JSON.parse(z).n+1){d.u=JSON.parse(z);done=true}});if(done)hundo(P.i);go()}
+function slip(){if(!P||!P.undo||P.ok||Date.now()<lockT)return;const z=P.undo;P.undo=null;let done=false;save((u,d)=>{if(u.n===JSON.parse(z).n+1){d.u=JSON.parse(z);done=true}});if(done){hundo(P.i);if(fk)fk.s.delete(P.i)}go()}
 function next(){
   if(!P||P.ans===null||Date.now()<lockT)return;tick();const n=D.u.n;if(only!=='p'&&cnt()&&cnt()%SET===0)return owari();   // cnt() が 0 は、答えたあとに日づけが変わったとき
  
@@ -332,7 +381,12 @@ function owari(){
   show(strip(SET).replace(/<span>.*?<\/span>/,'<span></span>')+`<main class="rest"><p class="kind">${only?R(nameOf(only))+(lvl!==null?' '+R(lvName(lvl)):''):''}</p><h2>${R(`${SET}{問|もん} おわり！`)}</h2><p class="kaime">${R(`{今日|きょう} <${k}>{回目|かいめ}`).replace('&lt;','<strong>').replace('&gt;','</strong>')}</p>
    ${rest?`<p>${R('20{分|ぷん} {続|つづ}けました。{水|みず}を{飲|の}んで、{遠|とお}くを{見|み}よう。')}</p>`:''}${normaO()}
    <button class="start" data-a="go">${R('もう 1{回|かい}')}</button><button class="quiet" data-a="home">${R('おわる')}</button></main>`,'q')}
-function empty(){P=null;show(strip()+`<main class="rest"><h2>${only?R(nameOf(only))+(lvl!==null?' '+(only==='p'?R(WN(lvl)):R(lvName(lvl))):'')+'<br>':''}${R('{今日|きょう}{出|だ}せる{問題|もんだい}は、{全部|ぜんぶ}おわりました')}</h2><button class="start" data-a="${only==='p'?'wa':lvl!==null||only==='m'?'levels':'home'}">${R('{戻|もど}る')}</button></main>`,'q')}
+/* 59 番の 11（2027/1/1）哲学・理論の 問題の終わり：何問できたかを出す。「戻る」は一覧へ。数えるのは、今日 答えた分（その話の問題、復習なら この回の分）。
+   まちがえた問題は 次の日が 出す日になる（C.next）ので、あしたから 一覧の「復習」に出る */
+function owaP(){P=null;const t=today(),f=FK(),ids=f?[...f.s]:IX.lv['p'+lvl].map(x=>x.i).filter(i=>(D.u.st[i]||{}).l===t),n=ids.length,ng=ids.filter(i=>(D.u.st[i]||{}).b===0).length;
+  show(strip().replace('data-a="wa"','data-a="tetsu"')+`<main class="rest"><p class="kind">${f?R(`${f.g?'ディベートの {理論|りろん}':'{哲学|てつがく}'}　{復習|ふくしゅう}`):TNA(lvl)}</p><h2>${R(n?`${n}{問|もん}{中|ちゅう} ${n-ng}{問|もん} できた。`:'{今日|きょう} {出|だ}せる {問題|もんだい}は、{全部|ぜんぶ} おわりました。')}</h2>${ng?`<p class="kekka">${R(`まちがえた ${ng}{問|もん}は、あしたから {一覧|いちらん}の「{復習|ふくしゅう}」に {出|で}ます。`)}</p>`:''}
+   <button class="start" data-a="tetsu">${R('{一覧|いちらん}へ {戻|もど}る')}</button>${f?'':`<button class="quiet" data-a="jq" data-k="e">${R('{日本語|にほんご}の ことば クイズ')}</button>${musubiH(lvl)}`}</main>`,'q')}
+function empty(){if(only==='p')return owaP();P=null;show(strip()+`<main class="rest"><h2>${only?R(nameOf(only))+(lvl!==null?' '+(only==='p'?R(WN(lvl)):R(lvName(lvl))):'')+'<br>':''}${R('{今日|きょう}{出|だ}せる{問題|もんだい}は、{全部|ぜんぶ}おわりました')}</h2><button class="start" data-a="${only==='p'?'wa':lvl!==null||only==='m'?'levels':'home'}">${R('{戻|もど}る')}</button></main>`,'q')}
 
 /* ── できるようになったこと ── 本人とお母さんに見せる 1 枚。前は × → 今は ○ */
 const rowsOf=()=>hall().filter(h=>BY[h.i]).map(h=>({d:C.dayOf(h.t),i:h.i,m:h.m,ok:h.ok})),dekiru=()=>C.dekita(rowsOf(),today());
@@ -396,15 +450,16 @@ const hget=()=>Object.fromEntries(hkeys().map(k=>[k,localStorage.getItem(k)])),h
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='f'&&t.files[0])t.files[0].text().then(s=>{let d=null;try{d=JSON.parse(s)}catch(e){}if(!d||d.v!==1||!d.u||!d.u.st)return alert('このファイルは、控えではないようです。');
     if(confirm(`控えには ${Object.keys(d.u.st).length}問の記録があります。今の記録と入れかえますか。`)){if(d.h&&typeof d.h==='object'){hset(d.h);const o=okLoad();if(o){o.done={};okSave(o)}}d=fix(d);save((u,x)=>{x.u=d.u;x.set=d.set})}rec()})});
-const ACT={home,michi,tetsuk:k=>{rr=+k;only='p';tetsu()},norma:k=>normaP(k),soto:k=>{location.href=SOTO[k]},deki:k=>deki(!!k),okin(){tsunagu($('#okin').value)},okyes(){const z=tsunagu.z;if(!z)return home();okSave({u:z.u,k:String(z.k),n:String(z.n).slice(0,20),id:Math.random().toString(36).slice(2,8),done:{},at:0,err:''});tsunagu.z=null;home()},oknow(){$('#okst').textContent='送っています…';okuru()},okoff(){if(confirm('この端末の記録を、先生の表に送るのを やめますか。（記録は この端末に残ります）')){okSave(null);rec()}},go(k){if(k!==undefined){only=k;lvl=null;if(k==='p')return tetsu();if(LEVELED.includes(k))return levels()}go()},tetsu,wa:k=>wa(k),step:k=>step(k),ts:(k,e)=>tsay(k,e),yomeru:k=>yomeru(+k),mita,levels,mz(){lvl=null;go()},lv(k){lvl=+k;only==='m'?imi():go()},ms:(k,e)=>say(BY[k],['mw'],e),rec,next,slip,hide:(k,e)=>hide(e),back(k){save(u=>{if(u.st[k]&&u.st[k].off)C.hide(u,k)});const y=scrollY;rec(null,null,true);scrollTo(0,y)},see(){if(!P||Date.now()<lockT)return;tick();stop();P.see=true;P.o=[[0,'書けた'],[1,'書けなかった']];draw()},ans:k=>answer(+k),say:(k,e)=>say(P.x,[k],e),
+const ACT={home,michi,tetsuk:k=>{rr=+k;only='p';tetsu()},norma:k=>normaP(k),soto:k=>{location.href=SOTO[k]},deki:k=>deki(!!k),okin(){tsunagu($('#okin').value)},okyes(){const z=tsunagu.z;if(!z)return home();okSave({u:z.u,k:String(z.k),n:String(z.n).slice(0,20),id:Math.random().toString(36).slice(2,8),done:{},at:0,err:''});tsunagu.z=null;home()},oknow(){$('#okst').textContent='送っています…';okuru()},okoff(){if(confirm('この端末の記録を、先生の表に送るのを やめますか。（記録は この端末に残ります）')){okSave(null);rec()}},go(k){if(k!==undefined){only=k;lvl=null;if(k==='p')return tetsu();if(LEVELED.includes(k))return levels()}go()},tetsu,fuku,jq:k=>jq(k),jans:k=>jans(+k),jnext,musubi:k=>{rr=+RI(+k);only='p';wa(k)},wa:k=>wa(k),step:k=>step(k),ts:(k,e)=>tsay(k,e),yomeru:k=>yomeru(+k),mita,levels,mz(){lvl=null;go()},lv(k){lvl=+k;only==='m'?imi():go()},ms:(k,e)=>say(BY[k],['mw'],e),rec,next,slip,hide:(k,e)=>hide(e),back(k){save(u=>{if(u.st[k]&&u.st[k].off)C.hide(u,k)});const y=scrollY;rec(null,null,true);scrollTo(0,y)},see(){if(!P||Date.now()<lockT)return;tick();stop();P.see=true;P.o=[[0,'書けた'],[1,'書けなかった']];draw()},ans:k=>answer(+k),say:(k,e)=>say(P.x,[k],e),
   set(k,e){save((u,d)=>{d.set[k]=e.dataset.v==='1'});const y=scrollY;rec();scrollTo(0,y)},csv:()=>dl('イーリン_記録_'+today()+'.csv',csv(),'text/csv'),csv1:()=>dl('イーリン_1問ずつの記録_'+today()+'.csv',csv1(),'text/csv'),bak:()=>dl('イーリン_控え_'+today()+'.json',JSON.stringify({...D,h:hget()}),'application/json'),res:()=>$('#f').click()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)ACT[b.dataset.a](b.dataset.k,b)});
 document.addEventListener('click',e=>{const a=document.activeElement;if(e.detail>0&&a&&a.matches('button'))a.blur()});
 document.addEventListener('keydown',e=>{if(e.repeat||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||Date.now()<lockT)return;const t=e.target,yi=t.id==='yi'&&!t.disabled,go5=/^(Digit|Numpad)5$/.test(e.code)||e.key==='5';
   if(yi&&!(e.key==='Escape'&&!t.value)){if(go5&&!t.value&&P&&P.ans===null){e.preventDefault();answer(-1)}return}                 // 漢字の読み：何も入れていないときの 5 は「わからない」
   if(t.matches&&t.matches('input,textarea,select')&&!t.disabled&&!yi)return;
+  if(JQ&&JQ.ans===null&&document.querySelector('main.jq .opts')&&/^[1-5]$/.test(e.key))return jans(e.key==='5'?-1:+e.key-1);
   if(P&&P.ans===null&&!'yw'.includes(P.x.g)&&/^[1-5]$/.test(e.key))return answer(e.key==='5'?-1:+e.key-1);
-  const k=e.key===' '?'スペース':e.key==='ArrowLeft'?'←':e.key==='j'||e.code==='KeyJ'?'J':e.key==='k'||e.code==='KeyK'?'K':e.key==='Escape'?'Esc':(/^(?:Digit|Numpad)(\d)$/.exec(e.code)||[])[1]||e.key,b=[...document.querySelectorAll('[data-key]')].find(b=>b.dataset.key===k);
+  const k=e.key===' '?'スペース':e.key==='ArrowLeft'?'←':e.key==='j'||e.code==='KeyJ'?'J':e.key==='k'||e.code==='KeyK'?'K':e.key==='q'||e.code==='KeyQ'?'Q':e.key==='Escape'?'Esc':(/^(?:Digit|Numpad)(\d)$/.exec(e.code)||[])[1]||e.key,b=[...document.querySelectorAll('[data-key]')].find(b=>b.dataset.key===k);
   if(!b||(k==='Enter'||k==='スペース')&&t.matches&&t.matches('button,a,summary'))return;e.preventDefault();b.click()});
 const normaNaoshi=()=>show.k==='home'?home():show.k==='norma'&&normaP(normaP.g);
 addEventListener('online',()=>okuru());document.addEventListener('visibilitychange',()=>{okuru();if(!document.hidden)normaNaoshi()});addEventListener('pageshow',e=>{if(e.persisted)normaNaoshi()}); // 算数から戻ったとき・日が変わったときに、残りを新しくする
