@@ -8,6 +8,9 @@
 let K=null;try{if(window.top!==window)K=window.top.KO||null}catch(e){}
 const P=location.pathname.replace(/index\.html$/,''),dir=(P.match(/([^/]+)\/[^/]*$/)||[])[1]||'',top_=!!document.currentScript.dataset.top;
 const SP=Storage.prototype,G=SP.getItem,S=SP.setItem,D=SP.removeItem,L=window.localStorage,raw=k=>G.call(L,k);
+if(!K&&!top_)try{if(sessionStorage.getItem('fromRina')){   // 理奈の勉強から 開いた とき：もどる 先は 理奈の勉強（ホームスクールとは 独立、2027-01-01）
+  const f=()=>{for(const e of document.querySelectorAll('a[href="../"]')){e.href='../rina-home/';e.textContent=e.textContent.replace('ホームスクール','理奈の勉強')}};
+  new MutationObserver(f).observe(document.documentElement,{childList:true,subtree:true})}}catch(e){}
 if(!K)return;   // わくの 外は 今までと 同じ
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 for(const e of ['pointerdown','keydown'])addEventListener(e,()=>K.touch(),true);
