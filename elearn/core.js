@@ -130,17 +130,37 @@
      mae：くらべる日（4 週間前。まだなら 1 週間前。それもまだなら なし）と、その日に できていた数 */
   function dekita(rows,day){
     const s={},l=rows.filter(r=>r.m==='n'||r.m==='r'),first=l.length?l[0].d:null,mae=first?[28,7].map(n=>[n,addDays(day,-n)]).find(([,d])=>d>=first)||null:null,ima={},was={};let prac=0;
-    for(const r of l){const x=s[r.i]=s[r.i]||{i:r.i,ng:null,ok:null,old:false};if(r.ok){if(!x.now&&x.ng&&r.d>x.last)x.ok=r.d;x.now=true}else{x.ng=x.ng||r.d;x.last=r.d;x.now=false;x.ok=null}if(mae&&r.d<=mae[1])x.old=x.now}
-    const flip=[];for(const i in s){const x=s[i],g=i[0];if(x.now)ima[g]=(ima[g]||0)+1;else prac++;if(x.old)was[g]=(was[g]||0)+1;if(x.now&&x.ok)flip.push({i,from:x.ng,to:x.ok})}
-    flip.sort((a,b)=>a.to<b.to?1:a.to>b.to?-1:0);return {flip,prac,ima,was,mae:mae&&mae[0],first};
+    for(const r of l){const x=s[r.i]=s[r.i]||{i:r.i,ng:null,ok:null,old:false};if(r.ok){if(!x.now&&x.ng&&r.d>x.last)x.ok=r.d;if(!x.now)x.d0=r.d;else if(r.d>x.d0)x.ob=true;x.now=true}else{x.ng=x.ng||r.d;x.last=r.d;x.now=false;x.ok=null;x.ob=false}if(mae&&r.d<=mae[1])x.old=x.now}
+    const flip=[],obo={};for(const i in s){const x=s[i],g=i[0];if(x.now)ima[g]=(ima[g]||0)+1;else prac++;if(x.now&&x.ob)obo[g]=(obo[g]||0)+1;if(x.old)was[g]=(was[g]||0)+1;if(x.now&&x.ok)flip.push({i,from:x.ng,to:x.ok})}
+    flip.sort((a,b)=>a.to<b.to?1:a.to>b.to?-1:0);return {flip,prac,ima,obo,was,mae:mae&&mae[0],first};
   }
   /* 時系列の棒（本人「棒グラフもつくって、時系列でふえていく」12/27）。その日の終わりに できていた問題の数。始めて 2 週間までは 1 日ごと、12 週間までは 1 週間ごと、そのあとは 4 週間ごと。いちばん右が今日 */
   function suii(rows,day){
     const l=rows.filter(r=>r.m==='n'||r.m==='r');if(!l.length)return {step:1,p:[]};
     const n=d=>{const [y,m,x]=d.split('-').map(Number);return Math.round(Date.UTC(y,m-1,x)/864e5)},span=Math.max(0,n(day)-n(l[0].d)),step=span<14?1:span<84?7:28,ds=[];
     for(let k=0;k<=span&&ds.length<14;k+=step)ds.unshift(addDays(day,-k));
-    const now={};let c=0,j=0;return {step,p:ds.map(d=>{for(;j<l.length&&l[j].d<=d;j++){const r=l[j];if(!!now[r.i]!==!!r.ok){c+=r.ok?1:-1;now[r.i]=r.ok}}return [d,c]})};
+    const now={};let c=0,o=0,j=0;return {step,p:ds.map(d=>{for(;j<l.length&&l[j].d<=d;j++)[c,o]=fumu(now,l[j],c,o);return [d,c,o]})};
   }
+  /* おぼえた（本人「２，３，をやって」2027/1/1）：つづけて正解していて、その正解が 2 日より多くの日に またがっているもの。まちがえると 「できる」からも「おぼえた」からも はずれる。
+     fumu は 1 行すすめて [できる数, おぼえた数] を返す。now[i]＝{d0:つづきの はじめの日, ob:おぼえたか} */
+  function fumu(now,r,c,o){const x=now[r.i];
+    if(r.ok){if(!x){now[r.i]={d0:r.d,ob:false};c++}else if(!x.ob&&r.d>x.d0){x.ob=true;o++}}
+    else if(x){c--;if(x.ob)o--;delete now[r.i]}
+    return [c,o]}
+  /* ゴールまでの道のり（先生・お母さん用）。meta(i)＝{g:種類, v:級や学年}（数えないものは null）、tot＝{種類+級: 全部の数}。
+     返すもの：種類ごとに lv＝[{v, n 全部, c できる, o おぼえた}]（手をつけた級だけ、下の級から）、pace＝{v いちばん進めている級, w 1 週間に ふえた数, left その級の残り, weeks 終わるまでの週, days 数えた日数}。
+     pace は 14 日分たまってから。この 28 日（まだなら はじめの日から）の ふえ方で出す。ふえていなければ weeks は null */
+  function michi(rows,day,meta,tot){
+    const l=rows.filter(r=>(r.m==='n'||r.m==='r')&&meta(r.i)),out={};if(!l.length)return out;
+    const n=d=>{const [y,m,x]=d.split('-').map(Number);return Math.round(Date.UTC(y,m-1,x)/864e5)},span=n(day)-n(l[0].d),days=Math.min(28,span+1),now={},was={};   // 始めて 28 日たつまでは、はじめの日から数える（その日の分も ふえた数に入れる）
+    let j=0;if(span>=28){const from=addDays(day,-28);for(;j<l.length&&l[j].d<=from;j++)fumu(now,l[j],0,0);for(const i in now)was[i]=1}for(;j<l.length;j++)fumu(now,l[j],0,0);
+    const add=(i,k)=>{const m=meta(i),g=out[m.g]=out[m.g]||{lv:{},gain:{},pace:null},z=g.lv[m.v]=g.lv[m.v]||{v:m.v,n:tot[m.g+m.v]||0,c:0,o:0};if(k==='w')g.gain[m.v]=(g.gain[m.v]||0)-1;else{z.c++;if(now[i].ob)z.o++;g.gain[m.v]=(g.gain[m.v]||0)+1}};
+    for(const i in now)add(i);for(const i in was)add(i,'w');
+    for(const g in out){const o=out[g];o.lv=Object.values(o.lv).filter(z=>z.c).sort((a,b)=>a.v-b.v);
+      if(span>=14){const v=Object.keys(o.gain).map(Number).sort((a,b)=>o.gain[b]-o.gain[a]||a-b)[0],z=o.lv.find(z=>z.v===v);
+        if(z){const w=o.gain[v]/days*7,left=Math.max(0,z.n-z.c);o.pace={v,w,left,weeks:w>0&&left?left/w:left?null:0,days}}}
+      delete o.gain}
+    return out}
   const csvCell=v=>{let s=String(v==null?'':v);if(/^[=+\-@]/.test(s))s="'"+s;return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
-  root.Core={has,STEP,MASTER,MIN,MAX,LAD,dayOf,addDays,shuf,plain,next,index,blank,pick,answer,hide,options,judge,dekita,suii,csvCell};
+  root.Core={has,STEP,MASTER,MIN,MAX,LAD,dayOf,addDays,shuf,plain,next,index,blank,pick,answer,hide,options,judge,dekita,suii,michi,csvCell};
 })(typeof window==='undefined'?module.exports:window);
