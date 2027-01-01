@@ -161,6 +161,15 @@
         if(z){const w=o.gain[v]/days*7,left=Math.max(0,z.n-z.c);o.pace={v,w,left,weeks:w>0&&left?left/w:left?null:0,days}}}
       delete o.gain}
     return out}
+  /* 先生用の 2 つの一覧（本人 2027/1/1「何度もまちがえる言葉と、読めるけど書けない漢字を作って」）。どちらも「はじめて」と「復習」だけ数える（答えを見た直後の「もう一度」は入れない）。
+     nigate：2 回以上 まちがえた問題。{i, x まちがえた数, n 出した数, ok いちばん新しい答え, d いちばん新しい日}。まちがいの多い順、同じなら新しい順
+     yomekaki：同じ漢字の言葉で、読み（y:）は いちばん新しい答えが正解、書き（w:）は まちがい。{id, y 読みの日, w 書きの日, x 書きを まちがえた数}。書きの新しい順 */
+  function nigate(rows,keep=()=>true){const s={};
+    for(const r of rows)if((r.m==='n'||r.m==='r')&&keep(r.i)){const x=s[r.i]=s[r.i]||{i:r.i,x:0,n:0};x.n++;if(!r.ok)x.x++;x.ok=!!r.ok;x.d=r.d}
+    return Object.values(s).filter(x=>x.x>=2).sort((a,b)=>b.x-a.x||(a.d<b.d?1:a.d>b.d?-1:0)||(a.i<b.i?-1:1))}
+  function yomekaki(rows){const s={};
+    for(const r of rows)if((r.m==='n'||r.m==='r')&&(r.i[0]==='y'||r.i[0]==='w')){const x=s[r.i.slice(2)]=s[r.i.slice(2)]||{id:r.i.slice(2),x:0},g=r.i[0];x[g]=r.d;x[g+'ok']=!!r.ok;if(g==='w'&&!r.ok)x.x++}
+    return Object.values(s).filter(x=>x.yok&&x.wok===false).map(({id,y,w,x})=>({id,y,w,x})).sort((a,b)=>a.w<b.w?1:a.w>b.w?-1:a.id<b.id?-1:1)}
   const csvCell=v=>{let s=String(v==null?'':v);if(/^[=+\-@]/.test(s))s="'"+s;return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
-  root.Core={has,STEP,MASTER,MIN,MAX,LAD,dayOf,addDays,shuf,plain,next,index,blank,pick,answer,hide,options,judge,dekita,suii,michi,csvCell};
+  root.Core={has,STEP,MASTER,MIN,MAX,LAD,dayOf,addDays,shuf,plain,next,index,blank,pick,answer,hide,options,judge,dekita,suii,michi,nigate,yomekaki,csvCell};
 })(typeof window==='undefined'?module.exports:window);
