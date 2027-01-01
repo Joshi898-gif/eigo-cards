@@ -20,7 +20,7 @@ function load(){try{const s=localStorage.getItem(KEY);return fix(s?JSON.parse(s)
 let D=load();
 // 書く前に毎回読み直す（ほかのタブの記録を消さないため）
 function save(f,who){D=load();f(D.u[who||D.cur],D);try{localStorage.setItem(KEY,JSON.stringify(D));broken=false}catch(e){broken=true}}
-const me=()=>D.u[D.cur];
+const me=()=>D.u[S?S.who:D.cur]; // 問題のとちゅうは、始めた人のまま（ほかのタブで人を替えても変わらない）
 
 const R=s=>esc(s).replace(/\{([^|{}]+)\|([^|{}]+)\}/g,(m,a,b)=>me().ruby?`<ruby>${a}<rt>${b}</rt></ruby>`:a);
 const J=s=>R(s).replace('[','<b class="hit">').replace(']','</b>');
@@ -54,8 +54,8 @@ let S=null,place=C.placer();
 const au=new Audio();
 function snd(f){au.pause();au.src='audio/'+f+'.mp3';au.play().catch(()=>{})}
 const say=q=>snd(q.i);
-function start(){D=load();const u=me(),l=C.pick(Q,u.st,u.lv,u.n,today());if(!l.length)return home();
-  S={who:D.cur,list:l.map(q=>({q})),at:0,total:l.length,done:0,ok:0,ng:[]};ask()}
+function start(who){D=load();const w=BASE[who]?who:D.cur,u=D.u[w],l=C.pick(Q,u.st,u.lv,u.n,today());if(!l.length)return home();
+  S={who:w,list:l.map(q=>({q})),at:0,total:l.length,done:0,ok:0,ng:[]};ask()}
 function ask(){
   if(S.at>=S.list.length)return end();
   const it=S.list[S.at],q=it.q;S.cur=it;S.ord=C.arrange(place());S.ans=null;S.t=Date.now();
@@ -89,10 +89,10 @@ function luck(){const it=S.cur;save(u=>{u.st[it.q.i]=C.next(it.prev,false,it.day
 function slip(){const it=S.cur;save(u=>{if(it.prev)u.st[it.q.i]=it.prev;else delete u.st[it.q.i];const [l,i]=lastLog(u,it);if(i>=0)l.splice(i,1);if(!l.length)delete u.log[it.day]},S.who);
   S.list=S.list.filter((x,i)=>i<=S.at||x.q!==it.q);S.ng=S.ng.filter(x=>x!==it.q);S.done--;put({q:it.q});S.at++;ask()}
 const li=(q,mark,sub)=>`<li>${mark||''}<div><p lang="en">${full(q)}</p><p class="ja2">${J(q.j)}</p>${sub?`<small>${sub}</small>`:''}</div><button class="nav" data-a="play" data-k="${q.i}" aria-label="英文を聞く">🔊</button></li>`;
-function end(){const s=S;S=null;
+function end(){const s=S;
   show(`<h1>おわり</h1><div class="box"><p class="big">${s.total}問のうち <b>${s.ok}</b>問 正解</p></div>
   ${s.ng.length?`<h2>まちがえた問題</h2><p class="sub">明日、また出ます</p><ul class="lst">${s.ng.map(q=>li(q)).join('')}</ul>`:''}
-  <div class="rows"><button class="go" data-a="start">つづけてやる</button><button class="go sec" data-a="home">最初の画面へ</button></div>`)}
+  <div class="rows"><button class="go" data-a="start" data-k="${s.who}">つづけてやる</button><button class="go sec" data-a="home">最初の画面へ</button></div>`);S=null}
 
 /* ── 記録を見る ── */
 const LG=u=>Object.keys(u.log).sort().reverse().map(d=>[d,u.log[d].filter(x=>BY[x[0]])]).filter(x=>x[1].length);
