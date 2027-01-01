@@ -101,7 +101,7 @@ li .hb{min-height:44px;padding:0 10px;font-size:14px;flex:none}
 addEventListener('click',function(e){if(!e.detail)return;const t=performance.now(),x=e.clientX,y=e.clientY,b=e.target.closest?e.target.closest(S):null;
 if(L&&t-L.t<(b&&b.tagName==="A"?700:450)&&Math.abs(x-L.x)<30&&Math.abs(y-L.y)<30&&b!==L.b&&at(L.x,L.y)!==L.b){L.t=t;if(b){e.preventDefault();e.stopImmediatePropagation()}return}
 L={t,x,y,b}},true)})();</script>
-<script src="explain.js?v=3476264877"></script>
+<script src="explain.js?v=3756917256"></script>
 <script>
 {
 const CARDS=[
@@ -206,7 +206,10 @@ const CARDS=[
 ["迷路あそび","別の道を試してみて","Try another way."],
 ["迷路あそび","ゴールできたね！","You made it to the goal!"],
 ["ポケモンのぬいぐるみ","ポケモンのぬいぐるみ","Pokémon plush."],
-["ポケモンのぬいぐるみ","ポケモンのぬいぐるみ（会話でよく使う、かわいい言い方）","Pokémon plushie."]
+["ポケモンのぬいぐるみ","ポケモンのぬいぐるみ（会話でよく使う、かわいい言い方）","Pokémon plushie."],
+["散歩","散歩しよ！","Let's go for a walk!"],
+["散歩","お散歩行きたい？","Do you want to go for a walk?"],
+["散歩","散歩しよう（go for a walk とほぼ同じ意味）","Let's take a walk."]
 ].map(([cat,ja,en],id)=>({id,cat,ja,en}));
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

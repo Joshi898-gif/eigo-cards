@@ -102,5 +102,8 @@ window.EXPL={
 "Try another way.":"try は「試す・やってみる」。\nanother は「もう 1 つ別の」。an ＋ other からできたことばなので、あとの名詞は 1 つの形（way）。\nway には「道」と「やり方」の両方の意味がある。",
 "You made it to the goal!":"make it to ～ で「～にたどり着く」。made は make の過去形。\n「がんばって、なんとか着いた」という感じがある。\n迷路のゴールは、英語では finish とも言う。",
 "Pokémon plush.":"plush は「ぬいぐるみ」。もとは「ふわふわした やわらかい布」のこと。\nPokémon の é の上の印は、「エ」と読むことを示す。ふつうに e と書く人も多い。\nこれは文ではなく、物の名前だけの言い方。",
-"Pokémon plushie.":"plushie は plush に -ie を付けた、かわいい言い方。会話でよく使う。\n1 つなら a を付け、2 つ以上なら plushies になる。\nぬいぐるみは stuffed animal とも言う。"
+"Pokémon plushie.":"plushie は plush に -ie を付けた、かわいい言い方。会話でよく使う。\n1 つなら a を付け、2 つ以上なら plushies になる。\nぬいぐるみは stuffed animal とも言う。",
+"Let's go for a walk!":"go for a walk で「散歩に行く」。walk はここでは名詞で「散歩」。\nLet's は Let us を短くした形。「（いっしょに）～しよう」とさそう言い方。\nLet's のあとの動詞は、もとの形（go）。",
+"Do you want to go for a walk?":"Do you want to ～? で「～したい？」。相手の気持ちをたずねる言い方。\nwant to のあとの動詞は、もとの形（go）。\ngo for a walk で「散歩に行く」。",
+"Let's take a walk.":"take a walk も「散歩する」。go for a walk とほぼ同じ意味。\ntake は「取る」のほかに、「（ある行動を）する」の意味でも使う。\na walk の a は「1 回の散歩」を表す。"
 };
