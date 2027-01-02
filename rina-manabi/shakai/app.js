@@ -24,7 +24,7 @@ let at = 0;
 const show = h => { app.innerHTML = (dame ? '<p class="wrap">この画面では、記録を残せません。</p>' : '') + h; scrollTo(0, 0); at = Date.now(); };
 const V = {
   home() { S = null; D = load(); const t = tsugiK(), n = D.r.filter(x => x.d === hi()).length, z = nenK(D.g).filter(k => sumi(k.id)).length;
-    show(`<div class="hero"><div><a href="../../rina-home/">← もどる</a><h1>${md('{社会|しゃかい}')}ノート</h1></div></div><div class="wrap">
+    show(`<div class="hero"><div><a href="../../rina-home/#hoka">← もどる</a><h1>${md('{社会|しゃかい}')}ノート</h1></div></div><div class="wrap">
      ${n ? `<p>✓ ${md(`{今日|きょう}は ${n} {回|かい} しました`)}</p>` : ''}
      <div class="nen" role="group" aria-label="学年">${NEN.map(g => { const a = nenK(g), c = a.filter(k => sumi(k.id)).length; return `<button data-nen="${g}" aria-pressed="${g === D.g}"><b>${md(nenNa(g))}</b><u><i style="width:${c / a.length * 100}%"></i></u><small>${c === a.length ? '✓' : c + '／' + a.length}</small></button>`; }).join('')}</div>
      ${t ? `<button class="kyo" data-k="${t.id}"><small>${md(z ? '{次|つぎ}の {回|かい}' : '{始|はじ}めの {回|かい}')}</small><b>${md(t.na)}</b><small>${md('{読|よ}んでから、{問題|もんだい}を 3 {問|もん}')}</small></button>` : `<p class="ten">✓ ${md(`${nenNa(D.g)}は {全部|ぜんぶ} おわりました`)}</p>`}
