@@ -87,6 +87,7 @@
 </head>
 <body>
 <main id="app"></main>
+<script src="../rina-manabi/kiroku.js?v=20270102"></script>
 <script src="data.js?v=20261219c"></script>
 <script src="figs.js?v=20261219c"></script>
 <script>
@@ -247,6 +248,7 @@ function answer(i){
   else{r.miss=1;if(!retry){G.miss.push(q);if(G.mode!=='daily')G.qs.push(q)}}
   if(G.mode==='daily'){DB.today.i=G.i+1;DB.today.ok=G.ok}
   save();
+  if(window.RK)RK.log('今日の分・べんきょう',QSUB[q.id].name,q.q,retry?'もう一度':QUNIT[q.id].name,retry?null:right,G.ch[i],q.id);
   document.querySelectorAll('.ch').forEach((b,k)=>{
     b.disabled=true;
     if(G.ch[k]===q.a)b.classList.add('ok');else if(k===i)b.classList.add('ng');else b.classList.add('dim');

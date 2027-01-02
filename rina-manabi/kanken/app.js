@@ -36,7 +36,8 @@ const me=(d=DB)=>d.users.find(u=>u.id===(SID==null?d.cur:SID))||d.users.find(u=>
 const mutMe=fn=>mutate(d=>{const u=me(d);return u&&fn(u)});
 window.addEventListener('storage',e=>{if(e.key===KEY)DB=load()});
 /* 1 問の結果を入れる。h＝やり直しの印（出直しは記録に入れない） */
-function rec(q,f,ok,day=today()){mutMe(u=>{u.st[q.i]=C.next(u.st[q.i],ok,day);(u.log[day]=u.log[day]||[]).push([q.i,ok?1:0,f])})}
+const RKL=(q,f,ok,mo,a)=>window.RK&&RK.log('漢検',LV[q.l]||'',q.w||q.q||q.t||q.i,(FN[f]||'')+(mo||''),ok,a,q.i);
+function rec(q,f,ok,day=today()){RKL(q,f,ok);mutMe(u=>{u.st[q.i]=C.next(u.st[q.i],ok,day);(u.log[day]=u.log[day]||[]).push([q.i,ok?1:0,f])})}
 function flip(q,day=today()){   // 打ちまちがい：直前の × を ○ にする
   mutMe(u=>{const l=u.log[day]||[];for(let k=l.length-1;k>=0;k--)if(l[k][0]===q.i){l[k][1]=1;break}u.st[q.i]=S.before?C.next(S.before,true,day):C.next(undefined,true,day)});
 }
@@ -211,6 +212,7 @@ function mockScore(){
   const pt=Object.fromEntries(plan(S.m.lv).map(p=>[p.f,p.p])),F={},miss=[];let sc=0,mx=0;
   const res=S.m.q.map((x,k)=>{const q=BY[x.i],f=x.f,kd=kind(q,f),a=S.m.a[k],ok=kd==='pa'?S.m.p[k]===1:good(q,f,a);F[f]=F[f]||[0,0];F[f][1]+=pt[f];mx+=pt[f];if(ok){F[f][0]+=pt[f];sc+=pt[f]}else miss.push({q,f,a:kd==='pa'?'':a||'',k});return ok});
   const t={d:today(),lv:S.m.lv,s:sc,x:mx,F,min:Math.round(S.m.used/60000),miss:miss.map(m=>[m.q.i,m.f])};
+  S.m.q.forEach((x,k)=>RKL(BY[x.i],x.f,res[k],'（模擬テスト）',S.m.a[k]));
   mutMe(u=>{if(!u.mock)return;const day=today();S.m.q.forEach((x,k)=>{u.st[x.i]=C.next(u.st[x.i],res[k],day);(u.log[day]=u.log[day]||[]).push([x.i,res[k]?1:0,x.f])});u.tests.push(t);delete u.mock});
   S=null;testView(t,miss);
 }
