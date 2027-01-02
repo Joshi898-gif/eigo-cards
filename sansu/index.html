@@ -24,7 +24,8 @@
   .box.ng{border-color:#E5484D;background:#FDE8E8;color:#C22F35}
   .ten{display:grid;grid-template-columns:repeat(5,30px);gap:5px;justify-content:center;margin:2px 0 6px}
   .ten i{width:30px;height:30px;border-radius:50%;border:3px dashed #CFC4A5;background:#fff}
-  .ten i.a{border:0;background:#F26A5B}.ten i.b{border:0;background:#3B82F6}
+  .ten i.a{border:0;background:#F26A5B}.ten i.b{border:0;background:#3B82F6}.ten i.c{border:0;background:#FFB020}
+  .q.long{font-size:min(50px,9.4vw);letter-spacing:0}.q.long2{font-size:min(44px,7.4vw);letter-spacing:0}
   .msg{height:44px;text-align:center;font-size:26px;font-weight:700}
   .msg.ok{color:#1E7A38}.msg.ng{color:#C22F35}
   .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
@@ -32,7 +33,7 @@
   .pad button:active{transform:translateY(3px);box-shadow:0 1px 0 #E3D9BF}
   .pad .del{font-size:20px;color:#6E7690}
   .pad .go{background:#3B82F6;color:#fff;box-shadow:0 4px 0 #2563C4;font-size:26px}
-  @media (max-height:500px){.q{margin:6px 0 2px;font-size:min(44px,9vh)}.ten{grid-template-columns:repeat(10,16px)}.ten i{width:16px;height:16px;border-width:2px}.msg{height:30px;font-size:20px}.pad{gap:6px;margin-top:2px}.pad button{height:min(54px,13vh);font-size:26px}.bar{margin-top:4px}}
+  @media (max-height:500px){.q,.q.long,.q.long2{margin:6px 0 2px;font-size:min(44px,9vh,7.4vw)}.ten{grid-template-columns:repeat(10,16px)}.ten i{width:16px;height:16px;border-width:2px}.msg{height:30px;font-size:20px}.pad{gap:6px;margin-top:2px}.pad button{height:min(54px,13vh);font-size:26px}.bar{margin-top:4px}}
   @media (min-height:501px) and (max-height:640px){.q{margin:10px 0 4px}.ten{grid-template-columns:repeat(5,22px);gap:4px}.ten i{width:22px;height:22px}.msg{height:36px;font-size:22px}.pad{gap:8px}.pad button{height:60px;font-size:30px}}
   @media (max-height:500px){main{padding-top:6px}.top{min-height:32px}.pad button{height:min(54px,10.5vh)}}
   .pad .go:disabled{opacity:.45}
@@ -61,7 +62,8 @@ const N=10, KEY='sansu-v1';
 const MODES=[
   {id:'add10', ic:'🍎', name:'たしざん', ex:'3 + 4（10 まで）'},
   {id:'sub10', ic:'🍊', name:'ひきざん', ex:'9 − 4（10 まで）'},
-  {id:'make10', ic:'🔟', name:'10を つくる', ex:'7 + □ = 10'},
+  {id:'make10', ic:'🔟', name:'10を つくる', ex:'7 + □ = 10、2 + 3 + □ = 10'},
+  {id:'zero10', ic:'🎈', name:'10から ひいて 0に する', ex:'10 − 4 − □ = 0'},
   {id:'addup', ic:'🚀', name:'くりあがりの たしざん', ex:'8 + 5'},
   {id:'subdn', ic:'🌙', name:'くりさがりの ひきざん', ex:'13 − 6'},
   {id:'mix',   ic:'🌈', name:'まぜこぜ', ex:'たしざんと ひきざんが まざって でるよ'}
@@ -71,12 +73,19 @@ function pool(id){
   const p=[];
   if(id==='add10'){for(let a=1;a<=9;a++)for(let b=1;a+b<=10;b++)p.push([a,'+',b,a+b])}
   else if(id==='sub10'){for(let a=2;a<=10;a++)for(let b=1;b<a;b++)p.push([a,'−',b,a-b])}
-  else if(id==='make10'){for(let a=1;a<=9;a++){p.push([a,'+','□',10-a]);p.push(['□','+',a,10-a])}}   // □ に 入る 数が 答え。まぜこぜには 入れない
+  else if(id==='make10'){for(let a=1;a<=9;a++){p.push([a,'+','□',10-a]);p.push(['□','+',a,10-a])}p.push(...three('',' + ',' = 10'))}   // □ に 入る 数が 答え。まぜこぜには 入れない
+  else if(id==='zero10'){for(let a=1;a<=9;a++){p.push(['10 − '+a,'−','□ = 0',10-a]);p.push(['10 − □','−',a+' = 0',10-a])}p.push(...three('10 − ',' − ',' = 0'))}   // これも まぜこぜには 入れない
   else if(id==='addup'){for(let a=2;a<=9;a++)for(let b=2;b<=9;b++)if(a+b>=11)p.push([a,'+',b,a+b])}
   else if(id==='subdn'){for(let a=11;a<=18;a++)for(let b=2;b<=9;b++)if(b>a%10&&a-b<=9)p.push([a,'−',b,a-b])}
   else{['add10','sub10','addup','subdn'].forEach(m=>p.push(...pool(m)))}
   return p;
 }
+// たして 10 に なる 3 つの 数。□ は どこにでも。[さいごの 前まで, しるし, さいご と 「= 10」, 答え]（つなげると 式に なる。記録の 表にも この まま 入る）
+function three(pre,op,end){const p=[];for(let a=1;a<=8;a++)for(let b=1;a+b<=9;b++)for(let i=0;i<3;i++){const v=[a,b,10-a-b],x=v[i];v[i]='□';p.push([pre+v[0]+op+v[1],op.trim(),v[2]+end,x])}return p}
+// 10 を つくる なかま：問題に 出る 数を 左から（□ は null）と、その 組（2 つの 数は '3,7'、3 つの 数は '2,3,5'）
+const isTen=id=>id==='make10'||id==='zero10';
+const partsOf=q=>{const t=q[0]+' '+q[1]+' '+q[2];return (/= 0$/.test(t)?t.slice(5):t).replace(/ = .*$/,'').split(/ [+−] /).map(x=>x==='□'?null:+x)};
+const setOf=q=>partsOf(q).map(x=>x===null?q[3]:x).sort().join();
 const keyOf=q=>q[0]+q[1]+q[2];
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
@@ -84,8 +93,8 @@ let saveNg=false;   // 保存できなかった とき、おわりの 画面で 
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));saveNg=false}catch(e){saveNg=true}}
 const DB={}, ob=x=>x&&typeof x==='object'&&!Array.isArray(x);
 function read(){   // こわれた 記録は 使わない
-  Object.assign(DB,{best:{},miss:{}},load());
-  for(const k of ['best','miss'])if(!ob(DB[k]))DB[k]={};
+  Object.assign(DB,{best:{},miss:{},seen:{}},load());
+  for(const k of ['best','miss','seen'])if(!ob(DB[k]))DB[k]={};
   for(const k in DB.best){const b=DB.best[k];if(!ob(b)||!Number.isFinite(b.score)||!Number.isFinite(b.ms))delete DB.best[k]}
   for(const k in DB.miss)if(!ob(DB.miss[k]))delete DB.miss[k];
 }
@@ -93,8 +102,8 @@ read();
 const app=document.getElementById('app');
 let G=null;
 const BOX='<span class="box" id="box"></span>';
-// 10 の わく：ある数だけ 赤い まる。答えたあとに、のこりを 青で うめる。□ が 左の 問題は、あいた ところも 左に する
-const ten=(q,full)=>Array.from({length:10},(_,i)=>`<i class="${(q[0]==='□'?i>=q[3]:i<10-q[3])?'a':full?'b':''}"></i>`).join('');
+// 10 の わく。たす：ある 数だけ 赤・きいろの まる、のこりは 答えたあとに 青。ひく：ひいた 分は 消えて、のこって いる 赤い まるが 答え（答えたあとは 0）。じゅんばんは 式と おなじ
+const ten=(q,full)=>{let k=0;const z=/= 0$/.test(q[2]);return partsOf(q).map(x=>`<i class="${z?(x===null&&!full?'a':''):x===null?(full?'b':''):k++?'c':'a'}"></i>`.repeat(x===null?q[3]:x)).join('')};
 const sec=ms=>Math.round(ms/1000);
 
 // とちゅうの 回（DB.cur）：閉じても「つづきから」できる。✕ やめる・おわり で 消える
@@ -120,9 +129,23 @@ function home(){
 function pick(id){
   const all=pool(id), by=new Map(all.map(q=>[keyOf(q),q]));
   const miss=shuffle([...new Set(Object.values(DB.miss).flatMap(m=>Object.keys(m||{})))].filter(k=>by.has(k))).slice(0,3).map(k=>by.get(k));
+  if(isTen(id))return pickTen(all,miss,id);
   const used=new Set(miss.map(keyOf));
   const rest=shuffle(all.filter(q=>!used.has(keyOf(q))));
   return shuffle(miss.concat(rest.slice(0,N-miss.length)));
+}
+// 10 を つくる なかま：おなじ 組（7 と 3 など）は 1 回に 1 度だけ。2 つの 数 5 問と 3 つの 数 5 問。つづけて おなじ 答えに しない・おなじ 答えは 2 度まで・前の 2 回に 出た 問題は なるべく 出さない
+function pickTen(all,miss,id){
+  const old=new Set(Array.isArray(DB.seen[id])?DB.seen[id]:[]);let best=null,bp=1e9;
+  for(let t=0;t<300&&bp>0;t++){
+    const qs=[],got=new Set(),n={2:0,3:0},c={};
+    for(const q of [...miss,...shuffle(all.slice())]){const k=setOf(q),l=k.split(',').length;if(got.has(k)||n[l]>=N/2)continue;got.add(k);n[l]++;qs.push(q);if(qs.length===N)break}
+    shuffle(qs);let p=0;
+    qs.forEach((q,i)=>{c[q[3]]=(c[q[3]]||0)+1;if(c[q[3]]>2)p+=5;if(i&&qs[i-1][3]===q[3])p+=20;if(old.has(keyOf(q))&&!miss.includes(q))p++});
+    if(p<bp){bp=p;best=qs}
+  }
+  DB.seen[id]=[...best.map(keyOf),...old].slice(0,N*2);
+  return best;
 }
 function start(id){
   G={id,qs:pick(id),i:0,ok:0,first:true,again:[],t0:Date.now(),off:0,inp:'',lock:false,next:''};
@@ -130,11 +153,11 @@ function start(id){
 }
 function resume(){const c=cur();if(!c)return home();G={id:c.id,qs:c.qs,i:c.i,ok:c.ok||0,first:true,again:[],t0:Date.now()-(c.ms||0),off:0,inp:'',lock:false,next:''};enter();show()}
 function show(){
-  const q=G.qs[G.i];
+  const q=G.qs[G.i],isBox=isTen(G.id),t=q.slice(0,3).join(' ')+(q.includes('□')?' = 10':''),len=t.length>16?' long2':t.length>12?' long':'';
   app.innerHTML=`<div class="top"><button class="quit">✕ やめる</button><span>${G.i<N?`${G.i+1} / ${N}`:`もういちど ${G.i-N+1} / ${G.qs.length-N}`}</span></div>
   <div class="bar"><i style="width:${Math.min(G.i/N,1)*100}%"></i></div>
-  <div class="q">${q.includes('□')?`${q[0]==='□'?BOX:q[0]} + ${q[2]==='□'?BOX:q[2]} = 10`:`${q[0]} ${q[1]} ${q[2]} = ${BOX}`}</div>${q.includes('□')?`<div class="ten" id="ten">${ten(q,false)}</div>`:''}
-  <div class="msg" id="msg">${q.includes('□')?'□に はいる かずは？':''}</div>
+  <div class="q${len}">${(isBox?t.replace('□',BOX):t+' = '+BOX)}</div>${isBox?`<div class="ten" id="ten">${ten(q,false)}</div>`:''}
+  <div class="msg" id="msg">${isBox?'□に はいる かずは？':''}</div>
   <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${n}</button>`).join('')}
   <button class="del" data-del="1">けす</button><button data-n="0">0</button><button class="go" id="go" disabled>OK</button></div>`;
   G.inp=G.next;G.next='';G.lock=false;if(G.inp)paint();
