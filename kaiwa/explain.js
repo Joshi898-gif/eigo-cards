@@ -105,5 +105,20 @@ window.EXPL={
 "Pokémon plushie.":"plushie は plush に -ie を付けた、かわいい言い方。会話でよく使う。\n1 つなら a を付け、2 つ以上なら plushies になる。\nぬいぐるみは stuffed animal とも言う。",
 "Let's go for a walk!":"go for a walk で「散歩に行く」。walk はここでは名詞で「散歩」。\nLet's は Let us を短くした形。「（いっしょに）～しよう」とさそう言い方。\nLet's のあとの動詞は、もとの形（go）。",
 "Do you want to go for a walk?":"Do you want to ～? で「～したい？」。相手の気持ちをたずねる言い方。\nwant to のあとの動詞は、もとの形（go）。\ngo for a walk で「散歩に行く」。",
-"Let's take a walk.":"take a walk も「散歩する」。go for a walk とほぼ同じ意味。\ntake は「取る」のほかに、「（ある行動を）する」の意味でも使う。\na walk の a は「1 回の散歩」を表す。"
+"Let's take a walk.":"take a walk も「散歩する」。go for a walk とほぼ同じ意味。\ntake は「取る」のほかに、「（ある行動を）する」の意味でも使う。\na walk の a は「1 回の散歩」を表す。",
+"Arms up!":"arm は「うで」。両うでなので複数形の arms。\nup は「上へ」。動詞を省いた、短いかけ声の言い方。\n服を着せたり脱がせたりするときに、小さい子によく使う。",
+"Put your arms up.":"put ～ up で「～を上げる」。\nyour arms（両うで）が put と up の間に入っている。\n動詞から始まる文は「～して」とたのむ言い方。",
+"Raise your arms.":"raise は「～を上げる」。put ～ up より少しかたい言い方。\nrise（上がる）と形が似ているが、raise は「何かを上げる」ときに使う。\n発音は「レイズ」。",
+"Let's take off your shirt.":"take off は「脱ぐ」。反対は put on（着る）。\n脱ぐのは子どもだけでも、Let's を使うと「いっしょにやろうね」とやさしく聞こえる。\nshirt は T シャツなど、上に着る服のこと。",
+"Put your head through here.":"through は「～を通りぬけて」。\nput ～ through で「～を通す」。\nhere（ここ）は、服の首の穴をさしている。",
+"Arms in.":"in は「中へ」。「うでを、そでの中へ」という意味。\n動詞を省いた、短いかけ声の言い方。\n両うでなので複数形の arms。",
+"Go to the bathroom, please.":"go to the bathroom で「トイレに行く」。\nbathroom はもともと「おふろ場」。アメリカの家では、トイレとおふろが同じ部屋にあることが多い。\nplease を付けると、ていねいになる。",
+"Change into your pajamas.":"change into ～ で「～に着替える」。into は「変わって～になる」という感じ。\npajamas は上と下で 1 組なので、いつも複数形。\n発音は「パジャーマズ」。",
+"Unbutton your shirt.":"unbutton は「～のボタンを外す」。\nun- は「反対のことをする」という意味を付ける。\nあとには、ボタンではなく服の名前（your shirt）が来る。",
+"Undo your buttons.":"undo は「（とめてあるものを）外す、ほどく」。発音は「アンドゥー」。\nボタンのほか、ひもやチャックにも使える。\nunbutton とちがって、あとに buttons（ボタン）が来る。",
+"Button up your shirt.":"button はここでは動詞で「ボタンをとめる」。\nup が付くと「上まで全部とめる」という感じになる。\n反対は unbutton（ボタンを外す）。",
+"Do up your buttons.":"do up は「（ボタンやチャックを）とめる、しめる」。\nイギリスでよく使う言い方。\n反対は undo（外す）。",
+"Be careful not to lose it.":"be careful は「気をつける」。\nnot to ～ で「～しないように」。not は to の前に置く。\nlose は「なくす」。発音は「ルーズ」で、つづりの似た loose（ゆるい）は「ルース」。",
+"What's in that little bag?":"What's は What is を短くした形。\nin ～ で「～の中に」。What's in ～? は「～の中に何がある？」。\nlittle は「小さい」。small より、かわいらしい感じがある。",
+"It's chocolate!":"It's は It is を短くした形。「それは～だよ」。\nchocolate は「チョコレート」という物の種類を言うとき、a を付けない。\n発音は「チョークレット」に近く、最初を強く読む。"
 };
