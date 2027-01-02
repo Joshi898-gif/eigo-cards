@@ -67,8 +67,13 @@ const S=[
  {id:'french',name:'フランス語',ic:'🇫🇷',c:'#4A5FC1',items:[
   ['🔊','フランス語クイズ','聞いて写真を選ぶ','../french/'],
   ['✍️','フランス語の作文','紙に書いてくり返す。DELF A1 の手紙 12 通','../sakubun/'],
-  ['🏃','フランス語 Catch','逃げる写真をつかまえる','../french/catch.html']]},
- {id:'gakufu',name:'楽譜',ic:'🎼',c:'#7A5A12',to:'../rina-manabi/gakufu/'}
+  ['🏃','フランス語 Catch','逃げる写真をつかまえる','../french/catch.html'],
+  ['📘','A2 の教材','文法と言い方。18 回、クイズつき','../rina-manabi/furago/#kyozai'],
+  ['🗂️','A2 のメモリーカード','単語 272 語。声つき','../rina-manabi/furago/#card'],
+  ['🖊️','A2 の作文','DELF Prim A2 の形。紙に書いて、お手本を見る','../rina-manabi/furago/#sakubun'],
+  ['📖','A2 の読解','メール・お知らせ・お話を読む','../rina-manabi/furago/#dokkai']]},
+ {id:'sax',name:'サックス',ic:'🎷',c:'#7A5A12',to:'../rina-manabi/sax/'},
+ {id:'yakiniku',name:'焼肉',ic:'🥩',c:'#C4512F',to:'../rina-manabi/yakiniku/'}
 ];
 const app=document.getElementById('app');
 function doneToday(){try{const t=JSON.parse(localStorage.getItem('rina-benkyo-v1')).today,d=new Date(),p=n=>String(n).padStart(2,'0');return t.k===`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`&&t.sets>0}catch(e){return false}}
